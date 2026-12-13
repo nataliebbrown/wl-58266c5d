@@ -223,7 +223,8 @@ export function HomeDashboard() {
                 {readingCards}
               </CenterColumn>
 
-              <HomeSophia theme={theme} reflection={data.reflection} className="absolute right-0 top-0 z-[2] w-[400px]" style={{ bottom: SIDE_BOTTOM }} />
+              {/* Hugs its content; never taller than the space above the bottom margin */}
+              <HomeSophia theme={theme} reflection={data.reflection} className="absolute right-0 top-0 z-[2] w-[400px]" style={{ maxHeight: `calc(100% - ${SIDE_BOTTOM}px)` }} />
             </div>
           </div>
         ) : (
@@ -237,7 +238,7 @@ export function HomeDashboard() {
               <div className="h-px w-full" style={{ background: theme.divider }} />
             </div>
             {readingCards}
-            <HomeSophia theme={theme} reflection={data.reflection} className="h-[680px]" />
+            <HomeSophia theme={theme} reflection={data.reflection} className="max-h-[680px]" />
             <div className="flex flex-col gap-6">{leftColumn}</div>
           </div>
         )}
