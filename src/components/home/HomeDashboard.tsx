@@ -79,7 +79,7 @@ function useHomeData(night: boolean) {
     ? { day: planDay.day, title: todayFocus?.title ?? 'Today’s reading', passages: formatDay(planDay).replace(/ · /g, '  ·  '), minutes: planDay.chapters.length * 4, verse }
     : plan
       ? { title: 'You’ve read the whole Bible', passages: 'Start again, or choose a new plan', verse }
-      : { title: 'The God who speaks', passages: 'Read through the Bible, a little each day', verse };
+      : { title: 'The God who speaks', verse };
   const startReading = () => {
     if (!plan || !planDay) return navigate('/reading');
     const state: PlanDayState = { planId: plan.planId, day: planDay.day };

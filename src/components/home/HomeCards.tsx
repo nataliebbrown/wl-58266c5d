@@ -113,7 +113,8 @@ export function DailyRhythms({ theme, items, onToggle }: T & { items: RhythmItem
 export interface TodayReading {
   day?: number;
   title: string;
-  passages: string;
+  /** Today's chapters; left out when there's no reading plan */
+  passages?: string;
   minutes?: number;
   verse: { text: string; ref: string };
 }
@@ -135,20 +136,20 @@ export function TodaysReading({ theme, reading, onStart, onStudy }: T & { readin
       <h2 className={`${SERIF} text-[45px] leading-[1.13] tracking-[-0.65px] max-lg:text-[36px]`} style={{ color: t.text }}>
         {reading.title}
       </h2>
-      <span className="h-1.5" />
-      <p className="whitespace-pre-wrap text-[14px] font-medium leading-[1.45]" style={{ color: t.text }}>
-        {reading.passages}
-      </p>
-      <span className="h-[11px]" />
-      <p className="text-[13px] leading-[1.45]" style={{ color: t.soft }}>
-        Your pace. His presence. No falling behind.
-      </p>
+      {reading.passages && (
+        <>
+          <span className="h-1.5" />
+          <p className="whitespace-pre-wrap text-[14px] font-medium leading-[1.45]" style={{ color: t.text }}>
+            {reading.passages}
+          </p>
+        </>
+      )}
       <span className="h-3" />
-      <p className="text-[13px] leading-[1.45]" style={{ color: t.text }}>
+      <p className="text-[16px] leading-[1.45]" style={{ color: t.text }}>
         “{reading.verse.text}”
       </p>
-      <span className="h-[3px]" />
-      <p className="text-[10px] font-semibold uppercase leading-[1.45]" style={{ color: t.soft }}>
+      <span className="h-1" />
+      <p className="text-[11px] font-semibold uppercase leading-[1.45]" style={{ color: t.soft }}>
         {reading.verse.ref}
       </p>
       <span className="h-[5px]" />
