@@ -81,24 +81,24 @@ export function DailyRhythms({ theme, items, onToggle }: T & { items: RhythmItem
   return (
     <section className="flex w-full flex-col gap-8 overflow-hidden rounded-[28px] border p-8 lg:min-h-0 lg:flex-1 lg:overflow-y-auto home-scroll" style={{ background: r.bg, borderColor: r.border }}>
       <div className="flex flex-col gap-1.5">
-        <p className="text-[10px] font-semibold leading-[1.45] text-white">YOUR DAILY RHYTHMS</p>
-        <h3 className={`${SERIF} text-[24px] leading-[1.13] tracking-[-0.65px]`} style={{ color: r.heading }}>
+        <p className="text-[12px] font-semibold leading-[1.45] tracking-[0.5px] text-white">YOUR DAILY RHYTHMS</p>
+        <h3 className={`${SERIF} text-[29px] leading-[1.13] tracking-[-0.65px]`} style={{ color: r.heading }}>
           A little room for God
         </h3>
       </div>
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-3.5">
         {items.map(item => (
           <li key={item.id}>
             <button type="button" onClick={() => onToggle(item.id)} className="flex w-full items-start gap-3.5 text-left" aria-pressed={item.done}>
               <span
-                className="flex size-[26px] shrink-0 items-center justify-center rounded-[8px] border"
+                className="mt-px flex size-[28px] shrink-0 items-center justify-center rounded-[8px] border"
                 style={{ background: item.done ? r.boxOn : r.boxOff, borderColor: r.boxBorder }}
               >
                 {item.done && <Check />}
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-px leading-[1.45] text-white">
-                <span className="text-[13px] font-medium">{item.title}</span>
-                <span className="text-[11px]">{item.detail}</span>
+                <span className="text-[16px] font-medium">{item.title}</span>
+                <span className="text-[13px] opacity-90">{item.detail}</span>
               </span>
             </button>
           </li>

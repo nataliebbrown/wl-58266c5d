@@ -173,7 +173,7 @@ export function HomeDashboard() {
     </h1>
   );
   const dateLine = (
-    <p className="whitespace-nowrap text-[10px] font-semibold leading-[1.45]" style={{ color: theme.date }}>
+    <p className="text-right text-[15px] font-semibold leading-[1.45] tracking-[1.2px] max-lg:text-[12px]" style={{ color: theme.date }}>
       {date}
     </p>
   );
@@ -212,7 +212,7 @@ export function HomeDashboard() {
             <div className="absolute inset-x-[58px] top-[147px] mx-auto max-w-[1730px]">
               <div className="relative h-[83px]">
                 <div className="absolute left-0 top-0 flex h-[69px] items-center">{greeting}</div>
-                <div className="absolute left-1/2 top-[27px] -translate-x-1/2">{dateLine}</div>
+                <div className="absolute right-0 top-0 flex h-[69px] items-center whitespace-nowrap">{dateLine}</div>
               </div>
               <div className="h-px w-full" style={{ background: theme.divider }} />
             </div>
@@ -231,9 +231,9 @@ export function HomeDashboard() {
           <div className="flex flex-col gap-6 px-4 pb-28 pt-4">
             <HomeHeader theme={theme} onSearch={() => setSearchOpen(true)} />
             <div className="flex flex-col gap-4 pt-4">
-              <div className="min-w-0">
-                {dateLine}
+              <div className="flex items-center justify-between gap-4">
                 {greeting}
+                {dateLine}
               </div>
               <div className="h-px w-full" style={{ background: theme.divider }} />
             </div>
