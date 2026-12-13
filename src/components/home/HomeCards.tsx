@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { BookIcon, ConstellationArt, Sparkle } from './homeIcons';
-import { SERIF, type HomeTheme } from './homeTheme';
+import { TYPE, type HomeTheme } from './homeTheme';
 
 type T = { theme: HomeTheme };
 
@@ -35,11 +35,11 @@ export function CurriculumGauge({ theme, title, percent, onClick }: T & { title:
         <span className="flex size-[52px] shrink-0 items-center justify-center rounded-full" style={{ background: p.badge }}>
           <BookIcon size={24} strokeWidth={1.65} color={p.icon} />
         </span>
-        <span className="flex min-w-0 flex-1 flex-col leading-normal">
-          <span className="truncate text-[18px] font-medium tracking-[-0.4px]" style={{ color: p.title }}>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className={`truncate ${TYPE.lead}`} style={{ color: p.title }}>
             {title}
           </span>
-          <span className="truncate text-[15px]" style={{ color: p.sub }}>
+          <span className={`truncate ${TYPE.body}`} style={{ color: p.sub }}>
             Your learning path
           </span>
         </span>
@@ -52,8 +52,8 @@ export function CurriculumGauge({ theme, title, percent, onClick }: T & { title:
           {fraction > 0 && <path d={ARC} pathLength={1} strokeDasharray={`${fraction} 1`} stroke={theme.gauge.fill} strokeWidth="3.6" strokeLinecap="round" />}
           {dot && <circle cx={dot.x} cy={dot.y} r="3.6" fill={theme.gauge.fill} />}
         </svg>
-        <span className="text-center text-[64px] leading-none tracking-[-2.5px]">{percent}%</span>
-        <span className={`${SERIF} text-center text-[22px] leading-[1.12] tracking-[-0.5px]`}>Your curriculum</span>
+        <span className={`text-center ${TYPE.stat}`}>{percent}%</span>
+        <span className={`text-center ${TYPE.heading}`}>Your curriculum</span>
       </span>
     </button>
   );
@@ -75,16 +75,16 @@ export function TodaysReading({ theme, reading, onStart }: T & { reading: TodayR
   return (
     <section className="flex w-full flex-col items-center overflow-hidden rounded-[24px] px-[50px] text-center max-lg:px-0" data-tour="scripture-card">
       {reading.day !== undefined && (
-        <span className="flex h-[30px] w-24 items-center justify-center rounded-[16px] border text-[11px] font-semibold leading-[1.45]" style={{ background: t.pillBg, borderColor: t.pillBorder, color: t.text }}>
+        <span className={`flex h-[30px] w-24 items-center justify-center rounded-[16px] border ${TYPE.label}`} style={{ background: t.pillBg, borderColor: t.pillBorder, color: t.text }}>
           Day {reading.day}
         </span>
       )}
       <span className="h-[23px]" />
-      <p className="text-[10px] font-semibold leading-[1.45] tracking-[2px]" style={{ color: t.text }}>
+      <p className={TYPE.label} style={{ color: t.text }}>
         TODAY’S READING
       </p>
       <span className="h-2" />
-      <h2 className={`${SERIF} text-[45px] leading-[1.13] tracking-[-0.65px] max-lg:text-[36px]`} style={{ color: t.text }}>
+      <h2 className={TYPE.display} style={{ color: t.text }}>
         {/* The title opens today's reading */}
         <button type="button" onClick={onStart} className="decoration-1 underline-offset-[6px] hover:underline">
           {reading.title}
@@ -93,23 +93,23 @@ export function TodaysReading({ theme, reading, onStart }: T & { reading: TodayR
       {reading.passages && (
         <>
           <span className="h-1.5" />
-          <p className="whitespace-pre-wrap text-[14px] font-medium leading-[1.45]" style={{ color: t.text }}>
+          <p className={`whitespace-pre-wrap font-medium ${TYPE.body}`} style={{ color: t.text }}>
             {reading.passages}
           </p>
         </>
       )}
       <span className="h-3" />
-      <p className="text-[16px] leading-[1.45]" style={{ color: t.text }}>
+      <p className={TYPE.bodyL} style={{ color: t.text }}>
         “{reading.verse.text}”
       </p>
       <span className="h-1" />
-      <p className="text-[11px] font-semibold uppercase leading-[1.45]" style={{ color: t.soft }}>
+      <p className={TYPE.label} style={{ color: t.soft }}>
         {reading.verse.ref}
       </p>
       {reading.minutes !== undefined && (
         <>
           <span className="h-3.5" />
-          <p className="whitespace-pre text-[12px] leading-[1.45]" style={{ color: t.soft }}>{`Quick read  ·  ${reading.minutes} min`}</p>
+          <p className={`whitespace-pre ${TYPE.small}`} style={{ color: t.soft }}>{`Quick read  ·  ${reading.minutes} min`}</p>
         </>
       )}
     </section>
@@ -124,12 +124,12 @@ function CardHeading({ theme, icon, title, pill, gap = 15 }: T & { icon?: React.
       <div className="flex w-full items-center gap-3">
         <div className="flex min-w-0 flex-1 items-center gap-[5px]">
           {icon}
-          <h3 className={`${SERIF} min-w-0 flex-1 text-[25px] leading-normal max-lg:text-[23px]`} style={{ color: theme.card.title }}>
+          <h3 className={`min-w-0 flex-1 ${TYPE.heading}`} style={{ color: theme.card.title }}>
             {title}
           </h3>
         </div>
         {pill && (
-          <span className="flex h-[29px] shrink-0 items-center justify-center rounded-[14.5px] px-4 text-[13px] font-medium" style={{ background: theme.reading.pillBg, color: theme.reading.pillText }}>
+          <span className={`flex h-[29px] shrink-0 items-center justify-center rounded-[14.5px] px-4 font-medium ${TYPE.small}`} style={{ background: theme.reading.pillBg, color: theme.reading.pillText }}>
             {pill}
           </span>
         )}
@@ -156,20 +156,20 @@ export function ContinueReading({ theme, info, onResume }: T & { info: ContinueI
     <section className="flex min-h-[325px] w-full flex-col gap-[26px] overflow-hidden rounded-[28px] border px-[30px] pb-7 pt-[30px] max-sm:px-5" style={{ background: r.bg, borderColor: theme.card.border }}>
       <CardHeading theme={theme} gap={19} icon={<BookIcon size={24} strokeWidth={1.55} color={r.icon} />} title="Continue Reading" pill={info.reference} />
       <div className="flex w-full flex-col gap-[26px]">
-        <div className="flex flex-col gap-2 leading-normal text-white">
-          <p className={`${SERIF} text-[28px] max-lg:text-[24px]`}>{info.title}</p>
-          <p className="text-[15px]">{info.subtitle}</p>
+        <div className="flex flex-col gap-2 text-white">
+          <p className={TYPE.title}>{info.title}</p>
+          <p className={TYPE.bodyL}>{info.subtitle}</p>
         </div>
         <div className="relative h-1 w-full overflow-hidden rounded-[2px]" style={{ background: r.track }} role="progressbar" aria-valuenow={Math.round(info.progress * 100)} aria-valuemin={0} aria-valuemax={100}>
           <div className="absolute inset-y-0 left-0 rounded-[2px]" style={{ width: `${info.progress * 100}%`, background: r.fill }} />
         </div>
       </div>
       <div className="flex w-full items-center gap-4 max-sm:flex-col max-sm:items-start">
-        <div className="flex min-w-0 flex-1 flex-col gap-[7px] leading-normal text-white">
-          <p className="text-[14px]">{info.progressCaption}</p>
-          {info.next && <p className="text-[13px]">Suggested next: {info.next}</p>}
+        <div className="flex min-w-0 flex-1 flex-col gap-1 text-white">
+          <p className={TYPE.body}>{info.progressCaption}</p>
+          {info.next && <p className={`${TYPE.body} opacity-80`}>Suggested next: {info.next}</p>}
         </div>
-        <button type="button" onClick={onResume} className="flex h-11 w-[177px] shrink-0 items-center justify-center whitespace-nowrap rounded-[22px] px-[26px] text-[13px] font-medium text-white transition-opacity hover:opacity-90" style={{ background: r.button }}>
+        <button type="button" onClick={onResume} className={`flex h-11 w-[177px] shrink-0 items-center justify-center whitespace-nowrap rounded-[22px] px-[26px] font-medium text-white transition-opacity hover:opacity-90 ${TYPE.body}`} style={{ background: r.button }}>
           Resume reading ↗
         </button>
       </div>
@@ -186,10 +186,10 @@ export function Constellation({ theme, count, label, onExplore }: T & { count: n
       <CardHeading theme={theme} gap={16} icon={<Sparkle color={c.icon} />} title="Your Constellation" />
       <div className="flex w-full items-start gap-5">
         <div className="flex min-w-0 flex-1 flex-col gap-5 pt-3">
-          <p className="text-[19px] font-medium leading-normal" style={{ color: theme.card.title }}>
+          <p className={TYPE.lead} style={{ color: theme.card.title }}>
             {count === 0 ? 'Your first insight is waiting' : `${count} saved insight${count === 1 ? '' : 's'}`}
           </p>
-          <button type="button" onClick={onExplore} className="self-start whitespace-nowrap text-[14px] font-medium leading-normal hover:underline" style={{ color: c.link }}>
+          <button type="button" onClick={onExplore} className={`self-start whitespace-nowrap font-medium hover:underline ${TYPE.body}`} style={{ color: c.link }}>
             Explore your insights ↗
           </button>
         </div>
@@ -212,11 +212,11 @@ export function PortraitsOfGod({ theme, title, description, onClick }: T & { tit
       style={{ background: theme.portraits.bg }}
     >
       <CardHeading theme={theme} title="Portraits of God" />
-      <div className="flex w-full flex-col gap-[13px] leading-normal">
-        <p className="text-[19px] font-medium" style={{ color: theme.card.title }}>
+      <div className="flex w-full flex-col gap-2">
+        <p className={TYPE.lead} style={{ color: theme.card.title }}>
           {title}
         </p>
-        <p className="text-[15px]" style={{ color: theme.portraits.desc }}>
+        <p className={TYPE.bodyL} style={{ color: theme.portraits.desc }}>
           {description}
         </p>
       </div>

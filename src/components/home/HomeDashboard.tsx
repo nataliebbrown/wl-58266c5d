@@ -15,7 +15,7 @@ import { HomeHeader } from './HomeHeader';
 import { HomeSophia, type SophiaReflection } from './HomeSophia';
 import { HomeRhythm } from './HomeRhythm';
 import { Constellation, ContinueReading, CurriculumGauge, PortraitsOfGod, TodaysReading, type ContinueInfo, type TodayReading } from './HomeCards';
-import { MORNING, NIGHT, SERIF, type HomeTheme } from './homeTheme';
+import { MORNING, NIGHT, TYPE, type HomeTheme } from './homeTheme';
 
 /** Figma frame size */
 const DESIGN_W = 1846;
@@ -147,12 +147,12 @@ export function HomeDashboard() {
   const canvasH = desktop ? Math.max(MIN_DESIGN_H, vp.h / zoom) : 0;
 
   const greeting = (
-    <h1 className={`${SERIF} whitespace-nowrap text-[44px] leading-[1.12] tracking-[-0.6px] max-lg:text-[32px]`} style={{ color: theme.greeting }}>
+    <h1 className={`whitespace-nowrap ${TYPE.display}`} style={{ color: theme.greeting }}>
       {name ? `Hi, ${name}!` : 'Hi there!'}
     </h1>
   );
   const dateLine = (
-    <p className="text-right text-[16px] leading-[1.45] max-lg:text-[14px]" style={{ color: theme.date }}>
+    <p className={`text-right ${TYPE.bodyL} max-lg:text-[14px]`} style={{ color: theme.date }}>
       {date}
     </p>
   );
@@ -281,7 +281,7 @@ function CenterColumn({ theme, children }: { theme: HomeTheme; children: React.R
         <button
           type="button"
           onClick={() => ref.current?.scrollBy({ top: 420, behavior: 'smooth' })}
-          className="absolute bottom-[31px] left-1/2 z-[3] -translate-x-1/2 whitespace-nowrap rounded-full border px-3.5 py-[7px] text-[15px] leading-[1.45]"
+          className={`absolute bottom-[31px] left-1/2 z-[3] -translate-x-1/2 whitespace-nowrap rounded-full border px-3.5 py-[7px] ${TYPE.body}`}
           style={{ background: theme.cue.bg, borderColor: theme.cue.border, color: theme.cue.text }}
         >
           Scroll for more ↓

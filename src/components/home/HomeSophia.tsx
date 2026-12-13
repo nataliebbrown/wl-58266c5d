@@ -9,7 +9,7 @@ import { renderSophiaMarkdown } from '@/lib/sophiaMarkdown';
 import type { BibleReference } from '@/lib/bibleApi';
 import sophiaOrb from '@/assets/home/sophia-orb.png';
 import { ArrowUp, BookIcon, Bookmark, Expand, Mic, Plus } from './homeIcons';
-import { SERIF, type HomeTheme } from './homeTheme';
+import { TYPE, type HomeTheme } from './homeTheme';
 
 export interface SophiaReflection {
   /** "Exodus 14" */
@@ -77,9 +77,9 @@ export function HomeSophia({ theme, reflection, className = '', style }: { theme
             <div className="relative size-[43px] shrink-0">
               <img src={sophiaOrb} alt="" className="absolute left-1/2 top-1/2 size-[57px] max-w-none -translate-x-1/2 -translate-y-1/2 object-contain" />
             </div>
-            <div className="flex flex-col gap-[3px] leading-[1.45]" style={{ color: sp.soft }}>
-              <p className="text-[14px] font-semibold">Sophia</p>
-              <p className="text-[11px]">Your companion in faith</p>
+            <div className="flex flex-col" style={{ color: sp.soft }}>
+              <p className={`font-semibold ${TYPE.body}`}>Sophia</p>
+              <p className={TYPE.small}>Your companion in faith</p>
             </div>
           </div>
           <button type="button" onClick={() => navigate('/chat')} aria-label="Open the full conversation" className="p-0.5">
@@ -88,10 +88,10 @@ export function HomeSophia({ theme, reflection, className = '', style }: { theme
         </div>
         {!hasMessages && (
           <div className="flex flex-col gap-[5px]">
-            <h3 className={`${SERIF} text-[30px] leading-[1.13] tracking-[-0.65px]`} style={{ color: theme.card.title }}>
+            <h3 className={TYPE.title} style={{ color: theme.card.title }}>
               A space to wonder.
             </h3>
-            <p className="text-[13px] leading-[1.45]" style={{ color: sp.soft }}>
+            <p className={TYPE.small} style={{ color: sp.soft }}>
               Bring your questions. Let’s turn toward God, together.
             </p>
           </div>
@@ -104,7 +104,7 @@ export function HomeSophia({ theme, reflection, className = '', style }: { theme
           {messages.map(m => (
             <div key={m.id} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
               <div
-                className="max-w-[88%] rounded-[18px] border px-3.5 py-2.5 text-[13px] leading-[1.45] text-white [&_a]:underline"
+                className={`max-w-[88%] rounded-[18px] border px-3.5 py-2.5 text-white [&_a]:underline ${TYPE.small}`}
                 style={{ background: m.role === 'user' ? sp.chipBg : sp.reflectionBg, borderColor: sp.border }}
               >
                 {m.role === 'user'
@@ -114,7 +114,7 @@ export function HomeSophia({ theme, reflection, className = '', style }: { theme
             </div>
           ))}
           {isTyping && (
-            <p className="text-[12px]" style={{ color: sp.soft }}>
+            <p className={TYPE.small} style={{ color: sp.soft }}>
               Sophia is thinking…
             </p>
           )}
@@ -125,30 +125,30 @@ export function HomeSophia({ theme, reflection, className = '', style }: { theme
             <div className="flex flex-col gap-2.5 rounded-[18px] border px-4 py-3.5" style={{ background: sp.reflectionBg, borderColor: sp.border }}>
               <div className="flex items-center gap-2.5">
                 <BookIcon size={18} strokeWidth={2.13} color={sp.accent} />
-                <p className="text-[10px] font-semibold uppercase leading-[1.45]" style={{ color: sp.soft }}>
+                <p className={TYPE.label} style={{ color: sp.soft }}>
                   With you in {reflection.place}
                 </p>
               </div>
               <div className="flex flex-col gap-[18px]">
                 <div className="flex flex-col gap-[13px]">
                   <div className="flex flex-col gap-[5px]">
-                    <p className="text-[13px] leading-[1.45] text-white">{reflection.text}</p>
+                    <p className={`${TYPE.small} text-white`}>{reflection.text}</p>
                     {reflection.goTo && (
                       <button
                         type="button"
                         onClick={() => navigate('/bible', { state: { initialReference: reflection.goTo } })}
-                        className="self-start text-[13px] font-medium leading-[1.45] underline"
+                        className={`self-start font-medium underline ${TYPE.small}`}
                         style={{ color: sp.accent }}
                       >
                         {reflection.ref} ↗
                       </button>
                     )}
                   </div>
-                  <p className="text-[13px] font-medium leading-[1.45] text-white">What does this reveal to you about God?</p>
+                  <p className={`font-medium text-white ${TYPE.small}`}>What does this reveal to you about God?</p>
                 </div>
                 <button type="button" onClick={save} disabled={saved} className="flex items-center gap-2 self-start">
                   <Bookmark color={sp.accent} />
-                  <span className="text-[10px] font-medium leading-[1.45]" style={{ color: sp.accent }}>
+                  <span className={`font-medium ${TYPE.small}`} style={{ color: sp.accent }}>
                     {saved ? 'Saved to your insights' : 'Save as an insight'}
                   </span>
                 </button>
@@ -156,7 +156,7 @@ export function HomeSophia({ theme, reflection, className = '', style }: { theme
             </div>
           )}
           <div className="flex flex-col gap-[11px]">
-            <p className="text-[10px] font-semibold leading-[1.45]" style={{ color: sp.soft }}>
+            <p className={TYPE.label} style={{ color: sp.soft }}>
               START WITH A QUESTION
             </p>
             <div className="flex flex-col gap-3">
@@ -165,7 +165,7 @@ export function HomeSophia({ theme, reflection, className = '', style }: { theme
                   key={q.label}
                   type="button"
                   onClick={() => send(q.prompt)}
-                  className="flex min-h-[33px] items-center rounded-[12px] border px-3 py-[7px] text-left text-[12px] leading-[1.45] transition-colors hover:bg-white/[0.06]"
+                  className={`flex min-h-[33px] items-center rounded-[12px] border px-3 py-[7px] text-left transition-colors hover:bg-white/[0.06] ${TYPE.small}`}
                   style={{ background: sp.chipBg, borderColor: sp.border, color: sp.soft }}
                 >
                   {q.label}
@@ -194,7 +194,7 @@ export function HomeSophia({ theme, reflection, className = '', style }: { theme
             }
           }}
           placeholder="What’s on your heart?"
-          className="home-sophia-input w-full resize-none bg-transparent text-[13px] leading-[1.45] text-white outline-none"
+          className={`home-sophia-input w-full resize-none bg-transparent text-white outline-none ${TYPE.small}`}
           style={{ ['--ph' as string]: sp.soft }}
         />
         <div className="flex items-center justify-between">

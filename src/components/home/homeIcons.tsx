@@ -87,7 +87,7 @@ export function ConstellationArt({ line, glow, distant, label, labelColor }: { l
         <circle cx="131" cy="6" r="1" fill={distant} />
         <circle cx="203" cy="148" r="1" fill={distant} />
       </svg>
-      <span className="absolute left-[93px] top-[73px] whitespace-nowrap text-[11px] leading-[1.45]" style={{ color: labelColor }}>
+      <span className="absolute left-[93px] top-[71px] whitespace-nowrap text-[13px] leading-[1.45]" style={{ color: labelColor }}>
         {label}
       </span>
     </div>

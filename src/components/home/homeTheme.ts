@@ -161,5 +161,31 @@ export const NIGHT: HomeTheme = {
   cue: { bg: 'rgba(4,10,26,0.88)', border: 'rgba(216,227,255,0.27)', text: '#d8e3ff' },
 };
 
-/** Shared type styles from Figma */
+/** Serif face for headings */
 export const SERIF = 'font-playfair font-normal';
+
+/**
+ * Home type scale: nine sizes, each used for one kind of text.
+ * Sizes are in design pixels (the desktop layout scales with the window).
+ *
+ *   stat     64  Inter        the curriculum percentage
+ *   display  44  Playfair     greeting, today's reading title
+ *   title    28  Playfair     a card's main line ("The Word who became flesh", "A space to wonder.")
+ *   heading  22  Playfair     card headings
+ *   lead     18  Inter medium the key fact in a card (path name, insight count, portrait)
+ *   bodyL    16  Inter        date, verse, practice names, card subtitles
+ *   body     14  Inter        supporting lines, buttons, links, nav
+ *   small    13  Inter        descriptions, Sophia's text and chat, captions
+ *   label    11  Inter caps   eyebrows and references
+ */
+export const TYPE = {
+  stat: 'text-[64px] leading-none tracking-[-2.5px]',
+  display: `${SERIF} text-[44px] leading-[1.12] tracking-[-0.6px] max-lg:text-[32px]`,
+  title: `${SERIF} text-[28px] leading-[1.2] tracking-[-0.4px]`,
+  heading: `${SERIF} text-[22px] leading-[1.25] tracking-[-0.3px]`,
+  lead: 'text-[18px] font-medium leading-[1.35] tracking-[-0.2px]',
+  bodyL: 'text-[16px] leading-[1.45]',
+  body: 'text-[14px] leading-[1.45]',
+  small: 'text-[13px] leading-[1.45]',
+  label: 'text-[11px] font-semibold uppercase leading-[1.45] tracking-[0.1em]',
+};

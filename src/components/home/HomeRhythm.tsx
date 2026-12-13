@@ -10,7 +10,7 @@ import { PRACTICES, checkIn, getRhythm, isPracticeDone, orderForTime, saveRhythm
 import { getGuidedPractice, type GuidedPractice } from '@/lib/today/guided';
 import { GuidedPracticePlayer } from '@/components/today/GuidedPracticePlayer';
 import { Check } from './homeIcons';
-import type { HomeTheme } from './homeTheme';
+import { TYPE, type HomeTheme } from './homeTheme';
 
 /** "Your rhythm" from the Today page, in the Home card style */
 export function HomeRhythm({ theme }: { theme: HomeTheme }) {
@@ -71,16 +71,16 @@ export function HomeRhythm({ theme }: { theme: HomeTheme }) {
   return (
     <section className="home-scroll flex w-full flex-col gap-6 overflow-hidden rounded-[28px] border p-8 lg:min-h-0 lg:overflow-y-auto" style={{ background: r.bg, borderColor: r.border }}>
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[12px] font-semibold leading-[1.45] tracking-[0.5px] text-white">
+        <p className={`${TYPE.label} text-white`}>
           YOUR RHYTHM
           {practices.length > 0 && !editing && (
-            <span className="font-normal tracking-normal" style={{ color: r.heading }}>
+            <span className="font-normal normal-case tracking-normal" style={{ color: r.heading }}>
               {' '}
               · {doneCount} of {practices.length} today
             </span>
           )}
         </p>
-        <button type="button" onClick={() => setEditing(e => !e)} className="text-[13px] font-medium text-white/75 hover:text-white">
+        <button type="button" onClick={() => setEditing(e => !e)} className={`font-medium text-white/75 hover:text-white ${TYPE.body}`}>
           {editing ? 'Done' : 'Edit'}
         </button>
       </div>
@@ -102,9 +102,9 @@ export function HomeRhythm({ theme }: { theme: HomeTheme }) {
                   className="flex w-full items-start gap-3.5 text-left"
                 >
                   {box(on)}
-                  <span className="flex min-w-0 flex-1 flex-col gap-px leading-[1.45] text-white">
-                    <span className="text-[16px] font-medium">{p.name}</span>
-                    <span className="text-[13px] opacity-90">{p.description}</span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-px text-white">
+                    <span className={`font-medium ${TYPE.bodyL}`}>{p.name}</span>
+                    <span className={`${TYPE.small} opacity-90`}>{p.description}</span>
                   </span>
                 </button>
               </li>
@@ -112,7 +112,7 @@ export function HomeRhythm({ theme }: { theme: HomeTheme }) {
           })}
         </ul>
       ) : practices.length === 0 ? (
-        <p className="text-[14px] leading-[1.45] text-white/80">Your rhythm is empty. Tap Edit to choose a few practices.</p>
+        <p className={`${TYPE.body} text-white/80`}>Your rhythm is empty. Tap Edit to choose a few practices.</p>
       ) : (
         <ul className="flex flex-col gap-5">
           {practices.map(p => {
@@ -121,12 +121,12 @@ export function HomeRhythm({ theme }: { theme: HomeTheme }) {
               <li key={p.id}>
                 <button type="button" onClick={() => startPractice(p)} className="group flex w-full items-start gap-3.5 text-left">
                   {box(done)}
-                  <span className="flex min-w-0 flex-1 flex-col gap-px leading-[1.45] text-white">
-                    <span className={`text-[16px] font-medium ${done ? 'opacity-70' : ''}`}>{p.name}</span>
-                    <span className="truncate text-[13px] opacity-90">{detail(p)}</span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-px text-white">
+                    <span className={`font-medium ${TYPE.bodyL} ${done ? 'opacity-70' : ''}`}>{p.name}</span>
+                    <span className={`truncate ${TYPE.small} opacity-90`}>{detail(p)}</span>
                   </span>
                   {p.kind === 'check' ? (
-                    <span className="mt-1 shrink-0 text-[12px] text-white/60 group-hover:text-white">{done ? 'Undo' : 'Mark done'}</span>
+                    <span className={`mt-0.5 shrink-0 text-white/60 group-hover:text-white ${TYPE.small}`}>{done ? 'Undo' : 'Mark done'}</span>
                   ) : (
                     !done && <ChevronRight className="mt-1 size-4 shrink-0 text-white/50 group-hover:text-white" />
                   )}
