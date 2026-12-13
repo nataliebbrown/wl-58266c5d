@@ -16,9 +16,10 @@ export const MORNING = {
   // Background
   background: {
     backgroundImage: `url("${morningHills}")`,
-    // Figma: 5120×2880 image inside a 1843.6×1253 frame, centred, 966px above the top
-    backgroundSize: 'max(277.7vw, 177.8vh) auto',
-    backgroundPosition: '50% 59.4%',
+    // Figma crops in close (2.8× the frame width); zoomed out to 1.6× so the
+    // 1920px photo stays sharp, keeping the same centre and sunlit hillside
+    backgroundSize: 'max(160vw, 177.8vh) auto',
+    backgroundPosition: '50% 62%',
   },
   overlay: undefined as string | undefined,
 
