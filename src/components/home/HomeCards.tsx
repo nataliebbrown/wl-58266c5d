@@ -213,7 +213,7 @@ export interface ShowingEntry {
 export function GodShowing({ theme, entries, onJourney, onPortraits }: T & { entries: ShowingEntry[]; onJourney: () => void; onPortraits: () => void }) {
   const link = `font-medium hover:underline ${TYPE.body}`;
   return (
-    <section className="flex w-full flex-col gap-5 overflow-hidden rounded-[28px] px-[30px] pb-7 pt-7 max-sm:px-5" style={{ background: theme.portraits.bg }}>
+    <section className="flex w-full flex-col gap-5 overflow-hidden rounded-[28px] border px-[30px] pb-7 pt-7 max-sm:px-5" style={{ background: theme.constellation.bg, borderColor: theme.card.border }}>
       <div className="flex w-full flex-col gap-[15px]">
         <div className="flex w-full items-center justify-between gap-3">
           <h3 className={`min-w-0 flex-1 ${TYPE.heading}`} style={{ color: theme.card.title }}>
