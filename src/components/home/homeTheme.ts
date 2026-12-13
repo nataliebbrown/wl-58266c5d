@@ -67,7 +67,7 @@ export const MORNING = {
     fill: '#f3bd84',
     button: 'rgba(117,71,37,0.94)',
   },
-  cardsGap: 16,
+  cardsGap: 24,
 
   // Constellation
   constellation: { bg: 'rgba(50,33,22,0.7)', icon: '#FFDBB8', link: '#ffdbb8', label: '#f5c797', line: '#E5A970', glow: '#B87A4A', distant: '#D6A980' },
@@ -140,7 +140,7 @@ export const NIGHT: HomeTheme = {
     fill: '#b0bcff',
     button: 'rgba(52,79,136,0.94)',
   },
-  cardsGap: 16,
+  cardsGap: 24,
 
   constellation: { bg: 'rgba(16,32,68,0.7)', icon: '#D3DDFF', link: '#d3ddff', label: '#c6d0ff', line: '#9FB0ED', glow: '#758BCF', distant: '#8C9ECE' },
 
