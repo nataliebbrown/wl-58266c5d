@@ -4,12 +4,14 @@
 //   ALPINE  "Alpine Twilight"  dawn (5–7am)
 //   SAGE    "Sunrise Sage"     daytime (7am–5pm); built from the photo, using the
 //                              Figma components' "Meadow" colors where they exist
+//   COAST   "Dusk Coast"       dusk (5–7pm); built from the photo
 //   HILLS   "Morning Hills"    alternate morning design (?home=hills)
-//   NIGHT   "Evening Valley"   evening and night
+//   NIGHT   "Evening Valley"   evening and night (7pm–5am)
 
 import morningHills from '@/assets/landscape imagery/Morning-Hills-3840x2160.png';
 import morningAlpine from '@/assets/landscape imagery/Morning-Alpine-3840x2160.png';
 import sunriseSage from '@/assets/landscape imagery/Sunrise-Sage-3840x2160.png';
+import eveningCoast from '@/assets/landscape imagery/Evening-Coast-3840x2160.png';
 import eveningValley from '@/assets/landscape imagery/Evening-Valley-3840x2160.png';
 
 /** Radial glow used on the Daily rhythms and Continue reading cards (alpha already × 0.49) */
@@ -18,7 +20,7 @@ const RHYTHM_SHAPE = 'ellipse 54.9% 43.9% at 73.6% 62.3%';
 const READING_SHAPE = 'ellipse 50% 50% at 65% 74%';
 
 export const HILLS = {
-  name: 'hills' as 'alpine' | 'sage' | 'hills' | 'night',
+  name: 'hills' as 'alpine' | 'sage' | 'coast' | 'hills' | 'night',
   // Background
   background: {
     backgroundImage: `url("${morningHills}")`,
@@ -314,9 +316,91 @@ export const SAGE: HomeTheme = {
   cue: { bg: 'rgba(18,24,8,0.88)', border: 'rgba(230,232,205,0.27)', text: '#e6e8cf' },
 };
 
+export const COAST: HomeTheme = {
+  name: 'coast',
+  background: {
+    backgroundImage: `url("${eveningCoast}")`,
+    // The sunset sky behind the header and greeting, the dark shoreline behind the cards
+    backgroundSize: 'max(125vw, 177.8vh) auto',
+    backgroundPosition: '50% 70%',
+  },
+  // A light wash over the bright sky so the greeting and date stay readable
+  overlay: 'linear-gradient(180deg, rgba(30,18,32,0.2) 0%, rgba(30,18,32,0.1) 25%, rgba(30,18,32,0) 45%)',
+  headerBlur: 'blur(5px)',
+
+  divider: 'rgba(236,206,214,0.21)',
+  greeting: '#fdf3f4',
+  date: '#fdf3f4',
+  navUnderline: '#f6b3a4',
+
+  path: { bg: 'rgba(40,28,44,0.21)', border: 'rgba(226,196,212,0.19)', blur: 'blur(2px)', badge: 'rgba(236,206,222,0.16)', title: '#fdf3f4', sub: '#e6cfd8', icon: '#F3C4C0', chevron: '#E8D0D8' },
+
+  glass: { bg: 'rgba(42,28,46,0.36)', border: 'rgba(236,204,218,0.23)', text: '#fdf3f4' },
+  gauge: { track: '#C9A0B4', fill: '#F6B3A4' },
+
+  rhythms: {
+    bg: glow(RHYTHM_SHAPE, 'rgba(120,78,110,0.304)', 'rgba(40,26,44,0.66)'),
+    border: 'rgba(226,196,212,0.18)',
+    heading: '#fdf3f4',
+    boxOn: 'rgba(236,196,214,0.16)',
+    boxOff: 'rgba(236,196,214,0.06)',
+    boxBorder: 'rgba(226,196,212,0.2)',
+  },
+
+  today: {
+    pillBg: 'rgba(92,56,82,0.87)',
+    pillBorder: 'rgba(226,196,212,0.2)',
+    text: '#fdf3f4',
+    soft: '#ecd9df',
+  },
+
+  card: { border: 'rgba(226,196,212,0.18)', divider: 'rgba(236,210,222,0.26)', title: '#fdf3f4' },
+
+  reading: {
+    bg: glow(READING_SHAPE, 'rgba(132,84,112,0.225)', 'rgba(46,30,50,0.73)'),
+    icon: '#F3C4C0',
+    pillBg: 'rgba(96,58,86,0.94)',
+    pillText: '#f6d3d6',
+    track: 'rgba(250,232,238,0.18)',
+    fill: '#f4a99a',
+    button: 'rgba(104,62,90,0.94)',
+  },
+  cardsGap: 24,
+
+  constellation: { bg: 'rgba(38,25,42,0.7)', icon: '#F6D3D6', link: '#f6d3d6', label: '#f0c2c4', line: '#D7A6BC', glow: '#B97A9C', distant: '#C7A3B8' },
+
+  portraits: { bg: 'rgba(60,38,62,0.83)', desc: '#eedde3' },
+
+  sophia: {
+    soft: '#ecd9df',
+    accent: '#F3BFC0',
+    reflectionBg: 'rgba(40,26,44,0.35)',
+    border: 'rgba(226,196,212,0.2)',
+    chipBg: 'rgba(250,232,238,0.1)',
+    composerBg: '#2f2034',
+    send: '#9a5a78',
+    gap: 20,
+    panelBg: 'rgba(42,28,46,0.36)',
+  },
+
+  fade: 'linear-gradient(to bottom, rgba(18,10,18,0) 0%, #120a12 100%)',
+  cue: { bg: 'rgba(18,10,18,0.88)', border: 'rgba(240,220,228,0.27)', text: '#ecd9df' },
+};
+
 /** Which design shows at each time of day */
 export const DAWN = ALPINE;
 export const DAY = SAGE;
+export const DUSK = COAST;
+
+export type HomeTime = 'dawn' | 'day' | 'dusk' | 'night';
+
+/** Dawn 5–7am, day 7am–5pm, dusk 5–7pm, night 7pm–5am */
+export function homeTimeFor(hour: number): HomeTime {
+  if (hour >= 5 && hour < 7) return 'dawn';
+  if (hour >= 7 && hour < 17) return 'day';
+  if (hour >= 17 && hour < 19) return 'dusk';
+  return 'night';
+}
 
 /** Serif face for headings */
 export const SERIF = 'font-playfair font-normal';

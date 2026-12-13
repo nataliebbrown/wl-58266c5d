@@ -16,7 +16,7 @@ import { HomeSophia, type SophiaReflection } from './HomeSophia';
 import { HomeRhythm } from './HomeRhythm';
 import { HomeIntention } from './HomeIntention';
 import { Constellation, ContinueReading, CurriculumGauge, GodShowing, TodaysReading, type ContinueInfo, type ShowingEntry, type TodayReading } from './HomeCards';
-import { DAWN, DAY, HILLS, NIGHT, TYPE, type HomeTheme } from './homeTheme';
+import { DAWN, DAY, DUSK, HILLS, NIGHT, TYPE, homeTimeFor, type HomeTheme, type HomeTime } from './homeTheme';
 
 /** Figma frame size */
 const DESIGN_W = 1846;
@@ -27,6 +27,16 @@ const DESKTOP_MIN = 1024;
 const SIDE_BOTTOM = 32;
 
 const short = (book: string) => (book === 'Psalms' ? 'Psalm' : book);
+
+/** The current hour, re-checked every minute */
+function useHour() {
+  const [hour, setHour] = useState(() => new Date().getHours());
+  useEffect(() => {
+    const id = window.setInterval(() => setHour(new Date().getHours()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+  return hour;
+}
 
 function useViewport() {
   const read = () => ({ w: window.innerWidth, h: window.innerHeight });
@@ -126,15 +136,15 @@ function useHomeData(night: boolean) {
 export function HomeDashboard() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const { period } = useTimePeriod();
   const vp = useViewport();
 
-  // Alpine at dawn, Sunrise Sage through the day, Evening Valley for evening and night.
-  // Preview with ?home=dawn, ?home=day, ?home=hills (alternate morning) or ?home=night.
+  // Alpine at dawn, Sunrise Sage through the day, Dusk Coast at sunset, Evening Valley at night.
+  // Preview with ?home=dawn, ?home=day, ?home=dusk, ?home=night or ?home=hills (alternate morning).
+  const hour = useHour();
   const forced = params.get('home');
-  const night = forced ? forced === 'night' : period === 'evening' || period === 'night';
-  const dawn = forced ? forced === 'dawn' : period === 'dawn';
-  const theme: HomeTheme = night ? NIGHT : forced === 'hills' ? HILLS : dawn ? DAWN : DAY;
+  const time: HomeTime = forced === 'dawn' || forced === 'day' || forced === 'dusk' || forced === 'night' ? forced : forced === 'hills' ? 'day' : homeTimeFor(hour);
+  const night = time === 'night' || time === 'dusk';
+  const theme: HomeTheme = forced === 'hills' ? HILLS : { dawn: DAWN, day: DAY, dusk: DUSK, night: NIGHT }[time];
   const data = useHomeData(night);
 
   const [searchOpen, setSearchOpen] = useState(false);
