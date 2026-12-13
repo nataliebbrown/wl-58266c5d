@@ -7,14 +7,14 @@ import { getQuizData, markFullyOnboarded, shouldShowWelcomeDashboard } from '@/l
 import { getCurriculumForUser } from '@/lib/curriculum/composeCurriculum';
 import { getProgressPercentage } from '@/lib/curriculum/curriculumProgress';
 import { formatDay, getActivePlan, getCurrentDay, getPlanDay, isPlanFinished, type PlanDayState } from '@/lib/readingPlan';
-import { checkIn, getRhythm, isPracticeDone, orderForTime } from '@/lib/today/practices';
 import { BIBLE_BOOKS, getReadingHistory, type BibleReference } from '@/lib/bibleApi';
 import { getInsightCount, getTopThemes } from '@/lib/insights';
 import { GOD_ATTRIBUTES, countByAttribute, getPortraitEntries } from '@/lib/portraits';
 import { getBookFocus, getDayVerse, parseFocusRef } from '@/lib/home/bookFocus';
 import { HomeHeader } from './HomeHeader';
 import { HomeSophia, type SophiaReflection } from './HomeSophia';
-import { Constellation, ContinueReading, CurriculumGauge, DailyRhythms, LearningPathSelector, PortraitsOfGod, TodaysReading, type ContinueInfo, type RhythmItem, type TodayReading } from './HomeCards';
+import { HomeRhythm } from './HomeRhythm';
+import { Constellation, ContinueReading, CurriculumGauge, PortraitsOfGod, TodaysReading, type ContinueInfo, type TodayReading } from './HomeCards';
 import { MORNING, NIGHT, SERIF, type HomeTheme } from './homeTheme';
 
 /** Figma frame size */
@@ -46,27 +46,6 @@ function useHomeData(night: boolean) {
   const quiz = getQuizData();
   const curriculum = useMemo(() => getCurriculumForUser(quiz), [quiz]);
   const percent = getProgressPercentage(curriculum);
-  const [tick, setTick] = useState(0);
-
-  // Daily rhythms: the three practices that fit this time of day best
-  const rhythms: RhythmItem[] = useMemo(
-    () =>
-      orderForTime(getRhythm(), period)
-        .slice(0, 3)
-        .map(p => ({ id: p.id, title: p.name, detail: p.description, done: isPracticeDone(p) })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [period, tick]
-  );
-  const toggleRhythm = (id: string) => {
-    const practice = orderForTime(getRhythm(), period).find(p => p.id === id);
-    if (!practice) return;
-    if (practice.kind === 'check' && !isPracticeDone(practice)) {
-      checkIn(practice);
-      setTick(t => t + 1);
-    } else {
-      navigate('/today');
-    }
-  };
 
   // Today's reading
   const plan = getActivePlan();
@@ -139,7 +118,7 @@ function useHomeData(night: boolean) {
     ? { title: top.name, description: `You’re discovering that He is ${top.name.toLowerCase()}. ${top.summary}` }
     : { title: GOD_ATTRIBUTES[dayIndex].name, description: `${GOD_ATTRIBUTES[dayIndex].summary} Watch for it in today’s reading.` };
 
-  return { quiz, curriculum, percent, rhythms, toggleRhythm, today, startReading, continueInfo, resume, reflection, insightCount, topTheme, portrait };
+  return { quiz, curriculum, percent, today, startReading, continueInfo, resume, reflection, insightCount, topTheme, portrait };
 }
 
 // ============ Page ============
@@ -179,9 +158,8 @@ export function HomeDashboard() {
   );
   const leftColumn = (
     <>
-      <LearningPathSelector theme={theme} title={data.curriculum.title} onClick={() => navigate('/learn')} />
-      <CurriculumGauge theme={theme} percent={data.percent} onClick={() => navigate('/learn')} />
-      <DailyRhythms theme={theme} items={data.rhythms} onToggle={data.toggleRhythm} />
+      <CurriculumGauge theme={theme} title={data.curriculum.title} percent={data.percent} onClick={() => navigate('/learn')} />
+      <HomeRhythm theme={theme} />
     </>
   );
 

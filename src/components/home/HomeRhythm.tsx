@@ -1,0 +1,158 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
+import { AnimatePresence } from 'framer-motion';
+import { ChevronRight } from 'lucide-react';
+import { useTimePeriod } from '@/lib/timeAwareness';
+import { dateKey, getActivities, removeActivity } from '@/lib/activityLog';
+import { formatDay, getActivePlan, getCurrentDay, getPlanDay, type PlanDayState } from '@/lib/readingPlan';
+import { PRACTICES, checkIn, getRhythm, isPracticeDone, orderForTime, saveRhythm, type Practice } from '@/lib/today/practices';
+import { getGuidedPractice, type GuidedPractice } from '@/lib/today/guided';
+import { GuidedPracticePlayer } from '@/components/today/GuidedPracticePlayer';
+import { Check } from './homeIcons';
+import type { HomeTheme } from './homeTheme';
+
+/** "Your rhythm" from the Today page, in the Home card style */
+export function HomeRhythm({ theme }: { theme: HomeTheme }) {
+  const navigate = useNavigate();
+  const { period } = useTimePeriod();
+  const r = theme.rhythms;
+
+  const [version, setVersion] = useState(0);
+  const refresh = useCallback(() => setVersion(v => v + 1), []);
+  useEffect(() => {
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, [refresh]);
+
+  const [rhythmIds, setRhythmIds] = useState<string[]>(() => getRhythm());
+  const [editing, setEditing] = useState(false);
+  const [guided, setGuided] = useState<GuidedPractice | null>(null);
+
+  const events = useMemo(() => getActivities(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
+  const plan = useMemo(() => getActivePlan(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
+  const todayDay = plan ? getPlanDay(plan.planId, getCurrentDay(plan)) : undefined;
+  const practices = orderForTime(rhythmIds, period);
+  const doneCount = practices.filter(p => isPracticeDone(p, undefined, events)).length;
+
+  const openReading = () => {
+    if (!plan || !todayDay) return navigate('/reading');
+    const first = todayDay.chapters[0];
+    const planDay: PlanDayState = { planId: plan.planId, day: todayDay.day };
+    navigate('/bible', { state: { initialReference: { book: first.book, chapter: first.chapter }, planDay } });
+  };
+
+  const startPractice = (p: Practice) => {
+    if (p.kind === 'guided') return setGuided(getGuidedPractice(p.id) ?? null);
+    if (p.kind === 'check') {
+      if (isPracticeDone(p, undefined, events)) removeActivity(`checkin:${p.id}:${dateKey(new Date())}`);
+      else checkIn(p);
+      return refresh();
+    }
+    if (p.id === 'scripture') return openReading();
+    if (p.id === 'meditate') return navigate('/meditate');
+    if (p.id === 'study') {
+      const first = todayDay?.chapters[0];
+      return navigate('/study', first ? { state: { passage: { book: first.book, chapter: first.chapter } } } : undefined);
+    }
+  };
+
+  const detail = (p: Practice) => {
+    if (p.id === 'scripture') return todayDay ? `Day ${todayDay.day} · ${formatDay(todayDay)}` : 'Choose a reading plan';
+    return p.description;
+  };
+
+  const box = (on: boolean) => (
+    <span className="mt-px flex size-[28px] shrink-0 items-center justify-center rounded-[8px] border" style={{ background: on ? r.boxOn : r.boxOff, borderColor: r.boxBorder }}>
+      {on && <Check />}
+    </span>
+  );
+
+  return (
+    <section className="home-scroll flex w-full flex-col gap-6 overflow-hidden rounded-[28px] border p-8 lg:min-h-0 lg:flex-1 lg:overflow-y-auto" style={{ background: r.bg, borderColor: r.border }}>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[12px] font-semibold leading-[1.45] tracking-[0.5px] text-white">
+          YOUR RHYTHM
+          {practices.length > 0 && !editing && (
+            <span className="font-normal tracking-normal" style={{ color: r.heading }}>
+              {' '}
+              · {doneCount} of {practices.length} today
+            </span>
+          )}
+        </p>
+        <button type="button" onClick={() => setEditing(e => !e)} className="text-[13px] font-medium text-white/75 hover:text-white">
+          {editing ? 'Done' : 'Edit'}
+        </button>
+      </div>
+
+      {editing ? (
+        <ul className="flex flex-col gap-4">
+          {PRACTICES.map(p => {
+            const on = rhythmIds.includes(p.id);
+            return (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => {
+                    const next = on ? rhythmIds.filter(id => id !== p.id) : [...rhythmIds, p.id];
+                    setRhythmIds(next);
+                    saveRhythm(next);
+                  }}
+                  className="flex w-full items-start gap-3.5 text-left"
+                >
+                  {box(on)}
+                  <span className="flex min-w-0 flex-1 flex-col gap-px leading-[1.45] text-white">
+                    <span className="text-[16px] font-medium">{p.name}</span>
+                    <span className="text-[13px] opacity-90">{p.description}</span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : practices.length === 0 ? (
+        <p className="text-[14px] leading-[1.45] text-white/80">Your rhythm is empty. Tap Edit to choose a few practices.</p>
+      ) : (
+        <ul className="flex flex-col gap-5">
+          {practices.map(p => {
+            const done = isPracticeDone(p, undefined, events);
+            return (
+              <li key={p.id}>
+                <button type="button" onClick={() => startPractice(p)} className="group flex w-full items-start gap-3.5 text-left">
+                  {box(done)}
+                  <span className="flex min-w-0 flex-1 flex-col gap-px leading-[1.45] text-white">
+                    <span className={`text-[16px] font-medium ${done ? 'opacity-70' : ''}`}>{p.name}</span>
+                    <span className="truncate text-[13px] opacity-90">{detail(p)}</span>
+                  </span>
+                  {p.kind === 'check' ? (
+                    <span className="mt-1 shrink-0 text-[12px] text-white/60 group-hover:text-white">{done ? 'Undo' : 'Mark done'}</span>
+                  ) : (
+                    !done && <ChevronRight className="mt-1 size-4 shrink-0 text-white/50 group-hover:text-white" />
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {/* Portal: the Home canvas is scaled, so the full-screen player renders outside it */}
+      {createPortal(
+        <AnimatePresence>
+          {guided && (
+            <GuidedPracticePlayer
+              key={guided.id}
+              practice={guided}
+              onClose={() => {
+                setGuided(null);
+                refresh();
+              }}
+            />
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
+    </section>
+  );
+}

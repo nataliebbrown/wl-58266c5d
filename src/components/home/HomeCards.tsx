@@ -1,42 +1,14 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { BookIcon, Check, Chevron, ConstellationArt, Sparkle } from './homeIcons';
+import { BookIcon, ConstellationArt, Sparkle } from './homeIcons';
 import { SERIF, type HomeTheme } from './homeTheme';
 
 type T = { theme: HomeTheme };
-
-// ============ Learning path selector ============
-
-export function LearningPathSelector({ theme, title, onClick }: T & { title: string; onClick: () => void }) {
-  const p = theme.path;
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      data-tour="curriculum-card"
-      className="flex h-[72px] w-full shrink-0 items-center justify-center gap-4 rounded-[36px] border pl-2.5 pr-4 text-left"
-      style={{ background: p.bg, borderColor: p.border, backdropFilter: p.blur }}
-    >
-      <span className="flex size-[52px] shrink-0 items-center justify-center rounded-full" style={{ background: p.badge }}>
-        <BookIcon size={24} strokeWidth={1.65} color={p.icon} />
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col justify-center overflow-hidden leading-normal">
-        <span className="truncate text-[18px] font-medium tracking-[-0.4px]" style={{ color: p.title }}>
-          {title}
-        </span>
-        <span className="truncate text-[15px]" style={{ color: p.sub }}>
-          Your learning path
-        </span>
-      </span>
-      <Chevron color={p.chevron} />
-    </button>
-  );
-}
 
 // ============ Curriculum gauge ============
 
 const ARC = 'M9.89922 115.2C110.099 -21.5996 210.299 -21.5996 310.499 115.2';
 
-export function CurriculumGauge({ theme, percent, onClick }: T & { percent: number; onClick: () => void }) {
+export function CurriculumGauge({ theme, title, percent, onClick }: T & { title: string; percent: number; onClick: () => void }) {
   const pathRef = useRef<SVGPathElement>(null);
   const [dot, setDot] = useState<{ x: number; y: number } | null>(null);
   const fraction = Math.max(0, Math.min(1, percent / 100));
@@ -48,63 +20,42 @@ export function CurriculumGauge({ theme, percent, onClick }: T & { percent: numb
     setDot({ x: pt.x, y: pt.y });
   }, [fraction]);
 
+  const p = theme.path;
   return (
     <button
       type="button"
       onClick={onClick}
-      className="relative flex h-[268px] min-h-[200px] w-full shrink flex-col items-center justify-end gap-1 overflow-hidden rounded-[27px] border pb-8"
+      data-tour="curriculum-card"
+      className="flex h-[340px] min-h-[270px] w-full shrink flex-col overflow-hidden rounded-[27px] border p-5 text-left"
       style={{ background: theme.glass.bg, borderColor: theme.glass.border, color: theme.glass.text }}
-      aria-label={`Your curriculum: ${percent}% complete`}
+      aria-label={`${title}, your learning path: ${percent}% complete`}
     >
-      <svg className="absolute left-1/2 top-[calc(50%-96px)] -translate-x-1/2" width="240" height="95.7" viewBox="0 0 320.4 127.8" fill="none" aria-hidden>
-        <path ref={pathRef} d={ARC} stroke={theme.gauge.track} strokeOpacity="0.38" strokeWidth="1.8" />
-        {fraction > 0 && <path d={ARC} pathLength={1} strokeDasharray={`${fraction} 1`} stroke={theme.gauge.fill} strokeWidth="3.6" strokeLinecap="round" />}
-        {dot && <circle cx={dot.x} cy={dot.y} r="3.6" fill={theme.gauge.fill} />}
-      </svg>
-      <span className="text-center text-[64px] leading-none tracking-[-2.5px]">{percent}%</span>
-      <span className={`${SERIF} text-center text-[22px] leading-[1.12] tracking-[-0.5px]`}>Your curriculum</span>
+      {/* Learning path */}
+      <span className="flex w-full shrink-0 items-center gap-4">
+        <span className="flex size-[52px] shrink-0 items-center justify-center rounded-full" style={{ background: p.badge }}>
+          <BookIcon size={24} strokeWidth={1.65} color={p.icon} />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col leading-normal">
+          <span className="truncate text-[18px] font-medium tracking-[-0.4px]" style={{ color: p.title }}>
+            {title}
+          </span>
+          <span className="truncate text-[15px]" style={{ color: p.sub }}>
+            Your learning path
+          </span>
+        </span>
+      </span>
+
+      {/* Gauge */}
+      <span className="relative flex min-h-0 w-full flex-1 flex-col items-center justify-end gap-1 pb-3">
+        <svg className="absolute left-1/2 top-[calc(50%-78px)] -translate-x-1/2" width="240" height="95.7" viewBox="0 0 320.4 127.8" fill="none" aria-hidden>
+          <path ref={pathRef} d={ARC} stroke={theme.gauge.track} strokeOpacity="0.38" strokeWidth="1.8" />
+          {fraction > 0 && <path d={ARC} pathLength={1} strokeDasharray={`${fraction} 1`} stroke={theme.gauge.fill} strokeWidth="3.6" strokeLinecap="round" />}
+          {dot && <circle cx={dot.x} cy={dot.y} r="3.6" fill={theme.gauge.fill} />}
+        </svg>
+        <span className="text-center text-[64px] leading-none tracking-[-2.5px]">{percent}%</span>
+        <span className={`${SERIF} text-center text-[22px] leading-[1.12] tracking-[-0.5px]`}>Your curriculum</span>
+      </span>
     </button>
-  );
-}
-
-// ============ Daily rhythms ============
-
-export interface RhythmItem {
-  id: string;
-  title: string;
-  detail: string;
-  done: boolean;
-}
-
-export function DailyRhythms({ theme, items, onToggle }: T & { items: RhythmItem[]; onToggle: (id: string) => void }) {
-  const r = theme.rhythms;
-  return (
-    <section className="flex w-full flex-col gap-8 overflow-hidden rounded-[28px] border p-8 lg:min-h-0 lg:flex-1 lg:overflow-y-auto home-scroll" style={{ background: r.bg, borderColor: r.border }}>
-      <div className="flex flex-col gap-1.5">
-        <p className="text-[12px] font-semibold leading-[1.45] tracking-[0.5px] text-white">YOUR DAILY RHYTHMS</p>
-        <h3 className={`${SERIF} text-[29px] leading-[1.13] tracking-[-0.65px]`} style={{ color: r.heading }}>
-          A little room for God
-        </h3>
-      </div>
-      <ul className="flex flex-col gap-5">
-        {items.map(item => (
-          <li key={item.id}>
-            <button type="button" onClick={() => onToggle(item.id)} className="flex w-full items-start gap-3.5 text-left" aria-pressed={item.done}>
-              <span
-                className="mt-px flex size-[28px] shrink-0 items-center justify-center rounded-[8px] border"
-                style={{ background: item.done ? r.boxOn : r.boxOff, borderColor: r.boxBorder }}
-              >
-                {item.done && <Check />}
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col gap-px leading-[1.45] text-white">
-                <span className="text-[16px] font-medium">{item.title}</span>
-                <span className="text-[13px] opacity-90">{item.detail}</span>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
 
