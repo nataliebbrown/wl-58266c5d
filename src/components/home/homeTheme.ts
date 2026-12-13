@@ -3,8 +3,8 @@
 // Every value here is copied from the Figma frames. Morning is used from dawn to
 // late afternoon, night for evening and night.
 
-import morningHills from '@/assets/landscape imagery/Morning-Hills.png';
-import eveningValley from '@/assets/landscape imagery/Evening-Valley.png';
+import morningHills from '@/assets/landscape imagery/Morning-Hills-3840x2160.png';
+import eveningValley from '@/assets/landscape imagery/Evening-Valley-3840x2160.png';
 
 /** Radial glow used on the Daily rhythms and Continue reading cards (alpha already × 0.49) */
 const glow = (shape: string, color: string, base: string) => `radial-gradient(${shape}, ${color}, transparent), linear-gradient(${base}, ${base})`;
@@ -17,7 +17,7 @@ export const MORNING = {
   background: {
     backgroundImage: `url("${morningHills}")`,
     // Figma crops in close (2.8× the frame width); zoomed out to 1.6× so the
-    // 1920px photo stays sharp, keeping the same centre and sunlit hillside
+    // photo stays sharp (3840×2160 source), keeping the same centre and sunlit hillside
     backgroundSize: 'max(160vw, 177.8vh) auto',
     backgroundPosition: '50% 62%',
   },
