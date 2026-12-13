@@ -1,7 +1,7 @@
 import { useEffect, Component, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { hasCompletedQuiz } from '@/lib/onboardingState';
-import { SacredRhythmDashboard } from '@/components/dashboard/SacredRhythmDashboard';
+import { HomeDashboard } from '@/components/home/HomeDashboard';
 
 // Diagnostic error boundary — shows the error on screen
 class DashboardErrorBoundary extends Component<
@@ -48,7 +48,7 @@ export default function Dashboard() {
 
   return (
     <DashboardErrorBoundary>
-      <SacredRhythmDashboard />
+      <HomeDashboard />
     </DashboardErrorBoundary>
   );
 }

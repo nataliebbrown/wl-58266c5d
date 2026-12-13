@@ -1,32 +1,22 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import {
-  Settings,
-  User,
-  Sun,
-  Moon,
-} from 'lucide-react';
+import { Settings } from 'lucide-react';
 import logoBlack from '@/assets/logo_black.svg';
 import logoWhite from '@/assets/logo_white.svg';
 import type { ModuleType } from '@/types/wholelicity';
 import { ModulePreviewModal } from '@/components/modules/ModulePreviewModal';
-import { useUserProfile } from '@/hooks/useUserProfile';
 import { navItems, type NavItem } from './navItems';
 
 // ============ Component ============
 
 interface AppHeaderProps {
   isDarkMode?: boolean;
-  onToggleDarkMode?: () => void;
 }
 
-export function AppHeader({ isDarkMode, onToggleDarkMode }: AppHeaderProps) {
+export function AppHeader({ isDarkMode }: AppHeaderProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const [previewModule, setPreviewModule] = useState<ModuleType | null>(null);
-  const { getPersonaFromOnboarding } = useUserProfile();
-  const personaData = getPersonaFromOnboarding();
-  const userName = personaData?.name || 'User';
 
   const iconColor = isDarkMode ? '#FBF9F5' : '#5A4C3A';
   const navIconColor = isDarkMode ? '#FBF9F5' : '#5A4C3A';
@@ -99,58 +89,15 @@ export function AppHeader({ isDarkMode, onToggleDarkMode }: AppHeaderProps) {
           })}
         </nav>
 
-        {/* Right — Name, Avatar, Settings */}
-        <div className="flex items-center gap-6 flex-shrink-0 ml-auto">
-          {/* User name + Profile avatar */}
-          <div className="flex items-center gap-2.5">
-            <span
-              className="text-sm font-medium"
-              style={{ color: iconColor }}
-            >
-              {userName}
-            </span>
-            <div
-              className="w-9 h-9 rounded-full flex items-center justify-center"
-              style={{
-                background: isDarkMode ? 'rgba(241, 241, 239, 0.12)' : 'rgba(90, 76, 58, 0.1)',
-              }}
-            >
-              <User className="w-[18px] h-[18px]" style={{ color: iconColor }} strokeWidth={1.5} />
-            </div>
-          </div>
-
-          {/* Settings */}
+        {/* Right — Settings */}
+        <div className="flex items-center flex-shrink-0 ml-auto">
           <button
             onClick={() => navigate('/settings')}
             className="transition-opacity hover:opacity-70"
+            aria-label="Settings"
           >
             <Settings className="w-[18px] h-[18px]" style={{ color: iconColor }} strokeWidth={1.5} />
           </button>
-
-          {/* Dark/Light mode toggle */}
-          {onToggleDarkMode && (
-            <div className="relative group flex items-center">
-              <button
-                onClick={onToggleDarkMode}
-                className="transition-opacity hover:opacity-70"
-                aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-              >
-                {isDarkMode
-                  ? <Sun className="w-[18px] h-[18px]" style={{ color: iconColor }} strokeWidth={1.5} />
-                  : <Moon className="w-[18px] h-[18px]" style={{ color: iconColor }} strokeWidth={1.5} />
-                }
-              </button>
-              <span
-                className="absolute left-1/2 -translate-x-1/2 top-full mt-2 px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-150"
-                style={{
-                  background: isDarkMode ? '#FBF9F5' : '#2F2921',
-                  color: isDarkMode ? '#171411' : '#FBF9F5',
-                }}
-              >
-                {isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-              </span>
-            </div>
-          )}
         </div>
       </header>
 

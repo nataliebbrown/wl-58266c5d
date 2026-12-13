@@ -1,4 +1,3 @@
-import { useState, useCallback } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useTimePeriod } from '@/lib/timeAwareness';
 import { AppHeader } from './AppHeader';
@@ -20,24 +19,8 @@ export function AppShell() {
   const publicPaths = ['/dashboard', '/terms'];
   const needsAuth = !authLoading && !isAuthenticated && !publicPaths.includes(location.pathname);
 
-  // Dark mode: defaults to time-based (evening/night = dark), with manual override
-  // Persisted in localStorage so it survives navigation & refreshes.
-  // Cleared on sign-in so the user starts fresh each session.
-  const timeBasedDark = config.textColor !== '#5A4C3A';
-  const [darkOverride, setDarkOverride] = useState<boolean | null>(() => {
-    const stored = localStorage.getItem('wl-dark-mode');
-    if (stored === 'dark') return true;
-    if (stored === 'light') return false;
-    return null;
-  });
-  const isDarkMode = darkOverride !== null ? darkOverride : timeBasedDark;
-  const toggleDarkMode = useCallback(() => {
-    setDarkOverride(prev => {
-      const next = prev !== null ? !prev : !timeBasedDark;
-      localStorage.setItem('wl-dark-mode', next ? 'dark' : 'light');
-      return next;
-    });
-  }, [timeBasedDark]);
+  // Dark mode follows the time of day (evening/night = dark). There is no manual toggle.
+  const isDarkMode = config.textColor !== '#5A4C3A';
 
   const drawerBg = isDarkMode ? '#241E17' : '#F1EDE9';
   const outerBg = isDarkMode ? '#171411' : '#E3DCD3';
@@ -57,6 +40,21 @@ export function AppShell() {
   );
   const showGlobalSophia = !hideSophiaOrb && !isFirstTimeUser();
 
+  // Home is a full-screen landscape with its own floating header
+  if (location.pathname === '/dashboard') {
+    return (
+      <SophiaOrbInterceptProvider>
+        <DarkModeContext.Provider value>
+          <div className="dark">
+            <Outlet />
+          </div>
+          <BottomTabBar />
+          {needsAuth && <AuthGateModal />}
+        </DarkModeContext.Provider>
+      </SophiaOrbInterceptProvider>
+    );
+  }
+
   return (
     <SophiaOrbInterceptProvider>
     <DarkModeContext.Provider value={isDarkMode}>
@@ -70,7 +68,7 @@ export function AppShell() {
 
         {/* Header */}
         <div className="max-w-[1600px] mx-auto w-full px-4 sm:px-6 lg:px-8">
-          <AppHeader isDarkMode={isDarkMode} onToggleDarkMode={toggleDarkMode} />
+          <AppHeader isDarkMode={isDarkMode} />
         </div>
 
         {/* Bottom drawer container */}

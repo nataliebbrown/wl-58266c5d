@@ -18,6 +18,8 @@ export default {
         spiritual: ['Crimson Pro', 'serif'],
         lato: ['Lato', 'Inter', 'sans-serif'],
         bodoni: ['"Libre Bodoni"', 'Georgia', 'serif'],
+        playfair: ['"Playfair Display"', 'Georgia', 'serif'],
+        roboto: ['Roboto', 'Inter', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",
