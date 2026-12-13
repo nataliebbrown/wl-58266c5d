@@ -53,10 +53,6 @@ export const MORNING = {
     pillBorder: 'rgba(228,189,154,0.2)',
     text: '#fff4e8',
     soft: '#f3ddc9',
-    rule: 'rgba(228,189,154,0.2)',
-    button: '#ffc084',
-    buttonText: '#29252a',
-    link: '#ffd8ae',
   },
 
   // Card shared colors
@@ -133,10 +129,6 @@ export const NIGHT: HomeTheme = {
     pillBorder: 'rgba(181,196,250,0.2)',
     text: '#f3f5ff',
     soft: '#dce5ff',
-    rule: 'rgba(181,196,250,0.2)',
-    button: '#c4c7ff',
-    buttonText: '#171c39',
-    link: '#d1d5ff',
   },
 
   card: { border: 'rgba(170,188,250,0.18)', divider: 'rgba(186,199,244,0.26)', title: '#f3f5ff' },

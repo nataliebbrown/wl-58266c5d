@@ -119,7 +119,7 @@ export interface TodayReading {
   verse: { text: string; ref: string };
 }
 
-export function TodaysReading({ theme, reading, onStart, onStudy }: T & { reading: TodayReading; onStart: () => void; onStudy: () => void }) {
+export function TodaysReading({ theme, reading, onStart }: T & { reading: TodayReading; onStart: () => void }) {
   const t = theme.today;
   return (
     <section className="flex w-full flex-col items-center overflow-hidden rounded-[24px] px-[50px] text-center max-lg:px-0" data-tour="scripture-card">
@@ -134,7 +134,10 @@ export function TodaysReading({ theme, reading, onStart, onStudy }: T & { readin
       </p>
       <span className="h-2" />
       <h2 className={`${SERIF} text-[45px] leading-[1.13] tracking-[-0.65px] max-lg:text-[36px]`} style={{ color: t.text }}>
-        {reading.title}
+        {/* The title opens today's reading */}
+        <button type="button" onClick={onStart} className="decoration-1 underline-offset-[6px] hover:underline">
+          {reading.title}
+        </button>
       </h2>
       {reading.passages && (
         <>
@@ -152,29 +155,12 @@ export function TodaysReading({ theme, reading, onStart, onStudy }: T & { readin
       <p className="text-[11px] font-semibold uppercase leading-[1.45]" style={{ color: t.soft }}>
         {reading.verse.ref}
       </p>
-      <span className="h-[5px]" />
-      <span className="h-px w-full" style={{ background: t.rule }} />
-      <span className="h-[9px]" />
-      <div className="flex h-12 w-full items-center justify-center max-sm:h-auto max-sm:flex-col max-sm:gap-3">
-        <div className="flex h-12 min-w-0 flex-1 items-center pl-[11px] max-sm:h-auto max-sm:pl-0">
-          {reading.minutes !== undefined && (
-            <p className="whitespace-pre text-[12px] leading-[1.45]" style={{ color: t.soft }}>{`Quick read  ·  ${reading.minutes} min`}</p>
-          )}
-        </div>
-        <button
-          type="button"
-          onClick={onStart}
-          className="h-12 w-[168px] shrink-0 rounded-[24px] font-roboto text-[11px] font-black tracking-[1.7px] transition-opacity hover:opacity-90"
-          style={{ background: t.button, color: t.buttonText }}
-        >
-          START READING
-        </button>
-        <div className="flex h-12 min-w-0 flex-1 items-center justify-end pr-2.5 max-sm:h-auto max-sm:pr-0">
-          <button type="button" onClick={onStudy} className="whitespace-nowrap text-[13px] font-medium leading-[1.45] hover:underline" style={{ color: t.link }}>
-            or choose a study method ↗
-          </button>
-        </div>
-      </div>
+      {reading.minutes !== undefined && (
+        <>
+          <span className="h-3.5" />
+          <p className="whitespace-pre text-[12px] leading-[1.45]" style={{ color: t.soft }}>{`Quick read  ·  ${reading.minutes} min`}</p>
+        </>
+      )}
     </section>
   );
 }

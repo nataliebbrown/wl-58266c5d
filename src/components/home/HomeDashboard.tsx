@@ -200,7 +200,7 @@ export function HomeDashboard() {
 
   const readingCards = (
     <>
-      <TodaysReading theme={theme} reading={data.today} onStart={data.startReading} onStudy={() => navigate('/study')} />
+      <TodaysReading theme={theme} reading={data.today} onStart={data.startReading} />
       <div className="flex w-full flex-col" style={{ gap: theme.cardsGap }}>
         <ContinueReading theme={theme} info={data.continueInfo} onResume={data.resume} />
         <Constellation theme={theme} count={data.insightCount} label={data.topTheme} onExplore={() => navigate('/insights')} />
