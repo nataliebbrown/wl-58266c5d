@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { useTimePeriod } from '@/lib/timeAwareness';
-import { useAuth } from '@/contexts/AuthContext';
 import { SearchOverlay } from '@/components/search/SearchOverlay';
 import { DashboardTour } from '@/components/onboarding-tour/DashboardTour';
 import { getQuizData, markFullyOnboarded, shouldShowWelcomeDashboard } from '@/lib/onboardingState';
@@ -150,7 +149,6 @@ export function HomeDashboard() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const { period } = useTimePeriod();
-  const { user } = useAuth();
   const vp = useViewport();
 
   // Morning from dawn to late afternoon, night for evening and night (?home=night to preview)
@@ -163,8 +161,6 @@ export function HomeDashboard() {
   const [tourActive, setTourActive] = useState(() => shouldShowWelcomeDashboard());
 
   const name = data.quiz.name?.trim();
-  const meta = (user?.user_metadata ?? {}) as { avatar_url?: string; picture?: string };
-  const avatarUrl = meta.avatar_url || meta.picture;
   const date = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).toUpperCase();
 
   const desktop = vp.w >= DESKTOP_MIN;
@@ -172,17 +168,6 @@ export function HomeDashboard() {
   const canvasW = desktop ? Math.max(DESIGN_W, vp.w / zoom) : vp.w;
   const canvasH = desktop ? Math.max(MIN_DESIGN_H, vp.h / zoom) : 0;
 
-  const avatar = (
-    <div className="size-[52px] shrink-0 overflow-hidden rounded-full border" style={{ borderColor: theme.avatarBorder }}>
-      {avatarUrl ? (
-        <img src={avatarUrl} alt="" className="size-full object-cover" referrerPolicy="no-referrer" />
-      ) : (
-        <div className={`${SERIF} flex size-full items-center justify-center bg-white/[0.12] text-[22px]`} style={{ color: theme.greeting }}>
-          {(name?.[0] ?? 'W').toUpperCase()}
-        </div>
-      )}
-    </div>
-  );
   const greeting = (
     <h1 className={`${SERIF} whitespace-nowrap text-[44px] leading-[1.12] tracking-[-0.6px] max-lg:text-[32px]`} style={{ color: theme.greeting }}>
       {name ? `Hi, ${name}!` : 'Hi there!'}
@@ -200,8 +185,8 @@ export function HomeDashboard() {
       className="flex h-[57px] w-full items-center gap-3.5 rounded-[29px] border px-[19px] text-left text-white"
       style={{ background: theme.search.bg, borderColor: theme.search.border, backdropFilter: theme.search.blur }}
     >
-      <Search className="size-6 shrink-0" strokeWidth={1.75} />
-      <span className="min-w-0 flex-1 truncate text-[17px] leading-normal">Search Scripture, insights, and more</span>
+      <Search className="size-5 shrink-0" strokeWidth={1.75} />
+      <span className="min-w-0 flex-1 truncate text-[14px] leading-normal">Search Scripture, insights, and more</span>
     </button>
   );
 
@@ -239,10 +224,7 @@ export function HomeDashboard() {
 
             <div className="absolute inset-x-[58px] top-[147px] mx-auto max-w-[1730px]">
               <div className="relative h-[83px]">
-                <div className="absolute left-0 top-0 flex h-[69px] items-center gap-4">
-                  {avatar}
-                  {greeting}
-                </div>
+                <div className="absolute left-0 top-0 flex h-[69px] items-center">{greeting}</div>
                 <div className="absolute left-1/2 top-[27px] -translate-x-1/2">{dateLine}</div>
                 <div className="absolute right-0 top-1.5 w-[414px]">{search}</div>
               </div>
@@ -263,12 +245,9 @@ export function HomeDashboard() {
           <div className="flex flex-col gap-6 px-4 pb-28 pt-4">
             <HomeHeader theme={theme} />
             <div className="flex flex-col gap-4 pt-4">
-              <div className="flex items-center gap-4">
-                {avatar}
-                <div className="min-w-0">
-                  {dateLine}
-                  {greeting}
-                </div>
+              <div className="min-w-0">
+                {dateLine}
+                {greeting}
               </div>
               {search}
               <div className="h-px w-full" style={{ background: theme.divider }} />

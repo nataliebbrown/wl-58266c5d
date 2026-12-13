@@ -25,7 +25,6 @@ export const MORNING = {
 
   // Page chrome
   divider: 'rgba(245,206,176,0.21)',
-  avatarBorder: 'rgba(240,201,166,0.35)',
   greeting: '#fff3e7',
   date: '#ffebd6',
   navUnderline: '#ffd1bd',
@@ -110,7 +109,6 @@ export const NIGHT: HomeTheme = {
   overlay: 'linear-gradient(180deg, rgba(5,11,32,0.1) 0%, rgba(5,11,32,0.06) 20%, rgba(5,11,32,0.16) 46%, rgba(5,11,32,0.05) 100%)',
 
   divider: 'rgba(174,191,247,0.21)',
-  avatarBorder: 'rgba(176,188,240,0.35)',
   greeting: '#f3f5ff',
   date: '#e2e8ff',
   navUnderline: '#ffd1bd',
