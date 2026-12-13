@@ -9,12 +9,13 @@ import { getProgressPercentage } from '@/lib/curriculum/curriculumProgress';
 import { formatDay, getActivePlan, getCurrentDay, getPlanDay, isPlanFinished, type PlanDayState } from '@/lib/readingPlan';
 import { BIBLE_BOOKS, getReadingHistory, type BibleReference } from '@/lib/bibleApi';
 import { getInsightCount, getTopThemes } from '@/lib/insights';
-import { GOD_ATTRIBUTES, countByAttribute, getPortraitEntries } from '@/lib/portraits';
+import { getAttribute, getPortraitEntries } from '@/lib/portraits';
 import { getBookFocus, getDayVerse, parseFocusRef } from '@/lib/home/bookFocus';
 import { HomeHeader } from './HomeHeader';
 import { HomeSophia, type SophiaReflection } from './HomeSophia';
 import { HomeRhythm } from './HomeRhythm';
-import { Constellation, ContinueReading, CurriculumGauge, PortraitsOfGod, TodaysReading, type ContinueInfo, type TodayReading } from './HomeCards';
+import { HomeIntention } from './HomeIntention';
+import { Constellation, ContinueReading, CurriculumGauge, GodShowing, TodaysReading, type ContinueInfo, type ShowingEntry, type TodayReading } from './HomeCards';
 import { MORNING, NIGHT, TYPE, type HomeTheme } from './homeTheme';
 
 /** Figma frame size */
@@ -108,17 +109,16 @@ function useHomeData(night: boolean) {
   const insightCount = getInsightCount();
   const topTheme = getTopThemes(1)[0]?.theme ?? 'Faithfulness';
 
-  // Portraits of God: the attribute you've noticed most, or one to watch for today
-  const entries = getPortraitEntries();
-  const counts = countByAttribute(entries);
-  const topId = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0];
-  const top = GOD_ATTRIBUTES.find(a => a.id === topId);
-  const dayIndex = Math.floor(Date.now() / 86_400_000) % GOD_ATTRIBUTES.length;
-  const portrait = top
-    ? { title: top.name, description: `You’re discovering that He is ${top.name.toLowerCase()}. ${top.summary}` }
-    : { title: GOD_ATTRIBUTES[dayIndex].name, description: `${GOD_ATTRIBUTES[dayIndex].summary} Watch for it in today’s reading.` };
+  // What God has been showing you (the latest three portrait entries, as on Today)
+  const showing: ShowingEntry[] = getPortraitEntries()
+    .slice(0, 3)
+    .map(e => ({
+      id: e.id,
+      text: e.text,
+      meta: [...e.attributeIds.map(id => getAttribute(id)?.name).filter(Boolean), e.reference].filter(Boolean).join(' · '),
+    }));
 
-  return { quiz, curriculum, percent, today, startReading, continueInfo, resume, reflection, insightCount, topTheme, portrait };
+  return { quiz, curriculum, percent, today, startReading, continueInfo, resume, reflection, insightCount, topTheme, showing };
 }
 
 // ============ Page ============
@@ -167,9 +167,15 @@ export function HomeDashboard() {
     <>
       <TodaysReading theme={theme} reading={data.today} onStart={data.startReading} />
       <div className="flex w-full flex-col" style={{ gap: theme.cardsGap }}>
+        <HomeIntention theme={theme} />
         <ContinueReading theme={theme} info={data.continueInfo} onResume={data.resume} />
         <Constellation theme={theme} count={data.insightCount} label={data.topTheme} onExplore={() => navigate('/insights')} />
-        <PortraitsOfGod theme={theme} title={data.portrait.title} description={data.portrait.description} onClick={() => navigate('/journal')} />
+        <GodShowing
+          theme={theme}
+          entries={data.showing}
+          onJourney={() => navigate('/journey')}
+          onPortraits={() => navigate('/journal', { state: { tab: 'portraits' } })}
+        />
       </div>
     </>
   );

@@ -201,25 +201,60 @@ export function Constellation({ theme, count, label, onExplore }: T & { count: n
   );
 }
 
-// ============ Portraits of God ============
+// ============ What God has been showing you (from Today) ============
 
-export function PortraitsOfGod({ theme, title, description, onClick }: T & { title: string; description: string; onClick: () => void }) {
+export interface ShowingEntry {
+  id: string;
+  text: string;
+  /** "Faithful · Merciful · John 3:16" */
+  meta: string;
+}
+
+export function GodShowing({ theme, entries, onJourney, onPortraits }: T & { entries: ShowingEntry[]; onJourney: () => void; onPortraits: () => void }) {
+  const link = `font-medium hover:underline ${TYPE.body}`;
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex min-h-[208px] w-full flex-col gap-[23px] overflow-hidden rounded-[28px] px-[30px] pb-[34px] pt-7 text-left max-sm:px-5"
-      style={{ background: theme.portraits.bg }}
-    >
-      <CardHeading theme={theme} title="Portraits of God" />
-      <div className="flex w-full flex-col gap-2">
-        <p className={TYPE.lead} style={{ color: theme.card.title }}>
-          {title}
-        </p>
-        <p className={TYPE.bodyL} style={{ color: theme.portraits.desc }}>
-          {description}
-        </p>
+    <section className="flex w-full flex-col gap-5 overflow-hidden rounded-[28px] px-[30px] pb-7 pt-7 max-sm:px-5" style={{ background: theme.portraits.bg }}>
+      <div className="flex w-full flex-col gap-[15px]">
+        <div className="flex w-full items-center justify-between gap-3">
+          <h3 className={`min-w-0 flex-1 ${TYPE.heading}`} style={{ color: theme.card.title }}>
+            What God has been showing you
+          </h3>
+          <button type="button" onClick={onJourney} className={`shrink-0 whitespace-nowrap ${link}`} style={{ color: theme.constellation.link }}>
+            Your journey →
+          </button>
+        </div>
+        <span className="h-px w-full" style={{ background: theme.card.divider }} />
       </div>
-    </button>
+
+      {entries.length === 0 ? (
+        <p className={TYPE.bodyL} style={{ color: theme.portraits.desc }}>
+          As you study, reflect, and pray, what you see of God will gather here and in your{' '}
+          <button type="button" onClick={onPortraits} className="underline underline-offset-2 hover:text-white">
+            Portraits of God
+          </button>
+          .
+        </p>
+      ) : (
+        <>
+          <ul className="flex flex-col gap-3">
+            {entries.map(e => (
+              <li key={e.id} className="rounded-[18px] border px-4 py-3.5" style={{ borderColor: theme.card.divider }}>
+                <p className={TYPE.bodyL} style={{ color: theme.card.title }}>
+                  {e.text}
+                </p>
+                {e.meta && (
+                  <p className={`mt-1 ${TYPE.small}`} style={{ color: theme.portraits.desc }}>
+                    {e.meta}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+          <button type="button" onClick={onPortraits} className={`self-start ${link}`} style={{ color: theme.constellation.link }}>
+            See your Portraits of God →
+          </button>
+        </>
+      )}
+    </section>
   );
 }
