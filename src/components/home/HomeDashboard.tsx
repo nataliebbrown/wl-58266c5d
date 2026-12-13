@@ -150,7 +150,8 @@ export function HomeDashboard() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [tourActive, setTourActive] = useState(() => shouldShowWelcomeDashboard());
 
-  const name = data.quiz.name?.trim();
+  // Placeholder until every profile has a name
+  const name = data.quiz.name?.trim() || 'Nia';
   const date = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 
   const desktop = vp.w >= DESKTOP_MIN;
@@ -158,9 +159,11 @@ export function HomeDashboard() {
   const canvasW = desktop ? Math.max(DESIGN_W, vp.w / zoom) : vp.w;
   const canvasH = desktop ? Math.max(MIN_DESIGN_H, vp.h / zoom) : 0;
 
+  // Morning until noon, afternoon until 5pm, evening after (and overnight)
+  const salutation = hour >= 5 && hour < 12 ? 'Good morning' : hour >= 12 && hour < 17 ? 'Good afternoon' : 'Good evening';
   const greeting = (
-    <h1 className={`whitespace-nowrap ${TYPE.display}`} style={{ color: theme.greeting }}>
-      {name ? `Hi, ${name}!` : 'Hi there!'}
+    <h1 className={`lg:whitespace-nowrap ${TYPE.display}`} style={{ color: theme.greeting }}>
+      {`${salutation}, ${name}!`}
     </h1>
   );
   const dateLine = (
@@ -227,9 +230,9 @@ export function HomeDashboard() {
           <div className="flex flex-col gap-6 px-4 pb-28 pt-4">
             <HomeHeader theme={theme} onSearch={() => setSearchOpen(true)} />
             <div className="flex flex-col gap-4 pt-4">
-              <div className="flex items-center justify-between gap-4">
-                {greeting}
+              <div className="flex flex-col gap-1 [&>p]:text-left">
                 {dateLine}
+                {greeting}
               </div>
               <div className="h-px w-full" style={{ background: theme.divider }} />
             </div>
