@@ -186,12 +186,12 @@ function CardHeading({ theme, icon, title, pill, gap = 15 }: T & { icon?: React.
       <div className="flex w-full items-center gap-3">
         <div className="flex min-w-0 flex-1 items-center gap-[5px]">
           {icon}
-          <h3 className={`${SERIF} min-w-0 flex-1 text-[30px] leading-normal max-lg:text-[26px]`} style={{ color: theme.card.title }}>
+          <h3 className={`${SERIF} min-w-0 flex-1 text-[25px] leading-normal max-lg:text-[23px]`} style={{ color: theme.card.title }}>
             {title}
           </h3>
         </div>
         {pill && (
-          <span className="flex h-[29px] shrink-0 items-center justify-center rounded-[14.5px] px-4 text-[14px] font-medium" style={{ background: theme.reading.pillBg, color: theme.reading.pillText }}>
+          <span className="flex h-[29px] shrink-0 items-center justify-center rounded-[14.5px] px-4 text-[13px] font-medium" style={{ background: theme.reading.pillBg, color: theme.reading.pillText }}>
             {pill}
           </span>
         )}
@@ -219,8 +219,8 @@ export function ContinueReading({ theme, info, onResume }: T & { info: ContinueI
       <CardHeading theme={theme} gap={19} icon={<BookIcon size={24} strokeWidth={1.55} color={r.icon} />} title="Continue Reading" pill={info.reference} />
       <div className="flex w-full flex-col gap-[26px]">
         <div className="flex flex-col gap-2 leading-normal text-white">
-          <p className={`${SERIF} text-[34px] max-lg:text-[28px]`}>{info.title}</p>
-          <p className="text-[17px]">{info.subtitle}</p>
+          <p className={`${SERIF} text-[28px] max-lg:text-[24px]`}>{info.title}</p>
+          <p className="text-[15px]">{info.subtitle}</p>
         </div>
         <div className="relative h-1 w-full overflow-hidden rounded-[2px]" style={{ background: r.track }} role="progressbar" aria-valuenow={Math.round(info.progress * 100)} aria-valuemin={0} aria-valuemax={100}>
           <div className="absolute inset-y-0 left-0 rounded-[2px]" style={{ width: `${info.progress * 100}%`, background: r.fill }} />
@@ -228,10 +228,10 @@ export function ContinueReading({ theme, info, onResume }: T & { info: ContinueI
       </div>
       <div className="flex w-full items-center gap-4 max-sm:flex-col max-sm:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-[7px] leading-normal text-white">
-          <p className="text-[16px]">{info.progressCaption}</p>
-          {info.next && <p className="text-[15px]">Suggested next: {info.next}</p>}
+          <p className="text-[14px]">{info.progressCaption}</p>
+          {info.next && <p className="text-[13px]">Suggested next: {info.next}</p>}
         </div>
-        <button type="button" onClick={onResume} className="flex h-11 w-[177px] shrink-0 items-center justify-center whitespace-nowrap rounded-[22px] px-[26px] text-[14px] font-medium text-white transition-opacity hover:opacity-90" style={{ background: r.button }}>
+        <button type="button" onClick={onResume} className="flex h-11 w-[177px] shrink-0 items-center justify-center whitespace-nowrap rounded-[22px] px-[26px] text-[13px] font-medium text-white transition-opacity hover:opacity-90" style={{ background: r.button }}>
           Resume reading ↗
         </button>
       </div>
@@ -248,10 +248,10 @@ export function Constellation({ theme, count, label, onExplore }: T & { count: n
       <CardHeading theme={theme} gap={16} icon={<Sparkle color={c.icon} />} title="Your Constellation" />
       <div className="flex w-full items-start gap-5">
         <div className="flex min-w-0 flex-1 flex-col gap-5 pt-3">
-          <p className="text-[23px] font-medium leading-normal" style={{ color: theme.card.title }}>
+          <p className="text-[19px] font-medium leading-normal" style={{ color: theme.card.title }}>
             {count === 0 ? 'Your first insight is waiting' : `${count} saved insight${count === 1 ? '' : 's'}`}
           </p>
-          <button type="button" onClick={onExplore} className="self-start whitespace-nowrap text-[16px] font-medium leading-normal hover:underline" style={{ color: c.link }}>
+          <button type="button" onClick={onExplore} className="self-start whitespace-nowrap text-[14px] font-medium leading-normal hover:underline" style={{ color: c.link }}>
             Explore your insights ↗
           </button>
         </div>
@@ -275,10 +275,10 @@ export function PortraitsOfGod({ theme, title, description, onClick }: T & { tit
     >
       <CardHeading theme={theme} title="Portraits of God" />
       <div className="flex w-full flex-col gap-[13px] leading-normal">
-        <p className="text-[23px] font-medium" style={{ color: theme.card.title }}>
+        <p className="text-[19px] font-medium" style={{ color: theme.card.title }}>
           {title}
         </p>
-        <p className="text-[17px]" style={{ color: theme.portraits.desc }}>
+        <p className="text-[15px]" style={{ color: theme.portraits.desc }}>
           {description}
         </p>
       </div>
