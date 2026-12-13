@@ -69,7 +69,7 @@ export function HomeRhythm({ theme }: { theme: HomeTheme }) {
   );
 
   return (
-    <section className="home-scroll flex w-full flex-col gap-6 overflow-hidden rounded-[28px] border p-8 lg:min-h-0 lg:overflow-y-auto" style={{ background: r.bg, borderColor: r.border }}>
+    <section className="home-scroll flex w-full flex-col gap-6 overflow-hidden rounded-[28px] border p-8 lg:min-h-0 lg:overflow-y-auto" style={{ background: r.bg, borderColor: r.border, backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }}>
       <div className="flex items-center justify-between gap-3">
         <p className={`${TYPE.label} text-white`}>
           YOUR RHYTHM

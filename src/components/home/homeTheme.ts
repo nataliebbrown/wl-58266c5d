@@ -48,7 +48,7 @@ export const HILLS = {
 
   // Daily rhythms
   rhythms: {
-    bg: glow(RHYTHM_SHAPE, 'rgba(114,85,55,0.213)', 'rgba(56,43,23,0.49)'),
+    bg: glow(RHYTHM_SHAPE, 'rgba(114,85,55,0.258)', 'rgba(56,43,23,0.595)'),
     border: 'rgba(228,188,153,0.18)',
     heading: '#fff4e8',
     boxOn: 'rgba(233,189,140,0.16)',
@@ -126,7 +126,7 @@ export const NIGHT: HomeTheme = {
   gauge: { track: '#9BA7DF', fill: '#C0C1FF' },
 
   rhythms: {
-    bg: glow(RHYTHM_SHAPE, 'rgba(52,78,135,0.213)', 'rgba(19,35,71,0.49)'),
+    bg: glow(RHYTHM_SHAPE, 'rgba(52,78,135,0.258)', 'rgba(19,35,71,0.595)'),
     border: 'rgba(170,188,250,0.18)',
     heading: '#f3f5ff',
     boxOn: 'rgba(187,202,250,0.16)',
@@ -196,7 +196,7 @@ export const ALPINE: HomeTheme = {
   gauge: { track: '#D6B5B0', fill: '#FFC5B0' },
 
   rhythms: {
-    bg: glow(RHYTHM_SHAPE, 'rgba(61,100,119,0.213)', 'rgba(14,40,54,0.42)'),
+    bg: glow(RHYTHM_SHAPE, 'rgba(61,100,119,0.258)', 'rgba(14,40,54,0.51)'),
     border: 'rgba(175,203,231,0.18)',
     heading: '#f5f8ff',
     boxOn: 'rgba(176,216,231,0.16)',
@@ -268,7 +268,7 @@ export const SAGE: HomeTheme = {
   gauge: { track: '#C9C08A', fill: '#F6C98A' },
 
   rhythms: {
-    bg: glow(RHYTHM_SHAPE, 'rgba(110,128,70,0.213)', 'rgba(36,46,24,0.462)'),
+    bg: glow(RHYTHM_SHAPE, 'rgba(110,128,70,0.258)', 'rgba(36,46,24,0.561)'),
     border: 'rgba(212,213,164,0.18)',
     heading: '#fbf8ec',
     boxOn: 'rgba(196,211,155,0.16)',
@@ -339,7 +339,7 @@ export const COAST: HomeTheme = {
   gauge: { track: '#C9A0B4', fill: '#F6B3A4' },
 
   rhythms: {
-    bg: glow(RHYTHM_SHAPE, 'rgba(120,78,110,0.213)', 'rgba(40,26,44,0.462)'),
+    bg: glow(RHYTHM_SHAPE, 'rgba(120,78,110,0.258)', 'rgba(40,26,44,0.561)'),
     border: 'rgba(226,196,212,0.18)',
     heading: '#fdf3f4',
     boxOn: 'rgba(236,196,214,0.16)',
