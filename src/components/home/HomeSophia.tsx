@@ -68,7 +68,7 @@ export function HomeSophia({ theme, reflection, className = '', style }: { theme
     <section
       data-tour="sophia-panel"
       className={`flex flex-col justify-between gap-6 overflow-hidden rounded-[27px] border p-6 ${className}`}
-      style={{ background: theme.sophia.panelBg, borderColor: theme.glass.border, ...style }}
+      style={{ background: theme.sophia.panelBg, borderColor: theme.glass.border, backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', ...style }}
     >
       {/* Heading */}
       <div className="flex shrink-0 flex-col gap-[21px]">
