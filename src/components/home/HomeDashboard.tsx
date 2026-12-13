@@ -16,7 +16,7 @@ import { HomeSophia, type SophiaReflection } from './HomeSophia';
 import { HomeRhythm } from './HomeRhythm';
 import { HomeIntention } from './HomeIntention';
 import { Constellation, ContinueReading, CurriculumGauge, GodShowing, TodaysReading, type ContinueInfo, type ShowingEntry, type TodayReading } from './HomeCards';
-import { HILLS, MORNING, NIGHT, TYPE, type HomeTheme } from './homeTheme';
+import { DAWN, DAY, HILLS, NIGHT, TYPE, type HomeTheme } from './homeTheme';
 
 /** Figma frame size */
 const DESIGN_W = 1846;
@@ -129,11 +129,12 @@ export function HomeDashboard() {
   const { period } = useTimePeriod();
   const vp = useViewport();
 
-  // Morning (Alpine) from dawn to late afternoon, night for evening and night.
-  // Preview with ?home=morning, ?home=hills (the alternate morning) or ?home=night.
+  // Alpine at dawn, Sunrise Sage through the day, Evening Valley for evening and night.
+  // Preview with ?home=dawn, ?home=day, ?home=hills (alternate morning) or ?home=night.
   const forced = params.get('home');
   const night = forced ? forced === 'night' : period === 'evening' || period === 'night';
-  const theme: HomeTheme = night ? NIGHT : forced === 'hills' ? HILLS : MORNING;
+  const dawn = forced ? forced === 'dawn' : period === 'dawn';
+  const theme: HomeTheme = night ? NIGHT : forced === 'hills' ? HILLS : dawn ? DAWN : DAY;
   const data = useHomeData(night);
 
   const [searchOpen, setSearchOpen] = useState(false);

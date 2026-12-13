@@ -1,12 +1,15 @@
 // ============ Home dashboard themes (from Figma) ============
 //
 // Every value here is copied from the Figma frames:
-//   ALPINE  "Alpine Twilight"  primary morning design (dawn to late afternoon)
+//   ALPINE  "Alpine Twilight"  dawn (5–7am)
+//   SAGE    "Sunrise Sage"     daytime (7am–5pm); built from the photo, using the
+//                              Figma components' "Meadow" colors where they exist
 //   HILLS   "Morning Hills"    alternate morning design (?home=hills)
 //   NIGHT   "Evening Valley"   evening and night
 
 import morningHills from '@/assets/landscape imagery/Morning-Hills-3840x2160.png';
 import morningAlpine from '@/assets/landscape imagery/Morning-Alpine-3840x2160.png';
+import sunriseSage from '@/assets/landscape imagery/Sunrise-Sage-3840x2160.png';
 import eveningValley from '@/assets/landscape imagery/Evening-Valley-3840x2160.png';
 
 /** Radial glow used on the Daily rhythms and Continue reading cards (alpha already × 0.49) */
@@ -15,7 +18,7 @@ const RHYTHM_SHAPE = 'ellipse 54.9% 43.9% at 73.6% 62.3%';
 const READING_SHAPE = 'ellipse 50% 50% at 65% 74%';
 
 export const HILLS = {
-  name: 'hills' as 'alpine' | 'hills' | 'night',
+  name: 'hills' as 'alpine' | 'sage' | 'hills' | 'night',
   // Background
   background: {
     backgroundImage: `url("${morningHills}")`,
@@ -239,8 +242,81 @@ export const ALPINE: HomeTheme = {
   cue: { bg: 'rgba(7,20,36,0.88)', border: 'rgba(219,230,243,0.27)', text: '#dbe6f3' },
 };
 
-/** The primary morning design */
-export const MORNING = ALPINE;
+export const SAGE: HomeTheme = {
+  name: 'sage',
+  background: {
+    backgroundImage: `url("${sunriseSage}")`,
+    // Anchored to the bottom: the sunrise sits behind the header, the hills behind
+    // the greeting, and the soft dark foreground behind the cards
+    backgroundSize: 'max(125vw, 177.8vh) auto',
+    backgroundPosition: '50% 100%',
+  },
+  // A light wash over the bright sky so the greeting and date stay readable
+  overlay: 'linear-gradient(180deg, rgba(28,30,14,0.22) 0%, rgba(28,30,14,0.12) 25%, rgba(28,30,14,0) 45%)',
+  headerBlur: 'blur(5px)',
+
+  divider: 'rgba(232,226,190,0.21)',
+  greeting: '#fbf8ec',
+  date: '#fbf8ec',
+  navUnderline: '#f3d08a',
+
+  path: { bg: 'rgba(30,38,20,0.21)', border: 'rgba(212,213,164,0.19)', blur: 'blur(2px)', badge: 'rgba(214,224,170,0.16)', title: '#fbf8ec', sub: '#dfe3c4', icon: '#E2EDBE', chevron: '#DCE3BF' },
+
+  glass: { bg: 'rgba(34,44,22,0.36)', border: 'rgba(222,228,180,0.23)', text: '#fbf8ec' },
+  gauge: { track: '#C9C08A', fill: '#F6C98A' },
+
+  rhythms: {
+    bg: glow(RHYTHM_SHAPE, 'rgba(110,128,70,0.304)', 'rgba(36,46,24,0.66)'),
+    border: 'rgba(212,213,164,0.18)',
+    heading: '#fbf8ec',
+    boxOn: 'rgba(196,211,155,0.16)',
+    boxOff: 'rgba(196,211,155,0.06)',
+    boxBorder: 'rgba(212,213,164,0.2)',
+  },
+
+  today: {
+    pillBg: 'rgba(72,86,46,0.87)',
+    pillBorder: 'rgba(212,213,164,0.2)',
+    text: '#fbf8ec',
+    soft: '#e6e8cf',
+  },
+
+  card: { border: 'rgba(212,213,164,0.18)', divider: 'rgba(224,228,190,0.26)', title: '#fbf8ec' },
+
+  reading: {
+    bg: glow(READING_SHAPE, 'rgba(118,134,74,0.225)', 'rgba(40,50,26,0.73)'),
+    icon: '#E2EDBE',
+    pillBg: 'rgba(76,90,50,0.94)',
+    pillText: '#e2edbe',
+    track: 'rgba(240,243,220,0.18)',
+    fill: '#e9cf7f',
+    button: 'rgba(80,95,54,0.94)',
+  },
+  cardsGap: 24,
+
+  constellation: { bg: 'rgba(32,41,21,0.7)', icon: '#E2EDBE', link: '#e2edbe', label: '#e6dca6', line: '#C9C78C', glow: '#A5A85E', distant: '#B9B98A' },
+
+  portraits: { bg: 'rgba(46,58,30,0.83)', desc: '#e9ebd6' },
+
+  sophia: {
+    soft: '#e6e8cf',
+    accent: '#E8D9A0',
+    reflectionBg: 'rgba(36,46,24,0.35)',
+    border: 'rgba(212,213,164,0.2)',
+    chipBg: 'rgba(240,243,220,0.1)',
+    composerBg: '#2a331b',
+    send: '#6b7c3f',
+    gap: 20,
+    panelBg: 'rgba(34,44,22,0.36)',
+  },
+
+  fade: 'linear-gradient(to bottom, rgba(18,24,8,0) 0%, #121808 100%)',
+  cue: { bg: 'rgba(18,24,8,0.88)', border: 'rgba(230,232,205,0.27)', text: '#e6e8cf' },
+};
+
+/** Which design shows at each time of day */
+export const DAWN = ALPINE;
+export const DAY = SAGE;
 
 /** Serif face for headings */
 export const SERIF = 'font-playfair font-normal';
