@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Bell, User } from 'lucide-react';
+import { Bell, Search, User } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Monogram } from './homeIcons';
 import type { HomeTheme } from './homeTheme';
@@ -15,7 +15,7 @@ const iconButton =
   'flex size-12 items-center justify-center rounded-full border border-white/20 bg-white/[0.06] text-white transition-colors hover:bg-white/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50';
 
 /** Floating top navigation for Home (Figma: "Home dashboard / Header") */
-export function HomeHeader({ theme }: { theme: HomeTheme }) {
+export function HomeHeader({ theme, onSearch }: { theme: HomeTheme; onSearch: () => void }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
@@ -49,6 +49,9 @@ export function HomeHeader({ theme }: { theme: HomeTheme }) {
       </nav>
 
       <div className="flex shrink-0 items-center gap-3">
+        <button type="button" className={iconButton} aria-label="Search Scripture, insights, and more" onClick={onSearch}>
+          <Search className="size-5" strokeWidth={1.75} />
+        </button>
         <Popover>
           <PopoverTrigger asChild>
             <button type="button" className={iconButton} aria-label="Notifications">

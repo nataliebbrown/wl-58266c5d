@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Search } from 'lucide-react';
 import { useTimePeriod } from '@/lib/timeAwareness';
 import { SearchOverlay } from '@/components/search/SearchOverlay';
 import { DashboardTour } from '@/components/onboarding-tour/DashboardTour';
@@ -178,18 +177,6 @@ export function HomeDashboard() {
       {date}
     </p>
   );
-  const search = (
-    <button
-      type="button"
-      onClick={() => setSearchOpen(true)}
-      className="flex h-[57px] w-full items-center gap-3.5 rounded-[29px] border px-[19px] text-left text-white"
-      style={{ background: theme.search.bg, borderColor: theme.search.border, backdropFilter: theme.search.blur }}
-    >
-      <Search className="size-5 shrink-0" strokeWidth={1.75} />
-      <span className="min-w-0 flex-1 truncate text-[14px] leading-normal">Search Scripture, insights, and more</span>
-    </button>
-  );
-
   const leftColumn = (
     <>
       <LearningPathSelector theme={theme} title={data.curriculum.title} onClick={() => navigate('/learn')} />
@@ -219,14 +206,13 @@ export function HomeDashboard() {
         {desktop ? (
           <div className="relative mx-auto" style={{ zoom, width: canvasW, height: canvasH, ['--home-nav-size' as string]: `${14 / zoom}px` }}>
             <div className="absolute left-6 right-[24.65px] top-4">
-              <HomeHeader theme={theme} />
+              <HomeHeader theme={theme} onSearch={() => setSearchOpen(true)} />
             </div>
 
             <div className="absolute inset-x-[58px] top-[147px] mx-auto max-w-[1730px]">
               <div className="relative h-[83px]">
                 <div className="absolute left-0 top-0 flex h-[69px] items-center">{greeting}</div>
                 <div className="absolute left-1/2 top-[27px] -translate-x-1/2">{dateLine}</div>
-                <div className="absolute right-0 top-1.5 w-[414px]">{search}</div>
               </div>
               <div className="h-px w-full" style={{ background: theme.divider }} />
             </div>
@@ -243,13 +229,12 @@ export function HomeDashboard() {
           </div>
         ) : (
           <div className="flex flex-col gap-6 px-4 pb-28 pt-4">
-            <HomeHeader theme={theme} />
+            <HomeHeader theme={theme} onSearch={() => setSearchOpen(true)} />
             <div className="flex flex-col gap-4 pt-4">
               <div className="min-w-0">
                 {dateLine}
                 {greeting}
               </div>
-              {search}
               <div className="h-px w-full" style={{ background: theme.divider }} />
             </div>
             {readingCards}

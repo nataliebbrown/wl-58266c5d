@@ -28,7 +28,6 @@ export const MORNING = {
   greeting: '#fff3e7',
   date: '#ffebd6',
   navUnderline: '#ffd1bd',
-  search: { bg: 'rgba(73,45,27,0.3)', border: 'rgba(235,199,169,0.28)', blur: undefined as string | undefined },
 
   // Learning path selector
   path: { bg: 'rgba(76,53,33,0.84)', border: 'rgba(233,195,163,0.19)', blur: undefined as string | undefined, badge: 'rgba(244,211,177,0.16)', title: '#fff3e7', sub: '#edd2ba', icon: '#F7D0A0', chevron: '#F0D6BB' },
@@ -108,7 +107,6 @@ export const NIGHT: HomeTheme = {
   greeting: '#f3f5ff',
   date: '#e2e8ff',
   navUnderline: '#ffd1bd',
-  search: { bg: 'rgba(20,35,69,0.81)', border: 'rgba(180,196,244,0.28)', blur: 'blur(3.5px)' },
 
   path: { bg: 'rgba(17,28,58,0.21)', border: 'rgba(178,196,247,0.19)', blur: 'blur(2px)', badge: 'rgba(194,208,255,0.16)', title: '#f3f5ff', sub: '#c8d3f6', icon: '#C3D2FF', chevron: '#CBD5FF' },
 
