@@ -22,7 +22,7 @@ export function HomeHeader({ theme, onSearch }: { theme: HomeTheme; onSearch: ()
   return (
     <header
       className="relative flex items-center justify-between rounded-[37px] border py-4 pl-8 pr-4"
-      style={{ background: 'rgba(27,27,27,0.3)', borderColor: 'rgba(175,203,231,0.18)' }}
+      style={{ background: 'rgba(27,27,27,0.3)', borderColor: 'rgba(175,203,231,0.18)', backdropFilter: theme.headerBlur }}
     >
       <button type="button" onClick={() => navigate('/dashboard')} aria-label="Wholelicity home" className="shrink-0">
         <Monogram />

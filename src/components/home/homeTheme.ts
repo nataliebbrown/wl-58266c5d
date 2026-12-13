@@ -1,9 +1,12 @@
-// ============ Home dashboard themes (from Figma: "Morning Hills" and "Evening Valley") ============
+// ============ Home dashboard themes (from Figma) ============
 //
-// Every value here is copied from the Figma frames. Morning is used from dawn to
-// late afternoon, night for evening and night.
+// Every value here is copied from the Figma frames:
+//   ALPINE  "Alpine Twilight"  primary morning design (dawn to late afternoon)
+//   HILLS   "Morning Hills"    alternate morning design (?home=hills)
+//   NIGHT   "Evening Valley"   evening and night
 
 import morningHills from '@/assets/landscape imagery/Morning-Hills-3840x2160.png';
+import morningAlpine from '@/assets/landscape imagery/Morning-Alpine-3840x2160.png';
 import eveningValley from '@/assets/landscape imagery/Evening-Valley-3840x2160.png';
 
 /** Radial glow used on the Daily rhythms and Continue reading cards (alpha already × 0.49) */
@@ -11,8 +14,8 @@ const glow = (shape: string, color: string, base: string) => `radial-gradient(${
 const RHYTHM_SHAPE = 'ellipse 54.9% 43.9% at 73.6% 62.3%';
 const READING_SHAPE = 'ellipse 50% 50% at 65% 74%';
 
-export const MORNING = {
-  name: 'morning' as 'morning' | 'night',
+export const HILLS = {
+  name: 'hills' as 'alpine' | 'hills' | 'night',
   // Background
   background: {
     backgroundImage: `url("${morningHills}")`,
@@ -22,6 +25,8 @@ export const MORNING = {
     backgroundPosition: '50% 62%',
   },
   overlay: undefined as string | undefined,
+  /** Backdrop blur on the floating header */
+  headerBlur: undefined as string | undefined,
 
   // Page chrome
   divider: 'rgba(245,206,176,0.21)',
@@ -85,6 +90,7 @@ export const MORNING = {
     composerBg: '#3c2b1d',
     send: '#8b532e',
     gap: 20,
+    panelBg: 'rgba(50,32,17,0.37)',
   },
 
   // Bottom fade (transparent to dark, 0% → 100%) + scroll cue
@@ -92,7 +98,7 @@ export const MORNING = {
   cue: { bg: 'rgba(23,15,8,0.88)', border: 'rgba(241,219,202,0.27)', text: '#f1dbca' },
 };
 
-export type HomeTheme = typeof MORNING;
+export type HomeTheme = typeof HILLS;
 
 export const NIGHT: HomeTheme = {
   name: 'night',
@@ -101,6 +107,7 @@ export const NIGHT: HomeTheme = {
     backgroundSize: 'cover',
     backgroundPosition: '50% 100%',
   },
+  headerBlur: undefined,
   overlay: 'linear-gradient(180deg, rgba(5,11,32,0.1) 0%, rgba(5,11,32,0.06) 20%, rgba(5,11,32,0.16) 46%, rgba(5,11,32,0.05) 100%)',
 
   divider: 'rgba(174,191,247,0.21)',
@@ -155,11 +162,85 @@ export const NIGHT: HomeTheme = {
     composerBg: '#1a2a51',
     send: '#526db2',
     gap: 32,
+    panelBg: 'rgba(19,35,71,0.32)',
   },
 
   fade: 'linear-gradient(to bottom, rgba(4,10,26,0) 0%, #040a1a 100%)',
   cue: { bg: 'rgba(4,10,26,0.88)', border: 'rgba(216,227,255,0.27)', text: '#d8e3ff' },
 };
+
+export const ALPINE: HomeTheme = {
+  name: 'alpine',
+  background: {
+    backgroundImage: `url("${morningAlpine}")`,
+    // Figma: 2347×1320 image in a 1843.6×1253 frame, centred, anchored to the bottom
+    backgroundSize: 'max(127.3vw, 177.8vh) auto',
+    backgroundPosition: '50% 100%',
+  },
+  overlay: undefined,
+  headerBlur: 'blur(5px)',
+
+  divider: 'rgba(199,220,239,0.21)',
+  greeting: '#f5f8ff',
+  date: '#e7f3fd',
+  navUnderline: '#ffd1bd',
+
+  path: { bg: 'rgba(21,38,53,0.21)', border: 'rgba(184,206,228,0.19)', blur: 'blur(2px)', badge: 'rgba(197,223,239,0.16)', title: '#f5f8ff', sub: '#c5d9eb', icon: '#B7E0EF', chevron: '#C9DCED' },
+
+  glass: { bg: 'rgba(20,46,70,0.32)', border: 'rgba(196,221,241,0.23)', text: '#f5f8ff' },
+  gauge: { track: '#D6B5B0', fill: '#FFC5B0' },
+
+  rhythms: {
+    bg: glow(RHYTHM_SHAPE, 'rgba(61,100,119,0.304)', 'rgba(14,40,54,0.6)'),
+    border: 'rgba(175,203,231,0.18)',
+    heading: '#f5f8ff',
+    boxOn: 'rgba(176,216,231,0.16)',
+    boxOff: 'rgba(176,216,231,0.06)',
+    boxBorder: 'rgba(182,204,226,0.2)',
+  },
+
+  today: {
+    pillBg: 'rgba(43,71,96,0.87)',
+    pillBorder: 'rgba(182,204,226,0.2)',
+    text: '#f5f8ff',
+    soft: '#d6e3f1',
+  },
+
+  card: { border: 'rgba(175,203,231,0.18)', divider: 'rgba(200,217,237,0.26)', title: '#f5f8ff' },
+
+  reading: {
+    bg: glow(READING_SHAPE, 'rgba(67,88,119,0.225)', 'rgba(27,48,75,0.73)'),
+    icon: '#BCE5F3',
+    pillBg: 'rgba(46,78,112,0.94)',
+    pillText: '#d1e7fb',
+    track: 'rgba(231,243,253,0.18)',
+    fill: '#9cd5e6',
+    button: 'rgba(49,84,116,0.94)',
+  },
+  cardsGap: 24,
+
+  constellation: { bg: 'rgba(19,40,63,0.7)', icon: '#D1E7FB', link: '#d1e7fb', label: '#bbddf5', line: '#9FBEE5', glow: '#799FCA', distant: '#9AB5CF' },
+
+  portraits: { bg: 'rgba(32,59,84,0.83)', desc: '#dee9f4' },
+
+  sophia: {
+    soft: '#d6e3f1',
+    accent: '#BBDDF5',
+    reflectionBg: 'rgba(19,47,62,0.08)',
+    border: 'rgba(182,204,226,0.2)',
+    chipBg: 'rgba(72,82,90,0.08)',
+    composerBg: '#1c3148',
+    send: '#42678c',
+    gap: 20,
+    panelBg: 'rgba(20,46,70,0.35)',
+  },
+
+  fade: 'linear-gradient(to bottom, rgba(7,20,36,0) 0%, #071424 100%)',
+  cue: { bg: 'rgba(7,20,36,0.88)', border: 'rgba(219,230,243,0.27)', text: '#dbe6f3' },
+};
+
+/** The primary morning design */
+export const MORNING = ALPINE;
 
 /** Serif face for headings */
 export const SERIF = 'font-playfair font-normal';
