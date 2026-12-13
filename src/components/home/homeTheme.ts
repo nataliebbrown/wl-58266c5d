@@ -72,7 +72,7 @@ export const MORNING = {
     fill: '#f3bd84',
     button: 'rgba(117,71,37,0.94)',
   },
-  cardsGap: 48,
+  cardsGap: 16,
 
   // Constellation
   constellation: { bg: 'rgba(50,33,22,0.7)', icon: '#FFDBB8', link: '#ffdbb8', label: '#f5c797', line: '#E5A970', glow: '#B87A4A', distant: '#D6A980' },

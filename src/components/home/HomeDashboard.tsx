@@ -204,8 +204,8 @@ export function HomeDashboard() {
       <div className="flex w-full flex-col" style={{ gap: theme.cardsGap }}>
         <ContinueReading theme={theme} info={data.continueInfo} onResume={data.resume} />
         <Constellation theme={theme} count={data.insightCount} label={data.topTheme} onExplore={() => navigate('/insights')} />
+        <PortraitsOfGod theme={theme} title={data.portrait.title} description={data.portrait.description} onClick={() => navigate('/journal')} />
       </div>
-      <PortraitsOfGod theme={theme} title={data.portrait.title} description={data.portrait.description} onClick={() => navigate('/journal')} />
     </>
   );
 
