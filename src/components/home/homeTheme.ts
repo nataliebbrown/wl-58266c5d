@@ -92,8 +92,8 @@ export const MORNING = {
     gap: 20,
   },
 
-  // Bottom fade + scroll cue
-  fade: 'linear-gradient(to bottom, rgba(23,15,8,0) 0%, rgba(33,20,11,0) 50%, #170f08 100%)',
+  // Bottom fade (transparent to dark, 0% → 100%) + scroll cue
+  fade: 'linear-gradient(to bottom, rgba(23,15,8,0) 0%, #170f08 100%)',
   cue: { bg: 'rgba(23,15,8,0.88)', border: 'rgba(241,219,202,0.27)', text: '#f1dbca' },
 };
 
@@ -167,7 +167,7 @@ export const NIGHT: HomeTheme = {
     gap: 32,
   },
 
-  fade: 'linear-gradient(to bottom, rgba(4,10,26,0) 0%, rgba(9,17,43,0) 50%, #040a1a 100%)',
+  fade: 'linear-gradient(to bottom, rgba(4,10,26,0) 0%, #040a1a 100%)',
   cue: { bg: 'rgba(4,10,26,0.88)', border: 'rgba(216,227,255,0.27)', text: '#d8e3ff' },
 };
 

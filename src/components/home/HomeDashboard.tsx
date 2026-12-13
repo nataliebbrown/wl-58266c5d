@@ -232,13 +232,13 @@ export function HomeDashboard() {
             </div>
 
             <div className="absolute inset-x-[58px] bottom-0 top-[271px] mx-auto max-w-[1730px]">
-              <div className="absolute left-0 top-0 flex w-[400px] flex-col gap-8" style={{ bottom: SIDE_BOTTOM }}>{leftColumn}</div>
+              <div className="absolute left-0 top-0 z-[2] flex w-[400px] flex-col gap-8" style={{ bottom: SIDE_BOTTOM }}>{leftColumn}</div>
 
-              <CenterColumn theme={theme} bottomGap={82}>
+              <CenterColumn theme={theme}>
                 {readingCards}
               </CenterColumn>
 
-              <HomeSophia theme={theme} reflection={data.reflection} className="absolute right-0 top-0 w-[400px]" style={{ bottom: SIDE_BOTTOM }} />
+              <HomeSophia theme={theme} reflection={data.reflection} className="absolute right-0 top-0 z-[2] w-[400px]" style={{ bottom: SIDE_BOTTOM }} />
             </div>
           </div>
         ) : (
@@ -281,8 +281,11 @@ export function HomeDashboard() {
   );
 }
 
+/** Height of the bottom fade, from transparent to dark, behind "Scroll for more" */
+const FADE_H = 160;
+
 /** The scrolling reading space in the middle, with the bottom fade and "Scroll for more" cue */
-function CenterColumn({ theme, bottomGap, children }: { theme: HomeTheme; bottomGap: number; children: React.ReactNode }) {
+function CenterColumn({ theme, children }: { theme: HomeTheme; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(false);
 
@@ -303,15 +306,19 @@ function CenterColumn({ theme, bottomGap, children }: { theme: HomeTheme; bottom
 
   return (
     <>
-      <div ref={ref} onScroll={update} className="home-scroll absolute left-1/2 top-0 w-[750px] -translate-x-1/2 overflow-y-auto overflow-x-hidden" style={{ bottom: bottomGap }}>
-        <div className="flex flex-col items-start gap-12 pb-6">{children}</div>
+      {/* Runs to the bottom of the screen so cards fade out instead of being cut off */}
+      <div ref={ref} onScroll={update} className="home-scroll absolute bottom-0 left-1/2 top-0 w-[750px] -translate-x-1/2 overflow-y-auto overflow-x-hidden">
+        <div className="flex flex-col items-start gap-12" style={{ paddingBottom: FADE_H }}>
+          {children}
+        </div>
       </div>
-      <div className="pointer-events-none absolute left-1/2 h-[66px] w-[776px] -translate-x-1/2" style={{ bottom: bottomGap, backgroundImage: theme.fade }} aria-hidden />
+      {/* Full-width gradient; the side columns sit above it */}
+      <div className="pointer-events-none absolute bottom-0 left-1/2 z-[1] w-[200vw] -translate-x-1/2" style={{ height: FADE_H, backgroundImage: theme.fade }} aria-hidden />
       {more && (
         <button
           type="button"
           onClick={() => ref.current?.scrollBy({ top: 420, behavior: 'smooth' })}
-          className="absolute bottom-[31px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border px-3.5 py-[7px] text-[15px] leading-[1.45]"
+          className="absolute bottom-[31px] left-1/2 z-[3] -translate-x-1/2 whitespace-nowrap rounded-full border px-3.5 py-[7px] text-[15px] leading-[1.45]"
           style={{ background: theme.cue.bg, borderColor: theme.cue.border, color: theme.cue.text }}
         >
           Scroll for more ↓
