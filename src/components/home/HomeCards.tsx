@@ -26,7 +26,7 @@ export function CurriculumGauge({ theme, title, percent, onClick }: T & { title:
       type="button"
       onClick={onClick}
       data-tour="curriculum-card"
-      className="flex h-[340px] min-h-[270px] w-full shrink flex-col overflow-hidden rounded-[27px] border p-5 text-left"
+      className="flex h-[292px] min-h-[250px] w-full shrink flex-col overflow-hidden rounded-[27px] border p-5 text-left"
       style={{ background: theme.glass.bg, borderColor: theme.glass.border, color: theme.glass.text }}
       aria-label={`${title}, your learning path: ${percent}% complete`}
     >
@@ -47,7 +47,7 @@ export function CurriculumGauge({ theme, title, percent, onClick }: T & { title:
 
       {/* Gauge */}
       <span className="relative flex min-h-0 w-full flex-1 flex-col items-center justify-end gap-1 pb-3">
-        <svg className="absolute left-1/2 top-[calc(50%-78px)] -translate-x-1/2" width="240" height="95.7" viewBox="0 0 320.4 127.8" fill="none" aria-hidden>
+        <svg className="absolute bottom-[78px] left-1/2 -translate-x-1/2" width="240" height="95.7" viewBox="0 0 320.4 127.8" fill="none" aria-hidden>
           <path ref={pathRef} d={ARC} stroke={theme.gauge.track} strokeOpacity="0.38" strokeWidth="1.8" />
           {fraction > 0 && <path d={ARC} pathLength={1} strokeDasharray={`${fraction} 1`} stroke={theme.gauge.fill} strokeWidth="3.6" strokeLinecap="round" />}
           {dot && <circle cx={dot.x} cy={dot.y} r="3.6" fill={theme.gauge.fill} />}
