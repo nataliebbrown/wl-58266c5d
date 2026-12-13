@@ -120,7 +120,7 @@ export function HomeSophia({ theme, reflection, className = '', style }: { theme
           )}
         </div>
       ) : (
-        <div className="flex shrink-0 flex-col" style={{ gap: sp.gap }}>
+        <div className="home-scroll flex min-h-0 flex-col overflow-y-auto" style={{ gap: sp.gap }}>
           {reflection && (
             <div className="flex flex-col gap-2.5 rounded-[18px] border px-4 py-3.5" style={{ background: sp.reflectionBg, borderColor: sp.border }}>
               <div className="flex items-center gap-2.5">

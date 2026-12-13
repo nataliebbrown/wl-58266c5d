@@ -13,17 +13,17 @@ export function LearningPathSelector({ theme, title, onClick }: T & { title: str
       type="button"
       onClick={onClick}
       data-tour="curriculum-card"
-      className="flex h-[86px] w-full items-center justify-center gap-[18px] rounded-[42.667px] border pl-[11px] pr-3 text-left"
+      className="flex h-[72px] w-full shrink-0 items-center justify-center gap-4 rounded-[36px] border pl-2.5 pr-4 text-left"
       style={{ background: p.bg, borderColor: p.border, backdropFilter: p.blur }}
     >
-      <span className="flex size-16 shrink-0 items-center justify-center rounded-[32px]" style={{ background: p.badge }}>
-        <BookIcon size={30} strokeWidth={1.65} color={p.icon} />
+      <span className="flex size-[52px] shrink-0 items-center justify-center rounded-full" style={{ background: p.badge }}>
+        <BookIcon size={24} strokeWidth={1.65} color={p.icon} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col justify-center overflow-hidden leading-normal">
-        <span className="truncate text-[24.702px] font-medium tracking-[-0.8982px]" style={{ color: p.title }}>
+        <span className="truncate text-[18px] font-medium tracking-[-0.4px]" style={{ color: p.title }}>
           {title}
         </span>
-        <span className="truncate text-[21.333px] tracking-[-0.5053px]" style={{ color: p.sub }}>
+        <span className="truncate text-[15px]" style={{ color: p.sub }}>
           Your learning path
         </span>
       </span>
@@ -52,17 +52,17 @@ export function CurriculumGauge({ theme, percent, onClick }: T & { percent: numb
     <button
       type="button"
       onClick={onClick}
-      className="relative flex h-[327px] w-full flex-col items-center gap-2 overflow-hidden rounded-[27px] border pt-[130px]"
+      className="relative flex h-[268px] min-h-[200px] w-full shrink flex-col items-center justify-end gap-1 overflow-hidden rounded-[27px] border pb-8"
       style={{ background: theme.glass.bg, borderColor: theme.glass.border, color: theme.glass.text }}
       aria-label={`Your curriculum: ${percent}% complete`}
     >
-      <svg className="absolute left-1/2 top-[45px] -translate-x-1/2" width="320.4" height="127.8" viewBox="0 0 320.4 127.8" fill="none" aria-hidden>
+      <svg className="absolute left-1/2 top-[calc(50%-96px)] -translate-x-1/2" width="240" height="95.7" viewBox="0 0 320.4 127.8" fill="none" aria-hidden>
         <path ref={pathRef} d={ARC} stroke={theme.gauge.track} strokeOpacity="0.38" strokeWidth="1.8" />
         {fraction > 0 && <path d={ARC} pathLength={1} strokeDasharray={`${fraction} 1`} stroke={theme.gauge.fill} strokeWidth="3.6" strokeLinecap="round" />}
         {dot && <circle cx={dot.x} cy={dot.y} r="3.6" fill={theme.gauge.fill} />}
       </svg>
-      <span className="text-center text-[92px] leading-normal tracking-[-4px]">{percent}%</span>
-      <span className={`${SERIF} text-center text-[29px] leading-[1.12] tracking-[-0.85px]`}>Your curriculum</span>
+      <span className="text-center text-[64px] leading-none tracking-[-2.5px]">{percent}%</span>
+      <span className={`${SERIF} text-center text-[22px] leading-[1.12] tracking-[-0.5px]`}>Your curriculum</span>
     </button>
   );
 }
@@ -79,7 +79,7 @@ export interface RhythmItem {
 export function DailyRhythms({ theme, items, onToggle }: T & { items: RhythmItem[]; onToggle: (id: string) => void }) {
   const r = theme.rhythms;
   return (
-    <section className="flex w-full flex-col gap-8 overflow-hidden rounded-[28px] border p-8 lg:min-h-0 lg:flex-1" style={{ background: r.bg, borderColor: r.border }}>
+    <section className="flex w-full flex-col gap-8 overflow-hidden rounded-[28px] border p-8 lg:min-h-0 lg:flex-1 lg:overflow-y-auto home-scroll" style={{ background: r.bg, borderColor: r.border }}>
       <div className="flex flex-col gap-1.5">
         <p className="text-[10px] font-semibold leading-[1.45] text-white">YOUR DAILY RHYTHMS</p>
         <h3 className={`${SERIF} text-[24px] leading-[1.13] tracking-[-0.65px]`} style={{ color: r.heading }}>

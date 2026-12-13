@@ -21,7 +21,8 @@ import { MORNING, NIGHT, SERIF, type HomeTheme } from './homeTheme';
 
 /** Figma frame size */
 const DESIGN_W = 1846;
-const MIN_DESIGN_H = 1060;
+/** Below this the page scrolls; above it the side columns fit the viewport */
+const MIN_DESIGN_H = 780;
 const DESKTOP_MIN = 1024;
 /** Side columns run to the bottom of the viewport, leaving this much room */
 const SIDE_BOTTOM = 32;
