@@ -163,7 +163,7 @@ export function HomeDashboard() {
   const salutation = hour >= 5 && hour < 12 ? 'Good morning' : hour >= 12 && hour < 17 ? 'Good afternoon' : 'Good evening';
   const greeting = (
     <h1 className={`lg:whitespace-nowrap ${TYPE.display}`} style={{ color: theme.greeting }}>
-      {`${salutation}, ${name}!`}
+      {`${salutation}, ${name}`}
     </h1>
   );
   const dateLine = (
