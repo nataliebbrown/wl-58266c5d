@@ -246,10 +246,10 @@ export const SAGE: HomeTheme = {
   name: 'sage',
   background: {
     backgroundImage: `url("${sunriseSage}")`,
-    // Anchored to the bottom: the sunrise sits behind the header, the hills behind
-    // the greeting, and the soft dark foreground behind the cards
+    // The sunrise sits just under the header, the hills behind the greeting,
+    // and the soft dark foreground behind the cards
     backgroundSize: 'max(125vw, 177.8vh) auto',
-    backgroundPosition: '50% 100%',
+    backgroundPosition: '50% 60%',
   },
   // A light wash over the bright sky so the greeting and date stay readable
   overlay: 'linear-gradient(180deg, rgba(28,30,14,0.22) 0%, rgba(28,30,14,0.12) 25%, rgba(28,30,14,0) 45%)',
