@@ -86,7 +86,7 @@ export function DailyRhythms({ theme, items, onToggle }: T & { items: RhythmItem
           A little room for God
         </h3>
       </div>
-      <ul className="flex flex-col gap-3.5">
+      <ul className="flex flex-col gap-5">
         {items.map(item => (
           <li key={item.id}>
             <button type="button" onClick={() => onToggle(item.id)} className="flex w-full items-start gap-3.5 text-left" aria-pressed={item.done}>

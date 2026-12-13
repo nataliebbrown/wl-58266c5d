@@ -160,7 +160,7 @@ export function HomeDashboard() {
   const [tourActive, setTourActive] = useState(() => shouldShowWelcomeDashboard());
 
   const name = data.quiz.name?.trim();
-  const date = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).toUpperCase();
+  const date = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 
   const desktop = vp.w >= DESKTOP_MIN;
   const zoom = desktop ? Math.min(1, vp.w / DESIGN_W) : 1;
@@ -173,7 +173,7 @@ export function HomeDashboard() {
     </h1>
   );
   const dateLine = (
-    <p className="text-right text-[15px] font-semibold leading-[1.45] tracking-[1.2px] max-lg:text-[12px]" style={{ color: theme.date }}>
+    <p className="text-right text-[16px] leading-[1.45] max-lg:text-[14px]" style={{ color: theme.date }}>
       {date}
     </p>
   );
