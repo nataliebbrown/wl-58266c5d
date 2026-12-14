@@ -22,7 +22,8 @@ import { HomeWeek } from './HomeWeek';
 import { HomeStartHere } from './HomeStartHere';
 import { HomeJournal } from './HomeJournal';
 import { DiscoveryHero, DiscoveryJourney, DiscoveryTeach, DiscoveryThread } from './HomeDiscovery';
-import { discoveryById, getFirstPassage, journeyDay, setFirstPassage, wantsTeaching } from '@/lib/home/discoveries';
+import { discoveryById, getFirstPassage, journeyDay, pickedFirstPassageToday, setFirstPassage, wantsTeaching } from '@/lib/home/discoveries';
+import { HomeNextSteps } from './HomeNextSteps';
 import { DEEP_DIVE_PLAN } from '@/lib/home/deepDivePlan';
 import { HomeWelcome } from './HomeWelcome';
 import { Constellation, ContinueReading, CurriculumGauge, TodaysReading, type ContinueInfo, type TodayReading } from './HomeCards';
@@ -241,6 +242,8 @@ export function HomeDashboard() {
     </p>
   );
   const discovery = data.discovery;
+  /** They picked a welcome passage (not "Not now"), so they've done their first discovery */
+  const discoveryDone = !!discovery && !!firstPassage && firstPassage !== 'skipped';
   const leftColumn = (
     <>
       {discovery ? (
@@ -256,10 +259,17 @@ export function HomeDashboard() {
   const startHerePlan = data.discovery ? { ...data.starter, steps: data.discovery.steps } : data.starter;
   const readingCards = (
     <>
-      {discovery ? <DiscoveryHero theme={theme} discovery={discovery} name={name} /> : <TodaysReading theme={theme} reading={data.today} onStart={data.startReading} />}
+      {discoveryDone ? (
+        // They've been through their first discovery: Home moves them on
+        <HomeNextSteps theme={theme} discovery={discovery!} curriculum={data.curriculum} showRevisit={pickedFirstPassageToday()} />
+      ) : discovery ? (
+        <DiscoveryHero theme={theme} discovery={discovery} name={name} />
+      ) : (
+        <TodaysReading theme={theme} reading={data.today} onStart={data.startReading} />
+      )}
       <div className="flex w-full flex-col" style={{ gap: theme.cardsGap }}>
-        {discovery && <DiscoveryThread theme={theme} discovery={discovery} />}
-        {beginner && <HomeStartHere theme={theme} plan={startHerePlan} onGraduate={() => setGraduated(true)} />}
+        {discovery && !discoveryDone && <DiscoveryThread theme={theme} discovery={discovery} />}
+        {beginner && !discoveryDone && <HomeStartHere theme={theme} plan={startHerePlan} onGraduate={() => setGraduated(true)} />}
         {discovery && wantsTeaching(data.quiz) && (
           <DiscoveryTeach
             theme={theme}

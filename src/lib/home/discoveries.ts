@@ -660,6 +660,7 @@ export function discoveryById(id: string | null | undefined): Discovery | undefi
 // ---- The passage they chose on their first visit ----
 
 const FIRST_PASSAGE_KEY = 'wl-first-passage';
+const FIRST_PASSAGE_AT_KEY = 'wl-first-passage-at';
 
 export function getFirstPassage(): string | null {
   try {
@@ -673,8 +674,19 @@ export function getFirstPassage(): string | null {
 export function setFirstPassage(id: string) {
   try {
     localStorage.setItem(FIRST_PASSAGE_KEY, id);
+    localStorage.setItem(FIRST_PASSAGE_AT_KEY, new Date().toISOString());
   } catch {
     /* ignore */
+  }
+}
+
+/** Did they pick their first passage today? ("Revisit your discovery" shows only then) */
+export function pickedFirstPassageToday(now = new Date()): boolean {
+  try {
+    const at = localStorage.getItem(FIRST_PASSAGE_AT_KEY);
+    return !!at && new Date(at).toDateString() === now.toDateString();
+  } catch {
+    return false;
   }
 }
 

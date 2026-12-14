@@ -34,7 +34,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const locationState = !embedded
-    ? (location.state as { initialReference?: BibleReference; conversationId?: string; planDay?: PlanDayState; walkthrough?: string } | null)
+    ? (location.state as { initialReference?: BibleReference; conversationId?: string; planDay?: PlanDayState; walkthrough?: string; discover?: DiscoveryRequest } | null)
     : null;
   const stateRef = locationState?.initialReference;
   const incomingConversationId = locationState?.conversationId ?? null;
@@ -236,6 +236,14 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
       setPending({ req, label, error: e instanceof DiscoveryError ? e.message : 'Something went wrong writing this discovery. Please try again.' });
     }
   }, []);
+  // Arriving with a discovery to write (e.g. Home's "Continue in Romans 8")
+  const startedFromLink = useRef(false);
+  useEffect(() => {
+    if (startedFromLink.current || !locationState?.discover || embedded) return;
+    startedFromLink.current = true;
+    startDiscovery(locationState.discover);
+  }, [locationState?.discover, embedded, startDiscovery]);
+
   const cancelDiscovery = useCallback(() => {
     discoveryAbort.current?.abort();
     setPending(null);

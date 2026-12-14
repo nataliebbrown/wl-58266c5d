@@ -438,13 +438,17 @@ export function ReadingView({
 
   // ---- Helpers ----
 
-  // A discovery's marks fit the BSB wording, so the reader uses the BSB while one is open
+  // A discovery's marks fit the BSB wording, so the reader uses the BSB while one is open,
+  // and while Sophia is writing one (so the text doesn't change when it arrives)
   const annotationId = annotation?.discovery.id;
+  const useBSB = !!annotationId || !!pendingFocus;
   const loadChapter = useCallback(async (book: string, chapter: number): Promise<LoadedChapter> => {
-    const passage = await fetchPassage({ book, chapter }, annotationId ? { translation: 'BSB' } : undefined);
+    const passage = await fetchPassage({ book, chapter }, useBSB ? { translation: 'BSB' } : undefined);
     const highlights = getHighlightsForChapter(book, chapter);
     return { book, chapter, passage, highlights };
-  }, [annotationId]);
+  }, [useBSB]);
+  /** The translation the loaded chapters are in; a change means reloading them */
+  const loadedBSB = useRef(useBSB);
 
   // ---- First discovery ----
   const [activeMark, setActiveMark] = useState<MarkId | null>(null);
@@ -468,7 +472,10 @@ export function ReadingView({
     let cancelled = false;
 
     const currentBook = chapters[0]?.book;
-    const isSameBook = reference.book === currentBook;
+    // Same book, but in the wrong translation for now (a discovery opened or closed): reload
+    const translationChanged = loadedBSB.current !== useBSB;
+    loadedBSB.current = useBSB;
+    const isSameBook = reference.book === currentBook && !translationChanged;
 
     // Same book, chapter already loaded → scroll to it
     if (isSameBook) {
@@ -577,6 +584,15 @@ export function ReadingView({
     const id = requestAnimationFrame(() => discoveryPinned.current && showDiscovery());
     return () => cancelAnimationFrame(id);
   }, [chapters, initialLoading, showDiscovery]);
+
+  // While Sophia writes, keep the passage she's writing about in view
+  const pendingKey = pendingFocus ? `${pendingFocus.chapter}:${pendingFocus.start}` : '';
+  useEffect(() => {
+    if (!pendingKey || initialLoading) return;
+    const [ch, v] = pendingKey.split(':');
+    const el = scrollRef.current?.querySelector(`[data-chapter="${ch}"] [data-verse="${v}"]`);
+    el?.scrollIntoView({ block: 'center' });
+  }, [pendingKey, initialLoading, chapters.length]);
 
   // ---- Pre-fetch next chapter after initial load ----
 
