@@ -90,7 +90,6 @@ export function StudyPanel({
   const inSophia = tab === 'sophia' && !!sophia;
   const chapterName = `${one(book)} ${chapter}`;
   const tool = TOOLS.find(t => t.id === tab);
-  const where = `${one(book)} ${chapter}${focusVerse ? `:${focusVerse}` : ''}`;
 
   return (
     <div className="h-full flex flex-col font-sans">
@@ -187,19 +186,6 @@ export function StudyPanel({
                 chapter={chapter}
                 onGoToVerse={(ch, v) => onGoToReference({ book, chapter: ch, verse: v })}
               />
-            )}
-            {/* Every tool can hand off to Sophia, with the verse already in the conversation */}
-            {onAskSophia && tab !== 'original' && tab !== 'setting' && (
-              <button
-                type="button"
-                onClick={() => onAskSophia(`Help me understand ${where} using the ${tool.label.toLowerCase()}. What do they show about God here?`)}
-                className="mt-6 flex w-full items-center gap-2 rounded-full border border-foreground/[0.12] bg-foreground/[0.03] py-1.5 pl-4 pr-1.5 text-left transition-colors hover:border-foreground/25 hover:bg-foreground/[0.06]"
-              >
-                <span className="min-w-0 flex-1 text-[13px] text-foreground/70">Ask Sophia about this</span>
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
-                  <ArrowRight className="size-3.5" aria-hidden />
-                </span>
-              </button>
             )}
           </div>
         </div>
