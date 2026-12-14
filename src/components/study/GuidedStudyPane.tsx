@@ -298,7 +298,9 @@ function MethodList({
 }) {
   const label = `${one(book)} ${chapter}`;
   // Studies of this chapter still in progress
-  const inProgress = getSessions().filter(s => s.status === 'in-progress' && s.passage.book === book && s.passage.chapter === chapter);
+  const inProgress = getSessions()
+    .sort((x, y) => y.updatedAt.localeCompare(x.updatedAt))
+    .filter(s => s.status === 'in-progress' && s.passage.book === book && s.passage.chapter === chapter);
 
   return (
     <div className="flex-1 min-h-0 overflow-y-auto px-2 py-3">
@@ -307,51 +309,40 @@ function MethodList({
         <p className="mt-1 text-[13px] leading-relaxed text-foreground/55">Choose a way in. Each one goes step by step, and always asks what the passage shows about God.</p>
       </div>
 
-      {inProgress.length > 0 && (
-        <ul className="mb-2 flex flex-col">
-          {inProgress.map(s => {
-            const m = getMethod(s.methodId);
-            if (!m) return null;
-            return (
-              <li key={s.id}>
+      <ul className="flex flex-col">
+        {STUDY_METHODS.map(m => {
+          // The latest unfinished study with this method, here: continue it from its row
+          const open = inProgress.find(s => s.methodId === m.id);
+          return (
+            <li key={m.id} className="group flex items-center gap-2 rounded-xl px-3 py-3 hover:bg-foreground/[0.04]">
+              <button type="button" onClick={() => onChoose(m.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium text-foreground/90">{m.name}</span>
+                  <span className="block truncate text-xs text-foreground/50">
+                    {open ? `${open.person ? `${open.person} · ` : ''}Step ${open.stepIndex + 1} of ${m.steps.length} · ${m.steps[open.stepIndex]?.title}` : m.tagline}
+                  </span>
+                </span>
+                {!open && (
+                  <span className="flex shrink-0 items-center gap-1 text-[11px] text-foreground/40">
+                    <Clock className="h-3 w-3" /> {m.minutes.replace(' per passage', '')}
+                  </span>
+                )}
+              </button>
+              {open ? (
                 <button
                   type="button"
-                  onClick={() => onResume(s)}
-                  className="group flex w-full items-center gap-3 rounded-xl bg-foreground/[0.04] px-3 py-3 text-left hover:bg-foreground/[0.07]"
+                  onClick={() => onResume(open)}
+                  className="shrink-0 rounded-full bg-foreground px-3 py-1.5 text-xs font-medium text-background hover:opacity-90"
+                  title="Pick up where you left off (the row starts a new one)"
                 >
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[11px] uppercase tracking-[0.14em] text-foreground/45">Continue</span>
-                    <span className="block text-sm font-medium text-foreground/90">
-                      {m.name}
-                      {s.person ? ` · ${s.person}` : ''}
-                    </span>
-                    <span className="block text-xs text-foreground/50">
-                      Step {s.stepIndex + 1} of {m.steps.length} · {m.steps[s.stepIndex]?.title}
-                    </span>
-                  </span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-foreground/40 group-hover:text-foreground/70" />
+                  Continue
                 </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-
-      <ul className="flex flex-col">
-        {STUDY_METHODS.map(m => (
-          <li key={m.id}>
-            <button type="button" onClick={() => onChoose(m.id)} className="group flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-foreground/[0.04]">
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-medium text-foreground/90">{m.name}</span>
-                <span className="block truncate text-xs text-foreground/50">{m.tagline}</span>
-              </span>
-              <span className="flex shrink-0 items-center gap-1 text-[11px] text-foreground/40">
-                <Clock className="h-3 w-3" /> {m.minutes.replace(' per passage', '')}
-              </span>
-              <ChevronRight className="h-4 w-4 shrink-0 text-foreground/30 group-hover:text-foreground/60" />
-            </button>
-          </li>
-        ))}
+              ) : (
+                <ChevronRight className="h-4 w-4 shrink-0 text-foreground/30 group-hover:text-foreground/60" />
+              )}
+            </li>
+          );
+        })}
       </ul>
 
       <button type="button" onClick={onAllStudies} className="mx-3 mt-3 text-xs text-foreground/50 underline-offset-4 hover:text-foreground hover:underline">
