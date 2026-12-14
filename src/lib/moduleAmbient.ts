@@ -7,8 +7,12 @@
 // then deepened (dark but saturated, like coloured light in shadow), so the modules
 // feel like a quieter extension of Home's photography.
 
-/** Black the glow fades into */
+import type { Theme } from './theme';
+
+/** Black the glow fades into (dark mode) */
 export const MODULE_BASE = '#0A0A0A';
+/** White the glow fades into (light mode) */
+export const MODULE_BASE_LIGHT = '#FFFFFF';
 
 /** One accent per module, as [r, g, b] */
 export const MODULE_COLORS: Record<string, [number, number, number]> = {
@@ -35,12 +39,67 @@ export function moduleColor(pathname: string): [number, number, number] {
   return match?.[1] ?? NEUTRAL;
 }
 
+type RGB = [number, number, number];
+
+/** Toward white by `t` (0–1) */
+const tint = ([r, g, b]: RGB, t: number): RGB => [r, g, b].map(v => Math.round(v + (255 - v) * t)) as RGB;
+/** Toward black by `t` (0–1) */
+const shade = ([r, g, b]: RGB, t: number): RGB => [r, g, b].map(v => Math.round(v * (1 - t))) as RGB;
+
+/** WCAG relative luminance and contrast ratio */
+function luminance([r, g, b]: RGB): number {
+  const lin = (v: number) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+export function contrastRatio(a: RGB, b: RGB): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+const WHITE: RGB = [255, 255, 255];
+
 /**
- * The full page background: a soft elliptical glow that is
- * strongest in the top 15% and gone by about half-way down, over charcoal.
+ * The lightest tint of a colour that still reaches `ratio` against white
+ * (4.5:1 for text, 3:1 for icons, borders and other UI parts).
  */
-export function moduleBackground(pathname: string): string {
-  const [r, g, b] = moduleColor(pathname);
+export function readableOnWhite(rgb: RGB, ratio: number): RGB {
+  // Already dark enough: lighten toward white as far as the ratio allows
+  if (contrastRatio(rgb, WHITE) >= ratio) {
+    let best = rgb;
+    for (let t = 0.02; t <= 1; t += 0.02) {
+      const next = tint(rgb, t);
+      if (contrastRatio(next, WHITE) < ratio) break;
+      best = next;
+    }
+    return best;
+  }
+  // Too light: darken until it reaches the ratio
+  for (let t = 0.02; t <= 1; t += 0.02) {
+    const next = shade(rgb, t);
+    if (contrastRatio(next, WHITE) >= ratio) return next;
+  }
+  return [0, 0, 0];
+}
+
+/**
+ * The full page background: a soft elliptical glow that is strongest in the
+ * top 15% and gone by about half-way down, over charcoal (dark) or white (light).
+ * In light mode the glow is a pale tint of the module's colour.
+ */
+export function moduleBackground(pathname: string, theme: Theme = 'dark'): string {
+  const base = moduleColor(pathname);
+  if (theme === 'light') {
+    const [r, g, b] = tint(base, 0.5);
+    const c = (a: number) => `rgba(${r},${g},${b},${a})`;
+    return [
+      `radial-gradient(ellipse 72% 50% at 50% 0%, ${c(0.75)} 0%, ${c(0.42)} 30%, ${c(0.12)} 62%, ${c(0)} 100%)`,
+      `radial-gradient(ellipse 120% 62% at 50% 0%, ${c(0.18)} 0%, ${c(0.06)} 55%, ${c(0)} 100%)`,
+      MODULE_BASE_LIGHT,
+    ].join(', ');
+  }
+  const [r, g, b] = base;
   const c = (a: number) => `rgba(${r},${g},${b},${a})`;
   return [
     // the lamp: a wide, shallow pool of light centred just above the header
@@ -51,30 +110,53 @@ export function moduleBackground(pathname: string): string {
   ].join(', ');
 }
 
-/** Card columns on module pages: Home's corner radius and stroke over a deep, neutral translucent fill */
+/** Card columns on module pages: Home's corner radius and stroke over a neutral translucent fill (per theme, from moduleVars) */
 export const MODULE_CARD_STYLE = {
   borderRadius: 28,
-  border: '1px solid rgba(175,203,231,0.09)',
-  background: 'rgba(10,10,11,0.15)',
+  border: '1px solid var(--module-card-border, rgba(175,203,231,0.09))',
+  background: 'var(--module-card-bg, rgba(10,10,11,0.15))',
   backdropFilter: 'blur(8px)',
   WebkitBackdropFilter: 'blur(8px)',
 } as const;
 
 const mix = ([r, g, b]: [number, number, number], white: number) =>
   [r, g, b].map(v => Math.round(v + (255 - v) * white)).join(' ');
+const css = (rgb: RGB) => rgb.join(' ');
+
+/** Discovery drawings and their labels: ochre on dark; a deeper ochre that reads on white */
+const INK_DARK: RGB = [217, 174, 122];
+export const INK_LIGHT: RGB = readableOnWhite(INK_DARK, 4.5);
 
 /**
  * CSS variables for a module page: the glow colour itself (for lower cards and
- * chart washes) and lighter shades of it that replace the app's olive and green
- * accents on buttons, icons and links.
+ * chart washes) and shades of it that replace the app's olive and green accents
+ * on buttons, icons and links. In dark mode the accents are lighter shades; in
+ * light mode they're the lightest shades that still meet WCAG AA on white
+ * (4.5:1 for text and buttons, 3:1 for icons and borders).
  */
-export function moduleVars(pathname: string): Record<string, string> {
+export function moduleVars(pathname: string, theme: Theme = 'dark'): Record<string, string> {
   const rgb = moduleColor(pathname);
+  if (theme === 'light') {
+    return {
+      '--module-rgb': css(tint(rgb, 0.35)),
+      '--hl-green-rgb': css(readableOnWhite(rgb, 4.5)),
+      '--wl-olive-rgb': css(readableOnWhite(rgb, 4.5)),
+      '--wl-olive-300-rgb': css(readableOnWhite(rgb, 3)),
+      // Pale fills only (never text)
+      '--wl-olive-200-rgb': css(tint(rgb, 0.78)),
+      '--wl-ink': css(INK_LIGHT),
+      '--module-card-border': 'rgba(15,23,42,0.09)',
+      '--module-card-bg': 'rgba(255,255,255,0.62)',
+      // The page fades to white, so the page colour is white too
+      '--background': '0 0% 100%',
+    };
+  }
   return {
     '--module-rgb': rgb.join(' '),
     '--hl-green-rgb': mix(rgb, 0.3),
     '--wl-olive-rgb': mix(rgb, 0.4),
     '--wl-olive-300-rgb': mix(rgb, 0.52),
     '--wl-olive-200-rgb': mix(rgb, 0.68),
+    '--wl-ink': css(INK_DARK),
   };
 }

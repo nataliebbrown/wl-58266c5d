@@ -1,0 +1,22 @@
+import { describe, expect, it } from 'vitest';
+import { INK_LIGHT, MODULE_COLORS, contrastRatio, moduleVars } from './moduleAmbient';
+
+const WHITE: [number, number, number] = [255, 255, 255];
+const rgb = (v: string) => v.split(' ').map(Number) as [number, number, number];
+
+describe('light mode accents meet WCAG AA on white', () => {
+  for (const path of [...Object.keys(MODULE_COLORS), '/settings']) {
+    it(path, () => {
+      const vars = moduleVars(path, 'light');
+      // Text, links and button fills: 4.5:1
+      expect(contrastRatio(rgb(vars['--hl-green-rgb']), WHITE)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(rgb(vars['--wl-olive-rgb']), WHITE)).toBeGreaterThanOrEqual(4.5);
+      // Icons, borders and other UI parts: 3:1
+      expect(contrastRatio(rgb(vars['--wl-olive-300-rgb']), WHITE)).toBeGreaterThanOrEqual(3);
+    });
+  }
+
+  it('discovery ink', () => {
+    expect(contrastRatio(INK_LIGHT, WHITE)).toBeGreaterThanOrEqual(4.5);
+  });
+});

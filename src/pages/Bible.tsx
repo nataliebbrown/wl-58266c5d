@@ -312,7 +312,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               top: introBox.top,
               bottom: 16,
               width: introBox.width,
-              background: 'rgba(12,12,14,0.82)',
+              background: 'hsl(var(--background) / 0.86)',
               backdropFilter: 'blur(14px)',
               WebkitBackdropFilter: 'blur(14px)',
             }}

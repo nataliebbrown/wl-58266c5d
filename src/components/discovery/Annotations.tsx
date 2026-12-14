@@ -16,8 +16,9 @@ import { ThreadIcon } from './ThreadIcon';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 /** Ink for the drawings: a warm study-Bible ochre */
-export const INK = '#D9AE7A';
-export const INK_SOFT = 'rgba(217,174,122,0.26)';
+/** Ink for the drawings: ochre on dark pages, a deeper ochre on light ones (set per theme in moduleVars) */
+export const INK = 'rgb(var(--wl-ink, 217 174 122))';
+export const INK_SOFT = 'rgb(var(--wl-ink, 217 174 122) / 0.26)';
 
 /** Margin notes: width, gap from the reading column, space between notes */
 const NOTE_W = 200;
@@ -27,10 +28,10 @@ const NOTE_SPACE = 12;
 const PANEL_GAP = 32;
 /** The panels float over the blurred verses */
 const PANEL_STYLE: React.CSSProperties = {
-  background: 'rgba(12,12,14,0.86)',
+  background: 'hsl(var(--background) / 0.88)',
   backdropFilter: 'blur(18px)',
   WebkitBackdropFilter: 'blur(18px)',
-  borderColor: 'rgba(255,255,255,0.09)',
+  borderColor: 'hsl(var(--foreground) / 0.09)',
 };
 
 /** What the reader needs to draw a discovery on top of a chapter */
@@ -107,7 +108,7 @@ export function MarkedText({ verse, text, marks, active, onToggle }: { verse: nu
             className="cursor-pointer rounded-[2px] outline-none focus-visible:ring-2 focus-visible:ring-[#D9AE7A]/60"
             style={{
               background: style === 'highlight' || on ? `linear-gradient(transparent ${on ? 8 : 52}%, ${INK_SOFT} ${on ? 8 : 52}%)` : undefined,
-              color: on ? '#fff' : undefined,
+              color: on ? 'hsl(var(--foreground))' : undefined,
               transition: 'background .3s, color .3s',
             }}
           >
@@ -336,24 +337,24 @@ export function AnnotationOverlay({
   return (
     <>
       <style>{`@keyframes wl-draw{to{stroke-dashoffset:0}} @keyframes wl-pop{from{opacity:0}to{opacity:1}}`}</style>
-      <svg className="pointer-events-none absolute inset-0 z-[1] h-full w-full overflow-visible" aria-hidden>
+      <svg className="pointer-events-none absolute inset-0 z-[1] h-full w-full overflow-visible" style={{ color: INK }} aria-hidden>
         {drawing.shapes.map((s, i) => (
-          <path key={`s${i}`} d={s.d} pathLength={1} fill="none" stroke={INK} strokeWidth={active === s.id ? 2.4 : 1.7} strokeLinecap="round" strokeLinejoin="round" style={stroke(s.id)} />
+          <path key={`s${i}`} d={s.d} pathLength={1} fill="none" stroke="currentColor" strokeWidth={active === s.id ? 2.4 : 1.7} strokeLinecap="round" strokeLinejoin="round" style={stroke(s.id)} />
         ))}
         {drawing.lines.map(l => (
           <g key={`l${l.id}`} opacity={active && active !== l.id ? 0.35 : 1} style={{ transition: 'opacity .3s' }}>
-            <circle cx={l.x0} cy={l.y0} r={2.5} fill={INK} style={settled ? undefined : { opacity: 0, animation: `wl-pop .2s ${delay(l.id, 0.4)} forwards` }} />
+            <circle cx={l.x0} cy={l.y0} r={2.5} fill="currentColor" style={settled ? undefined : { opacity: 0, animation: `wl-pop .2s ${delay(l.id, 0.4)} forwards` }} />
             <path
               d={l.leader}
               fill="none"
-              stroke={INK}
+              stroke="currentColor"
               strokeWidth={1.3}
               strokeLinecap="round"
               strokeDasharray="0.5 5"
               style={settled ? { opacity: 0.75 } : { opacity: 0, animation: `wl-pop .4s ${delay(l.id, 0.4)} forwards` }}
             />
-            <path d={l.d} pathLength={1} fill="none" stroke={INK} strokeWidth={1.4} strokeLinecap="round" style={stroke(l.id, 0.6)} />
-            <circle cx={l.x2} cy={l.y2} r={3} fill={INK} style={settled ? undefined : { opacity: 0, animation: `wl-pop .2s ${delay(l.id, 1.2)} forwards` }} />
+            <path d={l.d} pathLength={1} fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" style={stroke(l.id, 0.6)} />
+            <circle cx={l.x2} cy={l.y2} r={3} fill="currentColor" style={settled ? undefined : { opacity: 0, animation: `wl-pop .2s ${delay(l.id, 1.2)} forwards` }} />
           </g>
         ))}
       </svg>
@@ -421,7 +422,7 @@ export function NoteCard({
       data-note={compact ? id : undefined}
       onClick={() => onToggle(id)}
       className={`cursor-pointer rounded-[14px] border px-4 py-3 font-sans transition-[border-color,box-shadow] duration-300 ${className}`}
-      style={{ ...style, background: 'rgba(20,20,22,0.92)', borderColor: on ? INK : 'rgba(255,255,255,0.1)', boxShadow: on ? `0 0 0 3px ${INK_SOFT}` : undefined }}
+      style={{ ...style, background: 'hsl(var(--card) / 0.96)', borderColor: on ? INK : 'hsl(var(--foreground) / 0.12)', boxShadow: on ? `0 0 0 3px ${INK_SOFT}` : undefined }}
     >
       <p className="mb-1 font-playfair text-[17px] leading-snug text-foreground">{mark.note.title}</p>
       <p className={`text-[13.5px] leading-relaxed text-foreground/70 ${compact && !on ? 'line-clamp-2' : ''}`}>{mark.note.body}</p>
@@ -459,7 +460,7 @@ const SECTION_LABEL = 'text-[11px] font-semibold uppercase tracking-[0.14em]';
 /** One collapsible section: a small label over its title */
 function Section({ value, label, title, meta, children }: { value: string; label: string; title: string; meta?: string; children: React.ReactNode }) {
   return (
-    <AccordionItem value={value} className="border-white/[0.08]">
+    <AccordionItem value={value} className="border-foreground/[0.08]">
       <AccordionTrigger className="gap-3 py-4 text-left hover:no-underline [&>svg]:text-foreground/50">
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className={SECTION_LABEL} style={{ color: INK }}>
@@ -507,7 +508,7 @@ export function DiscoveryGuide({
         <p className="font-serif text-base italic leading-8 text-foreground/65">{wt.intro}</p>
       </header>
 
-      <div className="home-scroll -mx-1 min-h-0 flex-1 overflow-y-auto border-t border-white/[0.08] px-1">
+      <div className="home-scroll -mx-1 min-h-0 flex-1 overflow-y-auto border-t border-foreground/[0.08] px-1">
         <Accordion type="single" collapsible defaultValue="context">
           <Section value="context" label="For context" title={wt.context.heading}>
             <div className="flex flex-col gap-3 font-serif text-base leading-8 text-foreground/80">
@@ -529,7 +530,7 @@ export function DiscoveryGuide({
                 <li key={r.to} className="relative flex gap-4 pb-5">
                   {/* Dashed line on to the next step */}
                   {i < discovery.thread.rows.length - 1 && <span aria-hidden className="absolute bottom-0 left-[19px] top-10" style={{ borderLeft: `1.5px dashed ${INK}` }} />}
-                  <span className="relative z-[1] flex size-10 shrink-0 items-center justify-center rounded-full border-[1.5px] bg-[#141416]" style={{ borderColor: INK, color: INK }}>
+                  <span className="relative z-[1] flex size-10 shrink-0 items-center justify-center rounded-full border-[1.5px] bg-background" style={{ borderColor: INK, color: INK }}>
                     <ThreadIcon name={r.icon} size={22} />
                   </span>
                   <div className="flex min-w-0 flex-col gap-0.5 pt-1">
@@ -545,7 +546,7 @@ export function DiscoveryGuide({
                 </li>
               ))}
             </ol>
-            <div className="flex flex-col gap-1.5 rounded-[16px] border px-5 py-4" style={{ borderColor: 'rgba(217,174,122,0.45)', background: 'rgba(217,174,122,0.1)' }}>
+            <div className="flex flex-col gap-1.5 rounded-[16px] border px-5 py-4" style={{ borderColor: 'rgb(var(--wl-ink) / 0.45)', background: 'rgb(var(--wl-ink) / 0.1)' }}>
               <p className="font-playfair text-[19px] leading-snug text-foreground">{discovery.thread.end.title}</p>
               <p className="font-serif text-base leading-7 text-foreground/85">{wt.finale}</p>
               <p className="flex flex-wrap gap-x-4 text-[13px]">
@@ -560,7 +561,7 @@ export function DiscoveryGuide({
             <p className="mb-3 text-[14px] text-foreground/60">Pick by the time you have.</p>
             <div className="flex flex-col gap-3">
               {discovery.steps.map(st => (
-                <div key={st.id} className="flex flex-col gap-1.5 rounded-[16px] border border-white/[0.09] bg-white/[0.03] px-5 py-4">
+                <div key={st.id} className="flex flex-col gap-1.5 rounded-[16px] border border-foreground/[0.09] bg-foreground/[0.03] px-5 py-4">
                   <p className="flex justify-between gap-2 text-[11px] text-foreground/50">
                     <span className="font-semibold uppercase tracking-[0.1em]">{st.tag}</span>
                     <span>{st.time}</span>
@@ -575,7 +576,7 @@ export function DiscoveryGuide({
                         navigate(st.path, st.state ? { state: st.state } : undefined);
                       } else if (st.kind === 'sophia' && st.prompt) onAskSophia(st.prompt);
                     }}
-                    className="mt-1.5 h-9 self-start rounded-full border border-white/25 px-4 text-[13px] font-medium text-foreground transition-colors hover:bg-white/[0.08]"
+                    className="mt-1.5 h-9 self-start rounded-full border border-foreground/25 px-4 text-[13px] font-medium text-foreground transition-colors hover:bg-foreground/[0.06]"
                   >
                     {st.kind === 'sophia' ? 'Reflect with Sophia' : st.tag === 'TimeWalk' ? 'Enter TimeWalk' : 'Open the word study'}
                   </button>
@@ -586,11 +587,11 @@ export function DiscoveryGuide({
         </Accordion>
       </div>
 
-      <footer className="flex shrink-0 flex-col gap-3 border-t border-white/[0.08] pt-4">
+      <footer className="flex shrink-0 flex-col gap-3 border-t border-foreground/[0.08] pt-4">
         <p className="text-[13px] leading-relaxed text-foreground/60">
           Your home page now has a 30-day journey built from this{teaches ? ', plus a teaching outline for the group you lead' : ''}.
         </p>
-        <button type="button" onClick={() => navigate('/dashboard')} className="flex h-11 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-medium text-black transition-colors hover:bg-white/90">
+        <button type="button" onClick={() => navigate('/dashboard')} className="flex h-11 items-center justify-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background transition-opacity hover:opacity-90">
           Continue to your home <ArrowRight className="size-4" />
         </button>
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">

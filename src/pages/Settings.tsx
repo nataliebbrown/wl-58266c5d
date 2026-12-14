@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { User, RotateCcw, ChevronRight, BookOpen, Heart, GraduationCap, Users, Compass, FileText } from 'lucide-react';
+import { User, Moon, Sun, RotateCcw, ChevronRight, BookOpen, Heart, GraduationCap, Users, Compass, FileText } from 'lucide-react';
 import { getQuizData, resetOnboarding, clearQuizData } from '@/lib/onboardingState';
 import { getReadingHistory } from '@/lib/bibleApi';
 import { getInsightCount } from '@/lib/insights';
+import { useTheme, type Theme } from '@/lib/theme';
 
 // ============ Label maps ============
 
@@ -171,6 +172,12 @@ export default function Settings() {
             )}
           </div>
 
+          {/* Appearance */}
+          <SectionHeader label="Appearance" />
+          <div className="rounded-2xl border border-foreground/[0.06] dark:border-wl-olive-300/10 mb-8 overflow-hidden">
+            <ThemeRow />
+          </div>
+
           {/* Activity */}
           <SectionHeader label="Activity" />
           <div className="rounded-2xl border border-foreground/[0.06] dark:border-wl-olive-300/10 mb-8 overflow-hidden">
@@ -236,6 +243,43 @@ export default function Settings() {
             />
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** Light / dark switch. Applies to every page except Home, which keeps its own photography. */
+function ThemeRow() {
+  const [theme, setTheme] = useTheme();
+  const options: { id: Theme; label: string; icon: typeof Sun }[] = [
+    { id: 'light', label: 'Light', icon: Sun },
+    { id: 'dark', label: 'Dark', icon: Moon },
+  ];
+  return (
+    <div className="flex items-center gap-3 px-4 py-3.5">
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-medium text-foreground">Theme</p>
+        <p className="text-xs text-muted-foreground">Every page except Home, which keeps its own look</p>
+      </div>
+      <div role="radiogroup" aria-label="Theme" className="inline-flex shrink-0 rounded-full border border-foreground/10 p-0.5">
+        {options.map(({ id, label, icon: Icon }) => {
+          const on = theme === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => setTheme(id)}
+              className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                on ? 'bg-foreground text-background' : 'text-foreground/60 hover:text-foreground'
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              {label}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

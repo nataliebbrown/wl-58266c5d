@@ -8,6 +8,7 @@ import { GlobalSophia } from '@/components/sophia/GlobalSophia';
 import { SophiaOrbInterceptProvider } from '@/components/sophia/SophiaOrbInterceptContext';
 import { isFirstTimeUser } from '@/lib/onboardingState';
 import { DarkModeContext } from './DarkModeContext';
+import { useTheme } from '@/lib/theme';
 import { useAuth } from '@/contexts/AuthContext';
 import { AuthGateModal } from '@/components/auth/AuthGateModal';
 
@@ -20,6 +21,15 @@ const MODULE_HEADER: HeaderLook = {
   blur: 'blur(5px)',
   menuBg: '#1c1c1e',
   menuBorder: 'rgba(255,255,255,0.12)',
+};
+/** The same header in light mode: frosted white glass, dark text */
+const MODULE_HEADER_LIGHT: HeaderLook = {
+  tone: 'light',
+  underline: '#1c1c1e',
+  blur: 'blur(10px)',
+  fill: 'rgba(255,255,255,0.72)',
+  menuBg: '#ffffff',
+  menuBorder: 'rgba(15,23,42,0.1)',
 };
 
 /** Home's design width; on desktop the header scales with the window exactly as Home's does */
@@ -43,6 +53,9 @@ export function AppShell() {
   const [searchOpen, setSearchOpen] = useState(false);
   const headerZoom = useHeaderZoom();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
+  // Light or dark on every page except Home (set in Settings)
+  const [theme] = useTheme();
+  const isDark = theme === 'dark';
 
   // Show auth gate on all routes except dashboard and terms when not authenticated.
   // Turned off for now (AUTH_GATE_ON): set it back to true to ask signed-out visitors to sign up again.
@@ -70,22 +83,22 @@ export function AppShell() {
     );
   }
 
-  // Every module: one soft glow of the module's colour over charcoal, the same
-  // floating header as Home, and the page below. Always dark; colours don't follow
-  // the time of day.
+  // Every module: one soft glow of the module's colour fading to charcoal (dark) or
+  // white (light), the same floating header as Home, and the page below. Colours
+  // don't follow the time of day.
   return (
     <SophiaOrbInterceptProvider>
-    <DarkModeContext.Provider value>
+    <DarkModeContext.Provider value={isDark}>
       <div
-        className="dark relative flex h-screen flex-col overflow-auto lg:overflow-hidden"
-        style={{ background: moduleBackground(location.pathname), ...moduleVars(location.pathname) }}
+        className={`${isDark ? 'dark' : ''} relative flex h-screen flex-col overflow-auto bg-background text-foreground lg:overflow-hidden`}
+        style={{ background: moduleBackground(location.pathname, theme), ...moduleVars(location.pathname, theme) }}
       >
         {/* Same size, spacing and placement as Home's header (Home: 24px sides, 16px top, in design pixels) */}
         <div
           className={`relative z-30 w-full shrink-0 ${headerZoom ? '' : 'px-4 pt-4'}`}
           style={headerZoom ? { zoom: headerZoom, padding: '16px 24.65px 0 24px', ['--home-nav-size' as string]: `${14 / headerZoom}px` } : undefined}
         >
-          <HomeHeader look={MODULE_HEADER} onSearch={() => setSearchOpen(true)} />
+          <HomeHeader look={isDark ? MODULE_HEADER : MODULE_HEADER_LIGHT} onSearch={() => setSearchOpen(true)} />
         </div>
 
         <div className="relative min-h-0 flex-1 overflow-hidden">

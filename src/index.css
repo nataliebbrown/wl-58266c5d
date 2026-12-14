@@ -42,6 +42,9 @@
     --charcoal-light: 37 27% 79%;
     
     /* Semantic tokens */
+    /* Discovery drawings (set per theme on module pages) */
+    --wl-ink: 217 174 122;
+
     --background: 39 42% 93%;
     --foreground: 34 22% 22%;
 
@@ -422,8 +425,33 @@
 }
 
 /* Grayscale card: everything inside uses neutral greys instead of warm or
-   module-tinted colours (used for the Bible page's side columns). */
+   module-tinted colours (the Bible page's side columns, Chat's sidebar, the
+   welcome tour). Light greys on dark pages, dark greys on light pages. */
 .neutral-card {
+  --foreground: 0 0% 11%;
+  --muted-foreground: 0 0% 38%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 11%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 11%;
+  --muted: 0 0% 95%;
+  --border: 0 0% 86%;
+  --input: 0 0% 86%;
+  --primary: 0 0% 15%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 0% 92%;
+  --secondary-foreground: 0 0% 11%;
+  --accent: 0 0% 90%;
+  --accent-foreground: 0 0% 11%;
+  --ring: 0 0% 45%;
+  --hl-green-rgb: 64 64 64;
+  --wl-olive-rgb: 82 82 82;
+  --wl-olive-300-rgb: 110 110 110;
+  --wl-olive-200-rgb: 226 226 226;
+  color: hsl(var(--foreground));
+}
+.dark .neutral-card,
+.neutral-card.dark {
   --foreground: 0 0% 93%;
   --muted-foreground: 0 0% 62%;
   --card: 0 0% 9%;
@@ -444,7 +472,6 @@
   --wl-olive-rgb: 160 160 160;
   --wl-olive-300-rgb: 185 185 185;
   --wl-olive-200-rgb: 215 215 215;
-  color: hsl(var(--foreground));
 }
 .dark .neutral-card [class*="dark:bg-wl-olive-800"] { background-color: rgba(255, 255, 255, 0.1); }
 .dark .neutral-card [class*="dark:hover:bg-wl-earth-700"]:hover { background-color: rgba(255, 255, 255, 0.14); }

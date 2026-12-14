@@ -15,10 +15,14 @@ const NAV = [
 /** Every other module, reached from the ••• button */
 const MORE = navItems.filter(i => i.available && !NAV.some(n => n.path === i.path));
 
-const iconButton =
+const iconButtonDark =
   'flex size-12 items-center justify-center rounded-full border border-white/20 bg-white/[0.06] text-white transition-colors hover:bg-white/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50';
+const iconButtonLight =
+  'flex size-12 items-center justify-center rounded-full border border-black/15 bg-black/[0.03] text-[#1c1c1e] transition-colors hover:bg-black/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/40';
 
 export interface HeaderLook {
+  /** Dark glass with white text (default), or light glass with dark text */
+  tone?: 'dark' | 'light';
   /** Active page underline */
   underline: string;
   /** Backdrop blur behind the bar */
@@ -37,6 +41,9 @@ export function HomeHeader({ look, onSearch, navClassName = 'xl:gap-[76px]' }: {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const moreActive = MORE.find(i => isActive(pathname, i.path));
+  const light = look.tone === 'light';
+  const iconButton = light ? iconButtonLight : iconButtonDark;
+  const textColor = light ? 'text-[#1c1c1e]' : 'text-white';
   const menuStyle = { background: look.menuBg, borderColor: look.menuBorder };
   const navText = (active: boolean) => ({ fontSize: 'var(--home-nav-size, 14px)', fontWeight: active ? 500 : 400 });
   const underline = <span className="h-[2px] w-full rounded-[1px] opacity-90" style={{ background: look.underline }} />;
@@ -44,10 +51,10 @@ export function HomeHeader({ look, onSearch, navClassName = 'xl:gap-[76px]' }: {
   return (
     <header
       className="relative flex items-center justify-between rounded-[37px] border py-4 pl-8 pr-4"
-      style={{ background: look.fill ?? 'rgba(27,27,27,0.3)', borderColor: 'rgba(175,203,231,0.18)', backdropFilter: look.blur, WebkitBackdropFilter: look.blur }}
+      style={{ background: look.fill ?? 'rgba(27,27,27,0.3)', borderColor: light ? 'rgba(15,23,42,0.1)' : 'rgba(175,203,231,0.18)', backdropFilter: look.blur, WebkitBackdropFilter: look.blur }}
     >
       <button type="button" onClick={() => navigate('/dashboard')} aria-label="Wholelicity home" className="shrink-0">
-        <Monogram />
+        <Monogram color={light ? '#1c1c1e' : undefined} />
       </button>
 
       {/* Centred like Figma on large screens; in line between the logo and buttons on tablets */}
@@ -60,7 +67,7 @@ export function HomeHeader({ look, onSearch, navClassName = 'xl:gap-[76px]' }: {
               type="button"
               onClick={() => navigate(item.path)}
               aria-current={active ? 'page' : undefined}
-              className="flex h-11 flex-col items-center gap-[11.685px] px-2 leading-normal text-white max-xl:h-auto max-xl:gap-1.5 max-xl:pt-3"
+              className={`flex h-11 flex-col items-center gap-[11.685px] px-2 leading-normal ${textColor} max-xl:h-auto max-xl:gap-1.5 max-xl:pt-3`}
               // Same size as the app's previous header: 14px on screen, whatever the page zoom
               style={navText(active)}
             >
@@ -82,7 +89,7 @@ export function HomeHeader({ look, onSearch, navClassName = 'xl:gap-[76px]' }: {
               <Bell className="size-5" strokeWidth={1.75} />
             </button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-64 rounded-2xl border p-4 text-sm text-white" style={menuStyle}>
+          <PopoverContent align="end" className={`w-64 rounded-2xl border p-4 text-sm ${textColor}`} style={menuStyle}>
             You’re all caught up. Nothing new right now.
           </PopoverContent>
         </Popover>
@@ -95,13 +102,13 @@ export function HomeHeader({ look, onSearch, navClassName = 'xl:gap-[76px]' }: {
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className={`${iconButton} ${moreActive ? 'bg-white/[0.14]' : ''}`}
+              className={`${iconButton} ${moreActive ? (light ? 'bg-black/[0.08]' : 'bg-white/[0.14]') : ''}`}
               aria-label={moreActive ? `More pages (you're in ${moreActive.label})` : 'More pages'}
             >
               <MoreHorizontal className="size-5" strokeWidth={1.75} />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="dark min-w-[200px] rounded-2xl border p-1.5 text-white" style={menuStyle}>
+          <DropdownMenuContent align="end" className={`${light ? '' : 'dark'} min-w-[200px] rounded-2xl border p-1.5 ${textColor}`} style={menuStyle}>
             {MORE.map(item => {
               const Icon = item.icon;
               const current = isActive(pathname, item.path);
@@ -109,7 +116,9 @@ export function HomeHeader({ look, onSearch, navClassName = 'xl:gap-[76px]' }: {
                 <DropdownMenuItem
                   key={item.path}
                   onSelect={() => navigate(item.path)}
-                  className={`gap-2.5 rounded-xl px-3 py-2 text-[14px] text-white focus:bg-white/10 focus:text-white ${current ? 'bg-white/[0.08] font-medium' : ''}`}
+                  className={`gap-2.5 rounded-xl px-3 py-2 text-[14px] ${
+                    light ? 'text-[#1c1c1e] focus:bg-black/[0.06] focus:text-[#1c1c1e]' : 'text-white focus:bg-white/10 focus:text-white'
+                  } ${current ? (light ? 'bg-black/[0.05] font-medium' : 'bg-white/[0.08] font-medium') : ''}`}
                 >
                   <Icon className="size-4 opacity-75" strokeWidth={1.75} />
                   {item.label}
