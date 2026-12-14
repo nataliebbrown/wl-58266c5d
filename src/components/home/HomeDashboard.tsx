@@ -28,6 +28,7 @@ import { DEEP_DIVE_PLAN } from '@/lib/home/deepDivePlan';
 import { HomeWelcome } from './HomeWelcome';
 import { Constellation, ContinueReading, CurriculumGauge, TodaysReading, type ContinueInfo, type TodayReading } from './HomeCards';
 import { DAWN, DAY, DUSK, HILLS, NIGHT, TYPE, homeTimeFor, type HomeTheme, type HomeTime } from './homeTheme';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 
 /** Figma frame size */
 const DESIGN_W = 1846;
@@ -338,7 +339,7 @@ export function HomeDashboard() {
             </div>
           </div>
         ) : (
-          <div className="flex flex-col gap-6 px-4 pb-28 pt-4 md:px-6">
+          <div className="flex flex-col gap-6 px-4 pb-10 pt-4 md:px-6">
             <HomeHeader look={headerLook} onSearch={() => setSearchOpen(true)} />
             <div className="flex flex-col gap-4 pt-4">
               <div className="flex flex-col gap-1 [&>p]:text-left">
@@ -352,6 +353,10 @@ export function HomeDashboard() {
             <div className="flex flex-col gap-6">{leftColumn}</div>
           </div>
         )}
+        {/* Home's footer is black; on phones it clears the tab bar */}
+        <div className="bg-black pb-20 md:pb-0">
+          <SiteFooter tone="home" />
+        </div>
       </div>
 
       <SearchOverlay isOpen={searchOpen} onClose={() => setSearchOpen(false)} />

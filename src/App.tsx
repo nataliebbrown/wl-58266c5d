@@ -24,6 +24,7 @@ import TranslationBridge from "./pages/TranslationBridge";
 import TimeWalk from "./pages/TimeWalk";
 import Patterns from "./pages/Patterns";
 import Terms from "./pages/Terms";
+import Privacy from "./pages/Privacy";
 import NotFound from "./pages/NotFound";
 
 // Diagnostic error boundary — shows runtime errors on screen
@@ -88,6 +89,7 @@ function AppContent() {
         <Route path="/search" element={<Search />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/terms" element={<Terms />} />
+        <Route path="/privacy" element={<Privacy />} />
       </Route>
 
       <Route path="/orb-test" element={<OrbTest />} />

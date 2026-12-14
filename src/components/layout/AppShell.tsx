@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { HomeHeader, type HeaderLook } from '@/components/home/HomeHeader';
 import { SearchOverlay } from '@/components/search/SearchOverlay';
 import { moduleBackground, moduleVars } from '@/lib/moduleAmbient';
+import { SiteFooter } from './SiteFooter';
 import { BottomTabBar } from '@/components/navigation/BottomTabBar';
 import { GlobalSophia } from '@/components/sophia/GlobalSophia';
 import { SophiaOrbInterceptProvider } from '@/components/sophia/SophiaOrbInterceptContext';
@@ -59,7 +60,7 @@ export function AppShell() {
 
   // Show auth gate on all routes except dashboard and terms when not authenticated.
   // Turned off for now (AUTH_GATE_ON): set it back to true to ask signed-out visitors to sign up again.
-  const publicPaths = ['/dashboard', '/terms'];
+  const publicPaths = ['/dashboard', '/terms', '/privacy'];
   const needsAuth = AUTH_GATE_ON && !authLoading && !isAuthenticated && !publicPaths.includes(location.pathname);
 
   // Show floating Sophia on pages that don't already have a chat pane
@@ -105,6 +106,8 @@ export function AppShell() {
           <Outlet />
           <SearchOverlay isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
         </div>
+        {/* The page's fade-out colour: white in light mode, soft black in dark */}
+        <SiteFooter tone={isDark ? 'dark' : 'light'} />
       </div>
 
       {showGlobalSophia && <GlobalSophia />}
