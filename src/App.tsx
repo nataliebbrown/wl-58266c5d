@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AppShell } from "@/components/layout/AppShell";
 import { AuthProvider } from "@/contexts/AuthContext";
 import Index from "./pages/Index";
@@ -21,7 +21,6 @@ import Journal from "./pages/Journal";
 import Meditate from "./pages/Meditate";
 import Study from "./pages/Study";
 import ReadingPlan from "./pages/ReadingPlan";
-import Today from "./pages/Today";
 import TranslationBridge from "./pages/TranslationBridge";
 import TimeWalk from "./pages/TimeWalk";
 import Patterns from "./pages/Patterns";
@@ -81,7 +80,8 @@ function AppContent() {
         <Route path="/meditate" element={<Meditate />} />
         <Route path="/study" element={<Study />} />
         <Route path="/reading" element={<ReadingPlan />} />
-        <Route path="/today" element={<Today />} />
+        {/* Today now lives on Home */}
+        <Route path="/today" element={<Navigate to="/dashboard" replace />} />
         <Route path="/translation" element={<TranslationBridge />} />
         <Route path="/timewalk" element={<TimeWalk />} />
         <Route path="/patterns" element={<Patterns />} />

@@ -11,7 +11,7 @@ function TodayChip() {
   return (
     <button
       type="button"
-      onClick={() => navigate('/today')}
+      onClick={() => navigate('/dashboard')}
       className="shrink-0 rounded-full border border-border/60 px-3 py-1.5 text-xs text-foreground/65 hover:text-foreground hover:bg-foreground/[0.04]"
     >
       Today · {done} of {practices.length}

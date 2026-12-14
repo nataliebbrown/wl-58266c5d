@@ -3,7 +3,7 @@ import { Pencil, X } from 'lucide-react';
 import { INTENTION_FOCUSES, getIntention, saveIntention, type Intention, type IntentionFocus } from '@/lib/today/practices';
 import { TYPE, type HomeTheme } from './homeTheme';
 
-/** "What God is inviting you into" from the Today page, as a Home card */
+/** "What God is inviting you into": the intention for this season */
 export function HomeIntention({ theme }: { theme: HomeTheme }) {
   const [intention, setIntention] = useState<Intention | null>(() => getIntention());
   const [editing, setEditing] = useState(false);
@@ -35,7 +35,7 @@ export function HomeIntention({ theme }: { theme: HomeTheme }) {
           What is God inviting you into?
         </span>
         <span className={TYPE.bodyL} style={{ color: theme.portraits.desc }}>
-          Set an intention for this season, and Today will lean toward it.
+          Set an intention for this season, and let it shape your time with Him.
         </span>
       </button>
     );

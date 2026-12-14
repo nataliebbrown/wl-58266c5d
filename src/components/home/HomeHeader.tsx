@@ -8,8 +8,8 @@ import { Monogram } from './homeIcons';
 const NAV = [
   { label: 'Home', path: '/dashboard' },
   { label: 'Bible', path: '/bible' },
+  { label: 'Chat', path: '/chat' },
   { label: 'Learn', path: '/learn' },
-  { label: 'Today', path: '/today' },
 ];
 
 /** Every other module, reached from "More" */

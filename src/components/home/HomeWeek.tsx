@@ -4,7 +4,7 @@ import { dateKey, getActivities } from '@/lib/activityLog';
 import { daysPracticedThisWeek, getRhythm, orderForTime, weekDots } from '@/lib/today/practices';
 import { TYPE, type HomeTheme } from './homeTheme';
 
-/** "This week" from the Today page, as a Home card: a gentle look back, no streaks */
+/** "This week": a gentle look back at your rhythm, no streaks */
 export function HomeWeek({ theme }: { theme: HomeTheme }) {
   const { period } = useTimePeriod();
   const events = useMemo(() => getActivities(), []);

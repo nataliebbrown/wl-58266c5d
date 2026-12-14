@@ -12,7 +12,7 @@ import { GuidedPracticePlayer } from '@/components/today/GuidedPracticePlayer';
 import { Check } from './homeIcons';
 import { TYPE, type HomeTheme } from './homeTheme';
 
-/** "Your rhythm" from the Today page, in the Home card style */
+/** "Your rhythm": the practices you have chosen, checked off through the day */
 export function HomeRhythm({ theme }: { theme: HomeTheme }) {
   const navigate = useNavigate();
   const { period } = useTimePeriod();
@@ -69,7 +69,7 @@ export function HomeRhythm({ theme }: { theme: HomeTheme }) {
   );
 
   return (
-    <section className="home-scroll flex w-full flex-col gap-6 overflow-hidden rounded-[28px] border p-8 lg:min-h-0 lg:overflow-y-auto" style={{ background: r.bg, borderColor: r.border, backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }}>
+    <section className="home-scroll flex w-full flex-col gap-6 overflow-hidden rounded-[28px] border p-8 lg:min-h-0 lg:overflow-y-auto" style={{ background: r.bg, borderColor: r.border, backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)' }}>
       <div className="flex items-center justify-between gap-3">
         <p className={`${TYPE.label} text-white`}>
           YOUR RHYTHM

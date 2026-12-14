@@ -201,7 +201,7 @@ export function Constellation({ theme, count, label, onExplore }: T & { count: n
   );
 }
 
-// ============ What God has been showing you (from Today) ============
+// ============ What God has been showing you ============
 
 export interface ShowingEntry {
   id: string;

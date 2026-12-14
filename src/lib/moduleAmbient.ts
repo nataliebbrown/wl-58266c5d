@@ -20,7 +20,6 @@ export const MODULE_COLORS: Record<string, [number, number, number]> = {
   '/translation': [95, 102, 80], // Translation Stones: moss gray
   '/meditate': [72, 75, 116], // Rest Twilight: dusky indigo
   '/learn': [122, 106, 66], // Formation Path: ochre
-  '/today': [107, 113, 64], // Morning Dew: soft olive-gold
   '/journey': [121, 86, 62], // Formation Terraces: amber clay
   '/horizon': [110, 90, 110], // dusk mauve
   '/insights': [94, 72, 104], // Evening Coast: plum
