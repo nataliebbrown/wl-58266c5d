@@ -298,7 +298,8 @@ function StudyTools() {
     { icon: Languages, title: 'Translation Bridge', body: 'Hebrew & Greek words, key words of the faith, and translations compared.', path: '/translation' },
     { icon: Clock, title: 'TimeWalk', body: 'Step into the world of the Bible: eras, people, archaeology, and daily life.', path: '/timewalk' },
     { icon: GitBranch, title: 'Pattern Explorer', body: 'Themes, promises, and connections that run through the whole Bible.', path: '/patterns' },
-    { icon: BookOpenCheck, title: 'Study methods', body: 'SOAP, Inductive, Lectio Divina, Word study, and more — step by step.', path: '/study' },
+    // Guided study lives in the Bible's study pane
+    { icon: BookOpenCheck, title: 'Study methods', body: 'SOAP, Inductive, Lectio Divina, Word study, and more — step by step.', path: '/bible', state: { guided: {} } },
     { icon: BookOpen, title: 'Daily Bible reading', body: 'Read through the whole Bible at your own pace.', path: '/reading' },
   ];
   return (
@@ -307,9 +308,9 @@ function StudyTools() {
       <div className="grid gap-3 sm:grid-cols-2">
         {tools.map(t => (
           <button
-            key={t.path}
+            key={t.title}
             type="button"
-            onClick={() => navigate(t.path)}
+            onClick={() => navigate(t.path, 'state' in t ? { state: t.state } : undefined)}
             className="text-left rounded-2xl border border-border/30 bg-foreground/[0.02] px-4 py-4 hover:bg-foreground/[0.045] hover:border-border/50 transition-colors"
           >
             <t.icon className="w-4 h-4 text-hl-green mb-2" />

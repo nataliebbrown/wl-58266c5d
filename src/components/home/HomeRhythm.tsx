@@ -64,7 +64,8 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
     if (p.id === 'meditate') return navigate('/meditate');
     if (p.id === 'study') {
       const first = todayDay?.chapters[0];
-      return navigate('/study', first ? { state: { passage: { book: first.book, chapter: first.chapter } } } : undefined);
+      // Guided study opens in the Bible's study pane, on today's reading
+      return navigate('/bible', { state: { ...(first ? { initialReference: { book: first.book, chapter: first.chapter } } : {}), guided: {} } });
     }
   };
 

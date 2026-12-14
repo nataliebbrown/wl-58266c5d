@@ -250,11 +250,14 @@ function KeyWordDetail({
             strong={word.strong}
             onGoTo={onOpenBible}
             onStudy={() =>
-              navigate('/study', {
+              // A word study, in the Bible's study pane on the passage
+              navigate('/bible', {
                 state: {
-                  passage: { book: first.book, chapter: first.chapter },
-                  methodId: 'word',
-                  word: { strong: word.strong, original: word.original, translit: word.translit, gloss: word.english.split(',')[0], verse: first.verse ?? 1 },
+                  initialReference: { book: first.book, chapter: first.chapter, verse: first.verse },
+                  guided: {
+                    methodId: 'word',
+                    word: { strong: word.strong, original: word.original, translit: word.translit, gloss: word.english.split(',')[0], verse: first.verse ?? 1 },
+                  },
                 },
               })
             }

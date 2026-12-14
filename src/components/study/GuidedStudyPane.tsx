@@ -9,7 +9,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Check, ChevronRight, Clock, NotebookPen, RotateCcw, User, X } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, ChevronRight, Clock, NotebookPen, RotateCcw, Trash2, User, X } from 'lucide-react';
 import { TooltipPortal } from '@radix-ui/react-tooltip';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import {
@@ -101,6 +101,18 @@ function setSkipStartOverCheck() {
 
 const one = (book: string) => (book === 'Psalms' ? 'Psalm' : book);
 
+/** Opening the guided study from elsewhere (a link, the dictionary's "Study this word"…) */
+export interface GuidedLaunch {
+  /** Start this method on the chapter in view */
+  methodId?: string;
+  /** Word study of a word already chosen (skips "Choose a word") */
+  word?: { strong: string; original: string; translit: string; gloss: string; verse: number };
+  /** Reopen this study */
+  sessionId?: string;
+  /** Show every study */
+  view?: 'all';
+}
+
 interface GuidedStudyPaneProps {
   /** The chapter in view (where a new study starts) */
   book: string;
@@ -119,12 +131,16 @@ interface GuidedStudyPaneProps {
   onStudyVerse: (ref: StudyVerseRef | null) => void;
   /** Close the reader's verse menu (the verse was used; moving on) */
   onClearSelection: () => void;
+  /** Something to open as soon as the pane shows (then onLaunched) */
+  launch?: GuidedLaunch | null;
+  onLaunched?: () => void;
 }
 
-export function GuidedStudyPane({ book, chapter, focusVerse, onAskSophia, onContext, onGoTo, onDone, onStudyVerse, onClearSelection }: GuidedStudyPaneProps) {
+export function GuidedStudyPane({ book, chapter, focusVerse, onAskSophia, onContext, onGoTo, onDone, onStudyVerse, onClearSelection, launch, onLaunched }: GuidedStudyPaneProps) {
   const navigate = useNavigate();
   const [session, setSession] = useState<StudySession | null>(() => readActive());
-  const [choosingPerson, setChoosingPerson] = useState(false);
+  /** With no study open: the methods, the people to follow (character study), or every study */
+  const [view, setView] = useState<'methods' | 'person' | 'all'>('methods');
 
   // ---- Session ----
   const open = (s: StudySession | null) => {
@@ -139,12 +155,43 @@ export function GuidedStudyPane({ book, chapter, focusVerse, onAskSophia, onCont
       return next;
     });
   }, []);
-  const start = (methodId: string, extra: { person?: string; characterId?: string } = {}) => {
-    const s = createSession(methodId, { book, chapter }, extra);
+  const start = (methodId: string, extra: Partial<StudySession> = {}, passage = { book, chapter }) => {
+    const s = { ...createSession(methodId, passage), ...extra };
     saveSession(s);
-    setChoosingPerson(false);
+    setView('methods');
     open(s);
   };
+  /** Open a study, taking the reader to its passage if it's elsewhere */
+  const openStudy = (s: StudySession) => {
+    if (s.passage.book !== book || s.passage.chapter !== chapter) onGoTo({ book: s.passage.book, chapter: s.passage.chapter });
+    setView('methods');
+    open(s);
+  };
+
+  // Opened from elsewhere: a study to reopen, a method to start, or every study
+  useEffect(() => {
+    if (!launch) return;
+    const target = launch.sessionId ? getSession(launch.sessionId) : undefined;
+    if (target) openStudy(target);
+    else if (launch.view === 'all') {
+      open(null);
+      setView('all');
+    } else if (launch.methodId === 'character') {
+      open(null);
+      setView('person');
+    } else if (launch.methodId && getMethod(launch.methodId)) {
+      const w = launch.word;
+      start(
+        launch.methodId,
+        w ? { word: w.gloss, original: { strong: w.strong, word: w.original, translit: w.translit, gloss: w.gloss, verse: w.verse }, stepIndex: 1 } : {}
+      );
+    } else {
+      open(null);
+      setView('methods');
+    }
+    onLaunched?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [launch]);
 
   // Sophia follows the study (and keeps it when the pane switches to her, which unmounts this view)
   useEffect(() => {
@@ -217,16 +264,27 @@ export function GuidedStudyPane({ book, chapter, focusVerse, onAskSophia, onCont
 
   // No study open: choose a method (or pick up one in progress)
   if (!session || !method || !step) {
-    if (choosingPerson) {
-      return <PersonChooser book={book} chapter={chapter} onBack={() => setChoosingPerson(false)} onStart={(person, id) => start('character', { person, characterId: id })} />;
+    if (view === 'all') return <AllStudies onBack={() => setView('methods')} onOpen={openStudy} />;
+    if (view === 'person') {
+      return (
+        <PersonChooser
+          book={book}
+          chapter={chapter}
+          onBack={() => setView('methods')}
+          onStart={(person, id, passage) => {
+            if (passage && (passage.book !== book || passage.chapter !== chapter)) onGoTo(passage);
+            start('character', { person, characterId: id }, passage ?? { book, chapter });
+          }}
+        />
+      );
     }
     return (
       <MethodList
         book={book}
         chapter={chapter}
-        onChoose={id => (id === 'character' ? setChoosingPerson(true) : start(id))}
+        onChoose={id => (id === 'character' ? setView('person') : start(id))}
         onResume={s => open(s)}
-        onAllStudies={() => navigate('/study')}
+        onAllStudies={() => setView('all')}
       />
     );
   }
@@ -480,8 +538,21 @@ function MethodList({
 
 // ============ Character study: who, in this chapter ============
 
-function PersonChooser({ book, chapter, onBack, onStart }: { book: string; chapter: number; onBack: () => void; onStart: (person: string, characterId?: string) => void }) {
+function PersonChooser({
+  book,
+  chapter,
+  onBack,
+  onStart,
+}: {
+  book: string;
+  chapter: number;
+  onBack: () => void;
+  onStart: (person: string, characterId?: string, passage?: { book: string; chapter: number }) => void;
+}) {
   const [name, setName] = useState('');
+  const [openId, setOpenId] = useState<string | null>(null);
+  const finished = getSessions().filter(s => s.methodId === 'character' && s.status === 'complete');
+  const isDone = (id: string, p: { book: string; chapter: number }) => finished.some(s => s.characterId === id && s.passage.book === p.book && s.passage.chapter === p.chapter);
   const label = `${one(book)} ${chapter}`;
   // People we have a full study for whose story includes this chapter
   const here = BIBLE_CHARACTERS.filter(c => c.passages.some(p => p.book === book && p.chapter === chapter));
@@ -535,6 +606,145 @@ function PersonChooser({ book, chapter, onBack, onStart }: { book: string; chapt
           Start
         </button>
       </form>
+
+      {/* Everyone with a full study: follow them through Scripture, a passage at a time */}
+      <p className="mt-7 mb-2 text-[11px] uppercase tracking-[0.14em] text-foreground/45">Follow someone through Scripture</p>
+      <ul className="flex flex-col">
+        {BIBLE_CHARACTERS.map(c => {
+          const expanded = openId === c.id;
+          const done = c.passages.filter(p => isDone(c.id, p)).length;
+          return (
+            <li key={c.id} className="border-b border-border/30 last:border-0">
+              <button type="button" onClick={() => setOpenId(expanded ? null : c.id)} aria-expanded={expanded} className="flex w-full items-center gap-3 py-2.5 text-left">
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium text-foreground/90">{c.name}</span>
+                  <span className="block truncate text-xs text-foreground/50">{c.summary}</span>
+                </span>
+                <span className="shrink-0 text-[11px] text-foreground/45">
+                  {done}/{c.passages.length}
+                </span>
+                <ChevronDown className={`h-4 w-4 shrink-0 text-foreground/40 transition-transform ${expanded ? 'rotate-180' : ''}`} />
+              </button>
+              {expanded && (
+                <ul className="pb-2">
+                  {c.passages.map(p => (
+                    <li key={`${p.book}-${p.chapter}`}>
+                      <button
+                        type="button"
+                        onClick={() => onStart(c.name, c.id, { book: p.book, chapter: p.chapter })}
+                        className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left hover:bg-foreground/[0.04]"
+                      >
+                        <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${isDone(c.id, p) ? 'border-transparent bg-hl-green text-white' : 'border-border'}`}>
+                          {isDone(c.id, p) && <Check className="h-2.5 w-2.5" />}
+                        </span>
+                        <span className="min-w-0 flex-1 truncate text-[13px] text-foreground/80">{p.title}</span>
+                        <span className="shrink-0 text-xs text-foreground/45">{passageLabel(p)}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+// ============ Every study ============
+
+function AllStudies({ onBack, onOpen }: { onBack: () => void; onOpen: (s: StudySession) => void }) {
+  const isDarkMode = useDarkMode();
+  const [sessions, setSessions] = useState(() => getSessions().sort((x, y) => y.updatedAt.localeCompare(x.updatedAt)));
+  const [removing, setRemoving] = useState<StudySession | null>(null);
+  const inProgress = sessions.filter(s => s.status === 'in-progress');
+  const finished = sessions.filter(s => s.status === 'complete');
+  const when = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+  const Row = ({ s }: { s: StudySession }) => {
+    const m = getMethod(s.methodId);
+    if (!m) return null;
+    return (
+      <li className="group flex items-center gap-2 rounded-xl px-3 py-2.5 hover:bg-foreground/[0.04]">
+        <button type="button" onClick={() => onOpen(s)} className="flex min-w-0 flex-1 flex-col text-left">
+          <span className="truncate text-sm font-medium text-foreground/90">
+            {passageLabel(s.passage)}
+            <span className="font-normal text-foreground/50"> · {m.name}{s.person ? ` · ${s.person}` : ''}</span>
+          </span>
+          <span className="truncate text-xs text-foreground/50">
+            {s.status === 'complete' ? `Finished ${when(s.completedAt ?? s.updatedAt)}` : `Step ${s.stepIndex + 1} of ${m.steps.length} · ${m.steps[s.stepIndex]?.title} · ${when(s.updatedAt)}`}
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setRemoving(s)}
+          aria-label={`Delete the ${m.name} study of ${passageLabel(s.passage)}`}
+          title="Delete"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-foreground/35 opacity-0 transition-opacity hover:bg-foreground/[0.06] hover:text-foreground group-hover:opacity-100 focus-visible:opacity-100"
+        >
+          <Trash2 className="h-3.5 w-3.5" />
+        </button>
+        <ChevronRight className="h-4 w-4 shrink-0 text-foreground/30" />
+      </li>
+    );
+  };
+
+  return (
+    <div className="flex-1 min-h-0 overflow-y-auto px-2 py-3">
+      <button type="button" onClick={onBack} className="mx-3 mb-3 text-[13px] text-foreground/55 hover:text-foreground">
+        ‹ All methods
+      </button>
+      <p className="px-3 pb-3 font-serif text-xl text-foreground/90">Your studies</p>
+      {sessions.length === 0 && <p className="px-3 text-[13px] leading-relaxed text-foreground/55">Studies you start show up here, so you can pick them up or look back on them.</p>}
+      {inProgress.length > 0 && (
+        <>
+          <p className="px-3 pb-1 text-[11px] uppercase tracking-[0.14em] text-foreground/45">In progress</p>
+          <ul className="mb-4 flex flex-col">
+            {inProgress.map(s => (
+              <Row key={s.id} s={s} />
+            ))}
+          </ul>
+        </>
+      )}
+      {finished.length > 0 && (
+        <>
+          <p className="px-3 pb-1 text-[11px] uppercase tracking-[0.14em] text-foreground/45">Finished</p>
+          <ul className="flex flex-col">
+            {finished.map(s => (
+              <Row key={s.id} s={s} />
+            ))}
+          </ul>
+        </>
+      )}
+
+      <AlertDialog open={!!removing} onOpenChange={o => !o && setRemoving(null)}>
+        <AlertDialogContent className={`max-w-[400px] rounded-2xl font-sans${isDarkMode ? ' dark' : ''}`}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this study?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {removing?.status === 'complete'
+                ? 'It comes off this list. The copy saved in your journal stays.'
+                : "What you've written so far will be lost."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (removing) {
+                  deleteSession(removing.id);
+                  if (readActive()?.id === removing.id) writeActive(null);
+                  setSessions(prev => prev.filter(x => x.id !== removing.id));
+                }
+                setRemoving(null);
+              }}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

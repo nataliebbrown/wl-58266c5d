@@ -19,7 +19,6 @@ import Search from "./pages/Search";
 import Settings from "./pages/Settings";
 import Journal from "./pages/Journal";
 import Meditate from "./pages/Meditate";
-import Study from "./pages/Study";
 import ReadingPlan from "./pages/ReadingPlan";
 import TranslationBridge from "./pages/TranslationBridge";
 import TimeWalk from "./pages/TimeWalk";
@@ -78,7 +77,8 @@ function AppContent() {
         <Route path="/insights" element={<Insights />} />
         <Route path="/journal" element={<Journal />} />
         <Route path="/meditate" element={<Meditate />} />
-        <Route path="/study" element={<Study />} />
+        {/* Guided study lives in the Bible's study pane now */}
+        <Route path="/study" element={<Navigate to="/bible" replace state={{ guided: {} }} />} />
         <Route path="/reading" element={<ReadingPlan />} />
         {/* Today now lives on Home */}
         <Route path="/today" element={<Navigate to="/dashboard" replace />} />

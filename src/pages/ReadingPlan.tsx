@@ -32,7 +32,7 @@ export default function ReadingPlan() {
 
   const studyDay = (day: ReadingDay) => {
     const first = day.chapters[0];
-    navigate('/study', { state: { passage: { book: first.book, chapter: first.chapter } } });
+    navigate('/bible', { state: { initialReference: { book: first.book, chapter: first.chapter }, guided: {} } });
   };
 
   // ---- No plan yet / changing plans ----

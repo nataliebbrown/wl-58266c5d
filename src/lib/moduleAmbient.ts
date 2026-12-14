@@ -18,7 +18,6 @@ export const MODULE_BASE_LIGHT = '#FFFFFF';
 export const MODULE_COLORS: Record<string, [number, number, number]> = {
   '/chat': [36, 104, 84], // Sophia Lake: deep sage teal
   '/bible': [36, 70, 112], // Alpine: ink blue
-  '/study': [34, 92, 106], // Sophia Valley: deep teal
   '/reading': [84, 98, 40], // Olive Grove: olive
   '/translation': [72, 86, 56], // Translation Stones: moss
   '/meditate': [52, 54, 118], // Rest Twilight: indigo

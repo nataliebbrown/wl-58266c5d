@@ -43,7 +43,8 @@ export function HomeStartHere({ theme, plan, onGraduate }: { theme: HomeTheme; p
       case 'plan':
         return navigate('/reading');
       case 'study':
-        return navigate('/study');
+        // Guided study opens in the Bible's study pane
+        return navigate('/bible', { state: { guided: {} } });
       case 'intention':
         return homeEvent('home:edit-intention');
       case 'insight':

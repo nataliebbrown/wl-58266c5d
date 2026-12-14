@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { BibleNavigator } from '@/components/bible/BibleNavigator';
 import { ReadingView, type BibleMode } from '@/components/bible/ReadingView';
 import { StudyPanel, type StudyTab } from '@/components/bible/StudyPanel';
-import { GuidedStudyPane, activeGuidedStudyContext, activeGuidedStudyVerse, type StudyVerseRef } from '@/components/study/GuidedStudyPane';
+import { GuidedStudyPane, activeGuidedStudyContext, activeGuidedStudyVerse, type GuidedLaunch, type StudyVerseRef } from '@/components/study/GuidedStudyPane';
 import { PlanDayBar } from '@/components/bible/PlanDayBar';
 import type { PlanDayState } from '@/lib/readingPlan';
 import type { OriginalWord } from '@/lib/originalLanguage';
@@ -20,7 +20,7 @@ import { buildChapterRevealsGodPrompt } from '@/lib/sophiaHermeneutics';
 import { discoveryById, type Discovery } from '@/lib/home/discoveries';
 import { DiscoveryGuide, DiscoveryLoading } from '@/components/discovery/Annotations';
 import { DiscoveryError, discoveryContext, nextRequest, requestDiscovery, requestRange, starterFor, type DiscoveryRequest } from '@/lib/discovery/generate';
-import { fetchPassage } from '@/lib/bibleApi';
+import { fetchPassage, getReadingHistory } from '@/lib/bibleApi';
 
 const ContextualSophiaPane = lazy(() =>
   import('@/components/sophia/ContextualSophiaPane').then(m => ({ default: m.ContextualSophiaPane }))
@@ -46,13 +46,19 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const locationState = !embedded
-    ? (location.state as { initialReference?: BibleReference; conversationId?: string; planDay?: PlanDayState; walkthrough?: string; discover?: DiscoveryRequest } | null)
+    ? (location.state as { initialReference?: BibleReference; conversationId?: string; planDay?: PlanDayState; walkthrough?: string; discover?: DiscoveryRequest; guided?: GuidedLaunch } | null)
     : null;
   const stateRef = locationState?.initialReference;
   const incomingConversationId = locationState?.conversationId ?? null;
-  const [reference, setReference] = useState<BibleReference | null>(
-    initialReference ?? stateRef ?? null
-  );
+  const [reference, setReference] = useState<BibleReference | null>(() => {
+    if (initialReference ?? stateRef) return initialReference ?? stateRef ?? null;
+    // A guided study opened without a passage: the chapter they last read (or John 1)
+    if (locationState?.guided) {
+      const last = getReadingHistory()[0];
+      return last ? { book: last.book, chapter: last.chapter } : { book: 'John', chapter: 1 };
+    }
+    return null;
+  });
   // On phones the book list would squeeze the walkthrough, so it starts closed there
   const [showNav, setShowNav] = useState(() => !(locationState?.walkthrough && window.innerWidth < 768));
   const [planDay, setPlanDay] = useState<PlanDayState | null>(locationState?.planDay ?? null);
@@ -74,15 +80,17 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
 
   // ---- Read / study mode ----
   const [mode, setMode] = useState<BibleMode>(() => {
-    if (walkthrough) return 'study';
+    if (walkthrough || locationState?.guided) return 'study';
     try {
       return localStorage.getItem('wl-bible-mode') === 'study' ? 'study' : 'read';
     } catch {
       return 'read';
     }
   });
-  const [studyTab, setStudyTab] = useState<StudyTab>('tools');
-  const [studySheetOpen, setStudySheetOpen] = useState(false);
+  // Arriving with a guided study to open (from Home, a reading plan, the dictionary…): the study pane opens on it
+  const [studyTab, setStudyTab] = useState<StudyTab>(() => (locationState?.guided ? 'guided' : 'tools'));
+  const [guidedLaunch, setGuidedLaunch] = useState<GuidedLaunch | null>(() => locationState?.guided ?? null);
+  const [studySheetOpen, setStudySheetOpen] = useState(() => !!locationState?.guided && !window.matchMedia('(min-width: 1024px)').matches);
   const [focusVerse, setFocusVerse] = useState<{ chapter: number; verse: number } | null>(null);
   const [visibleChapter, setVisibleChapter] = useState<number | null>(reference?.chapter ?? null);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
@@ -433,24 +441,11 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
     };
   }, [introOnPane, studyPaneOpen, reference]);
 
-  const studyWord = useCallback(
-    (word: OriginalWord, verse: number) => {
-      if (!reference) return;
-      navigate('/study', {
-        state: {
-          passage: { book: reference.book, chapter: studyChapter },
-          methodId: 'word',
-          word: { strong: word.strong, original: word.original, translit: word.translit, gloss: word.gloss, verse },
-        },
-      });
-    },
-    [navigate, reference, studyChapter]
-  );
-
-  const startStudy = useCallback(() => {
-    if (!reference) return;
-    navigate('/study', { state: { passage: { book: reference.book, chapter: studyChapter } } });
-  }, [navigate, reference, studyChapter]);
+  // A word study of a word from the dictionary: right here, in the study pane
+  const studyWord = useCallback((word: OriginalWord, verse: number) => {
+    setGuidedLaunch({ methodId: 'word', word: { strong: word.strong, original: word.original, translit: word.translit, gloss: word.gloss, verse } });
+    setStudyTab('guided');
+  }, []);
   const studyFocus = focusVerse && focusVerse.chapter === studyChapter ? focusVerse.verse : null;
 
   // What Sophia sees: the discovery's passage, else the verse they tapped, else the chapter in view
@@ -467,17 +462,29 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   // Its chosen verse stays marked in the reader (study mode, that book), its menu closed once used
   const [studyVerse, setStudyVerse] = useState<StudyVerseRef | null>(() => activeGuidedStudyVerse());
   const clearReaderSelection = useCallback(() => setClearSelection(n => n + 1), []);
+  const consumeGuidedLaunch = useCallback(() => {
+    setGuidedLaunch(null);
+    // Once: a refresh or Back shouldn't start it again
+    if (locationState?.guided) navigate(location.pathname, { replace: true, state: { ...locationState, guided: undefined } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const guidedPane = reference ? (
     <GuidedStudyPane
       book={reference.book}
       chapter={studyChapter}
       focusVerse={focusVerse}
-      onAskSophia={openSophia}
+      onAskSophia={prompt => {
+        // Phones: the study sheet steps aside for Sophia
+        if (!isDesktop) setStudySheetOpen(false);
+        openSophia(prompt);
+      }}
       onContext={setGuidedContext}
       onGoTo={handleStudyNavigate}
       onDone={() => setStudyTab('tools')}
       onStudyVerse={setStudyVerse}
       onClearSelection={clearReaderSelection}
+      launch={guidedLaunch}
+      onLaunched={consumeGuidedLaunch}
     />
   ) : null;
 
@@ -668,7 +675,6 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               tab={studyTab}
               onTabChange={setStudyTab}
               onGoToReference={handleStudyNavigate}
-              onStartStudy={startStudy}
               guided={guidedPane}
               sophia={sophiaPane}
               onAskSophia={openSophia}
@@ -725,7 +731,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               tab={studyTab === 'sophia' ? 'tools' : studyTab}
               onTabChange={setStudyTab}
               onGoToReference={handleStudyNavigate}
-              onStartStudy={startStudy}
+              guided={guidedPane}
               onAskSophia={prompt => {
                 setStudySheetOpen(false);
                 openSophia(prompt);
