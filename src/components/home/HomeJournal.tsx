@@ -5,17 +5,6 @@ import { deleteGeneralJournalEntry, getGeneralJournalEntries, getGeneralJournalE
 import { Expand } from './homeIcons';
 import { TYPE, type HomeTheme } from './homeTheme';
 
-/** One gentle prompt a day, always turned toward God */
-const PROMPTS = [
-  'What did you notice about God today?',
-  'Where have you seen His kindness this week?',
-  'What are you bringing to Him right now?',
-  'What is He teaching you in this season?',
-  'Write a prayer, in your own words.',
-  'What in Scripture stayed with you today?',
-  'What are you thanking Him for?',
-];
-
 /** Height of each ruled line on the page */
 const LINE = 30;
 
@@ -31,7 +20,6 @@ export function HomeJournal({ theme }: { theme: HomeTheme }) {
   const firstRender = useRef(true);
 
   const now = new Date();
-  const prompt = PROMPTS[Math.floor(now.getTime() / 86_400_000) % PROMPTS.length];
   const recent = getGeneralJournalEntries()
     .filter(e => e.id !== id && (e.text.trim() || e.title.trim()))
     .slice(0, 2);
@@ -94,8 +82,8 @@ export function HomeJournal({ theme }: { theme: HomeTheme }) {
             {status === 'saving' ? 'Saving…' : status === 'saved' ? 'Saved' : ''}
           </span>
         </div>
-        <label htmlFor="home-journal" className={`mt-1 ${TYPE.body}`} style={{ color: soft }}>
-          {prompt}
+        <label htmlFor="home-journal" className="sr-only">
+          Today’s journal entry
         </label>
         <textarea
           id="home-journal"
@@ -111,9 +99,6 @@ export function HomeJournal({ theme }: { theme: HomeTheme }) {
             ['--ph' as string]: soft,
           }}
         />
-        <button type="button" onClick={() => open(id)} className={`mt-3 self-end font-medium hover:underline ${TYPE.body}`} style={{ color: theme.constellation.link }}>
-          Keep writing in your journal ↗
-        </button>
       </div>
 
       {/* Earlier pages */}
