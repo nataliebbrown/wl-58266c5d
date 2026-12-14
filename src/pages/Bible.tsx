@@ -52,12 +52,11 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   const incomingConversationId = locationState?.conversationId ?? null;
   const [reference, setReference] = useState<BibleReference | null>(() => {
     if (initialReference ?? stateRef) return initialReference ?? stateRef ?? null;
-    // A guided study opened without a passage: the chapter they last read (or John 1)
-    if (locationState?.guided) {
-      const last = getReadingHistory()[0];
-      return last ? { book: last.book, chapter: last.chapter } : { book: 'John', chapter: 1 };
-    }
-    return null;
+    // Otherwise the Bible opens where they left off: the chapter they last read
+    // (kept as they scroll, in reading history). A guided study needs a passage: John 1 if there's none yet.
+    const last = !embedded ? getReadingHistory()[0] : undefined;
+    if (last) return { book: last.book, chapter: last.chapter };
+    return locationState?.guided ? { book: 'John', chapter: 1 } : null;
   });
   // On phones the book list would squeeze the walkthrough, so it starts closed there
   const [showNav, setShowNav] = useState(() => !(locationState?.walkthrough && window.innerWidth < 768));

@@ -46,7 +46,14 @@ export function HomeHeader({ look, onSearch, navClassName = 'xl:gap-[76px]' }: {
   const textColor = light ? 'text-black' : 'text-white';
   const menuStyle = { background: look.menuBg, borderColor: look.menuBorder };
   const navText = (active: boolean) => ({ fontSize: 'var(--home-nav-size, 14px)', fontWeight: active ? 500 : 400 });
-  const underline = <span className="h-[2px] w-full rounded-[1px] opacity-90" style={{ background: look.underline }} />;
+  // The active page's underline; on hover, the others show it faintly (40%)
+  const underline = (active: boolean) => (
+    <span
+      className={`h-[2px] w-full rounded-[1px] transition-opacity duration-200 ${active ? 'opacity-90' : 'opacity-0 group-hover:opacity-40 group-focus-visible:opacity-40'}`}
+      style={{ background: look.underline }}
+      aria-hidden
+    />
+  );
 
   return (
     <header
@@ -67,12 +74,12 @@ export function HomeHeader({ look, onSearch, navClassName = 'xl:gap-[76px]' }: {
               type="button"
               onClick={() => navigate(item.path)}
               aria-current={active ? 'page' : undefined}
-              className={`flex h-11 flex-col items-center gap-[11.685px] px-2 leading-normal ${textColor} max-xl:h-auto max-xl:gap-1.5 max-xl:pt-3`}
+              className={`group flex h-11 flex-col items-center gap-[11.685px] px-2 leading-normal ${textColor} max-xl:h-auto max-xl:gap-1.5 max-xl:pt-3`}
               // Same size as the app's previous header: 14px on screen, whatever the page zoom
               style={navText(active)}
             >
               <span className="whitespace-nowrap px-px">{item.label}</span>
-              {active && underline}
+              {underline(active)}
             </button>
           );
         })}
