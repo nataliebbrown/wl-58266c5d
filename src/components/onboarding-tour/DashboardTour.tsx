@@ -44,32 +44,42 @@ const ACTION_TO_SELECTOR: Record<string, TourStepId> = {
   curriculum: 'curriculum-card',
 };
 
+/** Where each card's bubble sits on Home's layout: beside Sophia's panel (right column),
+ *  below Today's reading (centre), and beside the curriculum card (left column). */
+const PREFERRED_SIDE: Partial<Record<TourStepId, 'left' | 'right' | 'below'>> = {
+  'sophia-panel': 'left',
+  'scripture-card': 'below',
+  'curriculum-card': 'right',
+};
+
 function getBubblePosition(stepId: TourStepId): { x: number; y: number; arrow: ArrowSide } {
   const rect = getElementRect(stepId);
   if (!rect) return { x: window.innerWidth / 2 - 170, y: window.innerHeight / 2, arrow: null };
 
   const bubbleWidth = 340;
+  const bubbleHeight = 300;
   const gap = 16;
+  const margin = 16;
+  const clampY = (y: number) => Math.max(80, Math.min(y, window.innerHeight - bubbleHeight - 80));
+  const clampX = (x: number) => Math.max(margin, Math.min(x, window.innerWidth - bubbleWidth - margin));
 
-  // 1. Try to the right of the card — arrow points left toward card
-  const rightSpace = window.innerWidth - rect.right;
-  if (rightSpace > bubbleWidth + gap + 20) {
-    return { x: rect.right + gap, y: rect.top + 20, arrow: 'left' };
-  }
+  const fitsRight = window.innerWidth - rect.right > bubbleWidth + gap + margin;
+  const fitsLeft = rect.left > bubbleWidth + gap + margin;
+  const fitsBelow = window.innerHeight - rect.bottom > 220;
 
-  // 2. Try to the left of the card — arrow points right toward card
-  if (rect.left > bubbleWidth + gap + 20) {
-    return { x: rect.left - bubbleWidth - gap, y: rect.top + 20, arrow: 'right' };
-  }
+  const right = { x: rect.right + gap, y: clampY(rect.top + 20), arrow: 'left' as ArrowSide };
+  const left = { x: rect.left - bubbleWidth - gap, y: clampY(rect.top + 20), arrow: 'right' as ArrowSide };
+  const below = { x: clampX(rect.left + rect.width / 2 - bubbleWidth / 2), y: rect.bottom + gap, arrow: 'top' as ArrowSide };
 
-  // 3. Below the card (only if it fits in the viewport) — arrow points up
-  const bottomSpace = window.innerHeight - rect.bottom;
-  if (bottomSpace > 200) {
-    return { x: rect.left + (rect.width / 2) - bubbleWidth / 2, y: rect.bottom + gap, arrow: 'top' };
-  }
+  const preferred = PREFERRED_SIDE[stepId];
+  if (preferred === 'left' && fitsLeft) return left;
+  if (preferred === 'right' && fitsRight) return right;
+  if (preferred === 'below' && fitsBelow) return below;
 
-  // 4. Fallback: to the left of the card — arrow points right
-  return { x: Math.max(16, rect.left - bubbleWidth - gap), y: Math.max(80, rect.top + 20), arrow: 'right' };
+  if (fitsRight) return right;
+  if (fitsLeft) return left;
+  if (fitsBelow) return below;
+  return { x: clampX(rect.left - bubbleWidth - gap), y: clampY(rect.top + 20), arrow: 'right' };
 }
 
 // ============ Tour Card CSS Management ============
@@ -228,7 +238,21 @@ export function DashboardTour({
     if (isCardStep(step)) {
       const stepId = TOUR_STEP_ORDER[step];
       applyCardClasses(stepId);
-      setBubblePos(getBubblePosition(stepId));
+      // On smaller layouts a card can be below the fold; bring it into view first
+      const el = document.querySelector(`[data-tour="${stepId}"]`);
+      if (el) {
+        const r = el.getBoundingClientRect();
+        if (r.top < 0 || r.bottom > window.innerHeight) el.scrollIntoView({ block: 'center', behavior: 'auto' });
+      }
+      // Measure once the highlight has been applied, and again after the card's
+      // 0.4s lift settles, so the bubble lines up with where the card really is
+      const raf = requestAnimationFrame(() => setBubblePos(getBubblePosition(stepId)));
+      const settle = window.setTimeout(() => setBubblePos(getBubblePosition(stepId)), 450);
+      return () => {
+        cancelAnimationFrame(raf);
+        window.clearTimeout(settle);
+        clearCardClasses();
+      };
     } else if (step === 3) {
       // Closing: no dim/glow — full dashboard visible, bubble next to recommended card
       clearCardClasses();
