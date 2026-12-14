@@ -1,14 +1,14 @@
 // ============ Module ambient backgrounds ============
 //
-// Every module page (everything except Home) sits on a near-black (#111111) base with one
+// Every module page (everything except Home) sits on a pure black (#000000) base with one
 // soft, muted glow of colour shining down from just above the header, like a dim
 // lamp off-screen. The colour is fixed per module (it does not change with the
 // time of day) and was drawn from the matching photo in the landscape library,
 // then deepened (dark but saturated, like coloured light in shadow), so the modules
 // feel like a quieter extension of Home's photography.
 
-/** Near-black the glow fades into */
-export const MODULE_BASE = '#111111';
+/** Black the glow fades into */
+export const MODULE_BASE = '#000000';
 
 /** One accent per module, as [r, g, b] */
 export const MODULE_COLORS: Record<string, [number, number, number]> = {
