@@ -9,12 +9,15 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Check, ChevronRight, Clock, NotebookPen, User, X } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, Clock, NotebookPen, RotateCcw, User, X } from 'lucide-react';
+import { TooltipPortal } from '@radix-ui/react-tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { fetchPassage, type BiblePassage, type BibleReference } from '@/lib/bibleApi';
 import { STUDY_METHODS, fillTemplate, getMethod, type StudyStep } from '@/lib/studyMethods/methods';
 import { BIBLE_CHARACTERS } from '@/lib/studyMethods/characters';
 import {
   createSession,
+  deleteSession,
   getSession,
   getSessions,
   passageLabel,
@@ -337,6 +340,29 @@ function MethodList({
                 >
                   Continue
                 </button>
+              ) : null}
+              {open ? (
+                // Start over: drop the unfinished one and begin the method fresh
+                <Tooltip delayDuration={150}>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        deleteSession(open.id);
+                        onChoose(m.id);
+                      }}
+                      aria-label={`Start ${m.name} over`}
+                      className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full border border-border/70 text-foreground/60 transition-colors hover:border-foreground/30 hover:bg-foreground/[0.04] hover:text-foreground"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipPortal>
+                    <TooltipContent side="top" className="z-[200] text-xs">
+                      Start over
+                    </TooltipContent>
+                  </TooltipPortal>
+                </Tooltip>
               ) : (
                 <ChevronRight className="h-4 w-4 shrink-0 text-foreground/30 group-hover:text-foreground/60" />
               )}
