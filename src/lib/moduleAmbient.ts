@@ -6,8 +6,6 @@
 // time of day) and was drawn from the matching photo in the landscape library,
 // then muted, so the modules feel like a quieter extension of Home's photography.
 
-import { GRAIN_LAYER } from '@/lib/drawerGradients';
-
 /** Near-black the glow fades into */
 export const MODULE_BASE = '#111111';
 
@@ -37,21 +35,13 @@ export function moduleColor(pathname: string): [number, number, number] {
 }
 
 /**
- * How each background layer blends, in the same order as moduleBackground():
- * the grain multiplies, so it darkens the glow into texture instead of laying a
- * grey haze over it.
- */
-export const MODULE_BACKGROUND_BLEND = 'multiply, normal, normal';
-
-/**
- * The full page background: fine grain over a soft elliptical glow that is
+ * The full page background: a soft elliptical glow that is
  * strongest in the top 15% and gone by about half-way down, over charcoal.
  */
 export function moduleBackground(pathname: string): string {
   const [r, g, b] = moduleColor(pathname);
   const c = (a: number) => `rgba(${r},${g},${b},${a})`;
   return [
-    GRAIN_LAYER,
     // the lamp: a wide, shallow pool of light centred just above the header
     `radial-gradient(ellipse 72% 50% at 50% -6%, ${c(0.85)} 0%, ${c(0.5)} 30%, ${c(0.18)} 62%, ${c(0)} 100%)`,
     // a fainter, wider spill for tonal depth

@@ -2,7 +2,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import { HomeHeader, type HeaderLook } from '@/components/home/HomeHeader';
 import { SearchOverlay } from '@/components/search/SearchOverlay';
-import { MODULE_BACKGROUND_BLEND, moduleBackground, moduleVars } from '@/lib/moduleAmbient';
+import { moduleBackground, moduleVars } from '@/lib/moduleAmbient';
 import { BottomTabBar } from '@/components/navigation/BottomTabBar';
 import { GlobalSophia } from '@/components/sophia/GlobalSophia';
 import { SophiaOrbInterceptProvider } from '@/components/sophia/SophiaOrbInterceptContext';
@@ -57,7 +57,7 @@ export function AppShell() {
     <DarkModeContext.Provider value>
       <div
         className="dark relative flex h-screen flex-col overflow-auto lg:overflow-hidden"
-        style={{ background: moduleBackground(location.pathname), backgroundBlendMode: MODULE_BACKGROUND_BLEND, ...moduleVars(location.pathname) }}
+        style={{ background: moduleBackground(location.pathname), ...moduleVars(location.pathname) }}
       >
         <div className="relative z-30 w-full shrink-0 px-4 pt-4 sm:px-6">
           <HomeHeader look={MODULE_HEADER} onSearch={() => setSearchOpen(true)} navClassName="gap-6 lg:gap-12 xl:gap-[72px]" />
