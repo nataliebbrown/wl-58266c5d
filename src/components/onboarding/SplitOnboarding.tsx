@@ -55,7 +55,7 @@ export function SplitOnboarding({ onComplete }: SplitOnboardingProps) {
           <div
             className="h-screen md:h-[calc(100vh-4rem)] rounded-none md:rounded-3xl overflow-hidden relative flex flex-col"
             style={{
-              background: 'linear-gradient(135deg, rgba(10, 10, 10, 0.32) 0%, rgba(10, 10, 10, 0.4) 50%, rgba(10, 10, 10, 0.48) 100%)',
+              background: 'linear-gradient(135deg, rgba(10, 10, 10, 0.22) 0%, rgba(10, 10, 10, 0.28) 50%, rgba(10, 10, 10, 0.34) 100%)',
               backdropFilter: 'blur(12px)',
               WebkitBackdropFilter: 'blur(12px)',
               border: '1px solid rgba(244, 239, 230, 0.3)',
