@@ -250,7 +250,8 @@ export function HomeDashboard() {
             </div>
 
             <div className="absolute inset-x-[58px] bottom-0 top-[271px] mx-auto max-w-[1730px]">
-              <div ref={leftRef} className="absolute left-0 top-0 z-[2] flex w-[400px] flex-col gap-8" style={{ bottom: SIDE_BOTTOM }}>{leftColumn}</div>
+              {/* Each card is raised above the bottom fade on its own (not the column), so the tour can lift one card at a time */}
+              <div ref={leftRef} className="home-left absolute left-0 top-0 flex w-[400px] flex-col gap-8" style={{ bottom: SIDE_BOTTOM }}>{leftColumn}</div>
 
               <CenterColumn theme={theme} width={centerW}>
                 {readingCards}
@@ -344,7 +345,7 @@ function CenterColumn({ theme, width, children }: { theme: HomeTheme; width: num
   return (
     <>
       {/* Runs to the bottom of the screen so cards fade out instead of being cut off */}
-      <div ref={ref} onScroll={update} className="home-scroll absolute bottom-0 left-1/2 top-0 -translate-x-1/2 overflow-y-auto overflow-x-hidden" style={{ width }}>
+      <div ref={ref} onScroll={update} className="home-scroll absolute bottom-0 top-0 overflow-y-auto overflow-x-hidden" style={{ width, left: `calc(50% - ${width / 2}px)` }}>
         <div className="flex flex-col items-start gap-12" style={{ paddingBottom: FADE_H }}>
           {children}
         </div>

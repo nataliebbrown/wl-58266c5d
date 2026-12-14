@@ -251,12 +251,17 @@
   /* Light: wl-olive (#746653), Dark: wl-olive-300 (#B2A492) */
   /* Dashboard tour — active card glow + dimmed cards */
   .tour-active {
-    position: relative;
-    z-index: 46;
+    z-index: 46 !important;
     transform: scale(1.02);
     transition: all 0.4s ease;
     box-shadow: 0 0 30px rgba(116, 102, 83, 0.15), 0 0 60px rgba(116, 102, 83, 0.08);
     pointer-events: none;
+  }
+
+  /* Lift highlighted cards above the dim layer, without moving cards that are
+     already positioned (e.g. Sophia's panel pinned to the right of Home) */
+  .tour-active:not(.absolute):not(.fixed) {
+    position: relative;
   }
 
   .dark .tour-active {
@@ -443,3 +448,6 @@
 }
 .dark .neutral-card [class*="dark:bg-wl-olive-800"] { background-color: rgba(255, 255, 255, 0.1); }
 .dark .neutral-card [class*="dark:hover:bg-wl-earth-700"]:hover { background-color: rgba(255, 255, 255, 0.14); }
+
+/* Home's left column: each card sits above the bottom fade */
+.home-left > * { position: relative; z-index: 2; }
