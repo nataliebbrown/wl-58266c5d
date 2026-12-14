@@ -28,7 +28,7 @@ export function CurriculumGauge({ theme, title, percent, onClick }: T & { title:
       data-tour="curriculum-card"
       className="flex h-[292px] min-h-[250px] w-full shrink flex-col overflow-hidden rounded-[27px] border p-5 text-left"
       style={{ background: theme.glass.bg, borderColor: theme.glass.border, color: theme.glass.text }}
-      aria-label={`${title}, your learning path: ${percent}% complete`}
+      aria-label={percent > 0 ? `${title}, your learning path: ${percent}% complete` : `${title}, your learning path: start your first lesson`}
     >
       {/* Learning path */}
       <span className="flex w-full shrink-0 items-center gap-4">
@@ -52,8 +52,20 @@ export function CurriculumGauge({ theme, title, percent, onClick }: T & { title:
           {fraction > 0 && <path d={ARC} pathLength={1} strokeDasharray={`${fraction} 1`} stroke={theme.gauge.fill} strokeWidth="3.6" strokeLinecap="round" />}
           {dot && <circle cx={dot.x} cy={dot.y} r="3.6" fill={theme.gauge.fill} />}
         </svg>
-        <span className={`text-center ${TYPE.stat}`}>{percent}%</span>
-        <span className={`text-center ${TYPE.heading}`}>Your curriculum</span>
+        {percent > 0 ? (
+          <>
+            <span className={`text-center ${TYPE.stat}`}>{percent}%</span>
+            <span className={`text-center ${TYPE.heading}`}>Your curriculum</span>
+          </>
+        ) : (
+          // Nothing to measure yet: an invitation, not a zero
+          <>
+            <span className={`text-center ${TYPE.title}`}>Start your first lesson</span>
+            <span className={`text-center ${TYPE.body}`} style={{ color: p.sub }}>
+              About 10 minutes
+            </span>
+          </>
+        )}
       </span>
     </button>
   );
@@ -68,6 +80,11 @@ export interface TodayReading {
   passages?: string;
   minutes?: number;
   verse: { text: string; ref: string };
+  /** Beginner view: replaces "Today's reading" */
+  label?: string;
+  /** Beginner view: a line under the title, and a button that opens the reading */
+  invite?: string;
+  cta?: string;
 }
 
 export function TodaysReading({ theme, reading, onStart }: T & { reading: TodayReading; onStart: () => void }) {
@@ -81,7 +98,7 @@ export function TodaysReading({ theme, reading, onStart }: T & { reading: TodayR
       )}
       <span className="h-[23px]" />
       <p className={TYPE.label} style={{ color: t.text }}>
-        TODAY’S READING
+        {reading.label ?? 'TODAY’S READING'}
       </p>
       <span className="h-2" />
       <h2 className={TYPE.display} style={{ color: t.text }}>
@@ -90,6 +107,14 @@ export function TodaysReading({ theme, reading, onStart }: T & { reading: TodayR
           {reading.title}
         </button>
       </h2>
+      {reading.invite && (
+        <>
+          <span className="h-1.5" />
+          <p className={TYPE.bodyL} style={{ color: t.text }}>
+            {reading.invite}
+          </p>
+        </>
+      )}
       {reading.passages && (
         <>
           <span className="h-1.5" />
@@ -110,6 +135,14 @@ export function TodaysReading({ theme, reading, onStart }: T & { reading: TodayR
         <>
           <span className="h-3.5" />
           <p className={`whitespace-pre ${TYPE.small}`} style={{ color: t.soft }}>{`Quick read  ·  ${reading.minutes} min`}</p>
+        </>
+      )}
+      {reading.cta && (
+        <>
+          <span className="h-6" />
+          <button type="button" onClick={onStart} className={`h-11 rounded-[22px] px-7 font-medium text-white transition-opacity hover:opacity-90 ${TYPE.body}`} style={{ background: theme.reading.button }}>
+            {reading.cta}
+          </button>
         </>
       )}
     </section>

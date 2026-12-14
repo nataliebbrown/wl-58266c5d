@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Message, UserPersona } from '@/types/chat';
 import { detectCrisis } from '@/lib/crisisDetection';
 import { toast } from 'sonner';
+import { markAskedSophia } from '@/lib/home/beginner';
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat-sophia`;
 
@@ -117,6 +118,8 @@ export function useSophiaChat({
 
   const sendMessage = useCallback(async (content: string): Promise<boolean> => {
     if (!content.trim() || isTyping) return false;
+    markAskedSophia();
+    window.dispatchEvent(new Event('home:progress'));
 
     setError(null);
 

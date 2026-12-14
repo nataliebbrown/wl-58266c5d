@@ -13,7 +13,7 @@ import { Check } from './homeIcons';
 import { TYPE, type HomeTheme } from './homeTheme';
 
 /** "Your rhythm": the practices you have chosen, checked off through the day */
-export function HomeRhythm({ theme }: { theme: HomeTheme }) {
+export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstReading?: { book: string; chapter: number } }) {
   const navigate = useNavigate();
   const { period } = useTimePeriod();
   const r = theme.rhythms;
@@ -29,6 +29,16 @@ export function HomeRhythm({ theme }: { theme: HomeTheme }) {
   const [editing, setEditing] = useState(false);
   const [guided, setGuided] = useState<GuidedPractice | null>(null);
 
+  // "Pray for one minute" on the Start here card opens the guided prayer here
+  useEffect(() => {
+    const onStart = (e: Event) => {
+      const g = getGuidedPractice((e as CustomEvent<string>).detail);
+      if (g) setGuided(g);
+    };
+    window.addEventListener('home:start-practice', onStart);
+    return () => window.removeEventListener('home:start-practice', onStart);
+  }, []);
+
   const events = useMemo(() => getActivities(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
   const plan = useMemo(() => getActivePlan(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
   const todayDay = plan ? getPlanDay(plan.planId, getCurrentDay(plan)) : undefined;
@@ -36,6 +46,7 @@ export function HomeRhythm({ theme }: { theme: HomeTheme }) {
   const doneCount = practices.filter(p => isPracticeDone(p, undefined, events)).length;
 
   const openReading = () => {
+    if (!plan && firstReading) return navigate('/bible', { state: { initialReference: { book: firstReading.book, chapter: firstReading.chapter } } });
     if (!plan || !todayDay) return navigate('/reading');
     const first = todayDay.chapters[0];
     const planDay: PlanDayState = { planId: plan.planId, day: todayDay.day };
@@ -58,7 +69,7 @@ export function HomeRhythm({ theme }: { theme: HomeTheme }) {
   };
 
   const detail = (p: Practice) => {
-    if (p.id === 'scripture') return todayDay ? `Day ${todayDay.day} · ${formatDay(todayDay)}` : 'Choose a reading plan';
+    if (p.id === 'scripture') return todayDay ? `Day ${todayDay.day} · ${formatDay(todayDay)}` : firstReading ? `Your first reading · ${firstReading.book === 'Psalms' ? 'Psalm' : firstReading.book} ${firstReading.chapter}` : 'Choose a reading plan';
     return p.description;
   };
 
@@ -147,6 +158,7 @@ export function HomeRhythm({ theme }: { theme: HomeTheme }) {
               onClose={() => {
                 setGuided(null);
                 refresh();
+                window.dispatchEvent(new Event('home:progress'));
               }}
             />
           )}

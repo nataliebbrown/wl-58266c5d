@@ -1,18 +1,34 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pencil, X } from 'lucide-react';
 import { INTENTION_FOCUSES, getIntention, saveIntention, type Intention, type IntentionFocus } from '@/lib/today/practices';
 import { TYPE, type HomeTheme } from './homeTheme';
 
 /** "What God is inviting you into": the intention for this season */
-export function HomeIntention({ theme }: { theme: HomeTheme }) {
+export function HomeIntention({ theme, hideWhenEmpty = false }: { theme: HomeTheme; /** Beginner view: nothing until it's set or being edited */ hideWhenEmpty?: boolean }) {
   const [intention, setIntention] = useState<Intention | null>(() => getIntention());
   const [editing, setEditing] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  // "Set an intention" on the Start here card opens the editor here
+  useEffect(() => {
+    const open = () => {
+      setEditing(true);
+      requestAnimationFrame(() => ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+    };
+    window.addEventListener('home:edit-intention', open);
+    return () => window.removeEventListener('home:edit-intention', open);
+  }, []);
 
   const card = 'flex w-full flex-col overflow-hidden rounded-[28px] border px-[30px] py-7 max-sm:px-5';
   const cardStyle = { background: theme.constellation.bg, borderColor: theme.card.border };
+  const wrap = (node: React.ReactNode) => (
+    <div ref={ref} className="w-full empty:hidden">
+      {node}
+    </div>
+  );
 
   if (editing) {
-    return (
+    return wrap(
       <section className={card} style={cardStyle}>
         <IntentionEditor
           theme={theme}
@@ -21,6 +37,7 @@ export function HomeIntention({ theme }: { theme: HomeTheme }) {
             saveIntention(next);
             setIntention(next);
             setEditing(false);
+            window.dispatchEvent(new Event('home:progress'));
           }}
           onCancel={() => setEditing(false)}
         />
@@ -29,7 +46,8 @@ export function HomeIntention({ theme }: { theme: HomeTheme }) {
   }
 
   if (!intention) {
-    return (
+    if (hideWhenEmpty) return wrap(null);
+    return wrap(
       <button type="button" onClick={() => setEditing(true)} className={`${card} gap-1.5 text-left transition-colors hover:brightness-110`} style={cardStyle}>
         <span className={TYPE.heading} style={{ color: theme.card.title }}>
           What is God inviting you into?
@@ -41,7 +59,7 @@ export function HomeIntention({ theme }: { theme: HomeTheme }) {
     );
   }
 
-  return (
+  return wrap(
     <section className={`${card} gap-2`} style={cardStyle}>
       <div className="flex items-center justify-between gap-3">
         <p className={TYPE.label} style={{ color: theme.today.soft }}>

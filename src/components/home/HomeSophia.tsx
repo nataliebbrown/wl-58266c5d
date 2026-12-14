@@ -22,7 +22,20 @@ export interface SophiaReflection {
 }
 
 /** Sophia's companion panel (Figma: "Sophia reflection", "suggested question", "composer") */
-export function HomeSophia({ theme, reflection, className = '', style }: { theme: HomeTheme; reflection: SophiaReflection | null; className?: string; style?: React.CSSProperties }) {
+export function HomeSophia({
+  theme,
+  reflection,
+  questions: personaQuestions,
+  className = '',
+  style,
+}: {
+  theme: HomeTheme;
+  reflection: SophiaReflection | null;
+  /** Questions chosen for this reader; the passage questions when empty */
+  questions?: { label: string; prompt: string }[];
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   const navigate = useNavigate();
   const sp = theme.sophia;
   const convIdRef = useRef<string | null>(null);
@@ -51,21 +64,51 @@ export function HomeSophia({ theme, reflection, className = '', style }: { theme
   }, [messages, isTyping]);
 
   const passage = reflection?.place ?? 'this passage';
-  const questions = [
-    { label: 'Help me understand this passage', prompt: `Help me understand ${passage}. What does it show us about God?` },
-    { label: 'Guide me through a SOAP study', prompt: `Guide me through a SOAP study of ${passage}.` },
-  ];
+  const questions = personaQuestions?.length
+    ? personaQuestions
+    : [
+        { label: 'Help me understand this passage', prompt: `Help me understand ${passage}. What does it show us about God?` },
+        { label: 'Guide me through a SOAP study', prompt: `Guide me through a SOAP study of ${passage}.` },
+      ];
+
+  // The Start here card can bring Sophia forward, or ask her something
+  const sectionRef = useRef<HTMLElement>(null);
+  const sendRef = useRef(send);
+  sendRef.current = send;
+  useEffect(() => {
+    const bringForward = () => {
+      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      sectionRef.current?.animate([{ boxShadow: '0 0 0 0 rgba(255,255,255,0)' }, { boxShadow: '0 0 0 3px rgba(255,255,255,0.35)' }, { boxShadow: '0 0 0 0 rgba(255,255,255,0)' }], { duration: 1400 });
+    };
+    const onFocus = () => {
+      bringForward();
+      inputRef.current?.focus({ preventScroll: true });
+    };
+    const onAsk = (e: Event) => {
+      bringForward();
+      const prompt = (e as CustomEvent<string>).detail;
+      if (prompt) sendRef.current(prompt);
+    };
+    window.addEventListener('home:focus-sophia', onFocus);
+    window.addEventListener('home:ask-sophia', onAsk);
+    return () => {
+      window.removeEventListener('home:focus-sophia', onFocus);
+      window.removeEventListener('home:ask-sophia', onAsk);
+    };
+  }, []);
 
   const save = () => {
     if (!reflection || saved) return;
     saveInsight({ title: reflection.title, content: reflection.text, theme: 'Who God is', tags: [reflection.place], source: { type: 'reflection', reference: reflection.ref } });
     setSaved(true);
+    window.dispatchEvent(new Event('home:progress'));
   };
 
   const hasMessages = messages.length > 0;
 
   return (
     <section
+      ref={sectionRef}
       data-tour="sophia-panel"
       className={`flex flex-col gap-5 overflow-hidden rounded-[27px] border p-6 ${className}`}
       style={{ background: theme.sophia.panelBg, borderColor: theme.glass.border, backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)', ...style }}

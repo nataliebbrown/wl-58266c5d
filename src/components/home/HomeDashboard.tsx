@@ -11,12 +11,16 @@ import { BIBLE_BOOKS, getReadingHistory, type BibleReference } from '@/lib/bible
 import { getInsightCount, getTopThemes } from '@/lib/insights';
 import { getAttribute, getPortraitEntries } from '@/lib/portraits';
 import { getBookFocus, getDayVerse, parseFocusRef } from '@/lib/home/bookFocus';
+import { beginnerPlanFor, isBeginner, seedStarterRhythm } from '@/lib/home/beginner';
+import { getActivities } from '@/lib/activityLog';
+import { weekDots } from '@/lib/today/practices';
 import { HomeHeader } from './HomeHeader';
 import { HomeSophia, type SophiaReflection } from './HomeSophia';
 import { HomeRhythm } from './HomeRhythm';
 import { HomeIntention } from './HomeIntention';
 import { HomeBackdrop } from './HomeBackdrop';
 import { HomeWeek } from './HomeWeek';
+import { HomeStartHere } from './HomeStartHere';
 import { Constellation, ContinueReading, CurriculumGauge, GodShowing, TodaysReading, type ContinueInfo, type ShowingEntry, type TodayReading } from './HomeCards';
 import { DAWN, DAY, DUSK, HILLS, NIGHT, TYPE, homeTimeFor, type HomeTheme, type HomeTime } from './homeTheme';
 
@@ -61,10 +65,13 @@ function useViewport() {
 
 // ============ Data ============
 
-function useHomeData(night: boolean) {
+function useHomeData(night: boolean, beginner: boolean) {
   const navigate = useNavigate();
   const { period } = useTimePeriod();
   const quiz = getQuizData();
+  // First-time readers get steps, a first reading, and a starter rhythm chosen for who they are
+  const starter = beginnerPlanFor(quiz.spiritualBackground);
+  if (beginner) seedStarterRhythm(starter);
   const curriculum = useMemo(() => getCurriculumForUser(quiz), [quiz]);
   const percent = getProgressPercentage(curriculum);
 
@@ -78,8 +85,18 @@ function useHomeData(night: boolean) {
     ? { day: planDay.day, title: todayFocus?.title ?? 'Today’s reading', passages: formatDay(planDay).replace(/ · /g, '  ·  '), minutes: planDay.chapters.length * 4, verse }
     : plan
       ? { title: 'You’ve read the whole Bible', passages: 'Start again, or choose a new plan', verse }
-      : { title: 'The God who speaks', verse };
+      : beginner
+        ? {
+            label: 'YOUR FIRST READING',
+            title: starter.firstReading.title,
+            invite: starter.firstReading.invite,
+            passages: `${short(starter.firstReading.book)} ${starter.firstReading.chapter}`,
+            verse,
+            cta: 'Start reading',
+          }
+        : { title: 'The God who speaks', verse };
   const startReading = () => {
+    if (!plan && beginner) return navigate('/bible', { state: { initialReference: { book: starter.firstReading.book, chapter: starter.firstReading.chapter } } });
     if (!plan || !planDay) return navigate('/reading');
     const state: PlanDayState = { planId: plan.planId, day: planDay.day };
     navigate('/bible', { state: { initialReference: { book: planDay.chapters[0].book, chapter: planDay.chapters[0].chapter }, planDay: state } });
@@ -112,12 +129,13 @@ function useHomeData(night: boolean) {
   const resume = () => navigate('/bible', { state: { initialReference: last ? { book: last.book, chapter: last.chapter } : { book: 'John', chapter: 1 } } });
 
   // Sophia's reflection follows today's reading
-  const reflectionBook = firstChapter?.book ?? last?.book ?? 'John';
+  const firstReading = beginner && !plan ? starter.firstReading : undefined;
+  const reflectionBook = firstChapter?.book ?? firstReading?.book ?? last?.book ?? 'John';
   const reflectionFocus = getBookFocus(reflectionBook);
   const parsed = reflectionFocus ? parseFocusRef(reflectionFocus.ref) : null;
   const reflection: SophiaReflection | null = reflectionFocus
     ? {
-        place: firstChapter ? `${short(firstChapter.book)} ${firstChapter.chapter}` : short(reflectionBook),
+        place: firstChapter ? `${short(firstChapter.book)} ${firstChapter.chapter}` : firstReading ? `${short(firstReading.book)} ${firstReading.chapter}` : short(reflectionBook),
         text: reflectionFocus.reflection,
         ref: reflectionFocus.ref,
         goTo: parsed ? ({ book: parsed.book, chapter: parsed.chapter, verse: parsed.verse, endVerse: parsed.endVerse } as BibleReference) : null,
@@ -138,7 +156,13 @@ function useHomeData(night: boolean) {
       meta: [...e.attributeIds.map(id => getAttribute(id)?.name).filter(Boolean), e.reference].filter(Boolean).join(' · '),
     }));
 
-  return { quiz, curriculum, percent, today, startReading, continueInfo, resume, reflection, insightCount, topTheme, showing };
+  // What has something in it yet (the beginner view hides the rest)
+  const has = {
+    history: !!last,
+    week: weekDots(getActivities()).some(d => d.active),
+  };
+
+  return { quiz, starter, firstReading, has, curriculum, percent, today, startReading, continueInfo, resume, reflection, insightCount, topTheme, showing };
 }
 
 // ============ Page ============
@@ -155,7 +179,11 @@ export function HomeDashboard() {
   const time: HomeTime = forced === 'dawn' || forced === 'day' || forced === 'dusk' || forced === 'night' ? forced : forced === 'hills' ? 'day' : homeTimeFor(hour);
   const night = time === 'night' || time === 'dusk';
   const theme: HomeTheme = forced === 'hills' ? HILLS : { dawn: DAWN, day: DAY, dusk: DUSK, night: NIGHT }[time];
-  const data = useHomeData(night);
+  // Beginner view until they graduate; preview with ?beginner=1 or ?beginner=0
+  const [graduated, setGraduated] = useState(false);
+  const forcedBeginner = params.get('beginner');
+  const beginner = !graduated && (forcedBeginner === '1' || (forcedBeginner !== '0' && isBeginner()));
+  const data = useHomeData(night, beginner);
   const headerLook = { underline: theme.navUnderline, blur: theme.headerBlur, menuBg: theme.sophia.composerBg, menuBorder: theme.sophia.border };
 
   const [searchOpen, setSearchOpen] = useState(false);
@@ -207,24 +235,28 @@ export function HomeDashboard() {
   const leftColumn = (
     <>
       <CurriculumGauge theme={theme} title={data.curriculum.title} percent={data.percent} onClick={() => navigate('/learn')} />
-      <HomeRhythm theme={theme} />
+      <HomeRhythm theme={theme} firstReading={data.firstReading} />
     </>
   );
 
+  const sophiaQuestions = beginner ? data.starter.questions : undefined;
   const readingCards = (
     <>
       <TodaysReading theme={theme} reading={data.today} onStart={data.startReading} />
       <div className="flex w-full flex-col" style={{ gap: theme.cardsGap }}>
-        <HomeIntention theme={theme} />
-        <ContinueReading theme={theme} info={data.continueInfo} onResume={data.resume} />
-        <Constellation theme={theme} count={data.insightCount} label={data.topTheme} onExplore={() => navigate('/insights')} />
-        <HomeWeek theme={theme} />
-        <GodShowing
-          theme={theme}
-          entries={data.showing}
-          onJourney={() => navigate('/journey')}
-          onPortraits={() => navigate('/journal', { state: { tab: 'portraits' } })}
-        />
+        {beginner && <HomeStartHere theme={theme} plan={data.starter} onGraduate={() => setGraduated(true)} />}
+        <HomeIntention theme={theme} hideWhenEmpty={beginner} />
+        {(!beginner || data.has.history) && <ContinueReading theme={theme} info={data.continueInfo} onResume={data.resume} />}
+        {(!beginner || data.insightCount > 0) && <Constellation theme={theme} count={data.insightCount} label={data.topTheme} onExplore={() => navigate('/insights')} />}
+        {(!beginner || data.has.week) && <HomeWeek theme={theme} />}
+        {(!beginner || data.showing.length > 0) && (
+          <GodShowing
+            theme={theme}
+            entries={data.showing}
+            onJourney={() => navigate('/journey')}
+            onPortraits={() => navigate('/journal', { state: { tab: 'portraits' } })}
+          />
+        )}
       </div>
     </>
   );
@@ -258,7 +290,7 @@ export function HomeDashboard() {
               </CenterColumn>
 
               {/* Hugs its content; never taller than the space above the bottom margin */}
-              <HomeSophia theme={theme} reflection={data.reflection} className="absolute right-0 top-0 z-[2] w-[400px]" style={{ maxHeight: `calc(100% - ${SIDE_BOTTOM}px)`, minHeight: leftHeight || undefined }} />
+              <HomeSophia theme={theme} reflection={data.reflection} questions={sophiaQuestions} className="absolute right-0 top-0 z-[2] w-[400px]" style={{ maxHeight: `calc(100% - ${SIDE_BOTTOM}px)`, minHeight: leftHeight || undefined }} />
             </div>
           </div>
         ) : tablet ? (
@@ -276,7 +308,7 @@ export function HomeDashboard() {
               <div data-tour="scripture-card" className="flex min-w-0 flex-1 flex-col gap-8">{readingCards}</div>
               <div className="flex w-[340px] shrink-0 flex-col gap-6">
                 {leftColumn}
-                <HomeSophia theme={theme} reflection={data.reflection} className="max-h-[680px]" />
+                <HomeSophia theme={theme} reflection={data.reflection} questions={sophiaQuestions} className="max-h-[680px]" />
               </div>
             </div>
           </div>
@@ -291,7 +323,7 @@ export function HomeDashboard() {
               <div className="h-px w-full" style={{ background: theme.divider }} />
             </div>
             <div data-tour="scripture-card" className="flex flex-col gap-6">{readingCards}</div>
-            <HomeSophia theme={theme} reflection={data.reflection} className="max-h-[680px]" />
+            <HomeSophia theme={theme} reflection={data.reflection} questions={sophiaQuestions} className="max-h-[680px]" />
             <div className="flex flex-col gap-6">{leftColumn}</div>
           </div>
         )}
