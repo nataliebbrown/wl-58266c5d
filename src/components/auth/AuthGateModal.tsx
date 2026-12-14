@@ -60,7 +60,7 @@ export function AuthGateModal() {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        className="absolute inset-0 bg-charcoal/60 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
       />
 
       {/* Modal */}
@@ -73,17 +73,20 @@ export function AuthGateModal() {
         {/* Temporary dismiss button */}
         <button
           onClick={() => setDismissed(true)}
-          className="absolute -top-2 -right-2 z-10 w-8 h-8 rounded-full bg-white shadow-md flex items-center justify-center text-charcoal/50 hover:text-charcoal transition-colors"
+          className="absolute -top-2 -right-2 z-10 w-8 h-8 rounded-full border border-white/15 bg-[#242427] flex items-center justify-center text-white/60 hover:text-white transition-colors"
           aria-label="Dismiss"
         >
           <X className="w-4 h-4" />
         </button>
 
         <div
-          className="rounded-3xl overflow-hidden p-8"
+          className="overflow-hidden rounded-[28px] border p-8"
           style={{
-            background: 'linear-gradient(135deg, rgba(244, 239, 230, 0.95) 0%, rgba(241, 237, 233, 0.98) 100%)',
-            boxShadow: '0 25px 80px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.15)',
+            // Charcoal with a soft slate glow from the top, like the module pages
+            background:
+              'radial-gradient(ellipse 90% 55% at 50% -10%, rgba(74,78,86,0.75) 0%, rgba(74,78,86,0.25) 50%, rgba(74,78,86,0) 100%), #111111',
+            borderColor: 'rgba(175,203,231,0.18)',
+            boxShadow: '0 25px 80px rgba(0, 0, 0, 0.5)',
           }}
         >
           {/* Sophia orb accent */}
@@ -93,27 +96,26 @@ export function AuthGateModal() {
 
           {/* Heading */}
           <h2
-            className="text-2xl text-center text-charcoal mb-1"
-            style={{ fontFamily: '"Libre Bodoni", Georgia, serif' }}
+            className="font-playfair text-[28px] leading-tight text-center text-[#f5f1ea] mb-1"
           >
             {tab === 'signup' ? 'Create your account' : 'Welcome back'}
           </h2>
-          <p className="text-sm text-charcoal/50 text-center mb-6">
+          <p className="text-sm text-white/55 text-center mb-6">
             {tab === 'signup'
               ? 'Sign up to save your progress and unlock all features'
               : 'Sign in to continue your journey'}
           </p>
 
           {/* Tab toggle */}
-          <div className="flex rounded-full bg-charcoal/8 p-1 mb-6">
+          <div className="flex rounded-full border border-white/10 bg-white/[0.04] p-1 mb-6">
             {(['signup', 'signin'] as const).map((t) => (
               <button
                 key={t}
                 onClick={() => switchTab(t)}
                 className={`flex-1 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
                   tab === t
-                    ? 'bg-white text-charcoal shadow-sm'
-                    : 'text-charcoal/50 hover:text-charcoal/70'
+                    ? 'bg-white/[0.12] text-white'
+                    : 'text-white/50 hover:text-white/75'
                 }`}
               >
                 {t === 'signup' ? 'Sign Up' : 'Sign In'}
@@ -125,7 +127,7 @@ export function AuthGateModal() {
           <button
             onClick={handleGoogle}
             disabled={isSubmitting}
-            className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl border border-charcoal/15 hover:border-charcoal/25 bg-white hover:bg-charcoal/3 transition-all duration-200 mb-4 disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl border border-white/[0.12] hover:border-white/25 bg-white/[0.05] hover:bg-white/[0.09] transition-all duration-200 mb-4 disabled:opacity-50"
           >
             <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
               <path
@@ -145,16 +147,16 @@ export function AuthGateModal() {
                 fill="#EA4335"
               />
             </svg>
-            <span className="text-sm font-medium text-charcoal/80">
+            <span className="text-sm font-medium text-white/85">
               Continue with Google
             </span>
           </button>
 
           {/* Divider */}
           <div className="flex items-center gap-3 mb-4">
-            <div className="flex-1 h-px bg-charcoal/10" />
-            <span className="text-xs text-charcoal/35 uppercase tracking-wider">or</span>
-            <div className="flex-1 h-px bg-charcoal/10" />
+            <div className="flex-1 h-px bg-white/10" />
+            <span className="text-xs text-white/35 uppercase tracking-wider">or</span>
+            <div className="flex-1 h-px bg-white/10" />
           </div>
 
           {/* Form */}
@@ -169,13 +171,13 @@ export function AuthGateModal() {
                   transition={{ duration: 0.2 }}
                 >
                   <div className="relative">
-                    <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-charcoal/35" />
+                    <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
                     <input
                       type="text"
                       placeholder="Your name"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-charcoal/15 bg-white/80 text-charcoal text-sm placeholder:text-charcoal/35 focus:outline-none focus:border-charcoal/30 focus:ring-2 focus:ring-charcoal/8 transition-all"
+                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-white/[0.12] bg-white/[0.05] text-white text-sm placeholder:text-white/40 focus:outline-none focus:border-white/30 focus:ring-2 focus:ring-white/10 transition-all"
                     />
                   </div>
                 </motion.div>
@@ -183,19 +185,19 @@ export function AuthGateModal() {
             </AnimatePresence>
 
             <div className="relative">
-              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-charcoal/35" />
+              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
               <input
                 type="email"
                 placeholder="Email address"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="w-full pl-10 pr-4 py-3 rounded-xl border border-charcoal/15 bg-white/80 text-charcoal text-sm placeholder:text-charcoal/35 focus:outline-none focus:border-charcoal/30 focus:ring-2 focus:ring-charcoal/8 transition-all"
+                className="w-full pl-10 pr-4 py-3 rounded-xl border border-white/[0.12] bg-white/[0.05] text-white text-sm placeholder:text-white/40 focus:outline-none focus:border-white/30 focus:ring-2 focus:ring-white/10 transition-all"
               />
             </div>
 
             <div className="relative">
-              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-charcoal/35" />
+              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
               <input
                 type={showPassword ? 'text' : 'password'}
                 placeholder="Password"
@@ -203,12 +205,12 @@ export function AuthGateModal() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 minLength={6}
-                className="w-full pl-10 pr-10 py-3 rounded-xl border border-charcoal/15 bg-white/80 text-charcoal text-sm placeholder:text-charcoal/35 focus:outline-none focus:border-charcoal/30 focus:ring-2 focus:ring-charcoal/8 transition-all"
+                className="w-full pl-10 pr-10 py-3 rounded-xl border border-white/[0.12] bg-white/[0.05] text-white text-sm placeholder:text-white/40 focus:outline-none focus:border-white/30 focus:ring-2 focus:ring-white/10 transition-all"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-charcoal/35 hover:text-charcoal/60 transition-colors"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/70 transition-colors"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -221,7 +223,7 @@ export function AuthGateModal() {
                   initial={{ opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
-                  className="text-sm text-red-600 px-1"
+                  className="text-sm text-red-400 px-1"
                 >
                   {error}
                 </motion.p>
@@ -231,11 +233,7 @@ export function AuthGateModal() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-3 rounded-xl text-white text-sm font-medium transition-all duration-200 disabled:opacity-50"
-              style={{
-                backgroundColor: '#2F2921',
-                boxShadow: '0 2px 8px rgba(47, 41, 33, 0.3)',
-              }}
+              className="w-full py-3 rounded-xl bg-[#f2ece2] text-[#111111] text-sm font-medium transition-all duration-200 hover:bg-white disabled:opacity-50"
             >
               {isSubmitting
                 ? 'Please wait...'
@@ -246,9 +244,9 @@ export function AuthGateModal() {
           </form>
 
           {/* Footer */}
-          <p className="text-xs text-charcoal/35 text-center mt-5">
+          <p className="text-xs text-white/40 text-center mt-5">
             {tab === 'signup'
-              ? <>By signing up, you agree to our <a href="/terms" className="underline hover:text-charcoal/60 transition-colors">Terms of Service</a></>
+              ? <>By signing up, you agree to our <a href="/terms" className="underline hover:text-white/70 transition-colors">Terms of Service</a></>
               : 'Forgot your password? Contact support'}
           </p>
         </div>

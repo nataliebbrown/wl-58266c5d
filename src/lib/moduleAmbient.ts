@@ -1,6 +1,6 @@
 // ============ Module ambient backgrounds ============
 //
-// Every module page (everything except Home) sits on a deep charcoal base with one
+// Every module page (everything except Home) sits on a near-black (#111111) base with one
 // soft, muted glow of colour shining down from just above the header, like a dim
 // lamp off-screen. The colour is fixed per module (it does not change with the
 // time of day) and was drawn from the matching photo in the landscape library,
@@ -8,8 +8,8 @@
 
 import { GRAIN_LAYER } from '@/lib/drawerGradients';
 
-/** Deep charcoal the glow fades into */
-export const MODULE_BASE = '#1A1A1C';
+/** Near-black the glow fades into */
+export const MODULE_BASE = '#111111';
 
 /** One accent per module, as [r, g, b] */
 export const MODULE_COLORS: Record<string, [number, number, number]> = {
