@@ -151,7 +151,9 @@ export function ChatSidebar({
           "backdrop-blur-xl md:backdrop-blur-none",
           "border-r border-border/30",
           // Desktop: a floating card, like the Bible page (Home's 28px corners and stroke)
-          "lg:my-4 lg:mt-3 lg:ml-4 lg:h-auto lg:overflow-hidden lg:rounded-[28px] lg:border lg:border-[rgba(175,203,231,0.18)] lg:bg-white/[0.045] lg:backdrop-blur-[8px]",
+          "lg:my-4 lg:mt-3 lg:ml-4 lg:h-auto lg:overflow-hidden lg:rounded-[28px] lg:border lg:border-[rgba(175,203,231,0.18)] lg:bg-[rgba(10,10,11,0.15)] lg:backdrop-blur-[8px]",
+          // Grayscale neutrals inside, like the Bible page's columns
+          "neutral-card",
           "flex flex-col"
         )}
       >
