@@ -4,7 +4,7 @@
 // totals — just "Day 37". Missing a day never puts anyone behind.
 
 import { BIBLE_BOOKS } from './bibleApi';
-import { logActivity, removeActivity } from './activityLog';
+import { dateKey, logActivity, removeActivity } from './activityLog';
 
 export type ReadingPlanId = 'canonical' | 'chronological';
 
@@ -191,6 +191,8 @@ export interface PlanProgress {
   startedAt: string;
   completedDays: number[];
   lastCompletedAt?: string;
+  /** The day most recently marked complete (with lastCompletedAt) */
+  lastCompletedDay?: number;
 }
 
 const PROGRESS_KEY = 'wl-reading-plan';
@@ -249,6 +251,7 @@ export function setDayComplete(planId: ReadingPlanId, day: number, complete: boo
     ...current,
     completedDays: [...set].sort((a, b) => a - b),
     lastCompletedAt: complete ? new Date().toISOString() : current.lastCompletedAt,
+    lastCompletedDay: complete ? day : current.lastCompletedDay === day ? undefined : current.lastCompletedDay,
   };
   store({ activePlanId: data.activePlanId ?? planId, plans: { ...data.plans, [planId]: progress } });
   const refId = `reading:${planId}:${day}`;
@@ -264,6 +267,19 @@ export function getCurrentDay(progress: PlanProgress): number {
   const total = getPlanDays(progress.planId).length;
   for (let d = 1; d <= total; d++) if (!done.has(d)) return d;
   return total + 1; // finished the whole Bible
+}
+
+/**
+ * The plan day for today. A day finished today stays today's day (done) until tomorrow,
+ * so finishing Day 1 doesn't put Day 2 in front of them the same evening.
+ */
+export function getTodayPlanDay(progress: PlanProgress, now = new Date()): { day: number; doneToday: boolean } {
+  const done = new Set(progress.completedDays);
+  const last = progress.lastCompletedDay ?? (progress.completedDays.length ? Math.max(...progress.completedDays) : undefined);
+  if (last && done.has(last) && progress.lastCompletedAt && dateKey(progress.lastCompletedAt) === dateKey(now)) {
+    return { day: last, doneToday: true };
+  }
+  return { day: getCurrentDay(progress), doneToday: false };
 }
 
 export function isPlanFinished(progress: PlanProgress): boolean {

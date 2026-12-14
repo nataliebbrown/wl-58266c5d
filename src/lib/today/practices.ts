@@ -75,10 +75,22 @@ export function orderForTime(ids: string[], period: TimePeriod): Practice[] {
 
 const RHYTHM_KEY = 'wl-today-rhythm';
 
+/** The two-practice rhythms new readers used to be given; everyone now starts with all four */
+const OLD_STARTER_RHYTHMS = ['scripture,pray', 'scripture,gratitude', 'scripture,examen', 'scripture,rest'];
+const RHYTHM_V2_KEY = 'wl-today-rhythm-v2';
+
 export function getRhythm(): string[] {
   try {
     const raw = localStorage.getItem(RHYTHM_KEY);
     const ids: unknown = raw ? JSON.parse(raw) : null;
+    // Given a two-practice starter (not chosen): move them up to the four, once
+    if (Array.isArray(ids) && localStorage.getItem(RHYTHM_V2_KEY) !== '1') {
+      localStorage.setItem(RHYTHM_V2_KEY, '1');
+      if (OLD_STARTER_RHYTHMS.includes(ids.join(','))) {
+        localStorage.removeItem(RHYTHM_KEY);
+        return DEFAULT_RHYTHM;
+      }
+    }
     if (Array.isArray(ids)) return ids.filter((id): id is string => typeof id === 'string' && !!getPractice(id));
   } catch {
     /* fall through */
@@ -89,6 +101,8 @@ export function getRhythm(): string[] {
 export function saveRhythm(ids: string[]) {
   try {
     localStorage.setItem(RHYTHM_KEY, JSON.stringify(ids));
+    // Their own choice: never migrated
+    localStorage.setItem(RHYTHM_V2_KEY, '1');
   } catch {
     /* ignore */
   }

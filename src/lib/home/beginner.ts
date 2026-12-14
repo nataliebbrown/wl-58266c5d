@@ -8,7 +8,7 @@
 import { getActivities, dateKey, type ActivityType } from '@/lib/activityLog';
 import { getReadingHistory } from '@/lib/bibleApi';
 import { getActivePlan } from '@/lib/readingPlan';
-import { getIntention, getRhythm, saveRhythm, getPractice } from '@/lib/today/practices';
+import { getIntention, getRhythm } from '@/lib/today/practices';
 import { getInsightCount } from '@/lib/insights';
 import { getPortraitEntries } from '@/lib/portraits';
 import { FIRSTBORN, type Discovery } from './discoveries';
@@ -42,8 +42,6 @@ export interface BeginnerPlan {
   steps: BeginnerStep[];
   /** The first reading, offered when there's no reading plan yet */
   firstReading: { book: string; chapter: number; title: string; invite: string };
-  /** The two practices their rhythm starts with */
-  rhythm: string[];
   /** Questions above Sophia's composer; empty means the passage questions */
   questions: { label: string; prompt: string }[];
   /** Long-time readers open on a discovery instead of a first reading */
@@ -64,7 +62,6 @@ export const BEGINNER_PLANS: Record<PersonaId, BeginnerPlan> = {
       { id: 'pray', kind: 'practice', label: 'Pray for one minute', detail: 'A short guided prayer to begin', practiceId: 'pray', activity: 'prayer' },
     ],
     firstReading: { book: 'John', chapter: 1, title: 'The Word who became flesh', invite: 'A good place to begin: meet Jesus in John' },
-    rhythm: ['scripture', 'pray'],
     questions: [
       { label: 'Who is Jesus?', prompt: 'Who is Jesus? Explain it simply, as if I’m new to all of this.' },
       { label: 'How do I start praying?', prompt: 'How do I start praying? I’ve never really done it before.' },
@@ -79,7 +76,6 @@ export const BEGINNER_PLANS: Record<PersonaId, BeginnerPlan> = {
       { id: 'insight', kind: 'insight', label: 'Notice one thing about God', detail: 'Save what stood out to you' },
     ],
     firstReading: { book: 'Luke', chapter: 15, title: 'The God who searches for the lost', invite: 'Three short stories Jesus told about what God is like' },
-    rhythm: ['scripture', 'gratitude'],
     questions: [
       { label: 'Can I trust what the Bible says?', prompt: 'Can I trust what the Bible says? I want an honest answer.' },
       { label: 'What does God think of me?', prompt: 'What does God think of me, really?' },
@@ -90,7 +86,6 @@ export const BEGINNER_PLANS: Record<PersonaId, BeginnerPlan> = {
     intro: 'Three ways into the same discovery. Pick by the time you have.',
     steps: FIRSTBORN.steps,
     firstReading: { book: 'Romans', chapter: 8, title: 'The firstborn among many', invite: 'Where your first discovery begins' },
-    rhythm: ['scripture', 'examen'],
     questions: FIRSTBORN.questions,
     discovery: FIRSTBORN,
   },
@@ -103,7 +98,6 @@ export const BEGINNER_PLANS: Record<PersonaId, BeginnerPlan> = {
       { id: 'sophia', kind: 'sophia', label: 'Prepare to teach with Sophia', detail: 'Think through a passage for this week', prompt: 'Help me prepare to teach a passage this week. Start by asking me which passage.' },
     ],
     firstReading: { book: 'Psalms', chapter: 23, title: 'The Lord is your shepherd', invite: 'Before you shepherd anyone, let Him shepherd you' },
-    rhythm: ['scripture', 'rest'],
     questions: [
       { label: 'Help me prepare a teaching', prompt: 'Help me prepare a teaching. Start by asking me which passage.' },
       { label: 'How do I care for my own soul?', prompt: 'I lead others. How do I care for my own soul with God?' },
@@ -118,7 +112,6 @@ export const BEGINNER_PLANS: Record<PersonaId, BeginnerPlan> = {
       saveInsight,
     ],
     firstReading: { book: 'Romans', chapter: 3, title: 'The God who justifies', invite: 'Righteousness from God, through faith in Jesus Christ' },
-    rhythm: ['scripture', 'examen'],
     questions: [
       { label: 'Walk me through the Greek of John 1:1', prompt: 'Walk me through the Greek of John 1:1, word by word.' },
       { label: 'Help me trace a theme across Scripture', prompt: 'Help me trace a theme across Scripture. Suggest a few to start with.' },
@@ -129,7 +122,6 @@ export const BEGINNER_PLANS: Record<PersonaId, BeginnerPlan> = {
     intro: 'A few first steps to get settled.',
     steps: [readJohn, askSophia, saveInsight],
     firstReading: { book: 'John', chapter: 1, title: 'The Word who became flesh', invite: 'A good place to begin: meet Jesus in John' },
-    rhythm: ['scripture', 'pray'],
     questions: [],
   },
 };
@@ -146,7 +138,6 @@ export function beginnerPlanFor(spiritualBackground: string | null | undefined):
 
 export const ASKED_SOPHIA_KEY = 'wl-asked-sophia';
 const GRADUATED_KEY = 'wl-home-graduated';
-const RHYTHM_KEY = 'wl-today-rhythm';
 const visitKey = (path: string) => `wl-visited:${path}`;
 
 function flag(key: string): boolean {
@@ -207,14 +198,5 @@ export function isBeginner(): boolean {
   return !flag(GRADUATED_KEY) && activeDayCount() < GRADUATE_AFTER_DAYS;
 }
 
-/** Their rhythm starts small: two practices, until they choose their own */
-export function seedStarterRhythm(plan: BeginnerPlan) {
-  try {
-    if (localStorage.getItem(RHYTHM_KEY) !== null) return;
-  } catch {
-    return;
-  }
-  saveRhythm(plan.rhythm.filter(id => !!getPractice(id)));
-}
 
 export { getRhythm };

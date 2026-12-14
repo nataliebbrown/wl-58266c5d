@@ -6,7 +6,7 @@
 
 import { MEDITATION_CATALOG, formatMeditationReference } from '@/lib/meditation/catalog';
 import { GOD_ATTRIBUTES, countByAttribute, getAttribute, getPortraitEntries, type PortraitEntry } from '@/lib/portraits';
-import { getActivePlan, getCurrentDay, getPlanDay } from '@/lib/readingPlan';
+import { getActivePlan, getCurrentDay, getPlanDay, getTodayPlanDay } from '@/lib/readingPlan';
 import { eraForChapter } from '@/lib/timewalk/eras';
 import type { BibleReference } from '@/lib/bibleApi';
 import type { TimePeriod } from '@/lib/timeAwareness';
@@ -179,7 +179,7 @@ export function getDailySuggestion(ctx: SuggestionContext): Suggestion {
 
   // History behind today's reading (TimeWalk)
   const plan = getActivePlan();
-  const today = plan ? getPlanDay(plan.planId, getCurrentDay(plan)) : undefined;
+  const today = plan ? getPlanDay(plan.planId, getTodayPlanDay(plan, date).day) : undefined;
   const first = today?.chapters[0];
   const era = first ? eraForChapter(first.book, first.chapter) : undefined;
   if (first && era && era.id !== 'beginning') {

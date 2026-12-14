@@ -75,6 +75,8 @@ export function CurriculumGauge({ theme, title, percent, onClick }: T & { title:
 
 export interface TodayReading {
   day?: number;
+  /** Today's plan day is finished (it stays today's until tomorrow) */
+  done?: boolean;
   title: string;
   /** Today's chapters; left out when there's no reading plan */
   passages?: string;
@@ -88,7 +90,12 @@ export interface TodayReading {
   cta?: string;
 }
 
-export function TodaysReading({ theme, reading, onStart }: T & { reading: TodayReading; onStart: () => void }) {
+export function TodaysReading({
+  theme,
+  reading,
+  onStart,
+  after,
+}: T & { reading: TodayReading; onStart: () => void; after?: { label: string; onClick: () => void }[] }) {
   const t = theme.today;
   return (
     <section className="flex w-full flex-col items-center overflow-hidden rounded-[24px] px-[50px] text-center max-lg:px-0">
@@ -99,7 +106,7 @@ export function TodaysReading({ theme, reading, onStart }: T & { reading: TodayR
       )}
       <span className="h-[23px]" />
       <p className={TYPE.label} style={{ color: t.text }}>
-        {reading.label ?? 'TODAY’S READING'}
+        {reading.label ?? (reading.done ? 'TODAY’S READING  ·  DONE' : 'TODAY’S READING')}
       </p>
       <span className="h-2" />
       <h2 className={TYPE.display} style={{ color: t.text }}>
@@ -136,10 +143,37 @@ export function TodaysReading({ theme, reading, onStart }: T & { reading: TodayR
           </p>
         </>
       )}
-      {reading.minutes !== undefined && (
+      {reading.minutes !== undefined && !reading.done && (
         <>
           <span className="h-3.5" />
           <p className={`whitespace-pre ${TYPE.small}`} style={{ color: t.soft }}>{`Quick read  ·  ${reading.minutes} min`}</p>
+        </>
+      )}
+      {/* Read today: a word of thanks, and where to take it next (the next day waits for tomorrow) */}
+      {reading.done && (
+        <>
+          <span className="h-3.5" />
+          <p className={TYPE.small} style={{ color: t.soft }}>
+            You’ve read today’s passage. Day {(reading.day ?? 0) + 1} is ready tomorrow.
+          </p>
+          {after && after.length > 0 && (
+            <>
+              <span className="h-4" />
+              <div className="flex flex-wrap justify-center gap-2">
+                {after.map(a => (
+                  <button
+                    key={a.label}
+                    type="button"
+                    onClick={a.onClick}
+                    className={`h-9 rounded-full border px-4 font-medium transition-colors hover:bg-white/10 ${TYPE.small}`}
+                    style={{ borderColor: t.pillBorder, background: t.pillBg, color: t.text }}
+                  >
+                    {a.label}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </>
       )}
       {reading.cta && (
@@ -209,6 +243,26 @@ export function ContinueReading({ theme, info, onResume }: T & { info: ContinueI
         </div>
         <button type="button" onClick={onResume} className={`flex h-11 w-[177px] shrink-0 items-center justify-center whitespace-nowrap rounded-[22px] px-[26px] font-medium text-white transition-opacity hover:opacity-90 ${TYPE.body}`} style={{ background: r.button }}>
           Resume reading ↗
+        </button>
+      </div>
+    </section>
+  );
+}
+
+// ============ A study left part-way ============
+
+export function ContinueStudy({ theme, title, detail, onOpen }: T & { title: string; detail: string; onOpen: () => void }) {
+  const r = theme.reading;
+  return (
+    <section className="flex w-full flex-col gap-5 overflow-hidden rounded-[28px] border px-[30px] pb-7 pt-[30px] max-sm:px-5" style={{ background: r.bg, borderColor: theme.card.border }}>
+      <CardHeading theme={theme} gap={16} icon={<BookIcon size={24} strokeWidth={1.55} color={r.icon} />} title="Continue your study" />
+      <div className="flex w-full items-center gap-4 max-sm:flex-col max-sm:items-start">
+        <div className="flex min-w-0 flex-1 flex-col gap-1 text-white">
+          <p className={TYPE.title}>{title}</p>
+          <p className={`${TYPE.body} opacity-80`}>{detail}</p>
+        </div>
+        <button type="button" onClick={onOpen} className={`flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-[22px] px-[26px] font-medium text-white transition-opacity hover:opacity-90 ${TYPE.body}`} style={{ background: r.button }}>
+          Pick it up ↗
         </button>
       </div>
     </section>

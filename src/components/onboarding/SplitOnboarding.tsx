@@ -25,7 +25,7 @@ export function SplitOnboarding({ onComplete }: SplitOnboardingProps) {
 
       {/* Logo at Top Left */}
       <div className="absolute top-8 left-8 z-20">
-        <img src={wholelicityLogo} alt="Wholelicity" className="h-6 md:h-8" />
+        <img src={wholelicityLogo} alt="wholelicity" className="h-6 md:h-8" />
       </div>
 
       {/* Content Container */}

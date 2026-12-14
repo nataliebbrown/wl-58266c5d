@@ -156,7 +156,7 @@ export function CinematicIntro({ onComplete, onSkip }: CinematicIntroProps) {
         style={{ backgroundImage: `url(${introBackground})` }}
       />
 
-      {/* Large Wholelicity logo on initial background - fades out from 100ms to 800ms */}
+      {/* Large wholelicity logo on initial background - fades out from 100ms to 800ms */}
       <motion.div
         className="absolute inset-0 flex items-center justify-center z-10"
         initial={{ opacity: 1, scale: 1 }}
@@ -168,7 +168,7 @@ export function CinematicIntro({ onComplete, onSkip }: CinematicIntroProps) {
       >
         <img 
           src={wholelicityLogo} 
-          alt="Wholelicity" 
+          alt="wholelicity" 
           className="h-[72px] md:h-24 lg:h-[120px]" 
           style={{ filter: 'drop-shadow(0 4px 24px rgba(0, 0, 0, 0.3))' }}
         />
@@ -221,7 +221,7 @@ export function CinematicIntro({ onComplete, onSkip }: CinematicIntroProps) {
         </p>
       </motion.div>
 
-      {/* Small Wholelicity logo at top - appears when button mode starts */}
+      {/* Small wholelicity logo at top - appears when button mode starts */}
       <motion.div
         className="absolute top-12 left-0 right-0 flex justify-center z-30"
         initial={{ opacity: 0, y: -20 }}
@@ -231,7 +231,7 @@ export function CinematicIntro({ onComplete, onSkip }: CinematicIntroProps) {
         }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       >
-        <img src={wholelicityLogo} alt="Wholelicity" className="h-6 md:h-8" />
+        <img src={wholelicityLogo} alt="wholelicity" className="h-6 md:h-8" />
       </motion.div>
 
       {/* Unified orb + text container - moves together as one logo */}
@@ -353,7 +353,7 @@ export function CinematicIntro({ onComplete, onSkip }: CinematicIntroProps) {
                 </div>
               </motion.div>
 
-              {/* Wholelicity text - positioned absolutely below Sophia */}
+              {/* wholelicity text - positioned absolutely below Sophia */}
               <motion.div
                 className="absolute left-1/2 -translate-x-1/2"
                 style={{ zIndex: 0, top: 'calc(100% + 40px)' }}
@@ -365,7 +365,7 @@ export function CinematicIntro({ onComplete, onSkip }: CinematicIntroProps) {
                   opacity: { duration: showLogo ? 0.8 : 0.25, ease: 'easeOut' },
                 }}
               >
-                <img src={wholelicityLogo2} alt="Wholelicity" style={{ width: '225px', maxWidth: 'none', height: 'auto' }} />
+                <img src={wholelicityLogo2} alt="wholelicity" style={{ width: '225px', maxWidth: 'none', height: 'auto' }} />
               </motion.div>
             </motion.div>
           </motion.div>

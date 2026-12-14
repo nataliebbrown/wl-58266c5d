@@ -15,6 +15,7 @@ import {
   isPlanFinished,
   restartPlan,
   setDayComplete,
+  getTodayPlanDay,
 } from '@/lib/readingPlan';
 import { passageLabel } from '@/lib/studyMethods/sessions';
 
@@ -84,7 +85,8 @@ export default function ReadingPlan() {
 
   const plan = READING_PLANS.find(p => p.id === progress.planId)!;
   const finished = isPlanFinished(progress);
-  const currentDay = getCurrentDay(progress);
+  // Today's day stays today's (done) until tomorrow
+  const currentDay = getTodayPlanDay(progress).day;
   const today = getPlanDay(progress.planId, currentDay);
   const upcoming = Array.from({ length: 4 }, (_, i) => getPlanDay(progress.planId, currentDay + 1 + i)).filter(
     (d): d is ReadingDay => !!d && !progress.completedDays.includes(d.day)

@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { BookOpen, ChevronRight } from 'lucide-react';
-import { formatDay, getActivePlan, getCurrentDay, getPlanDay, isPlanFinished, type PlanDayState } from '@/lib/readingPlan';
+import { formatDay, getActivePlan, getCurrentDay, getPlanDay, isPlanFinished, type PlanDayState, getTodayPlanDay } from '@/lib/readingPlan';
 import { getPractice, getRhythm, isPracticeDone, type Practice } from '@/lib/today/practices';
 
 function TodayChip() {
@@ -39,8 +39,10 @@ export function TodaysReadingStrip() {
     );
   }
 
-  const finished = isPlanFinished(progress);
-  const day = finished ? undefined : getPlanDay(progress.planId, getCurrentDay(progress));
+  // Today's day stays today's (done) until tomorrow
+  const todayPlan = getTodayPlanDay(progress);
+  const finished = isPlanFinished(progress) && !todayPlan.doneToday;
+  const day = finished ? undefined : getPlanDay(progress.planId, todayPlan.day);
 
   const openReader = () => {
     if (!day) return navigate('/reading');

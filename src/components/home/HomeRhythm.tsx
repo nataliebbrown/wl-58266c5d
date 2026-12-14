@@ -5,7 +5,7 @@ import { AnimatePresence } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
 import { useTimePeriod } from '@/lib/timeAwareness';
 import { dateKey, getActivities, removeActivity } from '@/lib/activityLog';
-import { formatDay, getActivePlan, getCurrentDay, getPlanDay, type PlanDayState } from '@/lib/readingPlan';
+import { formatDay, getActivePlan, getPlanDay, getTodayPlanDay, type PlanDayState } from '@/lib/readingPlan';
 import { PRACTICES, checkIn, getRhythm, isPracticeDone, orderForTime, saveRhythm, type Practice } from '@/lib/today/practices';
 import { getGuidedPractice, type GuidedPractice } from '@/lib/today/guided';
 import { GuidedPracticePlayer } from '@/components/today/GuidedPracticePlayer';
@@ -22,7 +22,11 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
   const refresh = useCallback(() => setVersion(v => v + 1), []);
   useEffect(() => {
     window.addEventListener('focus', refresh);
-    return () => window.removeEventListener('focus', refresh);
+    window.addEventListener('home:progress', refresh);
+    return () => {
+      window.removeEventListener('focus', refresh);
+      window.removeEventListener('home:progress', refresh);
+    };
   }, [refresh]);
 
   const [rhythmIds, setRhythmIds] = useState<string[]>(() => getRhythm());
@@ -41,7 +45,8 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
 
   const events = useMemo(() => getActivities(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
   const plan = useMemo(() => getActivePlan(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
-  const todayDay = plan ? getPlanDay(plan.planId, getCurrentDay(plan)) : undefined;
+  // Today's plan day (a day finished today stays today's until tomorrow)
+  const todayDay = plan ? getPlanDay(plan.planId, getTodayPlanDay(plan).day) : undefined;
   const practices = orderForTime(rhythmIds, period);
   const doneCount = practices.filter(p => isPracticeDone(p, undefined, events)).length;
 
@@ -70,7 +75,8 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
   };
 
   const detail = (p: Practice) => {
-    if (p.id === 'scripture') return todayDay ? `Day ${todayDay.day} · ${formatDay(todayDay)}` : firstReading ? `Your first reading · ${firstReading.book === 'Psalms' ? 'Psalm' : firstReading.book} ${firstReading.chapter}` : 'Choose a reading plan';
+    // Any chapter read in the Bible counts; the plan's passage is the suggestion
+    if (p.id === 'scripture') return todayDay ? `Day ${todayDay.day} · ${formatDay(todayDay)}` : firstReading ? `Your first reading · ${firstReading.book === 'Psalms' ? 'Psalm' : firstReading.book} ${firstReading.chapter}` : 'Any chapter of the Bible counts';
     return p.description;
   };
 

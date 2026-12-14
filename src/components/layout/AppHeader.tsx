@@ -35,7 +35,7 @@ export function AppHeader({ isDarkMode }: AppHeaderProps) {
         {/* Logo */}
         <img
           src={isDarkMode ? logoWhite : logoBlack}
-          alt="Wholelicity"
+          alt="wholelicity"
           className="h-7 flex-shrink-0"
         />
 

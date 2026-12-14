@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTimePeriod } from '@/lib/timeAwareness';
+import { GOD_CENTERED_LENS } from '@/lib/sophiaHermeneutics';
 import { useNavigate } from 'react-router-dom';
 import { useSophiaChat } from '@/hooks/useSophiaChat';
 import { useConversations } from '@/hooks/useConversations';
@@ -10,6 +12,21 @@ import type { BibleReference } from '@/lib/bibleApi';
 import sophiaOrb from '@/assets/home/sophia-orb.png';
 import { ArrowUp, BookIcon, Bookmark, Expand, Mic, Plus } from './homeIcons';
 import { TYPE, type HomeTheme } from './homeTheme';
+
+/** Where they are in their day, so Sophia can meet them there */
+export interface SophiaDay {
+  /** Today's passage, e.g. "Genesis 4–6" */
+  place?: string;
+  /** What it shows about God, e.g. "The God who hears blood cry out" */
+  title?: string;
+  /** Read any Scripture today */
+  readToday: boolean;
+  /** Finished today's plan day */
+  planDone: boolean;
+}
+
+/** The Home conversation, so they can pick it back up */
+const LAST_KEY = 'wl-home-sophia-conversation';
 
 export interface SophiaReflection {
   /** "Exodus 14" */
@@ -26,9 +43,11 @@ export function HomeSophia({
   theme,
   reflection,
   questions: personaQuestions,
+  day,
   className = '',
   style,
 }: {
+  day?: SophiaDay;
   theme: HomeTheme;
   reflection: SophiaReflection | null;
   /** Questions chosen for this reader; the passage questions when empty */
@@ -45,7 +64,31 @@ export function HomeSophia({
   const [saved, setSaved] = useState(false);
   const quizData = getQuizData();
   const { createConversation } = useConversations();
-  const { messages, isTyping, sendMessage } = useSophiaChat({ conversationId: convIdRef.current });
+  const { period } = useTimePeriod();
+  const evening = period === 'evening' || period === 'night';
+  // Sophia knows their day: the time, today's passage, and whether they've read it
+  const systemContext = [
+    `The user is on their Home page. It's ${period === 'dawn' || period === 'morning' ? 'morning' : period === 'midday' ? 'the afternoon' : 'evening'} for them.`,
+    day?.place ? `Today's reading: ${day.place}${day.title ? ` ("${day.title}")` : ''}.` : '',
+    day?.readToday ? 'They have already read Scripture today.' : day?.place ? "They haven't read today's passage yet." : '',
+    GOD_CENTERED_LENS,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+  const { messages, isTyping, sendMessage, loadMessages } = useSophiaChat({ conversationId: convIdRef.current, systemContext });
+  // Their last Home conversation (to pick back up)
+  const [lastId] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(LAST_KEY);
+    } catch {
+      return null;
+    }
+  });
+  const pickUp = async () => {
+    if (!lastId) return;
+    convIdRef.current = lastId;
+    await loadMessages(lastId);
+  };
   const { isListening, toggleVoice, hasVoiceSupport } = useVoiceInput(t => setValue(t));
 
   const send = async (text: string) => {
@@ -54,7 +97,14 @@ export function HomeSophia({
     setValue('');
     if (!convIdRef.current) {
       const conv = await createConversation(trimmed.length > 60 ? `${trimmed.slice(0, 60)}…` : trimmed, 'dashboard', quizData.spiritualBackground || undefined);
-      if (conv) convIdRef.current = conv.id;
+      if (conv) {
+        convIdRef.current = conv.id;
+        try {
+          localStorage.setItem(LAST_KEY, conv.id);
+        } catch {
+          /* fine: it just can't be picked up later */
+        }
+      }
     }
     await sendMessage(trimmed);
   };
@@ -63,13 +113,20 @@ export function HomeSophia({
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [messages, isTyping]);
 
-  const passage = reflection?.place ?? 'this passage';
-  const questions = personaQuestions?.length
-    ? personaQuestions
-    : [
-        { label: 'Help me understand this passage', prompt: `Help me understand ${passage}. What does it show us about God?` },
-        { label: 'Guide me through a SOAP study', prompt: `Guide me through a SOAP study of ${passage}.` },
-      ];
+  const passage = day?.place ?? reflection?.place ?? 'this passage';
+  // Questions that follow the day: before reading, after reading, and in the evening
+  const dayQuestions = [
+    evening && {
+      label: 'Look back on today with God',
+      prompt: 'Help me look back on today with God, like an evening examen: where I noticed Him, where I struggled, and what to give Him. One question at a time.',
+    },
+    day?.readToday
+      ? { label: `Tell Sophia what stood out in ${passage}`, prompt: `I just read ${passage}. Ask me what stood out to me, then help me see what it shows about God.` }
+      : { label: 'Help me understand this passage', prompt: `Help me understand ${passage}. What does it show us about God?` },
+    !day?.readToday && { label: `Where do I see Jesus in ${passage}?`, prompt: `Where do I see Jesus in ${passage}? Show me from the text.` },
+    day?.readToday && !evening && { label: 'Guide me through a SOAP study', prompt: `Guide me through a SOAP study of ${passage}.` },
+  ].filter(Boolean) as { label: string; prompt: string }[];
+  const questions = personaQuestions?.length ? personaQuestions : dayQuestions.slice(0, 3);
 
   // The Start here card can bring Sophia forward, or ask her something
   const sectionRef = useRef<HTMLElement>(null);
@@ -164,7 +221,7 @@ export function HomeSophia({
               <div className="flex items-center gap-2.5">
                 <BookIcon size={18} strokeWidth={2.13} color={sp.accent} />
                 <p className={TYPE.label} style={{ color: sp.soft }}>
-                  With you in {reflection.place}
+                  {day?.readToday && day.planDone ? `You read ${reflection.place} today` : `With you in ${reflection.place}`}
                 </p>
               </div>
               <div className="flex flex-col gap-[18px]">
@@ -182,7 +239,7 @@ export function HomeSophia({
                       </button>
                     )}
                   </div>
-                  <p className={`font-medium text-white ${TYPE.small}`}>What does this reveal to you about God?</p>
+                  <p className={`font-medium text-white ${TYPE.small}`}>{day?.readToday && day.planDone ? 'What stood out to you about Him?' : 'What does this reveal to you about God?'}</p>
                 </div>
                 <button type="button" onClick={save} disabled={saved} className="flex items-center gap-2 self-start">
                   <Bookmark color={sp.accent} />
@@ -203,6 +260,16 @@ export function HomeSophia({
             START WITH A QUESTION
           </p>
           <div className="flex flex-col gap-3">
+            {lastId && (
+              <button
+                type="button"
+                onClick={pickUp}
+                className={`flex min-h-[33px] items-center rounded-[12px] border px-3 py-[7px] text-left transition-colors hover:bg-white/[0.06] ${TYPE.small}`}
+                style={{ background: sp.chipBg, borderColor: sp.border, color: 'white' }}
+              >
+                Pick up our last conversation ↩
+              </button>
+            )}
             {questions.map(q => (
               <button
                 key={q.label}

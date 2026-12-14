@@ -20,6 +20,7 @@ import { PortraitCaptureForm } from '@/components/portraits/PortraitCaptureForm'
 import { useNavigate } from 'react-router-dom';
 import type { MeditateLocationState } from '@/lib/meditation/storage';
 import type { Discovery } from '@/lib/home/discoveries';
+import { dateKey, getActivities, logActivity } from '@/lib/activityLog';
 import {
   AnnotationOverlay,
   DiscoveryGuide,
@@ -60,6 +61,9 @@ interface ReadingViewProps {
 }
 
 export type BibleMode = 'read' | 'study';
+
+/** A chapter in view this long counts as reading Scripture for the day */
+const READ_COUNTS_AFTER_MS = 60_000;
 
 interface LoadedChapter {
   book: string;
@@ -777,6 +781,21 @@ export function ReadingView({
     if (chapters.length > 0) {
       addToReadingHistory(reference.book, visibleChapter);
     }
+  }, [visibleChapter, reference.book, chapters.length]);
+
+  // ---- Reading any chapter for a minute counts as reading Scripture today (Home's rhythm) ----
+  useEffect(() => {
+    if (chapters.length === 0) return;
+    const book = reference.book;
+    const chapter = visibleChapter;
+    const timer = window.setTimeout(() => {
+      if (document.visibilityState !== 'visible') return;
+      const refId = `read:${book}:${chapter}:${dateKey(new Date())}`;
+      if (getActivities().some(e => e.refId === refId)) return;
+      logActivity({ type: 'reading', label: `${book === 'Psalms' ? 'Psalm' : book} ${chapter}`, refId });
+      window.dispatchEvent(new Event('home:progress'));
+    }, READ_COUNTS_AFTER_MS);
+    return () => window.clearTimeout(timer);
   }, [visibleChapter, reference.book, chapters.length]);
 
   // ---- Font size ----

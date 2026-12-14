@@ -231,7 +231,7 @@ export default function Settings() {
           <SectionHeader label="About" />
           <div className="rounded-2xl border border-foreground/[0.06] dark:border-wl-olive-300/10 mb-8 overflow-hidden">
             <div className="px-4 py-3.5">
-              <p className="text-sm text-foreground/60">Wholelicity</p>
+              <p className="text-sm text-foreground/60">wholelicity</p>
               <p className="text-[12px] text-foreground/30 mt-0.5">
                 Scripture study guided by Sophia
               </p>

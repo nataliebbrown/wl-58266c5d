@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { getPractice } from '@/lib/today/practices';
-import { BEGINNER_PLANS, activeDayCount, beginnerPlanFor, graduateHome, isBeginner, isStepDone, markAskedSophia, personaFor, seedStarterRhythm } from './beginner';
+import { getPractice, getRhythm, saveRhythm } from '@/lib/today/practices';
+import { BEGINNER_PLANS, activeDayCount, beginnerPlanFor, graduateHome, isBeginner, isStepDone, markAskedSophia, personaFor } from './beginner';
 
 // A plain in-memory store, so the test doesn't depend on the runtime's localStorage
 const store = new Map<string, string>();
@@ -21,12 +21,10 @@ Object.defineProperty(globalThis, 'localStorage', {
 describe('beginner Home', () => {
   beforeEach(() => localStorage.clear());
 
-  it('gives every persona three steps, a first reading and a two-practice starter rhythm', () => {
+  it('gives every persona three steps and a first reading', () => {
     for (const [id, plan] of Object.entries(BEGINNER_PLANS)) {
       expect(plan.steps, id).toHaveLength(3);
       expect(new Set(plan.steps.map(s => s.id)).size, id).toBe(3);
-      expect(plan.rhythm, id).toHaveLength(2);
-      plan.rhythm.forEach(p => expect(getPractice(p), `${id}: ${p}`).toBeDefined());
       plan.steps.forEach(s => {
         if (s.kind === 'practice') expect(getPractice(s.practiceId), id).toBeDefined();
       });
@@ -47,11 +45,13 @@ describe('beginner Home', () => {
     expect(isStepDone(step)).toBe(true);
   });
 
-  it('seeds the starter rhythm only when they have not chosen one', () => {
-    seedStarterRhythm(BEGINNER_PLANS.pastor_leader);
-    expect(JSON.parse(localStorage.getItem('wl-today-rhythm')!)).toEqual(['scripture', 'rest']);
-    seedStarterRhythm(BEGINNER_PLANS.new_to_faith);
-    expect(JSON.parse(localStorage.getItem('wl-today-rhythm')!)).toEqual(['scripture', 'rest']);
+  it('starts everyone with the four daily practices, and moves the old two-practice starters up to four', () => {
+    expect(getRhythm()).toEqual(['scripture', 'pray', 'gratitude', 'examen']);
+    localStorage.setItem('wl-today-rhythm', JSON.stringify(['scripture', 'rest']));
+    expect(getRhythm()).toEqual(['scripture', 'pray', 'gratitude', 'examen']);
+    // A rhythm they chose themselves stays
+    saveRhythm(['scripture', 'pray']);
+    expect(getRhythm()).toEqual(['scripture', 'pray']);
   });
 
   it('graduates after three active days, or when they ask to', () => {

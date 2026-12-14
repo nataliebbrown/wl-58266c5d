@@ -29,7 +29,7 @@ export default function Terms() {
             <section>
               <h3 className="text-base font-medium text-foreground/90 mb-2">1. Acceptance of Terms</h3>
               <p>
-                By accessing or using Wholelicity ("the Service"), you agree to be bound by these Terms
+                By accessing or using wholelicity ("the Service"), you agree to be bound by these Terms
                 of Service. If you do not agree to these terms, please do not use the Service.
               </p>
             </section>
@@ -37,7 +37,7 @@ export default function Terms() {
             <section>
               <h3 className="text-base font-medium text-foreground/90 mb-2">2. Description of Service</h3>
               <p>
-                Wholelicity is a Scripture study platform that provides AI-guided Bible exploration,
+                wholelicity is a Scripture study platform that provides AI-guided Bible exploration,
                 reading tools, and personalized spiritual growth features. The Service includes
                 conversation with Sophia (an AI guide), Bible reading and cross-referencing tools,
                 insight saving, and personalized recommendations.
@@ -80,7 +80,7 @@ export default function Terms() {
               <h3 className="text-base font-medium text-foreground/90 mb-2">6. Intellectual Property</h3>
               <p>
                 All content, design, and technology comprising the Service are the property of
-                Wholelicity and its licensors. Scripture texts are used under their respective
+                wholelicity and its licensors. Scripture texts are used under their respective
                 licenses. Your saved insights and personal data remain yours.
               </p>
             </section>
@@ -106,7 +106,7 @@ export default function Terms() {
             <section>
               <h3 className="text-base font-medium text-foreground/90 mb-2">9. Limitation of Liability</h3>
               <p>
-                To the fullest extent permitted by law, Wholelicity shall not be liable for any
+                To the fullest extent permitted by law, wholelicity shall not be liable for any
                 indirect, incidental, special, consequential, or punitive damages arising from your
                 use of the Service.
               </p>

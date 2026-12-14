@@ -6,11 +6,15 @@ import { DashboardTour } from '@/components/onboarding-tour/DashboardTour';
 import { getQuizData, markFullyOnboarded, shouldShowWelcomeDashboard } from '@/lib/onboardingState';
 import { getCurriculumForUser } from '@/lib/curriculum/composeCurriculum';
 import { getProgressPercentage } from '@/lib/curriculum/curriculumProgress';
-import { formatDay, getActivePlan, getCurrentDay, getPlanDay, isPlanFinished, type PlanDayState } from '@/lib/readingPlan';
+import { formatDay, getActivePlan, getPlanDay, getTodayPlanDay, isPlanFinished, type PlanDayState } from '@/lib/readingPlan';
+import { passageTitle } from '@/lib/home/passageFocus';
+import { getSessions, passageLabel } from '@/lib/studyMethods/sessions';
+import { getMethod } from '@/lib/studyMethods/methods';
+import { dateKey } from '@/lib/activityLog';
 import { BIBLE_BOOKS, getReadingHistory, type BibleReference } from '@/lib/bibleApi';
 import { getInsightCount, getTopThemes } from '@/lib/insights';
 import { getBookFocus, getDayVerse, parseFocusRef } from '@/lib/home/bookFocus';
-import { beginnerPlanFor, isBeginner, personaFor, seedStarterRhythm } from '@/lib/home/beginner';
+import { beginnerPlanFor, isBeginner, personaFor } from '@/lib/home/beginner';
 import { getActivities } from '@/lib/activityLog';
 import { weekDots } from '@/lib/today/practices';
 import { HomeHeader } from './HomeHeader';
@@ -26,7 +30,8 @@ import { discoveryById, getFirstPassage, journeyDay, pickedFirstPassageToday, se
 import { HomeNextSteps } from './HomeNextSteps';
 import { DEEP_DIVE_PLAN } from '@/lib/home/deepDivePlan';
 import { HomeWelcome } from './HomeWelcome';
-import { Constellation, ContinueReading, CurriculumGauge, TodaysReading, type ContinueInfo, type TodayReading } from './HomeCards';
+import { Constellation, ContinueReading, ContinueStudy, CurriculumGauge, TodaysReading, type ContinueInfo, type TodayReading } from './HomeCards';
+import { getGeneralJournalEntry, saveGeneralJournalEntry } from '@/lib/journalStorage';
 import { DAWN, DAY, DUSK, HILLS, NIGHT, TYPE, homeTimeFor, type HomeTheme, type HomeTime } from './homeTheme';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 
@@ -77,21 +82,31 @@ function useHomeData(night: boolean, beginner: boolean, previewPersona: string |
   // ?persona=believer_going_deeper previews Home as that profile
   const saved = getQuizData();
   const quiz = useMemo(() => (previewPersona ? { ...saved, spiritualBackground: previewPersona } : saved), [JSON.stringify(saved), previewPersona]); // eslint-disable-line react-hooks/exhaustive-deps
-  // First-time readers get steps, a first reading, and a starter rhythm chosen for who they are
+  // First-time readers get steps and a first reading chosen for who they are
   const starter = beginnerPlanFor(quiz.spiritualBackground);
-  if (beginner) seedStarterRhythm(starter);
   const curriculum = useMemo(() => getCurriculumForUser(quiz), [quiz]);
   const percent = getProgressPercentage(curriculum);
 
   // Today's reading
   // ?beginner=1 previews a brand-new reader, so any saved reading plan is ignored
   const plan = previewFresh ? null : getActivePlan();
-  const planDay = plan && !isPlanFinished(plan) ? getPlanDay(plan.planId, getCurrentDay(plan)) : undefined;
+  // A day finished today stays today's (done) until tomorrow
+  const todayPlan = plan ? getTodayPlanDay(plan) : undefined;
+  const planDay = plan && todayPlan && (!isPlanFinished(plan) || todayPlan.doneToday) ? getPlanDay(plan.planId, todayPlan.day) : undefined;
   const firstChapter = planDay?.chapters[0];
+  const lastChapter = planDay?.chapters[planDay.chapters.length - 1];
   const todayFocus = getBookFocus(firstChapter?.book ?? 'John');
+  // The title is about God in this very passage (not the whole book)
+  const todayTitle = firstChapter ? passageTitle(firstChapter.book, firstChapter.chapter, lastChapter?.book, lastChapter?.chapter) : undefined;
   const verse = getDayVerse(night);
   const today: TodayReading = planDay
-    ? { day: planDay.day, title: todayFocus?.title ?? 'Today’s reading', passages: formatDay(planDay).replace(/ · /g, '  ·  '), minutes: planDay.chapters.length * 4 }
+    ? {
+        day: planDay.day,
+        done: !!todayPlan?.doneToday,
+        title: todayTitle ?? todayFocus?.title ?? 'Today’s reading',
+        passages: formatDay(planDay).replace(/ · /g, '  ·  '),
+        minutes: planDay.chapters.length * 4,
+      }
     : plan
       ? { title: 'You’ve read the whole Bible', passages: 'Start again, or choose a new plan', verse }
       : beginner
@@ -127,7 +142,7 @@ function useHomeData(night: boolean, beginner: boolean, previewPersona: string |
     last && lastBook
       ? {
           reference: `${short(last.book)} ${last.chapter}`,
-          title: sameAsToday ? `${short(last.book)} ${last.chapter}` : (lastFocus?.title ?? `${short(last.book)} ${last.chapter}`),
+          title: sameAsToday ? `${short(last.book)} ${last.chapter}` : (passageTitle(last.book, last.chapter) ?? lastFocus?.title ?? `${short(last.book)} ${last.chapter}`),
           subtitle: 'Pick up where you left off',
           progress: last.chapter / lastBook.chapters,
           progressCaption: `Chapter ${last.chapter} of ${lastBook.chapters}`,
@@ -143,11 +158,23 @@ function useHomeData(night: boolean, beginner: boolean, previewPersona: string |
   const reflectionBook = firstChapter?.book ?? firstReading?.book ?? last?.book ?? 'John';
   const reflectionFocus = getBookFocus(reflectionBook);
   const parsed = reflectionFocus ? parseFocusRef(reflectionFocus.ref) : null;
+  // The book's key verse only when it's in today's passage; otherwise the passage itself
+  const keyVerseInToday =
+    !!parsed && !!firstChapter && parsed.book === firstChapter.book && parsed.chapter >= firstChapter.chapter && parsed.chapter <= (lastChapter?.book === parsed.book ? lastChapter.chapter : firstChapter.chapter);
+  const todayPlace = planDay ? formatDay(planDay) : undefined;
   const reflection: SophiaReflection | null = discovery
     ? { place: discovery.reflection.place, text: discovery.reflection.text, ref: discovery.reflection.cite.label, goTo: discovery.reflection.cite.ref, title: discovery.thread.title }
+    : planDay && firstChapter && todayTitle && !keyVerseInToday
+    ? {
+        place: todayPlace!,
+        text: `In ${todayPlace}, watch for ${todayTitle.replace(/^The /, 'the ')}.`,
+        ref: todayPlace!,
+        goTo: { book: firstChapter.book, chapter: firstChapter.chapter } as BibleReference,
+        title: todayTitle,
+      }
     : reflectionFocus
     ? {
-        place: firstChapter ? `${short(firstChapter.book)} ${firstChapter.chapter}` : firstReading ? `${short(firstReading.book)} ${firstReading.chapter}` : short(reflectionBook),
+        place: todayPlace ?? (firstReading ? `${short(firstReading.book)} ${firstReading.chapter}` : short(reflectionBook)),
         text: reflectionFocus.reflection,
         ref: reflectionFocus.ref,
         goTo: parsed ? ({ book: parsed.book, chapter: parsed.chapter, verse: parsed.verse, endVerse: parsed.endVerse } as BibleReference) : null,
@@ -159,13 +186,31 @@ function useHomeData(night: boolean, beginner: boolean, previewPersona: string |
   const insightCount = getInsightCount();
   const topTheme = getTopThemes(1)[0]?.theme ?? 'Faithfulness';
 
+  // Did they read any Scripture today (a plan day, or a chapter in the Bible)?
+  const readToday = getActivities().some(e => e.type === 'reading' && dateKey(e.at) === dateKey(new Date()));
+  // A guided study left part-way: the most recent one, to pick up from Home
+  const openStudy = getSessions()
+    .filter(s => s.status === 'in-progress')
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+  const study = openStudy && getMethod(openStudy.methodId)
+    ? {
+        title: `${getMethod(openStudy.methodId)!.name} · ${openStudy.person ? `${openStudy.person} · ` : ''}${passageLabel(openStudy.passage)}`,
+        detail: `Step ${openStudy.stepIndex + 1} of ${getMethod(openStudy.methodId)!.steps.length} · ${getMethod(openStudy.methodId)!.steps[openStudy.stepIndex]?.title ?? ''}`,
+        open: () => navigate('/bible', { state: { initialReference: { book: openStudy.passage.book, chapter: openStudy.passage.chapter }, guided: { sessionId: openStudy.id } } }),
+      }
+    : undefined;
+  const studyToday = () =>
+    firstChapter && navigate('/bible', { state: { initialReference: { book: firstChapter.book, chapter: firstChapter.chapter }, guided: {} } });
+  // What Sophia knows about their day
+  const day = { place: todayPlace ?? (firstReading ? `${short(firstReading.book)} ${firstReading.chapter}` : undefined), title: todayTitle, readToday, planDone: !!todayPlan?.doneToday };
+
   // What has something in it yet (the beginner view hides the rest)
   const has = {
     history: !!last,
     week: weekDots(getActivities()).some(d => d.active),
   };
 
-  return { quiz, starter, firstReading, discovery, has, curriculum, percent, today, startReading, continueInfo, resume, reflection, insightCount, topTheme };
+  return { quiz, starter, firstReading, discovery, has, curriculum, percent, today, startReading, continueInfo, resume, reflection, insightCount, topTheme, study, day, studyToday };
 }
 
 // ============ Page ============
@@ -242,6 +287,15 @@ export function HomeDashboard() {
       {date}
     </p>
   );
+  // Today's page in the journal (the same one the journal card writes to)
+  const openTodaysJournal = () => {
+    const id = `home-${dateKey(new Date())}`;
+    if (!getGeneralJournalEntry(id)) {
+      const now = new Date();
+      saveGeneralJournalEntry({ id, title: now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }), text: '', createdAt: now.toISOString(), updatedAt: now.toISOString() });
+    }
+    navigate('/journal', { state: { entryId: id } });
+  };
   const discovery = data.discovery;
   /** They picked a welcome passage (not "Not now"), so they've done their first discovery */
   const discoveryDone = !!discovery && !!firstPassage && firstPassage !== 'skipped';
@@ -256,6 +310,15 @@ export function HomeDashboard() {
     </>
   );
 
+  // Once today's reading is done: where to take it next
+  const afterReading = data.today.done && data.day.place
+    ? [
+        { label: 'Study it', onClick: data.studyToday },
+        { label: 'Write about it', onClick: openTodaysJournal },
+        { label: 'Talk it over with Sophia', onClick: () => window.dispatchEvent(new CustomEvent('home:ask-sophia', { detail: `I just read ${data.day.place}. Ask me what stood out to me, then help me see what it shows about God.` })) },
+      ]
+    : undefined;
+
   const sophiaQuestions = beginner ? (data.discovery?.questions ?? data.starter.questions) : undefined;
   const startHerePlan = data.discovery ? { ...data.starter, steps: data.discovery.steps } : data.starter;
   const readingCards = (
@@ -266,7 +329,7 @@ export function HomeDashboard() {
       ) : discovery ? (
         <DiscoveryHero theme={theme} discovery={discovery} name={name} />
       ) : (
-        <TodaysReading theme={theme} reading={data.today} onStart={data.startReading} />
+        <TodaysReading theme={theme} reading={data.today} onStart={data.startReading} after={afterReading} />
       )}
       <div className="flex w-full flex-col" style={{ gap: theme.cardsGap }}>
         {discovery && !discoveryDone && <DiscoveryThread theme={theme} discovery={discovery} />}
@@ -279,6 +342,7 @@ export function HomeDashboard() {
           />
         )}
         <HomeIntention theme={theme} hideWhenEmpty={beginner} />
+        {data.study && <ContinueStudy theme={theme} title={data.study.title} detail={data.study.detail} onOpen={data.study.open} />}
         {(!beginner || data.has.history) && <ContinueReading theme={theme} info={data.continueInfo} onResume={data.resume} />}
         {(!beginner || data.insightCount > 0) && <Constellation theme={theme} count={data.insightCount} label={data.topTheme} onExplore={() => navigate('/insights')} />}
         {(!beginner || data.has.week) && <HomeWeek theme={theme} />}
@@ -316,7 +380,7 @@ export function HomeDashboard() {
               </CenterColumn>
 
               {/* Hugs its content; never taller than the space above the bottom margin */}
-              <HomeSophia theme={theme} reflection={data.reflection} questions={sophiaQuestions} className="absolute right-0 top-0 z-[2] w-[400px]" style={{ maxHeight: `calc(100% - ${SIDE_BOTTOM}px)`, minHeight: leftHeight || undefined }} />
+              <HomeSophia theme={theme} reflection={data.reflection} questions={sophiaQuestions} day={data.day} className="absolute right-0 top-0 z-[2] w-[400px]" style={{ maxHeight: `calc(100% - ${SIDE_BOTTOM}px)`, minHeight: leftHeight || undefined }} />
             </div>
           </div>
         ) : tablet ? (
@@ -334,7 +398,7 @@ export function HomeDashboard() {
               <div data-tour="scripture-card" className="flex min-w-0 flex-1 flex-col gap-8">{readingCards}</div>
               <div className="flex w-[340px] shrink-0 flex-col gap-6">
                 {leftColumn}
-                <HomeSophia theme={theme} reflection={data.reflection} questions={sophiaQuestions} className="max-h-[680px]" />
+                <HomeSophia theme={theme} reflection={data.reflection} questions={sophiaQuestions} day={data.day} className="max-h-[680px]" />
               </div>
             </div>
           </div>
@@ -349,13 +413,13 @@ export function HomeDashboard() {
               <div className="h-px w-full" style={{ background: theme.divider }} />
             </div>
             <div data-tour="scripture-card" className="flex flex-col gap-6">{readingCards}</div>
-            <HomeSophia theme={theme} reflection={data.reflection} questions={sophiaQuestions} className="max-h-[680px]" />
+            <HomeSophia theme={theme} reflection={data.reflection} questions={sophiaQuestions} day={data.day} className="max-h-[680px]" />
             <div className="flex flex-col gap-6">{leftColumn}</div>
           </div>
         )}
-        {/* Home's footer is black; on phones it clears the tab bar */}
-        <div className="bg-black pb-20 md:pb-0">
-          <SiteFooter tone="home" />
+        {/* At the end of the scroll, in the colour the landscape fades to (it follows the time of day); on phones it clears the tab bar */}
+        <div className="pb-14 transition-colors duration-[2500ms] md:pb-0" style={{ background: sceneBottom(theme) }}>
+          <SiteFooter tone="home" bg={sceneBottom(theme)} />
         </div>
       </div>
 
@@ -401,6 +465,8 @@ export function HomeDashboard() {
 
 /** Height of the bottom fade, from transparent to dark, behind "Scroll for more" */
 const FADE_H = 160;
+/** The colour at the very bottom of the scene: where its bottom fade ends */
+const sceneBottom = (theme: HomeTheme) => theme.fade.match(/#[0-9a-f]{6}(?![\s\S]*#[0-9a-f]{6})/i)?.[0] ?? '#000000';
 
 /** The scrolling reading space in the middle, with the bottom fade and "Scroll for more" cue */
 function CenterColumn({ theme, width, children }: { theme: HomeTheme; width: number; children: React.ReactNode }) {
