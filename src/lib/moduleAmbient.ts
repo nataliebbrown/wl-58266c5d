@@ -37,6 +37,13 @@ export function moduleColor(pathname: string): [number, number, number] {
 }
 
 /**
+ * How each background layer blends, in the same order as moduleBackground():
+ * the grain multiplies, so it darkens the glow into texture instead of laying a
+ * grey haze over it.
+ */
+export const MODULE_BACKGROUND_BLEND = 'multiply, normal, normal';
+
+/**
  * The full page background: fine grain over a soft elliptical glow that is
  * strongest in the top 15% and gone by about half-way down, over charcoal.
  */
