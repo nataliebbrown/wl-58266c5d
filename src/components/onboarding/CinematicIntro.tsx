@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import introBackground from "@/assets/homepage-bg.png";
+import introBackground from "@/assets/landscape imagery/Sunrise-Clouds-3840x2160.png";
 import wholelicityLogo from "@/assets/logo_white.svg";
 import wholelicityLogo2 from "@/assets/logo_white_2.svg";
 import sophiaOrb from "@/assets/sophia-orb-brown.svg";
@@ -140,7 +140,7 @@ export function CinematicIntro({ onComplete, onSkip }: CinematicIntroProps) {
   // Don't render anything until image is loaded - prevents white flash
   if (!imageLoaded) {
     return (
-      <div className="fixed inset-0 z-50 bg-wl-sage-600" /> // Match dominant color of background
+      <div className="fixed inset-0 z-50 bg-[#89585e]" /> // Match dominant color of background (Sunrise Clouds)
     );
   }
 
