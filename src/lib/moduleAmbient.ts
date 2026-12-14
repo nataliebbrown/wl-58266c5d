@@ -44,7 +44,7 @@ export function moduleBackground(pathname: string): string {
   const c = (a: number) => `rgba(${r},${g},${b},${a})`;
   return [
     // the lamp: a wide, shallow pool of light centred just above the header
-    `radial-gradient(ellipse 72% 50% at 50% -6%, ${c(1)} 0%, ${c(0.62)} 28%, ${c(0.22)} 60%, ${c(0)} 100%)`,
+    `radial-gradient(ellipse 72% 50% at 50% 0%, ${c(1)} 0%, ${c(0.62)} 28%, ${c(0.22)} 60%, ${c(0)} 100%)`,
     // a fainter, wider spill for tonal depth
     `radial-gradient(ellipse 120% 62% at 50% 0%, ${c(0.22)} 0%, ${c(0.08)} 55%, ${c(0)} 100%)`,
     MODULE_BASE,

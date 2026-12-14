@@ -84,7 +84,7 @@ export function AuthGateModal() {
           style={{
             // Charcoal with a soft slate glow from the top, like the module pages
             background:
-              'radial-gradient(ellipse 90% 55% at 50% -10%, rgba(74,78,86,0.75) 0%, rgba(74,78,86,0.25) 50%, rgba(74,78,86,0) 100%), #111111',
+              'radial-gradient(ellipse 90% 55% at 50% -10%, rgba(74,78,86,1) 0%, rgba(74,78,86,0.35) 50%, rgba(74,78,86,0) 100%), #111111',
             borderColor: 'rgba(175,203,231,0.18)',
             boxShadow: '0 25px 80px rgba(0, 0, 0, 0.5)',
           }}

@@ -336,7 +336,7 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
   })();
 
   return (
-    <div className="h-full flex flex-col relative glass-card !rounded-none !border-0 !shadow-none border-l border-border/30 dark:!bg-transparent">
+    <div className="h-full flex flex-col relative glass-card !rounded-none !border-0 !shadow-none border-l border-border/30 dark:!bg-transparent dark:![backdrop-filter:none]">
       {/* Dismiss button */}
       <button
         onClick={onDismiss}

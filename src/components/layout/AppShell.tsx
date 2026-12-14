@@ -11,10 +11,10 @@ import { DarkModeContext } from './DarkModeContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { AuthGateModal } from '@/components/auth/AuthGateModal';
 
-/** Header styling on module pages: neutral glass over the module glow */
+/** Header on module pages: just the outline, with no fill or blur, so the glow behind it shows at full strength */
 const MODULE_HEADER: HeaderLook = {
   underline: '#f2ece2',
-  blur: 'blur(5px)',
+  fill: 'transparent',
   menuBg: '#242427',
   menuBorder: 'rgba(255,255,255,0.12)',
 };

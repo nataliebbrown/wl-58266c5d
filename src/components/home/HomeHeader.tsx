@@ -23,6 +23,8 @@ export interface HeaderLook {
   underline: string;
   /** Backdrop blur behind the bar */
   blur?: string;
+  /** Bar fill (defaults to Figma's 30% dark glass) */
+  fill?: string;
   /** Fill and border for the menus that open from the header */
   menuBg: string;
   menuBorder: string;
@@ -42,7 +44,7 @@ export function HomeHeader({ look, onSearch, navClassName = 'gap-[102px]' }: { l
   return (
     <header
       className="relative flex items-center justify-between rounded-[37px] border py-4 pl-8 pr-4"
-      style={{ background: 'rgba(27,27,27,0.3)', borderColor: 'rgba(175,203,231,0.18)', backdropFilter: look.blur, WebkitBackdropFilter: look.blur }}
+      style={{ background: look.fill ?? 'rgba(27,27,27,0.3)', borderColor: 'rgba(175,203,231,0.18)', backdropFilter: look.blur, WebkitBackdropFilter: look.blur }}
     >
       <button type="button" onClick={() => navigate('/dashboard')} aria-label="Wholelicity home" className="shrink-0">
         <Monogram />
