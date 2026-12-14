@@ -88,6 +88,10 @@ function getBubblePosition(stepId: TourStepId): { x: number; y: number; arrow: A
 // ============ Tour Card CSS Management ============
 
 function applyCardClasses(activeSelector: string | null) {
+  // Drop any stale highlight first (e.g. from an element that's no longer a step)
+  document.querySelectorAll('.tour-active, .tour-dimmed').forEach((el) => {
+    if (!el.hasAttribute('data-tour')) el.classList.remove('tour-active', 'tour-dimmed');
+  });
   document.querySelectorAll('[data-tour]').forEach((el) => {
     const id = el.getAttribute('data-tour');
     if (activeSelector === null) {
@@ -101,7 +105,9 @@ function applyCardClasses(activeSelector: string | null) {
 }
 
 function clearCardClasses() {
-  document.querySelectorAll('[data-tour]').forEach((el) => {
+  // Clear from anything carrying a tour class, not just current targets, so no
+  // highlight is ever left behind on an element that's no longer a tour step
+  document.querySelectorAll('[data-tour], .tour-active, .tour-dimmed').forEach((el) => {
     el.classList.remove('tour-active', 'tour-dimmed');
   });
 }
