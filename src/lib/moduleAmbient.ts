@@ -190,5 +190,5 @@ export function moduleVars(pathname: string, theme: Theme = 'dark'): Record<stri
  */
 export const VERSE_NUMBER_BLUE = {
   light: [57, 119, 196] as RGB, // #3977C4 on white
-  dark: [96, 165, 250] as RGB, // #60A5FA on #0A0A0A
+  dark: [121, 164, 216] as RGB, // #79A4D8 on #0A0A0A (same 55% saturation as the light shade)
 };

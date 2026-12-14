@@ -38,14 +38,14 @@ export function VerseText({ verse, highlight, isSelected, isHighlighted, onSelec
     >
       {isDropCap ? (
         <span
-          className="bible-drop-cap font-serif text-[#3977C4] dark:text-[#60A5FA] select-none"
+          className="bible-drop-cap font-serif text-[#3977C4] dark:text-[#79A4D8] select-none"
           aria-hidden="true"
         >
           {verse.number}
         </span>
       ) : (
         // Verse numbers in blue: a deeper blue on light pages, a brighter one on dark (both WCAG AA, see VERSE_NUMBER_BLUE)
-        <sup className="text-xs font-medium text-[#3977C4] dark:text-[#60A5FA] mr-1 select-none">
+        <sup className="text-xs font-medium text-[#3977C4] dark:text-[#79A4D8] mr-1 select-none">
           {verse.number}
         </sup>
       )}
