@@ -258,6 +258,7 @@ export function CurriculumOverview() {
                 <ContextualSophiaPane
                   onDismiss={handleDismissSophia}
                   initialPrompt={sophiaPrompt}
+                  onInitialPromptSent={() => setSophiaPrompt(undefined)}
                   context="learn"
                 />
               </Suspense>
@@ -276,6 +277,7 @@ export function CurriculumOverview() {
                   <ContextualSophiaPane
                     onDismiss={handleDismissSophia}
                     initialPrompt={sophiaPrompt}
+                    onInitialPromptSent={() => setSophiaPrompt(undefined)}
                     context="learn"
                   />
                 </Suspense>

@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChapterConnections } from '@/components/patterns/ChapterConnections';
-import { NotebookText, Link2, Asterisk, Map as MapIcon, Sparkles, ChevronDown, ArrowUpRight, Loader2, X, BookOpenCheck, Languages, History } from 'lucide-react';
+import { NotebookText, Link2, Asterisk, Map as MapIcon, Sparkles, ChevronDown, ChevronLeft, ChevronRight, ArrowRight, ArrowUpRight, Loader2, X, BookOpenCheck, Languages, History } from 'lucide-react';
 import { SettingPanel } from '@/components/timewalk/SettingPanel';
 import { OriginalPanel } from '@/components/original/OriginalPanel';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { OriginalWord } from '@/lib/originalLanguage';
 import { ChapterMap } from './ChapterMap';
-import { fetchPassage, type BibleReference } from '@/lib/bibleApi';
+import { BIBLE_BOOKS, fetchPassage, type BibleReference } from '@/lib/bibleApi';
 import {
   type ChapterNotes,
   type CommentarySource,
@@ -21,7 +20,9 @@ import {
   fetchFootnotes,
 } from '@/lib/studyResources';
 
-export type StudyTab = 'notes' | 'crossrefs' | 'footnotes' | 'original' | 'places' | 'setting' | 'sophia';
+/** 'tools' is the list of study tools; the others are one tool open, or Sophia */
+export type StudyTab = 'tools' | 'notes' | 'crossrefs' | 'footnotes' | 'original' | 'places' | 'setting' | 'sophia';
+type ToolId = Exclude<StudyTab, 'tools' | 'sophia'>;
 
 interface StudyPanelProps {
   book: string;
@@ -43,14 +44,13 @@ interface StudyPanelProps {
   onClose?: () => void;
 }
 
-const TABS: { id: StudyTab; label: string; icon: typeof NotebookText }[] = [
-  { id: 'notes', label: 'Notes', icon: NotebookText },
-  { id: 'crossrefs', label: 'Cross-refs', icon: Link2 },
+const TOOLS: { id: ToolId; label: string; icon: typeof NotebookText }[] = [
+  { id: 'crossrefs', label: 'Cross-references', icon: Link2 },
+  { id: 'original', label: 'Original words', icon: Languages },
+  { id: 'notes', label: 'Study notes', icon: NotebookText },
   { id: 'footnotes', label: 'Footnotes', icon: Asterisk },
-  { id: 'original', label: 'Original', icon: Languages },
-  { id: 'places', label: 'Places', icon: MapIcon },
   { id: 'setting', label: 'Setting', icon: History },
-  { id: 'sophia', label: 'Sophia', icon: Sparkles },
+  { id: 'places', label: 'Places', icon: MapIcon },
 ];
 
 // Small hook: load async data keyed by deps, with loading + error state
@@ -87,116 +87,206 @@ export function StudyPanel({
   onStudyWord,
   onClose,
 }: StudyPanelProps) {
-  const tabs = sophia ? TABS : TABS.filter(t => t.id !== 'sophia');
+  const inSophia = tab === 'sophia' && !!sophia;
+  const chapterName = `${one(book)} ${chapter}`;
+  const tool = TOOLS.find(t => t.id === tab);
+  const where = `${one(book)} ${chapter}${focusVerse ? `:${focusVerse}` : ''}`;
 
   return (
     <div className="h-full flex flex-col font-sans">
-      {/* Header */}
-      <div className="px-4 pt-3 pb-2 border-b border-border/30">
-        <div className="flex items-center justify-between gap-2 mb-2">
-          <div className="min-w-0">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-foreground/40">Study</p>
-            <p className="font-serif text-base text-foreground/90 truncate">
-              {book} {chapter}
-              {focusVerse ? <span className="text-foreground/45"> · v. {focusVerse}</span> : null}
-            </p>
-          </div>
-          <div className="flex items-center gap-1 shrink-0">
-            {onStartStudy && (
-              <button
-                type="button"
-                onClick={onStartStudy}
-                className="inline-flex items-center gap-1.5 rounded-full bg-foreground text-background px-3 py-1.5 text-xs font-medium hover:opacity-90 transition-opacity"
-              >
-                <BookOpenCheck className="w-3.5 h-3.5" />
-                Study this passage
-              </button>
-            )}
-            {onClose && (
-              <button
-                type="button"
-                onClick={onClose}
-                className="h-8 w-8 rounded-full flex items-center justify-center text-foreground/50 hover:text-foreground hover:bg-foreground/[0.05]"
-                aria-label="Close study panel"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
+      {/* Header: where you are, and two modes (study it yourself, or talk it over with Sophia) */}
+      <div className="px-4 pt-3 pb-3 border-b border-border/30">
+        <div className="flex items-center justify-between gap-2">
+          <p className="min-w-0 truncate font-serif text-base text-foreground/90">
+            {chapterName}
+            {focusVerse ? <span className="text-foreground/45"> · v. {focusVerse}</span> : null}
+          </p>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="h-8 w-8 shrink-0 rounded-full flex items-center justify-center text-foreground/50 hover:text-foreground hover:bg-foreground/[0.05]"
+              aria-label="Close study panel"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
-        {/* Selected tab shows icon + name; the others show just the icon, with the name on hover */}
-        <div className="flex items-center gap-1 -mx-1" role="tablist">
-          {tabs.map(t => {
-            const Icon = t.icon;
-            const active = tab === t.id;
-            if (active) {
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  role="tab"
-                  aria-selected
-                  onClick={() => onTabChange(t.id)}
-                  className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-foreground/[0.08] px-3 h-8 text-xs text-foreground"
-                >
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                  {t.label}
-                </button>
-              );
-            }
-            return (
-              <Tooltip key={t.id} delayDuration={150}>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={false}
-                    aria-label={t.label}
-                    onClick={() => onTabChange(t.id)}
-                    className="h-8 w-8 shrink-0 flex items-center justify-center rounded-full text-foreground/50 hover:text-foreground/85 hover:bg-foreground/[0.05] transition-colors"
-                  >
-                    <Icon className="w-4 h-4" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="bottom" className="text-xs">
-                  {t.label}
-                </TooltipContent>
-              </Tooltip>
-            );
-          })}
-        </div>
+        {sophia && (
+          <div className="mt-2.5 grid grid-cols-2 rounded-full bg-foreground/[0.06] p-0.5 text-[13px]" role="tablist">
+            {(
+              [
+                { id: 'study', label: 'Study', icon: BookOpenCheck, on: !inSophia, go: () => onTabChange(tool ? tool.id : 'tools') },
+                { id: 'sophia', label: 'Sophia', icon: Sparkles, on: inSophia, go: () => onTabChange('sophia') },
+              ] as const
+            ).map(m => (
+              <button
+                key={m.id}
+                type="button"
+                role="tab"
+                aria-selected={m.on}
+                onClick={m.on && m.id === 'study' ? () => onTabChange('tools') : m.go}
+                className={`flex h-8 items-center justify-center gap-1.5 rounded-full transition-colors ${
+                  m.on ? 'bg-background text-foreground shadow-sm dark:bg-foreground/[0.12]' : 'text-foreground/55 hover:text-foreground/85'
+                }`}
+              >
+                <m.icon className="w-3.5 h-3.5" aria-hidden />
+                {m.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Body */}
-      {tab === 'sophia' && sophia ? (
+      {inSophia ? (
         <div className="flex-1 min-h-0">{sophia}</div>
+      ) : !tool ? (
+        <ToolList book={book} chapter={chapter} focusVerse={focusVerse} onOpen={onTabChange} onStartStudy={onStartStudy} />
       ) : (
-        <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4">
-          {tab === 'notes' && <NotesTab book={book} chapter={chapter} focusVerse={focusVerse} />}
-          {tab === 'crossrefs' && (
-            <CrossRefsTab book={book} chapter={chapter} focusVerse={focusVerse} onGoToReference={onGoToReference} />
-          )}
-          {tab === 'footnotes' && <FootnotesTab book={book} chapter={chapter} focusVerse={focusVerse} />}
-          {tab === 'original' && (
-            <OriginalPanel
-              book={book}
-              chapter={chapter}
-              verse={focusVerse}
-              onGoTo={onGoToReference}
-              onAskSophia={onAskSophia}
-              onStudyWord={onStudyWord}
-            />
-          )}
-          {tab === 'setting' && (
-            <SettingPanel book={book} chapter={chapter} onGoToReference={onGoToReference} onAskSophia={onAskSophia} />
-          )}
-          {tab === 'places' && (
-            <ChapterMap
-              book={book}
-              chapter={chapter}
-              onGoToVerse={(ch, v) => onGoToReference({ book, chapter: ch, verse: v })}
-            />
-          )}
+        <div className="flex-1 min-h-0 flex flex-col">
+          {/* One tool open: a way back to the list */}
+          <div className="flex items-center justify-between gap-2 px-2 py-1.5 border-b border-border/20">
+            <button
+              type="button"
+              onClick={() => onTabChange('tools')}
+              className="flex items-center gap-1 rounded-full px-2 h-8 text-[13px] text-foreground/60 hover:text-foreground hover:bg-foreground/[0.05]"
+            >
+              <ChevronLeft className="w-4 h-4" /> Study tools
+            </button>
+            <span className="flex items-center gap-1.5 pr-2 text-[13px] font-medium text-foreground/85">
+              <tool.icon className="w-3.5 h-3.5 text-foreground/50" aria-hidden />
+              {tool.label}
+            </span>
+          </div>
+          <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4">
+            {tab === 'notes' && <NotesTab book={book} chapter={chapter} focusVerse={focusVerse} />}
+            {tab === 'crossrefs' && (
+              <CrossRefsTab book={book} chapter={chapter} focusVerse={focusVerse} onGoToReference={onGoToReference} />
+            )}
+            {tab === 'footnotes' && <FootnotesTab book={book} chapter={chapter} focusVerse={focusVerse} />}
+            {tab === 'original' && (
+              <OriginalPanel
+                book={book}
+                chapter={chapter}
+                verse={focusVerse}
+                onGoTo={onGoToReference}
+                onAskSophia={onAskSophia}
+                onStudyWord={onStudyWord}
+              />
+            )}
+            {tab === 'setting' && (
+              <SettingPanel book={book} chapter={chapter} onGoToReference={onGoToReference} onAskSophia={onAskSophia} />
+            )}
+            {tab === 'places' && (
+              <ChapterMap
+                book={book}
+                chapter={chapter}
+                onGoToVerse={(ch, v) => onGoToReference({ book, chapter: ch, verse: v })}
+              />
+            )}
+            {/* Every tool can hand off to Sophia, with the verse already in the conversation */}
+            {onAskSophia && tab !== 'original' && tab !== 'setting' && (
+              <button
+                type="button"
+                onClick={() => onAskSophia(`Help me understand ${where} using the ${tool.label.toLowerCase()}. What do they show about God here?`)}
+                className="mt-6 flex w-full items-center gap-2 rounded-full border border-foreground/[0.12] bg-foreground/[0.03] py-1.5 pl-4 pr-1.5 text-left transition-colors hover:border-foreground/25 hover:bg-foreground/[0.06]"
+              >
+                <span className="min-w-0 flex-1 text-[13px] text-foreground/70">Ask Sophia about this</span>
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
+                  <ArrowRight className="size-3.5" aria-hidden />
+                </span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============ The tool list ============
+
+/** One chapter of Psalms is a psalm */
+const one = (book: string) => (book === 'Psalms' ? 'Psalm' : book);
+
+/** Each study tool as a row that says what's in it for this verse, before you open it */
+function ToolList({
+  book,
+  chapter,
+  focusVerse,
+  onOpen,
+  onStartStudy,
+}: {
+  book: string;
+  chapter: number;
+  focusVerse: number | null;
+  onOpen: (tab: StudyTab) => void;
+  onStartStudy?: () => void;
+}) {
+  const refs = useAsync<VerseCrossRefs[]>(() => fetchCrossRefs(book, chapter), [book, chapter]);
+  const notes = useAsync<Footnote[]>(() => fetchFootnotes(book, chapter), [book, chapter]);
+  const greek = BIBLE_BOOKS.find(b => b.name === book)?.testament === 'NT';
+  const v = focusVerse;
+
+  const refCount = (() => {
+    if (!refs.data) return null;
+    const verses = v ? refs.data.filter(r => r.verse === v) : refs.data;
+    return verses.reduce((n, r) => n + r.groups.reduce((m, g) => m + g.refs.length, 0), 0);
+  })();
+  const footCount = notes.data ? (v ? notes.data.filter(f => f.verse === v) : notes.data).length : null;
+  const scope = v ? `v. ${v}` : `${one(book)} ${chapter}`;
+
+  const preview: Record<ToolId, string> = {
+    crossrefs: refCount === null ? 'Where else Scripture says this' : refCount ? `${refCount} passage${refCount === 1 ? '' : 's'} that echo ${scope}` : `None for ${scope}`,
+    original: `The ${greek ? 'Greek' : 'Hebrew'} words behind ${scope}`,
+    notes: `Commentary on ${scope}`,
+    footnotes: footCount === null ? 'Translation notes' : footCount ? `${footCount} translation note${footCount === 1 ? '' : 's'} on ${scope}` : `None for ${scope}`,
+    setting: `When and why ${book} was written`,
+    places: `Where ${one(book)} ${chapter} happens, on a map`,
+  };
+
+  return (
+    <div className="flex-1 min-h-0 overflow-y-auto px-2 py-2">
+      {!v && <p className="px-3 pt-2 pb-1 text-xs text-foreground/45">Tap a verse in the text to study it here.</p>}
+      <ul className="flex flex-col">
+        {TOOLS.map(t => (
+          <li key={t.id}>
+            <button
+              type="button"
+              onClick={() => onOpen(t.id)}
+              className="group flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-foreground/[0.04] transition-colors"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-foreground/[0.06] text-foreground/65">
+                <t.icon className="w-4 h-4" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium text-foreground/90">{t.label}</span>
+                <span className="block truncate text-xs text-foreground/50">{preview[t.id]}</span>
+              </span>
+              <ChevronRight className="w-4 h-4 shrink-0 text-foreground/30 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground/60" />
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      {/* The guided study: the next step after looking around */}
+      {onStartStudy && (
+        <div className="mx-1 mt-2 border-t border-border/30 pt-3">
+          <button
+            type="button"
+            onClick={onStartStudy}
+            className="group flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-foreground/[0.04] transition-colors"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
+              <BookOpenCheck className="w-4 h-4" aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-medium text-foreground/90">Guided study of {one(book)} {chapter}</span>
+              <span className="block text-xs text-foreground/50">Pick a study method and go step by step</span>
+            </span>
+            <ArrowRight className="w-4 h-4 shrink-0 text-foreground/40 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground/70" />
+          </button>
         </div>
       )}
     </div>

@@ -28,6 +28,12 @@ interface ContextualSophiaPaneProps {
   onNavigateToPassage?: (ref: BibleReference) => void;
   /** Extra background for Sophia, e.g. the discovery the user is in */
   extraContext?: string;
+  /** Called once the initial prompt has gone out, so the page can let it go (and not send it again) */
+  onInitialPromptSent?: () => void;
+  /** What the reader is looking at ("Psalm 51:17"), shown as a chip so they know what Sophia sees */
+  focusLabel?: string;
+  /** The page already has a close control (e.g. the study pane) */
+  hideClose?: boolean;
 }
 
 interface StarterCard {
@@ -251,7 +257,7 @@ function writeActive(key: string, id: string | null) {
 
 // ============ Main Component ============
 
-export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleReference, existingConversationId, onNavigateToPassage, extraContext }: ContextualSophiaPaneProps) {
+export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleReference, existingConversationId, onNavigateToPassage, extraContext, onInitialPromptSent, focusLabel, hideClose }: ContextualSophiaPaneProps) {
   const isDarkMode = useDarkMode();
   const { config } = useTimePeriod();
   const { getPersonaFromOnboarding } = useUserProfile();
@@ -281,7 +287,16 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
     }
     return undefined;
   })();
-  const systemContext = [baseContext, extraContext].filter(Boolean).join('\n\n') || undefined;
+  // The passage chip: on by default; the reader can take it off to ask something general
+  const [grounded, setGrounded] = useState(true);
+  useEffect(() => setGrounded(true), [focusLabel]);
+  const focusLine = focusLabel
+    ? `Right now they're looking at ${focusLabel}. When they say "this", "this verse" or "this passage", they mean ${focusLabel} unless they say otherwise.`
+    : undefined;
+  const systemContext =
+    focusLabel && !grounded
+      ? `The user has chosen not to tie this question to the passage they're reading. Answer it on its own terms.\n\n${GOD_CENTERED_LENS}`
+      : [baseContext, focusLine, extraContext].filter(Boolean).join('\n\n') || undefined;
 
   const { messages, isTyping, sendMessage, loadMessages, clearMessages } = useSophiaChat({
     systemContext,
@@ -340,9 +355,15 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
   useEffect(() => {
     // After the saved conversation has loaded, so the new message joins it
     if (isLoadingConversation) return;
-    if (initialPrompt && initialPromptSentRef.current !== initialPrompt) {
+    // The page let go of the prompt: a new one (even the same words) sends again
+    if (!initialPrompt) {
+      initialPromptSentRef.current = null;
+      return;
+    }
+    if (initialPromptSentRef.current !== initialPrompt) {
       initialPromptSentRef.current = initialPrompt;
       handleSend(initialPrompt);
+      onInitialPromptSent?.();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialPrompt, isLoadingConversation]);
@@ -383,7 +404,7 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
         <button
           onClick={startNewChat}
           disabled={isTyping}
-          className="absolute top-4 right-[3.25rem] z-10 h-7 rounded-full px-2.5 flex items-center gap-1.5 bg-foreground/10 hover:bg-foreground/20 transition-colors text-[12px] font-medium text-foreground/70 disabled:opacity-40"
+          className={`absolute top-3 z-10 ${hideClose ? 'right-4' : 'right-[3.25rem]'} h-7 rounded-full px-2.5 flex items-center gap-1.5 bg-foreground/10 hover:bg-foreground/20 transition-colors text-[12px] font-medium text-foreground/70 disabled:opacity-40`}
           aria-label="Start a new chat"
           title="Start a new chat"
         >
@@ -391,6 +412,7 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
         </button>
       )}
       {/* Dismiss button */}
+      {!hideClose && (
       <button
         onClick={onDismiss}
         className="absolute top-4 right-4 z-10 w-7 h-7 rounded-full flex items-center justify-center bg-foreground/10 hover:bg-foreground/20 transition-colors"
@@ -398,6 +420,7 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
       >
         <X className="w-4 h-4 text-foreground/60" />
       </button>
+      )}
 
       {/* Default state: Orb + Greeting + Starters */}
       {!hasMessages && (
@@ -471,7 +494,7 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
 
       {/* Chat messages (visible once conversation starts or loading existing) */}
       {/* A strip for New chat and Close, so they don't sit on top of the conversation */}
-      {hasMessages && <div className="h-14 shrink-0 border-b border-foreground/[0.06]" />}
+      {hasMessages && <div className={`${hideClose ? 'h-12' : 'h-14'} shrink-0 border-b border-foreground/[0.06]`} />}
       {hasMessages && (
         <div
           ref={scrollRef}
@@ -515,6 +538,34 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
 
       {/* Input (no "View full chat history" link) */}
       <div className="p-4 pt-2">
+        {/* What Sophia is looking at: tap × to ask without it, or tap it back on */}
+        {focusLabel && (
+          <div className="mb-2 flex px-1">
+            {grounded ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/[0.12] bg-foreground/[0.04] py-1 pl-2.5 pr-1 text-[12px] text-foreground/75">
+                <BookOpen className="w-3.5 h-3.5 text-foreground/50" aria-hidden />
+                {focusLabel}
+                <button
+                  type="button"
+                  onClick={() => setGrounded(false)}
+                  className="flex h-5 w-5 items-center justify-center rounded-full text-foreground/45 hover:bg-foreground/10 hover:text-foreground"
+                  aria-label={`Ask without ${focusLabel}`}
+                  title="Ask without this passage"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setGrounded(true)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-foreground/[0.18] py-1 px-2.5 text-[12px] text-foreground/50 hover:text-foreground/80"
+              >
+                <BookOpen className="w-3.5 h-3.5" aria-hidden /> Add {focusLabel}
+              </button>
+            )}
+          </div>
+        )}
         <PillChatInput
           onSend={handleSend}
           isLoading={isTyping}

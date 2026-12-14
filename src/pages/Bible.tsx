@@ -65,7 +65,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
       return 'read';
     }
   });
-  const [studyTab, setStudyTab] = useState<StudyTab>('notes');
+  const [studyTab, setStudyTab] = useState<StudyTab>('tools');
   const [studySheetOpen, setStudySheetOpen] = useState(false);
   const [focusVerse, setFocusVerse] = useState<{ chapter: number; verse: number } | null>(null);
   const [visibleChapter, setVisibleChapter] = useState<number | null>(reference?.chapter ?? null);
@@ -159,7 +159,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
     setIsSophiaOpen(false);
     setSophiaPrompt(undefined);
     setResumeConversationId(null);
-    if (mode === 'study') setStudyTab('notes');
+    if (mode === 'study') setStudyTab('tools');
   }, [mode]);
 
   // Handle passage navigation from within the Sophia pane (in-page, no route change)
@@ -324,6 +324,15 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   }, [navigate, reference, studyChapter]);
   const studyFocus = focusVerse && focusVerse.chapter === studyChapter ? focusVerse.verse : null;
 
+  // What Sophia sees: the discovery's passage, else the verse they tapped, else the chapter in view
+  const sophiaFocusLabel = !reference
+    ? undefined
+    : walkthrough
+      ? walkthrough.walkthrough.label
+      : focusVerse && focusVerse.chapter === studyChapter
+        ? `${reference.book === 'Psalms' ? 'Psalm' : reference.book} ${focusVerse.chapter}:${focusVerse.verse}`
+        : `${reference.book === 'Psalms' ? 'Psalm' : reference.book} ${studyChapter}`;
+
   const sophiaPane = (
     <Suspense fallback={<div className="flex items-center justify-center h-full text-foreground/40 text-sm">Loading...</div>}>
       <ContextualSophiaPane
@@ -334,6 +343,10 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
         existingConversationId={resumeConversationId}
         onNavigateToPassage={handlePassageNavigate}
         extraContext={walkthrough ? discoveryContext(walkthrough) : undefined}
+        // Sent once: the page lets go of it, so reopening the pane doesn't ask again
+        onInitialPromptSent={() => setSophiaPrompt(undefined)}
+        focusLabel={sophiaFocusLabel}
+        hideClose={mode === 'study' && isDesktop}
       />
     </Suspense>
   );
@@ -531,7 +544,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               book={reference.book}
               chapter={studyChapter}
               focusVerse={studyFocus}
-              tab={studyTab === 'sophia' ? 'notes' : studyTab}
+              tab={studyTab === 'sophia' ? 'tools' : studyTab}
               onTabChange={setStudyTab}
               onGoToReference={handleStudyNavigate}
               onStartStudy={startStudy}
