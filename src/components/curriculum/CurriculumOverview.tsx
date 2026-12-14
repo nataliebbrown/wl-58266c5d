@@ -180,7 +180,7 @@ export function CurriculumOverview() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
-            className="mb-8"
+            className="module-glow mb-8 rounded-[28px] border border-border/30 p-6 sm:p-8"
           >
             <div className="flex items-center gap-2 mb-3">
               <GraduationCap className="w-5 h-5 text-hl-green" />

@@ -64,7 +64,7 @@ export function ArcWeb({ onOpen }: { onOpen: (ref: BibleReference) => void }) {
 
   return (
     <div>
-      <div className="rounded-2xl border border-border/30 bg-card/40 p-3 sm:p-4 overflow-x-auto">
+      <div className="module-wash rounded-2xl border border-border/30 bg-card/40 p-3 sm:p-4 overflow-x-auto">
         <div className="min-w-[640px]">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="Arc diagram of cross-references between chapters of the Bible">
           <g fill="none" className="stroke-foreground">

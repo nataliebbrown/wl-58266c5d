@@ -62,3 +62,22 @@ export const MODULE_CARD_STYLE = {
   backdropFilter: 'blur(8px)',
   WebkitBackdropFilter: 'blur(8px)',
 } as const;
+
+const mix = ([r, g, b]: [number, number, number], white: number) =>
+  [r, g, b].map(v => Math.round(v + (255 - v) * white)).join(' ');
+
+/**
+ * CSS variables for a module page: the glow colour itself (for lower cards and
+ * chart washes) and lighter shades of it that replace the app's olive and green
+ * accents on buttons, icons and links.
+ */
+export function moduleVars(pathname: string): Record<string, string> {
+  const rgb = moduleColor(pathname);
+  return {
+    '--module-rgb': rgb.join(' '),
+    '--hl-green-rgb': mix(rgb, 0.3),
+    '--wl-olive-rgb': mix(rgb, 0.4),
+    '--wl-olive-300-rgb': mix(rgb, 0.52),
+    '--wl-olive-200-rgb': mix(rgb, 0.68),
+  };
+}

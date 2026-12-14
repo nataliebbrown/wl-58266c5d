@@ -18,7 +18,7 @@ export function BookBars({
   const max = Math.max(1, ...Object.values(counts));
   const ntStart = STEP_BOOK_CODES.indexOf('Mat');
   return (
-    <div>
+    <div className="module-wash px-2 pt-2">
       <div className="flex items-end gap-[2px] h-28" role="img" aria-label={`Distribution of ${unit} across the books of the Bible`}>
         {STEP_BOOK_CODES.map((code, i) => {
           const n = counts[code] ?? 0;

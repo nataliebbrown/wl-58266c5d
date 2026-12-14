@@ -110,12 +110,13 @@ export default {
         },
 
         // Column 2 — Olive (#746653)
+        // DEFAULT, 200 and 300 follow the module accent on module pages (see moduleAmbient.ts)
         "wl-olive": {
-          DEFAULT: "#746653",
+          DEFAULT: "rgb(var(--wl-olive-rgb, 116 102 83) / <alpha-value>)",
           50:  "#F2F0ED",
           100: "#E5E1DB",
-          200: "#CBC2B6",
-          300: "#B2A492",
+          200: "rgb(var(--wl-olive-200-rgb, 203 194 182) / <alpha-value>)",
+          300: "rgb(var(--wl-olive-300-rgb, 178 164 146) / <alpha-value>)",
           400: "#98856D",
           500: "#746653",
           600: "#5D5142",
@@ -191,7 +192,8 @@ export default {
 
         // Highlight colors (Bible reader — functional, distinct hues)
         "hl-gold":   "#C5B49B",
-        "hl-green":  "#87A96B",
+        // The app accent; follows the module colour on module pages
+        "hl-green":  "rgb(var(--hl-green-rgb, 135 169 107) / <alpha-value>)",
         "hl-blue":   "#6B9FBF",
         "hl-purple": "#8B7BB5",
         "hl-red":    "#C47A6B",

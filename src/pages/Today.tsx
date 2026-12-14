@@ -257,7 +257,7 @@ export default function Today() {
           {/* Sophia's suggestion */}
           <section className="mb-10">
             <h3 className="text-xs uppercase tracking-[0.18em] text-foreground/45 mb-3">A suggestion from Sophia</h3>
-            <div className="rounded-2xl border border-border/40 bg-foreground/[0.025] px-5 py-5">
+            <div className="module-glow rounded-2xl border border-border/40 bg-foreground/[0.025] px-5 py-5">
               <p className="font-serif text-xl text-foreground/90 mb-1.5">{suggestion.title}</p>
               <p className="text-sm text-foreground/60 leading-relaxed mb-4">{suggestion.body}</p>
               <div className="flex flex-wrap gap-2">

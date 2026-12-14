@@ -402,3 +402,16 @@
     to { opacity: 1; }
   }
 }
+
+/* Module pages: the ambient glow returns on a featured lower card, and charts
+   carry a faint wash of it. --module-rgb is set by the app shell. */
+.module-glow {
+  background:
+    radial-gradient(ellipse 85% 70% at 50% 0%, rgb(var(--module-rgb, 90 90 96) / 0.42) 0%, rgb(var(--module-rgb, 90 90 96) / 0.12) 55%, transparent 100%),
+    rgba(255, 255, 255, 0.045) !important;
+  border-color: rgb(var(--module-rgb, 90 90 96) / 0.35) !important;
+}
+.module-wash {
+  background: linear-gradient(to top, rgb(var(--module-rgb, 90 90 96) / 0.22), rgb(var(--module-rgb, 90 90 96) / 0) 75%);
+  border-radius: 16px;
+}

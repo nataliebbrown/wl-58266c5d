@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { User, Moon, Sun, RotateCcw, ChevronRight, BookOpen, Heart, GraduationCap, Users, Compass, FileText } from 'lucide-react';
+import { User, RotateCcw, ChevronRight, BookOpen, Heart, GraduationCap, Users, Compass, FileText } from 'lucide-react';
 import { getQuizData, resetOnboarding, clearQuizData } from '@/lib/onboardingState';
-import { useDarkMode } from '@/components/layout/DarkModeContext';
 import { getReadingHistory } from '@/lib/bibleApi';
 import { getInsightCount } from '@/lib/insights';
 
@@ -114,7 +113,6 @@ function SettingsRow({
 
 export default function Settings() {
   const navigate = useNavigate();
-  const isDarkMode = useDarkMode();
   const quizData = getQuizData();
   const readingHistory = getReadingHistory();
   const insightCount = getInsightCount();
@@ -185,16 +183,6 @@ export default function Settings() {
               icon={Heart}
               label="Saved Insights"
               value={`${insightCount} insight${insightCount !== 1 ? 's' : ''}`}
-            />
-          </div>
-
-          {/* Appearance */}
-          <SectionHeader label="Appearance" />
-          <div className="rounded-2xl border border-foreground/[0.06] dark:border-wl-olive-300/10 mb-8 overflow-hidden">
-            <SettingsRow
-              icon={isDarkMode ? Moon : Sun}
-              label="Theme"
-              value={isDarkMode ? 'Dark mode' : 'Light mode (adapts to time of day)'}
             />
           </div>
 
