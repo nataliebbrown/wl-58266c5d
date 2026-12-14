@@ -66,6 +66,10 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   const [returnTo, setReturnTo] = useState<Discovery | null>(null);
   /** Desktop study pane: collapsed during the walkthrough, open otherwise */
   const [studyPaneOpen, setStudyPaneOpen] = useState(() => !walkthrough);
+  // The pane steps aside for a discovery and comes back when it ends
+  useEffect(() => {
+    if (!walkthrough) setStudyPaneOpen(true);
+  }, [walkthrough]);
 
   // ---- Read / study mode ----
   const [mode, setMode] = useState<BibleMode>(() => {
@@ -87,6 +91,8 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
 
   const handleModeChange = useCallback((next: BibleMode) => {
     setMode(next);
+    // Study mode always shows its pane on desktop (it has no separate open/close button there)
+    if (next === 'study') setStudyPaneOpen(true);
     try {
       localStorage.setItem('wl-bible-mode', next);
     } catch {
@@ -595,7 +601,8 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               onModeChange={embedded ? undefined : handleModeChange}
               onVerseFocus={handleVerseFocus}
               onVisibleChapterChange={handleVisibleChapter}
-              onOpenStudyPanel={!isDesktop ? () => setStudySheetOpen(true) : () => setStudyPaneOpen(o => !o)}
+              // Phones only: the study sheet's way in (on desktop the pane is always there in study mode)
+              onOpenStudyPanel={!isDesktop ? () => setStudySheetOpen(true) : undefined}
               onDiscover={embedded ? undefined : startDiscovery}
               pendingFocus={pending ? { chapter: pending.req.chapter, ...requestRange(pending.req) } : null}
             />
