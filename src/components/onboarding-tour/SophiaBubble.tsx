@@ -66,14 +66,15 @@ export function SophiaBubble({
 
         {/* Arrow pointing toward the active card */}
         {arrow && (
+          // A triangle that sits wholly outside the card's edge, so none of it shows through the glass
           <div
-            className="absolute w-5 h-5 tour-bubble-card"
+            className="absolute tour-bubble-card"
             style={{
-              transform: 'rotate(45deg)',
-              boxShadow: arrow === 'left' ? '-3px 3px 6px rgba(0,0,0,0.1)' : arrow === 'right' ? '3px -3px 6px rgba(0,0,0,0.1)' : '-3px -3px 6px rgba(0,0,0,0.1)',
-              ...(arrow === 'left' && { left: -10, top: 22 }),
-              ...(arrow === 'right' && { right: -10, top: 22 }),
-              ...(arrow === 'top' && { top: -10, left: 28 }),
+              backdropFilter: 'blur(16px)',
+              WebkitBackdropFilter: 'blur(16px)',
+              ...(arrow === 'left' && { left: -10, top: 22, width: 10, height: 20, clipPath: 'polygon(100% 0, 0 50%, 100% 100%)' }),
+              ...(arrow === 'right' && { right: -10, top: 22, width: 10, height: 20, clipPath: 'polygon(0 0, 100% 50%, 0 100%)' }),
+              ...(arrow === 'top' && { top: -10, left: 28, width: 20, height: 10, clipPath: 'polygon(0 100%, 50% 0, 100% 100%)' }),
             }}
           />
         )}
