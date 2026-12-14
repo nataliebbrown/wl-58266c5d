@@ -55,7 +55,7 @@ export function SplitOnboarding({ onComplete }: SplitOnboardingProps) {
           <div
             className="h-screen md:h-[calc(100vh-4rem)] rounded-none md:rounded-3xl overflow-hidden relative flex flex-col"
             style={{
-              background: 'linear-gradient(135deg, rgba(244, 239, 230, 0.09) 0%, rgba(222, 209, 186, 0.05) 50%, rgba(197, 180, 155, 0.03) 100%)',
+              background: 'linear-gradient(135deg, rgba(10, 10, 10, 0.32) 0%, rgba(10, 10, 10, 0.4) 50%, rgba(10, 10, 10, 0.48) 100%)',
               backdropFilter: 'blur(12px)',
               WebkitBackdropFilter: 'blur(12px)',
               border: '1px solid rgba(244, 239, 230, 0.3)',
@@ -66,7 +66,7 @@ export function SplitOnboarding({ onComplete }: SplitOnboardingProps) {
             <div
               className="absolute inset-0 pointer-events-none"
               style={{
-                background: 'radial-gradient(ellipse at top right, rgba(244, 239, 230, 0.15) 0%, transparent 50%)',
+                background: 'radial-gradient(ellipse at top right, rgba(244, 239, 230, 0.08) 0%, transparent 50%)',
               }}
             />
 
