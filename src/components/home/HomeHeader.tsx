@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Bell, ChevronDown, Search, User } from 'lucide-react';
+import { Bell, MoreHorizontal, Search, User } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { navItems } from '@/components/layout/navItems';
@@ -12,7 +12,7 @@ const NAV = [
   { label: 'Learn', path: '/learn' },
 ];
 
-/** Every other module, reached from "More" */
+/** Every other module, reached from the ••• button */
 const MORE = navItems.filter(i => i.available && !NAV.some(n => n.path === i.path));
 
 const iconButton =
@@ -67,29 +67,6 @@ export function HomeHeader({ look, onSearch, navClassName = 'gap-[102px]' }: { l
           );
         })}
 
-        {/* The rest of the modules; shows the current one's name when you're in it */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button type="button" aria-current={moreActive ? 'page' : undefined} className="flex h-11 flex-col items-center gap-[11.685px] px-2 leading-normal text-white" style={navText(!!moreActive)}>
-              <span className="flex items-center gap-1 whitespace-nowrap px-px">
-                {moreActive?.label ?? 'More'}
-                <ChevronDown className="size-3.5 opacity-70" />
-              </span>
-              {moreActive && underline}
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="center" className="dark min-w-[200px] rounded-2xl border p-1.5 text-white" style={menuStyle}>
-            {MORE.map(item => {
-              const Icon = item.icon;
-              return (
-                <DropdownMenuItem key={item.path} onSelect={() => navigate(item.path)} className="gap-2.5 rounded-xl px-3 py-2 text-[14px] text-white focus:bg-white/10 focus:text-white">
-                  <Icon className="size-4 opacity-75" strokeWidth={1.75} />
-                  {item.label}
-                </DropdownMenuItem>
-              );
-            })}
-          </DropdownMenuContent>
-        </DropdownMenu>
       </nav>
 
       <div className="flex shrink-0 items-center gap-3">
@@ -109,6 +86,35 @@ export function HomeHeader({ look, onSearch, navClassName = 'gap-[102px]' }: { l
         <button type="button" className={iconButton} aria-label="Your profile and settings" onClick={() => navigate('/settings')}>
           <User className="size-5" strokeWidth={1.75} />
         </button>
+
+        {/* The rest of the modules */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              className={`${iconButton} ${moreActive ? 'bg-white/[0.14]' : ''}`}
+              aria-label={moreActive ? `More pages (you're in ${moreActive.label})` : 'More pages'}
+            >
+              <MoreHorizontal className="size-5" strokeWidth={1.75} />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="dark min-w-[200px] rounded-2xl border p-1.5 text-white" style={menuStyle}>
+            {MORE.map(item => {
+              const Icon = item.icon;
+              const current = isActive(pathname, item.path);
+              return (
+                <DropdownMenuItem
+                  key={item.path}
+                  onSelect={() => navigate(item.path)}
+                  className={`gap-2.5 rounded-xl px-3 py-2 text-[14px] text-white focus:bg-white/10 focus:text-white ${current ? 'bg-white/[0.08] font-medium' : ''}`}
+                >
+                  <Icon className="size-4 opacity-75" strokeWidth={1.75} />
+                  {item.label}
+                </DropdownMenuItem>
+              );
+            })}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </header>
   );
