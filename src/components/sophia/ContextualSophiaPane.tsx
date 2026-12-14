@@ -83,7 +83,6 @@ const GENERIC_BIBLE_STARTERS: StarterCard[] = [
   { icon: BookOpen, label: 'Where should I start?', description: 'Get a suggested passage to begin reading today.', prompt: 'I\'m not sure where to start reading the Bible today. Can you suggest a passage?' },
   { icon: BookMarked, label: 'Explore a theme', description: 'Trace a meaningful thread across Scripture.', prompt: 'Can you help me explore a meaningful theme across Scripture?' },
   { icon: Link2, label: 'Walk me through a book', description: 'Get an overview of a book and why it matters.', prompt: 'Can you give me an overview of a book of the Bible and why it matters?' },
-  { icon: Heart, label: 'A passage for today', description: 'Find something that speaks to where you are right now.', prompt: 'What passage of Scripture would speak to where I am today?' },
 ];
 
 function getPassageStarters(ref: BibleReference): StarterCard[] {
