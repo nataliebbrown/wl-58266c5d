@@ -184,8 +184,11 @@ export function moduleVars(pathname: string, theme: Theme = 'dark'): Record<stri
   };
 }
 
-/** Bible verse numbers: one blue in two shades, each meeting 4.5:1 on its background (used in VerseText) */
+/**
+ * Bible verse numbers: the Bible page's own blue (the hue of its background glow, 213°)
+ * in two shades, each meeting 4.5:1 on its background (used in VerseText)
+ */
 export const VERSE_NUMBER_BLUE = {
-  light: [37, 99, 235] as RGB, // #2563EB on white
+  light: [57, 119, 196] as RGB, // #3977C4 on white
   dark: [96, 165, 250] as RGB, // #60A5FA on #0A0A0A
 };
