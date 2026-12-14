@@ -189,8 +189,10 @@ export function AnnotationOverlay({
   const colW = container?.clientWidth ?? 680;
   // Notes fit in the margin when there's room for them beside the column
   const side = readerWidth >= colW + 2 * (NOTE_W + NOTE_GAP);
-  const panelW = Math.max(0, Math.min(readerWidth - 16, 1000));
-  const panelLeft = (colW - panelW) / 2;
+  // Centred on the column; when the intro card is on the left, the panel keeps clear of it
+  // and runs from the column's left edge across the notes margin instead
+  const panelW = intro ? Math.max(0, Math.min(readerWidth - 16, 1000)) : colW + (side ? NOTE_GAP + NOTE_W : 0);
+  const panelLeft = intro ? (colW - panelW) / 2 : 0;
   const focus = focusRange(discovery);
   const chapter = discovery.walkthrough.chapter;
   const notes = discovery.walkthrough.verses.flatMap(v => (v.marks ?? []).map((m, i) => ({ m, id: markId(v.n, i) })));
@@ -252,20 +254,23 @@ export function AnnotationOverlay({
     }
     const introTop = introEl ? focusTop - PANEL_GAP - introEl.offsetHeight : 0;
 
-    // Notes beside their phrases, each pushed down only to clear the note above
-    const tops: Record<MarkId, number> = {};
-    let floor = -Infinity;
-    container.querySelectorAll<HTMLElement>('[data-note]').forEach(note => {
-      const id = note.dataset.note!;
-      const first = container.querySelector<HTMLElement>(`[data-mark="${id}"]`)?.getClientRects()[0];
-      const top = Math.max(first ? first.top - box.top - 8 : focusTop, floor);
-      tops[id] = Math.round(top);
-      floor = top + note.offsetHeight + NOTE_SPACE;
-    });
-
-    // The thread and next steps start below the passage (and below the notes beside it)
+    // The passage's extent, for the notes and the panel after it
     const endRects = end.getClientRects();
     const focusBottom = (endRects[endRects.length - 1]?.bottom ?? end.getBoundingClientRect().bottom) - box.top;
+
+    // Notes: one stack, in order, centred on the passage, so some sit above it and some below
+    const tops: Record<MarkId, number> = {};
+    const noteEls = Array.from(container.querySelectorAll<HTMLElement>('[data-note]'));
+    const stackH = noteEls.reduce((h, n) => h + n.offsetHeight, 0) + NOTE_SPACE * Math.max(0, noteEls.length - 1);
+    const passageTop = Math.min(topOf(start), topOf(heading)) - box.top;
+    let y = Math.round((passageTop + focusBottom) / 2 - stackH / 2);
+    noteEls.forEach(note => {
+      tops[note.dataset.note!] = y;
+      y += note.offsetHeight + NOTE_SPACE;
+    });
+    const floor = noteEls.length ? y : -Infinity;
+
+    // The thread and next steps start below the passage (and below the notes beside it)
     const afterTop = Math.max(focusBottom + PANEL_GAP, side && Number.isFinite(floor) ? floor + 12 : 0);
     // Room below, only if the chapter ends before the panel does
     const padBottom = parseFloat(container.style.paddingBottom || '0') || 0;
@@ -513,7 +518,7 @@ export function DiscoveryIntro({ discovery, onGoTo, onExit }: { discovery: Disco
 export function DiscoveryAfter({ discovery, onGoTo, onAskSophia, width }: { discovery: Discovery; onGoTo: (ref: BibleReference) => void; onAskSophia: (prompt: string) => void; width: number }) {
   const navigate = useNavigate();
   const wt = discovery.walkthrough;
-  const across = width >= 860;
+  const across = width >= 780;
   const teaches = wantsTeaching(getQuizData());
 
   return (

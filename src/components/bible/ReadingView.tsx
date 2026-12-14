@@ -513,30 +513,61 @@ export function ReadingView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reference.book, reference.chapter, reference.verse, reference.endVerse, loadChapter]);
 
-  // Open on the discovery: its heading and context at the top
-  const scrolledToDiscovery = useRef<string | null>(null);
+  // Open on the discovery's passage, not the top of the chapter. Chapters load above and
+  // below it for a few seconds (and the reader holds its place when they do), so the
+  // passage stays pinned in view until the reader scrolls for themselves.
+  const discoveryPinned = useRef(false);
+  const showDiscovery = useCallback(() => {
+    const box = scrollRef.current;
+    if (!box || !annotation) return false;
+    const intro = annotation.introInReader ? box.querySelector<HTMLElement>('[data-discovery-intro]') : null;
+    if (intro && intro.style.visibility !== 'hidden') {
+      box.scrollTop += intro.getBoundingClientRect().top - box.getBoundingClientRect().top - 24;
+      return true;
+    }
+    const { start, end } = focusRange(annotation.discovery);
+    const ch = box.querySelector(`[data-chapter="${annotation.discovery.walkthrough.chapter}"]`);
+    // Centre the passage (its notes sit above and below it)
+    const first = ch?.querySelector<HTMLElement>('[data-focus-heading]') ?? ch?.querySelector<HTMLElement>(`[data-verse="${start}"]`);
+    const last = ch?.querySelector<HTMLElement>(`[data-verse="${end}"]`);
+    if (!first || !last) return false;
+    const view = box.getBoundingClientRect();
+    const mid = (first.getBoundingClientRect().top + last.getBoundingClientRect().bottom) / 2;
+    box.scrollTop += mid - (view.top + view.height / 2);
+    return true;
+  }, [annotation]);
+
   useEffect(() => {
     if (!annotationId) {
-      scrolledToDiscovery.current = null;
+      discoveryPinned.current = false;
       return;
     }
-    if (initialLoading || scrolledToDiscovery.current === annotationId) return;
-    const wt = annotation!.discovery.walkthrough;
-    const start = focusRange(annotation!.discovery).start;
-    const ch = scrollRef.current?.querySelector(`[data-chapter="${wt.chapter}"]`);
-    if (!ch?.querySelector(`[data-verse="${start}"]`)) return;
-    scrolledToDiscovery.current = annotationId;
-    // Wait for the panels to be placed over the blurred verses, then open on the intro
-    // (or, when the intro is over the left pane, on the passage itself)
-    window.setTimeout(() => {
-      const box = scrollRef.current;
-      const target =
-        (annotation?.introInReader ? box?.querySelector<HTMLElement>('[data-discovery-intro]') : null) ??
-        ch.querySelector<HTMLElement>('[data-focus-heading]') ??
-        ch.querySelector<HTMLElement>(`[data-verse="${start}"]`);
-      if (target && box) box.scrollTop += target.getBoundingClientRect().top - box.getBoundingClientRect().top - (annotation?.introInReader ? 24 : 96);
-    }, 400);
-  }, [annotationId, initialLoading, chapters.length]);
+    discoveryPinned.current = true;
+    const box = scrollRef.current;
+    // The reader takes over as soon as they scroll themselves
+    const release = () => (discoveryPinned.current = false);
+    box?.addEventListener('wheel', release, { passive: true });
+    box?.addEventListener('touchstart', release, { passive: true });
+    box?.addEventListener('keydown', release);
+    // Keep it in view while chapters and fonts settle
+    const ids = [150, 400, 800, 1400, 2200, 3200, 4500].map(ms => window.setTimeout(() => discoveryPinned.current && showDiscovery(), ms));
+    const stop = window.setTimeout(release, 6000);
+    return () => {
+      ids.forEach(id => window.clearTimeout(id));
+      window.clearTimeout(stop);
+      box?.removeEventListener('wheel', release);
+      box?.removeEventListener('touchstart', release);
+      box?.removeEventListener('keydown', release);
+    };
+  }, [annotationId, showDiscovery]);
+
+  // A chapter loading above shifts everything down; put the passage back
+  useLayoutEffect(() => {
+    if (!discoveryPinned.current || initialLoading) return;
+    // After the reader's own scroll-holding for the new chapter has run
+    const id = requestAnimationFrame(() => discoveryPinned.current && showDiscovery());
+    return () => cancelAnimationFrame(id);
+  }, [chapters, initialLoading, showDiscovery]);
 
   // ---- Pre-fetch next chapter after initial load ----
 
@@ -859,7 +890,7 @@ export function ReadingView({
           />
         </button>
       ) : (
-        <div className="flex items-center justify-between px-6 py-3 border-b border-border/30">
+        <div data-reader-toolbar className="flex items-center justify-between px-6 py-3 border-b border-border/30">
           <div className="flex items-center gap-2">
             <Button
               variant="ghost"
@@ -974,6 +1005,7 @@ export function ReadingView({
           ) : (
             <div
               ref={setTextBox}
+              data-reader-column
               className={`relative max-w-[680px] mx-auto font-serif ${FONT_SIZES[fontSize]}`}
             >
               {annotation && (

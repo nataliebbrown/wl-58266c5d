@@ -1,5 +1,5 @@
 import { MODULE_CARD_STYLE } from '@/lib/moduleAmbient';
-import { useState, useCallback, useEffect, lazy, Suspense } from 'react';
+import { useState, useCallback, useEffect, useRef, lazy, Suspense } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, BookOpen, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
@@ -199,6 +199,41 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   /** On desktop the discovery's heading and context float over the (blurred) left pane */
   const introOnPane = !!walkthrough && !embedded && cards && showNav;
 
+  // The card runs from the left edge to just short of the reading column, below the chapter title
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [introBox, setIntroBox] = useState<{ top: number; width: number } | null>(null);
+  useEffect(() => {
+    if (!introOnPane) {
+      setIntroBox(null);
+      return;
+    }
+    const body = bodyRef.current;
+    if (!body) return;
+    const measure = () => {
+      const column = body.querySelector<HTMLElement>('[data-reader-column]');
+      const toolbar = body.querySelector<HTMLElement>('[data-reader-toolbar]');
+      if (!column || !toolbar) return false;
+      const b = body.getBoundingClientRect();
+      const top = Math.round(toolbar.getBoundingClientRect().bottom - b.top + 4);
+      const width = Math.round(Math.min(620, Math.max(288, column.getBoundingClientRect().left - b.left - 16 - 40)));
+      setIntroBox(prev => (prev && prev.top === top && prev.width === width ? prev : { top, width }));
+      return true;
+    };
+    // The reader's column appears once the chapter has loaded
+    let tries = 0;
+    const id = window.setInterval(() => {
+      if (measure() || ++tries > 40) window.clearInterval(id);
+    }, 150);
+    const ro = new ResizeObserver(() => measure());
+    ro.observe(body);
+    window.addEventListener('resize', measure);
+    return () => {
+      window.clearInterval(id);
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [introOnPane, studyPaneOpen, reference]);
+
   const studyWord = useCallback(
     (word: OriginalWord, verse: number) => {
       if (!reference) return;
@@ -253,24 +288,38 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
       )}
 
       {/* Body */}
-      <div className={`flex-1 flex min-h-0 ${cards ? 'gap-4 px-4 pb-4 pt-3' : ''}`}>
+      <div ref={bodyRef} className={`relative flex-1 flex min-h-0 ${cards ? 'gap-4 px-4 pb-4 pt-3' : ''}`}>
         {/* Navigator sidebar (a card column on desktop) */}
-        {/* During a first discovery its heading and context sit on top of this pane, which fades and blurs */}
+        {/* During a first discovery this pane fades and blurs; the discovery's card sits over it (below) */}
         <motion.div
-          className={`relative overflow-hidden ${cards ? 'neutral-card' : 'border-r border-border/30 bg-card/30'} ${
-            showNav ? (introOnPane ? 'w-[360px]' : 'w-72') : cards ? 'w-0 -mr-4' : 'w-0'
+          className={`overflow-hidden ${cards ? 'neutral-card' : 'border-r border-border/30 bg-card/30'} ${
+            showNav ? 'w-72' : cards ? 'w-0 -mr-4' : 'w-0'
           } transition-all duration-300 flex-shrink-0`}
           style={cards && showNav ? MODULE_CARD_STYLE : undefined}
         >
-          <div className={`h-full transition-[opacity,filter] duration-300 ${introOnPane ? 'pointer-events-none w-[360px] opacity-[0.28] blur-[1.6px]' : 'w-72'}`} aria-hidden={introOnPane || undefined}>
+          <div className={`w-72 h-full transition-[opacity,filter] duration-300 ${introOnPane ? 'pointer-events-none opacity-[0.28] blur-[1.6px]' : ''}`} aria-hidden={introOnPane || undefined}>
             <BibleNavigator onSelect={handleSelect} currentRef={reference} />
           </div>
-          {introOnPane && walkthrough && (
-            <div className="absolute inset-0 overflow-y-auto px-6 py-6" style={{ background: 'rgba(12,12,14,0.55)' }}>
-              <DiscoveryIntro discovery={walkthrough} onGoTo={leaveDiscoveryTo} onExit={clearDiscovery} />
-            </div>
-          )}
         </motion.div>
+
+        {/* The discovery's heading and context: over the blurred pane and across the empty space up to the reading column */}
+        {introOnPane && walkthrough && introBox && (
+          <div
+            className="absolute z-20 overflow-y-auto px-6 py-6"
+            style={{
+              ...MODULE_CARD_STYLE,
+              left: 16,
+              top: introBox.top,
+              bottom: 16,
+              width: introBox.width,
+              background: 'rgba(12,12,14,0.82)',
+              backdropFilter: 'blur(14px)',
+              WebkitBackdropFilter: 'blur(14px)',
+            }}
+          >
+            <DiscoveryIntro discovery={walkthrough} onGoTo={leaveDiscoveryTo} onExit={clearDiscovery} />
+          </div>
+        )}
 
         {/* Reading area */}
         <div className="flex-1 min-w-0 flex flex-col">
