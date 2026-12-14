@@ -44,6 +44,8 @@ interface ReadingViewProps {
   onVerseFocus?: (chapter: number, verse: number | null) => void;
   /** Chapter currently at the top of the reader */
   onVisibleChapterChange?: (chapter: number) => void;
+  /** Bump to clear the selected verse from outside */
+  clearSelection?: number;
   /** Mobile: open the study panel */
   onOpenStudyPanel?: () => void;
   compact?: boolean;
@@ -404,6 +406,7 @@ export function ReadingView({
   onVerseFocus,
   onVisibleChapterChange,
   onOpenStudyPanel,
+  clearSelection,
   compact,
   annotation,
   onDiscover,
@@ -826,13 +829,21 @@ export function ReadingView({
 
   // ---- Report verse focus & visible chapter (study mode follows these) ----
 
+  const visibleChapterRef = useRef(visibleChapter);
+  visibleChapterRef.current = visibleChapter;
+  // The page let go of the verse (e.g. its chip was dismissed): let go of it here too
+  useEffect(() => {
+    if (clearSelection) setSelectedVerse(null);
+  }, [clearSelection]);
   const onVerseFocusRef = useRef(onVerseFocus);
   onVerseFocusRef.current = onVerseFocus;
   const onVisibleChapterRef = useRef(onVisibleChapterChange);
   onVisibleChapterRef.current = onVisibleChapterChange;
 
   useEffect(() => {
+    // A verse let go of reports null, so whatever followed it (Sophia's chip) can go back to the chapter
     if (selectedVerse) onVerseFocusRef.current?.(selectedVerse.chapter, selectedVerse.verseNumber);
+    else onVerseFocusRef.current?.(visibleChapterRef.current, null);
   }, [selectedVerse]);
 
   useEffect(() => {

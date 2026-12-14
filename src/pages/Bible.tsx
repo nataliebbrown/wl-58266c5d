@@ -190,6 +190,14 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
 
   const handleVisibleChapter = useCallback((chapter: number) => {
     setVisibleChapter(chapter);
+    // Leaving the chapter lets go of its verse: coming back grounds Sophia in the chapter, not the old verse
+    setFocusVerse(f => (f && f.chapter !== chapter ? null : f));
+  }, []);
+  /** Bumped to clear the reader's selected verse (the verse chip was dismissed) */
+  const [clearSelection, setClearSelection] = useState(0);
+  const dropFocusVerse = useCallback(() => {
+    setFocusVerse(null);
+    setClearSelection(n => n + 1);
   }, []);
 
   // Navigating from the study panel (cross-refs, map) — close the mobile sheet
@@ -466,6 +474,8 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
         // Sent once: the page lets go of it, so reopening the pane doesn't ask again
         onInitialPromptSent={() => setSophiaPrompt(undefined)}
         focusLabel={sophiaFocusLabel}
+        // Dismissing a verse steps back to its chapter; dismissing the chapter takes the passage off
+        onDismissFocus={!walkthrough && focusVerse && focusVerse.chapter === studyChapter ? dropFocusVerse : undefined}
         hideClose={mode === 'study' && isDesktop}
       />
     </Suspense>
@@ -600,6 +610,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               mode={embedded ? undefined : mode}
               onModeChange={embedded ? undefined : handleModeChange}
               onVerseFocus={handleVerseFocus}
+              clearSelection={clearSelection}
               onVisibleChapterChange={handleVisibleChapter}
               // Phones only: the study sheet's way in (on desktop the pane is always there in study mode)
               onOpenStudyPanel={!isDesktop ? () => setStudySheetOpen(true) : undefined}

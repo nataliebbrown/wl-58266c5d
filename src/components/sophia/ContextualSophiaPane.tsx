@@ -32,6 +32,8 @@ interface ContextualSophiaPaneProps {
   onInitialPromptSent?: () => void;
   /** What the reader is looking at ("Psalm 51:17"), shown as a chip so they know what Sophia sees */
   focusLabel?: string;
+  /** Dismissing the chip: the page narrows it (a verse back to its chapter) instead of taking it off */
+  onDismissFocus?: () => void;
   /** The page already has a close control (e.g. the study pane) */
   hideClose?: boolean;
 }
@@ -257,7 +259,7 @@ function writeActive(key: string, id: string | null) {
 
 // ============ Main Component ============
 
-export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleReference, existingConversationId, onNavigateToPassage, extraContext, onInitialPromptSent, focusLabel, hideClose }: ContextualSophiaPaneProps) {
+export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleReference, existingConversationId, onNavigateToPassage, extraContext, onInitialPromptSent, focusLabel, onDismissFocus, hideClose }: ContextualSophiaPaneProps) {
   const isDarkMode = useDarkMode();
   const { config } = useTimePeriod();
   const { getPersonaFromOnboarding } = useUserProfile();
@@ -547,10 +549,10 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
                 {focusLabel}
                 <button
                   type="button"
-                  onClick={() => setGrounded(false)}
+                  onClick={() => (onDismissFocus ? onDismissFocus() : setGrounded(false))}
                   className="flex h-5 w-5 items-center justify-center rounded-full text-foreground/45 hover:bg-foreground/10 hover:text-foreground"
-                  aria-label={`Ask without ${focusLabel}`}
-                  title="Ask without this passage"
+                  aria-label={onDismissFocus ? `Use the whole chapter instead of ${focusLabel}` : `Ask without ${focusLabel}`}
+                  title={onDismissFocus ? 'Use the whole chapter' : 'Ask without this passage'}
                 >
                   <X className="w-3 h-3" />
                 </button>
