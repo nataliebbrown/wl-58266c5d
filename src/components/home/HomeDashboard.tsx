@@ -10,7 +10,7 @@ import { formatDay, getActivePlan, getCurrentDay, getPlanDay, isPlanFinished, ty
 import { BIBLE_BOOKS, getReadingHistory, type BibleReference } from '@/lib/bibleApi';
 import { getInsightCount, getTopThemes } from '@/lib/insights';
 import { getBookFocus, getDayVerse, parseFocusRef } from '@/lib/home/bookFocus';
-import { beginnerPlanFor, isBeginner, seedStarterRhythm } from '@/lib/home/beginner';
+import { beginnerPlanFor, isBeginner, personaFor, seedStarterRhythm } from '@/lib/home/beginner';
 import { getActivities } from '@/lib/activityLog';
 import { weekDots } from '@/lib/today/practices';
 import { HomeHeader } from './HomeHeader';
@@ -22,7 +22,8 @@ import { HomeWeek } from './HomeWeek';
 import { HomeStartHere } from './HomeStartHere';
 import { HomeJournal } from './HomeJournal';
 import { DiscoveryHero, DiscoveryJourney, DiscoveryTeach, DiscoveryThread } from './HomeDiscovery';
-import { journeyDay, wantsTeaching } from '@/lib/home/discoveries';
+import { discoveryById, getFirstPassage, journeyDay, setFirstPassage, wantsTeaching } from '@/lib/home/discoveries';
+import { HomeWelcome } from './HomeWelcome';
 import { Constellation, ContinueReading, CurriculumGauge, TodaysReading, type ContinueInfo, type TodayReading } from './HomeCards';
 import { DAWN, DAY, DUSK, HILLS, NIGHT, TYPE, homeTimeFor, type HomeTheme, type HomeTime } from './homeTheme';
 
@@ -133,11 +134,12 @@ function useHomeData(night: boolean, beginner: boolean, previewPersona: string |
   const resume = () => navigate('/bible', { state: { initialReference: last ? { book: last.book, chapter: last.chapter } : { book: 'John', chapter: 1 } } });
 
   // Sophia's reflection follows today's reading
-  const firstReading = beginner && !plan ? starter.firstReading : undefined;
+  // Home follows the passage they picked in the welcome (Romans 8 if they skipped it)
+  const discovery = beginner && !plan && starter.discovery ? (discoveryById(getFirstPassage()) ?? starter.discovery) : undefined;
+  const firstReading = beginner && !plan ? (discovery ? { book: discovery.walkthrough.book, chapter: discovery.walkthrough.chapter } : starter.firstReading) : undefined;
   const reflectionBook = firstChapter?.book ?? firstReading?.book ?? last?.book ?? 'John';
   const reflectionFocus = getBookFocus(reflectionBook);
   const parsed = reflectionFocus ? parseFocusRef(reflectionFocus.ref) : null;
-  const discovery = beginner && !plan ? starter.discovery : undefined;
   const reflection: SophiaReflection | null = discovery
     ? { place: discovery.reflection.place, text: discovery.reflection.text, ref: discovery.reflection.cite.label, goTo: discovery.reflection.cite.ref, title: discovery.thread.title }
     : reflectionFocus
@@ -206,6 +208,13 @@ export function HomeDashboard() {
   }, [isDesktop]);
   const [tourActive, setTourActive] = useState(() => shouldShowWelcomeDashboard());
 
+  // Going-deeper readers: Sophia's welcome letter and three passages replace her intro.
+  // Picking one opens it, annotated, on the Bible; back on Home the tour starts at its first card.
+  // Preview the welcome with ?welcome=1
+  const veteran = personaFor(data.quiz.spiritualBackground) === 'believer_going_deeper';
+  const [firstPassage, setFirstPassageState] = useState(() => getFirstPassage());
+  const showWelcome = params.get('welcome') === '1' || (tourActive && veteran && !firstPassage);
+
   // Placeholder until every profile has a name
   const name = data.quiz.name?.trim() || 'Nia';
   const date = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
@@ -242,13 +251,14 @@ export function HomeDashboard() {
     </>
   );
 
-  const sophiaQuestions = beginner ? data.starter.questions : undefined;
+  const sophiaQuestions = beginner ? (data.discovery?.questions ?? data.starter.questions) : undefined;
+  const startHerePlan = data.discovery ? { ...data.starter, steps: data.discovery.steps } : data.starter;
   const readingCards = (
     <>
       {discovery ? <DiscoveryHero theme={theme} discovery={discovery} name={name} /> : <TodaysReading theme={theme} reading={data.today} onStart={data.startReading} />}
       <div className="flex w-full flex-col" style={{ gap: theme.cardsGap }}>
         {discovery && <DiscoveryThread theme={theme} discovery={discovery} />}
-        {beginner && <HomeStartHere theme={theme} plan={data.starter} onGraduate={() => setGraduated(true)} />}
+        {beginner && <HomeStartHere theme={theme} plan={startHerePlan} onGraduate={() => setGraduated(true)} />}
         {discovery && wantsTeaching(data.quiz) && (
           <DiscoveryTeach
             theme={theme}
@@ -335,8 +345,27 @@ export function HomeDashboard() {
 
       <SearchOverlay isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
 
-      {tourActive && (
+      {showWelcome && (
+        <HomeWelcome
+          theme={theme}
+          name={name}
+          quiz={data.quiz}
+          onChoose={d => {
+            setFirstPassage(d.id);
+            const first = d.walkthrough.verses.find(v => !v.context) ?? d.walkthrough.verses[0];
+            navigate('/bible', { state: { initialReference: { book: d.walkthrough.book, chapter: d.walkthrough.chapter, verse: first.n }, walkthrough: d.id } });
+          }}
+          onSkip={() => {
+            setFirstPassage('skipped');
+            setFirstPassageState('skipped');
+            if (params.get('welcome') === '1') navigate('/dashboard', { replace: true });
+          }}
+        />
+      )}
+
+      {tourActive && !showWelcome && (
         <DashboardTour
+          skipIntro={veteran}
           userName={data.quiz.name || ''}
           spiritualBackground={data.quiz.spiritualBackground || ''}
           onComplete={action => {

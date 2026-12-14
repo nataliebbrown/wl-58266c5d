@@ -6,6 +6,7 @@ import { dateKey, getActivities, logActivity } from '@/lib/activityLog';
 import { saveInsight } from '@/lib/insights';
 import type { CitedRef, Discovery } from '@/lib/home/discoveries';
 import { BookIcon } from './homeIcons';
+import { ThreadIcon } from '@/components/discovery/ThreadIcon';
 import { homeEvent } from './HomeStartHere';
 import { TYPE, type HomeTheme } from './homeTheme';
 
@@ -73,7 +74,7 @@ export function DiscoveryHero({ theme, discovery, name }: T & { name: string }) 
       </blockquote>
       <span className="h-2" />
       <button type="button" onClick={() => openRef(discovery.verse.cite)} className={`underline-offset-4 hover:underline ${TYPE.label}`} style={{ color: t.soft }}>
-        {discovery.verse.cite.label} · World English Bible
+        {discovery.verse.cite.label} · Berean Standard Bible
       </button>
       <span className="h-5" />
       <div className="flex max-w-[560px] flex-col gap-3">
@@ -123,7 +124,25 @@ export function DiscoveryThread({ theme, discovery }: T) {
       </div>
 
       <ul className="flex flex-col">
-        {thread.rows.map(r => (
+        {thread.rows.map(r =>
+          !r.from ? (
+            <li key={r.to} className="flex items-start gap-4 border-t py-3" style={{ borderColor: theme.card.divider }}>
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full border" style={{ borderColor: theme.reading.fill, color: theme.reading.fill }}>
+                <ThreadIcon name={r.icon} size={20} />
+              </span>
+              <span className="flex min-w-0 flex-col">
+                <span className="flex flex-wrap items-baseline gap-x-2">
+                  <span className={`font-medium text-white ${TYPE.bodyL}`}>{r.to}</span>
+                  <button type="button" onClick={() => openRef(r.cite)} className={`underline decoration-dotted underline-offset-4 hover:decoration-solid ${TYPE.small}`} style={{ color: theme.reading.fill }}>
+                    {r.cite.label}
+                  </button>
+                </span>
+                <span className={TYPE.small} style={{ color: soft }}>
+                  {r.note}
+                </span>
+              </span>
+            </li>
+          ) : (
           <li key={r.to} className="grid grid-cols-[minmax(0,1fr)_28px_minmax(0,1.5fr)] items-center gap-2 border-t py-3" style={{ borderColor: theme.card.divider }}>
             <span className="flex flex-col text-right">
               <span className={TYPE.bodyL} style={{ color: soft, opacity: 0.85 }}>
@@ -148,7 +167,8 @@ export function DiscoveryThread({ theme, discovery }: T) {
               </span>
             </span>
           </li>
-        ))}
+          )
+        )}
       </ul>
 
       <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-[18px] px-5 py-4" style={{ background: theme.reading.button }}>
@@ -318,7 +338,7 @@ function DiscoveryReader({ discovery, onClose }: { discovery: Discovery; onClose
           <blockquote className="border-l-2 border-white/25 pl-5 font-playfair text-[21px] leading-[1.5] text-white/90">
             “<Emphasised text={discovery.verse.text} emphasis={discovery.verse.emphasis} />”
             <button type="button" onClick={() => openRef(discovery.verse.cite)} className="mt-2 block font-sans text-[13px] uppercase tracking-[0.1em] text-white/55 hover:text-white">
-              {discovery.verse.cite.label} · WEB
+              {discovery.verse.cite.label} · BSB
             </button>
           </blockquote>
         </header>
@@ -345,13 +365,14 @@ function DiscoveryReader({ discovery, onClose }: { discovery: Discovery; onClose
             type="button"
             onClick={() => {
               onClose();
-              homeEvent('home:ask-sophia', `Help me reflect: ${discovery.closingQuestion.replace('your', 'my')} Ask me one question at a time.`);
+              const reflect = discovery.steps.find(st => st.kind === 'sophia');
+              homeEvent('home:ask-sophia', reflect && reflect.kind === 'sophia' ? reflect.prompt : discovery.closingQuestion);
             }}
             className="h-11 self-start rounded-[22px] bg-white px-6 text-[14px] font-medium text-black hover:bg-white/90"
           >
             Reflect with Sophia
           </button>
-          <p className="text-[13px] text-white/50">Every reference opens the passage in context. Translation: World English Bible.</p>
+          <p className="text-[13px] text-white/50">Every reference opens the passage in context. Scripture from the Berean Standard Bible.</p>
         </footer>
       </article>
     </div>

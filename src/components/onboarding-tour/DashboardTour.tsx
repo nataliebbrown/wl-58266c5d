@@ -19,6 +19,8 @@ interface DashboardTourProps {
   onComplete: (action: string) => void;
   onSkip: () => void;
   onClosing?: () => void;
+  /** Start at the first card, without Sophia's intro (the first-discovery welcome replaced it) */
+  skipIntro?: boolean;
 }
 
 // step: -1 = welcome overlay, 0–2 = tour steps, 3 = closing
@@ -191,8 +193,9 @@ export function DashboardTour({
   onComplete,
   onSkip,
   onClosing,
+  skipIntro = false,
 }: DashboardTourProps) {
-  const [step, setStep] = useState<TourStep>(-1);
+  const [step, setStep] = useState<TourStep>(skipIntro ? 0 : -1);
   const [showActions, setShowActions] = useState(false);
   const [showWelcomeButtons, setShowWelcomeButtons] = useState(false);
   const [bubblePos, setBubblePos] = useState<{ x: number; y: number; arrow: ArrowSide }>({ x: 0, y: 0, arrow: null });

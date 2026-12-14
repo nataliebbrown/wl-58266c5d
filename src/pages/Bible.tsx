@@ -2,7 +2,7 @@ import { MODULE_CARD_STYLE } from '@/lib/moduleAmbient';
 import { useState, useCallback, useEffect, lazy, Suspense } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { ArrowLeft, BookOpen, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { BibleNavigator } from '@/components/bible/BibleNavigator';
 import { ReadingView, type BibleMode } from '@/components/bible/ReadingView';
@@ -16,6 +16,8 @@ import { useDarkMode } from '@/components/layout/DarkModeContext';
 import { useSophiaOrbIntercept } from '@/components/sophia/SophiaOrbInterceptContext';
 import type { BibleReference, BibleVerse } from '@/lib/bibleApi';
 import { buildChapterRevealsGodPrompt } from '@/lib/sophiaHermeneutics';
+import { PassageWalkthrough } from '@/components/discovery/PassageWalkthrough';
+import { discoveryById, type Discovery } from '@/lib/home/discoveries';
 
 const ContextualSophiaPane = lazy(() =>
   import('@/components/sophia/ContextualSophiaPane').then(m => ({ default: m.ContextualSophiaPane }))
@@ -30,21 +32,31 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const locationState = !embedded
-    ? (location.state as { initialReference?: BibleReference; conversationId?: string; planDay?: PlanDayState } | null)
+    ? (location.state as { initialReference?: BibleReference; conversationId?: string; planDay?: PlanDayState; walkthrough?: string } | null)
     : null;
   const stateRef = locationState?.initialReference;
   const incomingConversationId = locationState?.conversationId ?? null;
   const [reference, setReference] = useState<BibleReference | null>(
     initialReference ?? stateRef ?? null
   );
-  const [showNav, setShowNav] = useState(true);
+  // On phones the book list would squeeze the walkthrough, so it starts closed there
+  const [showNav, setShowNav] = useState(() => !(locationState?.walkthrough && window.innerWidth < 768));
   const [planDay, setPlanDay] = useState<PlanDayState | null>(locationState?.planDay ?? null);
-  const [isSophiaOpen, setIsSophiaOpen] = useState(true);
+  // Sophia waits to be asked during the first-discovery walkthrough
+  const [isSophiaOpen, setIsSophiaOpen] = useState(() => !locationState?.walkthrough);
   const [sophiaPrompt, setSophiaPrompt] = useState<string | undefined>();
   const [resumeConversationId, setResumeConversationId] = useState<string | null>(incomingConversationId);
 
+  // ---- First-discovery walkthrough: an annotated passage, opened from the welcome ----
+  const [walkthrough, setWalkthrough] = useState<Discovery | null>(() => discoveryById(locationState?.walkthrough) ?? null);
+  /** After following a reference out of the walkthrough, a way back to it */
+  const [returnTo, setReturnTo] = useState<Discovery | null>(null);
+  /** Desktop study pane: collapsed during the walkthrough, open otherwise */
+  const [studyPaneOpen, setStudyPaneOpen] = useState(() => !walkthrough);
+
   // ---- Read / study mode ----
   const [mode, setMode] = useState<BibleMode>(() => {
+    if (walkthrough) return 'study';
     try {
       return localStorage.getItem('wl-bible-mode') === 'study' ? 'study' : 'read';
     } catch {
@@ -72,7 +84,10 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   // Open Sophia wherever she lives in the current layout
   const openSophia = useCallback((prompt?: string) => {
     setIsSophiaOpen(true);
-    if (mode === 'study') setStudyTab('sophia');
+    if (mode === 'study') {
+      setStudyTab('sophia');
+      setStudyPaneOpen(true);
+    }
     if (prompt) setSophiaPrompt(prompt);
   }, [mode]);
 
@@ -245,7 +260,39 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
             />
           )}
           <div className="flex-1 min-h-0">
-          {reference ? (
+          {walkthrough && !embedded ? (
+            <PassageWalkthrough
+              discovery={walkthrough}
+              onGoTo={ref => {
+                setReturnTo(walkthrough);
+                setWalkthrough(null);
+                setReference(ref);
+              }}
+              onReadChapter={() => {
+                setReturnTo(walkthrough);
+                setWalkthrough(null);
+                setReference({ book: walkthrough.walkthrough.book, chapter: walkthrough.walkthrough.chapter });
+              }}
+              onAskSophia={openSophia}
+              studyPaneOpen={isDesktop ? studyPaneOpen : studySheetOpen}
+              onToggleStudyPane={() => (isDesktop ? setStudyPaneOpen(o => !o) : setStudySheetOpen(true))}
+            />
+          ) : reference ? (
+            <div className="flex h-full flex-col">
+            {returnTo && !embedded && (
+              <button
+                type="button"
+                onClick={() => {
+                  setWalkthrough(returnTo);
+                  setReference({ book: returnTo.walkthrough.book, chapter: returnTo.walkthrough.chapter });
+                  setReturnTo(null);
+                }}
+                className="flex flex-shrink-0 items-center gap-2 border-b border-border/20 px-5 py-2.5 text-left text-sm text-foreground/70 hover:text-foreground"
+              >
+                <ArrowLeft className="h-4 w-4" /> Back to your first discovery · {returnTo.walkthrough.label}
+              </button>
+            )}
+            <div className="min-h-0 flex-1">
             <ReadingView
               reference={reference}
               onNavigate={setReference}
@@ -255,8 +302,10 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               onModeChange={embedded ? undefined : handleModeChange}
               onVerseFocus={handleVerseFocus}
               onVisibleChapterChange={handleVisibleChapter}
-              onOpenStudyPanel={!isDesktop ? () => setStudySheetOpen(true) : undefined}
+              onOpenStudyPanel={!isDesktop ? () => setStudySheetOpen(true) : () => setStudyPaneOpen(o => !o)}
             />
+            </div>
+            </div>
           ) : (
             <div className="flex flex-col items-center justify-center h-full text-center px-6">
               <BookOpen className="w-12 h-12 text-muted-foreground/20 mb-4" />
@@ -272,7 +321,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
         </div>
 
         {/* Desktop right column: study panel (study mode) or Sophia pane (read mode) */}
-        {!embedded && isDesktop && mode === 'study' && reference && (
+        {!embedded && isDesktop && mode === 'study' && reference && studyPaneOpen && (
           <div className="neutral-card w-[420px] flex-shrink-0 overflow-hidden" style={MODULE_CARD_STYLE}>
             <StudyPanel
               book={reference.book}

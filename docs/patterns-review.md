@@ -146,14 +146,19 @@ The data-driven views (Connections arc web, OT in the NT, the promised line itse
 - [ ] David
 - [ ] Jesus
 
-## Home discovery: the firstborn (`src/lib/home/discoveries.ts`)
+## First discoveries (`src/lib/home/discoveries.ts`)
 
-Shown on Home to first-time "going deeper" readers (e.g. the Holistic Veteran). Marked `reviewed: false` but **visible now**, so please check:
+Shown to first-time "going deeper" readers: Sophia's welcome offers three passages, each opens as an annotated page on the Bible, and Home then follows the one they picked. All Scripture is quoted from the BSB (checked against the BSB text). Marked `reviewed: false` but **visible now**, so please check each of the three (Romans 8:28–30, Psalm 23, John 3:14–16):
 
-- [ ] Romans 8:29 quote (World English Bible) and the hero/lede wording
-- [ ] The six reversals and their references: Gen 4:4–5, Gen 17:19–21, Gen 25:23, 1 Chr 5:1–2, Gen 48:14–19, 1 Sam 16:6–13
-- [ ] Full discovery sections, especially "Where the pattern ends" (Colossians 1:15 read as preeminence, not creation)
-- [ ] Psalm 89:27, Exodus 4:22, Deuteronomy 21:17, Hebrews 12:23 as cited
+- [ ] Welcome letter (`src/components/home/HomeWelcome.tsx`) and card titles
+- [ ] The annotated passage: which phrases are marked, and every margin note
+- [ ] The six-step thread and its references
+- [ ] The full discovery sections (Home's "Read the full discovery")
+- [ ] The go-deeper options: word study (G4416 prōtotokos, H7291 radaph, G5312 hypsoō), TimeWalk era, Sophia prompt
 - [ ] The 30-day journey titles and passages
 - [ ] Teaching outline (shown only to people preparing for ministry or leading a group)
-- [ ] Go-deeper copy in `src/lib/home/beginner.ts` (word study G4416, TimeWalk, Sophia reflection)
+
+Points worth a theologian's eye:
+- Romans 8: Colossians 1:15 read as preeminence, not creation; "glorified" as an aorist
+- Psalm 23: kings as shepherds in the ancient Near East; tsalmaveth; radaph; the "He → You" turn in v4
+- John 3: houtōs read as "in this way"; the Genesis 22 echo; Hezekiah and Nehushtan
