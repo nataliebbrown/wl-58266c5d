@@ -34,12 +34,13 @@ export const TOUR_GREETINGS: Record<string, GreetingContent> = {
   },
 };
 
-// ============ Tour Step Messages (Steps 0–2) ============
+// ============ Tour Step Messages (one per card step) ============
 
 interface StepMessages {
   sophia: string;
   scripture: string;
   curriculum: string;
+  rhythm: string;
 }
 
 export const TOUR_STEPS: Record<string, StepMessages> = {
@@ -47,49 +48,61 @@ export const TOUR_STEPS: Record<string, StepMessages> = {
     sophia:
       "This is your conversation space with me. You can chat with me anytime — ask questions about faith, talk through something you're feeling, or just explore ideas together. Think of it like texting a friend who's always available and never judges. Every conversation helps me understand you better so I can guide you more personally.",
     scripture:
-      "This is your Bible reader. I've selected some beginner-friendly passages to start with, but you can explore any book or chapter. As you read, I'm right there with you — tap any passage and I'll help explain it, give context, or connect it to what you're learning. This is where your understanding of Scripture grows, one passage at a time.",
+      "This is your space for each day. At the top is today's reading, with a verse about who God is. Below it you can set what you sense God is inviting you into, pick up your reading where you left off, and see the insights you've saved. There's a gentle look at your week (no streaks, just grace), and a place where what you're learning about God gathers over time.",
     curriculum:
       "This is your personal learning path — a step-by-step course I've built around your goals. Each lesson introduces a new idea, walks you through it, and helps you see God more clearly and respond to Him. It's designed to build on itself, so the further you go, the more everything starts to connect.",
+    rhythm:
+      "This is your rhythm: a few simple practices to make a little room for God each day, like reading, prayer, and gratitude. Tap one to start it or check it off. You can change them anytime with Edit. There are no streaks here; it's about time with Him, not keeping score.",
   },
   believer_going_deeper: {
     sophia:
       "This is your conversation space with me. You can chat with me anytime — dig into a passage, explore a theological question, or process something you've been thinking about. I remember our conversations, so over time I'll understand your journey and offer more relevant insights. Every chat deepens our work together.",
     scripture:
-      "This is your Bible reader. Explore any book, chapter, or verse — and I'll be right alongside you with cross-references, historical context, and deeper connections across Scripture. As you read consistently, I'll start surfacing themes and patterns that are meaningful to where you are right now.",
+      "This is your daily center. Today's reading sits at the top with a verse about who God is, then your intention for this season, your place in Scripture, and your constellation of saved insights. Further down you'll find a gentle look at your week and what God has been showing you as you read, study, and pray. It all builds as you go.",
     curriculum:
       "This is your personal learning path — designed to stretch your understanding and connect ideas across Scripture. Each lesson builds on the last, taking you deeper into themes that matter for your growth. It's structured but flexible — go at your own pace, and I'll guide you through every step.",
+    rhythm:
+      "This is your rhythm: the practices you've chosen for meeting God each day, like Scripture, prayer, gratitude, and the evening examen. Tap one to begin or mark it done, and use Edit to shape it to your season. It's not about streaks, just steady time with Him.",
   },
   pastor_leader: {
     sophia:
       "This is your conversation space with me. Whether you're preparing a sermon, processing a pastoral situation, or just needing to be fed yourself — I'm here. You can talk through difficult passages, explore leadership themes, or simply reflect. I remember our conversations, so I can support both your ministry and your personal walk over time.",
     scripture:
-      "This is your Bible reader — for personal devotion and ministry preparation. Explore any passage with commentary, cross-references, and historical context. I can help you see a text through both a devotional and a teaching lens, so the same passage nourishes you and equips you to serve others.",
+      "This is your daily center, for your own soul as much as your ministry. Today's reading leads with a verse about who God is. Below it: your intention for this season, where you left off in Scripture, and the insights you've saved. Further down is a gentle look at your week and what God has been showing you, a quiet record of how He's been at work in you.",
     curriculum:
       "This is your personal learning path — practical theology, pastoral care, and spiritual depth woven together. Each lesson is designed for leaders like you, balancing the demands of ministry with the need to care for your own soul. Work through it at your own pace — I'll guide you through every step.",
+    rhythm:
+      "This is your rhythm, for your own walk with God, not your ministry to-do list. Choose the practices that keep you close to Him, like Scripture, prayer, examen, or rest, then start or check them off each day. Edit them as your season changes. No streaks, just faithfulness.",
   },
   seminary_student: {
     sophia:
       "This is your conversation space with me. Bring your exegetical questions, theological puzzles, or anything you're working through in your studies. I can help with original language analysis, trace themes across the canon, provide historical-critical context, or simply talk through a difficult concept. Every conversation builds on the last.",
     scripture:
-      "This is your Bible reader — built for serious study. Open any text and I'll provide the exegetical depth your work demands: cross-references, historical context, literary structure, and theological connections. As you read consistently, I'll help you see patterns and themes that enrich both your academic work and your spiritual life.",
+      "This is your daily center. Today's reading leads with a verse about who God is, followed by your intention for this season, your current place in Scripture, and your constellation of saved insights. Further down you'll find a gentle look at your week and what God has been showing you, so your study and your devotion stay connected.",
     curriculum:
       "This is your personal learning path — rigorous content that connects academic study with spiritual formation. Each lesson is designed to challenge your thinking while nourishing your spirit. It builds progressively, so the further you go, the more your studies and your faith inform each other.",
+    rhythm:
+      "This is your rhythm: the daily practices that keep study and devotion together, like Scripture, prayer, and the evening examen. Start one or check it off, and use Edit to fit your season. It's deliberately free of streaks, so it stays about knowing God rather than performance.",
   },
   exploring_faith: {
     sophia:
       "This is your conversation space with me. You can ask anything here — about faith, doubt, the Bible, or life in general. There's no agenda and no pressure. I'm here to have honest conversations, share ideas that might surprise you, and let you explore at your own pace. Every chat is completely judgment-free.",
     scripture:
-      "This is your Bible reader. The Bible can feel overwhelming, so I've picked some entry points that are genuinely interesting and accessible. As you read, I'm right there to explain things, answer questions, and give you the backstory. You might be surprised by what you find — start wherever feels right.",
+      "This is your everyday starting point. At the top is today's reading, with a verse about who God is. Below it you can set what you're hoping for, pick up where you left off, and see the insights you've saved along the way. There's a gentle look at your week (no pressure) and a place where what you're discovering about God gathers over time.",
     curriculum:
       "This is your personal learning path — a gentle, step-by-step journey designed for explorers like you. Each lesson opens a new window into what faith is really about, without assumptions or pressure. It builds on itself, so the more you explore, the more the pieces start to make sense.",
+    rhythm:
+      "This is your rhythm: a few small, simple practices for making room for God, if you'd like to try them. Tap one to start or check it off, and use Edit to choose what fits you. There's no pressure and no streaks, just an open door.",
   },
   default: {
     sophia:
       "This is your conversation space with me. You can chat with me anytime — ask questions, think through ideas, or just talk. I remember our conversations, so over time I'll understand your journey and offer more relevant guidance. Think of this as having a thoughtful companion available whenever you need one.",
     scripture:
-      "This is your Bible reader. Explore any book, chapter, or verse — and I'll be right alongside you with context, cross-references, and insights. I've prepared some starting points, but you can always browse on your own. The more you read, the more connections you'll discover across Scripture.",
+      "This is your daily center. Today's reading sits at the top with a verse about who God is, followed by your intention for this season, your place in Scripture, and your saved insights. Further down there's a gentle look at your week and what God has been showing you as you read, study, and pray. It all builds as you go.",
     curriculum:
       "This is your personal learning path — a step-by-step course tailored to your journey. Each lesson is designed to build on the last, helping you grow in your understanding of God and respond to what you're learning. Go at your own pace — I'll guide you through every step.",
+    rhythm:
+      "This is your rhythm: a few practices for making room for God each day, like Scripture, prayer, and gratitude. Tap one to start it or check it off, and use Edit to choose what fits your season. There are no streaks, just steady time with Him.",
   },
 };
 
@@ -136,7 +149,7 @@ export const TOUR_FINALE: Record<string, FinaleContent> = {
 
 // ============ Tour Step Order ============
 
-export const TOUR_STEP_ORDER = ['sophia-panel', 'scripture-card', 'curriculum-card'] as const;
+export const TOUR_STEP_ORDER = ['sophia-panel', 'scripture-card', 'curriculum-card', 'rhythm-card'] as const;
 export type TourStepId = (typeof TOUR_STEP_ORDER)[number];
 
 // Map step id to the key used in TOUR_STEPS
@@ -144,6 +157,7 @@ export const STEP_TO_KEY: Record<TourStepId, keyof StepMessages> = {
   'sophia-panel': 'sophia',
   'scripture-card': 'scripture',
   'curriculum-card': 'curriculum',
+  'rhythm-card': 'rhythm',
 };
 
 export function getGreeting(persona: string | null): GreetingContent {

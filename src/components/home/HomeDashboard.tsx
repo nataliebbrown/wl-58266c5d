@@ -273,7 +273,7 @@ export function HomeDashboard() {
               <div className="h-px w-full" style={{ background: theme.divider }} />
             </div>
             <div className="flex items-start gap-6">
-              <div className="flex min-w-0 flex-1 flex-col gap-8">{readingCards}</div>
+              <div data-tour="scripture-card" className="flex min-w-0 flex-1 flex-col gap-8">{readingCards}</div>
               <div className="flex w-[340px] shrink-0 flex-col gap-6">
                 {leftColumn}
                 <HomeSophia theme={theme} reflection={data.reflection} className="max-h-[680px]" />
@@ -290,7 +290,7 @@ export function HomeDashboard() {
               </div>
               <div className="h-px w-full" style={{ background: theme.divider }} />
             </div>
-            {readingCards}
+            <div data-tour="scripture-card" className="flex flex-col gap-6">{readingCards}</div>
             <HomeSophia theme={theme} reflection={data.reflection} className="max-h-[680px]" />
             <div className="flex flex-col gap-6">{leftColumn}</div>
           </div>
@@ -346,7 +346,8 @@ function CenterColumn({ theme, width, children }: { theme: HomeTheme; width: num
     <>
       {/* Runs to the bottom of the screen so cards fade out instead of being cut off */}
       <div ref={ref} onScroll={update} className="home-scroll absolute bottom-0 top-0 overflow-y-auto overflow-x-hidden" style={{ width, left: `calc(50% - ${width / 2}px)` }}>
-        <div className="flex flex-col items-start gap-12" style={{ paddingBottom: FADE_H }}>
+        {/* The whole centre column is step 2 of the welcome tour */}
+        <div data-tour="scripture-card" className="flex flex-col items-start gap-12" style={{ paddingBottom: FADE_H }}>
           {children}
         </div>
       </div>

@@ -73,7 +73,7 @@ export interface TodayReading {
 export function TodaysReading({ theme, reading, onStart }: T & { reading: TodayReading; onStart: () => void }) {
   const t = theme.today;
   return (
-    <section className="flex w-full flex-col items-center overflow-hidden rounded-[24px] px-[50px] text-center max-lg:px-0" data-tour="scripture-card">
+    <section className="flex w-full flex-col items-center overflow-hidden rounded-[24px] px-[50px] text-center max-lg:px-0">
       {reading.day !== undefined && (
         <span className={`flex h-[30px] w-24 items-center justify-center rounded-[16px] border ${TYPE.label}`} style={{ background: t.pillBg, borderColor: t.pillBorder, color: t.text }}>
           Day {reading.day}

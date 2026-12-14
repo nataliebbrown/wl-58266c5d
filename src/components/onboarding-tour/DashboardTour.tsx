@@ -22,10 +22,12 @@ interface DashboardTourProps {
 }
 
 // step: -1 = welcome overlay, 0–2 = tour steps, 3 = closing
-type TourStep = -1 | 0 | 1 | 2 | 3;
+/** -1 = welcome, 0…n-1 = the card steps, n = closing */
+type TourStep = number;
+const CLOSING_STEP = TOUR_STEP_ORDER.length;
 
-function isCardStep(step: TourStep): step is 0 | 1 | 2 {
-  return step >= 0 && step <= 2;
+function isCardStep(step: TourStep): boolean {
+  return step >= 0 && step < CLOSING_STEP;
 }
 
 // ============ Helpers ============
@@ -45,11 +47,12 @@ const ACTION_TO_SELECTOR: Record<string, TourStepId> = {
 };
 
 /** Where each card's bubble sits on Home's layout: beside Sophia's panel (right column),
- *  below Today's reading (centre), and beside the curriculum card (left column). */
+ *  beside the centre column, and beside the curriculum card (left column). */
 const PREFERRED_SIDE: Partial<Record<TourStepId, 'left' | 'right' | 'below'>> = {
   'sophia-panel': 'left',
-  'scripture-card': 'below',
+  'scripture-card': 'left',
   'curriculum-card': 'right',
+  'rhythm-card': 'right',
 };
 
 function getBubblePosition(stepId: TourStepId): { x: number; y: number; arrow: ArrowSide } {
@@ -242,7 +245,8 @@ export function DashboardTour({
       const el = document.querySelector(`[data-tour="${stepId}"]`);
       if (el) {
         const r = el.getBoundingClientRect();
-        if (r.top < 0 || r.bottom > window.innerHeight) el.scrollIntoView({ block: 'center', behavior: 'auto' });
+        // Only when its top is out of view (a tall card like the centre column stays put)
+        if (r.top < 0 || r.top > window.innerHeight - 160) el.scrollIntoView({ block: r.height > window.innerHeight * 0.8 ? 'start' : 'center', behavior: 'auto' });
       }
       // Measure once the highlight has been applied, and again after the card's
       // 0.4s lift settles, so the bubble lines up with where the card really is
@@ -253,16 +257,23 @@ export function DashboardTour({
         window.clearTimeout(settle);
         clearCardClasses();
       };
-    } else if (step === 3) {
+    } else if (step === CLOSING_STEP) {
       // Closing: no dim/glow — full dashboard visible, bubble next to recommended card
       clearCardClasses();
       onClosing?.();
+      // Ring the recommended card so it's clear what the closing bubble points to
+      const finaleEl = document.querySelector(`[data-tour="${finaleSelector}"]`);
+      finaleEl?.classList.add('tour-finale');
       // Defer position calculation so the orientation banner renders first and shifts layout
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           setBubblePos(getBubblePosition(finaleSelector));
         });
       });
+      return () => {
+        finaleEl?.classList.remove('tour-finale');
+        clearCardClasses();
+      };
     } else {
       clearCardClasses();
     }
@@ -281,7 +292,7 @@ export function DashboardTour({
       resizeTimerRef.current = setTimeout(() => {
         if (isCardStep(step)) {
           setBubblePos(getBubblePosition(TOUR_STEP_ORDER[step]));
-        } else if (step === 3) {
+        } else if (step === CLOSING_STEP) {
           setBubblePos(getBubblePosition(finaleSelector));
         }
       }, 100);
@@ -296,7 +307,7 @@ export function DashboardTour({
 
   // Lock body scroll during tour (release during closing step)
   useEffect(() => {
-    if (step === 3) {
+    if (step === CLOSING_STEP) {
       document.body.style.overflow = '';
     } else {
       document.body.style.overflow = 'hidden';
@@ -328,11 +339,11 @@ export function DashboardTour({
 
   const handleNext = useCallback(() => {
     setShowActions(false);
-    if (step < 2) {
-      setStep((prev) => (prev + 1) as TourStep);
+    if (step < CLOSING_STEP - 1) {
+      setStep((prev) => prev + 1);
     } else {
       // Move to closing
-      setStep(3);
+      setStep(CLOSING_STEP);
     }
   }, [step]);
 
@@ -364,7 +375,8 @@ export function DashboardTour({
   if (!portalTarget) return null;
 
   return createPortal(
-    <div className={isDarkMode ? 'dark' : ''}>
+    // Grayscale neutrals for all tour content (welcome, bubbles, step bar)
+    <div className={`neutral-card ${isDarkMode ? 'dark' : ''}`}>
       {/* ========== Step -1: Welcome Overlay ========== */}
       <AnimatePresence>
         {step === -1 && (
@@ -484,7 +496,7 @@ export function DashboardTour({
         )}
       </AnimatePresence>
 
-      {/* ========== Steps 0–2: Tour with floating bubble ========== */}
+      {/* ========== Card steps: tour with floating bubble ========== */}
       <AnimatePresence>
         {isCardStep(step) && (
           <>
@@ -512,7 +524,7 @@ export function DashboardTour({
               onTypingComplete={handleTypingComplete}
               actions={[
                 {
-                  label: step < 2 ? 'Continue' : 'Finish',
+                  label: step < CLOSING_STEP - 1 ? 'Continue' : 'Finish',
                   onClick: handleNext,
                   variant: 'primary',
                 },
@@ -521,7 +533,7 @@ export function DashboardTour({
 
             <ProgressDots
               current={step}
-              total={3}
+              total={TOUR_STEP_ORDER.length}
               onPrev={handlePrev}
               onNext={handleNext}
               onDotClick={handleDotClick}
@@ -533,7 +545,7 @@ export function DashboardTour({
 
       {/* ========== Step 3: Closing — no overlay, bubble next to recommended card ========== */}
       <AnimatePresence>
-        {step === 3 && (
+        {step === CLOSING_STEP && (
           <div className="fixed z-50" style={{ pointerEvents: 'none' }}>
             <div style={{ pointerEvents: 'auto' }}>
               <SophiaBubble

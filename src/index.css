@@ -451,3 +451,9 @@
 
 /* Home's left column: each card sits above the bottom fade */
 .home-left > * { position: relative; z-index: 2; }
+
+/* Welcome tour, closing step: a soft ring around the recommended card */
+.tour-finale {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35), 0 0 48px rgba(255, 255, 255, 0.14) !important;
+  transition: box-shadow 0.4s ease;
+}
