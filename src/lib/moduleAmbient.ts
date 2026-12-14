@@ -55,7 +55,7 @@ export function moduleBackground(pathname: string): string {
 export const MODULE_CARD_STYLE = {
   borderRadius: 28,
   border: '1px solid rgba(175,203,231,0.18)',
-  background: 'rgba(10,10,11,0.55)',
+  background: 'rgba(10,10,11,0.15)',
   backdropFilter: 'blur(8px)',
   WebkitBackdropFilter: 'blur(8px)',
 } as const;
