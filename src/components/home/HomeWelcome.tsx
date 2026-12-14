@@ -2,31 +2,9 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight } from 'lucide-react';
 import { DISCOVERIES, type Discovery } from '@/lib/home/discoveries';
-import type { QuizData } from '@/lib/onboardingState';
 import { TypewriterText } from '@/components/onboarding-tour/TypewriterText';
 import sophiaOrb from '@/assets/home/sophia-orb.png';
 import { TYPE, type HomeTheme } from './homeTheme';
-
-/** What we heard in their quiz answers, in their terms */
-const HEARD: Record<string, string> = {
-  believer_going_deeper: 'walking with God for years',
-  reading_reflection: 'learns by reading and reflection',
-  visual_learner: 'learns by seeing',
-  conversation_discussion: 'learns through conversation',
-  hands_on_interactive: 'learns by doing',
-  connections_patterns: 'loves seeing connections',
-  individual_study: 'studies on your own',
-  small_group: 'studies in a small group',
-  group_leader: 'leads a group',
-  seeking_community: 'looking for community',
-  both_personal_group: 'values personal and group study',
-  deeper_relationship: 'wants a closer walk with God',
-  questions_doubts: 'working through questions',
-  difficult_situation: 'walking through something hard',
-  ministry_preparation: 'preparing for ministry',
-  understand_bible: 'wants to understand the Bible',
-  spiritual_growth: 'looking to grow deeper',
-};
 
 const LETTER = [
   'After years of walking with God, you’re still choosing to go deeper, and that matters.',
@@ -38,7 +16,7 @@ const LETTER = [
  * Sophia's welcome for long-time readers, in place of her usual intro:
  * a short letter, then three familiar passages to begin with.
  */
-export function HomeWelcome({ theme, name, quiz, onChoose, onSkip }: { theme: HomeTheme; name: string; quiz: QuizData; onChoose: (d: Discovery) => void; onSkip: () => void }) {
+export function HomeWelcome({ theme, name, onChoose, onSkip }: { theme: HomeTheme; name: string; onChoose: (d: Discovery) => void; onSkip: () => void }) {
   // The letter appears a paragraph at a time, then the passages
   const [shown, setShown] = useState(0);
   const done = shown > LETTER.length;
@@ -48,7 +26,6 @@ export function HomeWelcome({ theme, name, quiz, onChoose, onSkip }: { theme: Ho
     const t = window.setTimeout(() => setShown(LETTER.length + 1), 700);
     return () => window.clearTimeout(t);
   }, [shown]);
-  const heard = [quiz.spiritualBackground, quiz.learningStyle, quiz.communityPreference, quiz.currentSeason].map(a => (a ? HEARD[a] : undefined)).filter(Boolean) as string[];
 
   return createPortal(
     <div
@@ -64,16 +41,6 @@ export function HomeWelcome({ theme, name, quiz, onChoose, onSkip }: { theme: Ho
         <div className="flex max-w-[680px] flex-col gap-5">
           <img src={sophiaOrb} alt="" className="size-16 object-contain" />
           <h1 className={TYPE.display}>{`Thank you for being here, ${name}.`}</h1>
-          {heard.length > 0 && (
-            <p className="flex flex-wrap items-center gap-2 text-[14px] text-white/60">
-              From your answers:
-              {heard.map(h => (
-                <span key={h} className="rounded-full border border-white/15 bg-white/[0.07] px-3 py-1 text-white/85">
-                  {h}
-                </span>
-              ))}
-            </p>
-          )}
           <div className="flex flex-col gap-4 text-[19px] leading-relaxed text-white/90">
             {LETTER.map((para, i) =>
               shown > i ? (

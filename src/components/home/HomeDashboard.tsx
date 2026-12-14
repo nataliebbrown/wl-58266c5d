@@ -349,7 +349,6 @@ export function HomeDashboard() {
         <HomeWelcome
           theme={theme}
           name={name}
-          quiz={data.quiz}
           onChoose={d => {
             setFirstPassage(d.id);
             const first = d.walkthrough.verses.find(v => !v.context) ?? d.walkthrough.verses[0];
