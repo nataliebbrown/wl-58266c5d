@@ -18,12 +18,19 @@ import { ThreadIcon } from './ThreadIcon';
 export const INK = '#D9AE7A';
 export const INK_SOFT = 'rgba(217,174,122,0.26)';
 
-/** Margin notes: column width, gap from the text, space between notes */
-export const NOTE_W = 260;
-export const NOTE_GAP = 56;
+/** Margin notes: width, gap from the reading column, space between notes */
+const NOTE_W = 228;
+const NOTE_GAP = 28;
 const NOTE_SPACE = 12;
-/** The notes go in the margin from this reader width; below it they follow the passage */
-export const SIDE_NOTES_MIN = 860;
+/** Space between the passage and the panels above and below it */
+const PANEL_GAP = 32;
+/** The panels float over the blurred verses */
+const PANEL_STYLE: React.CSSProperties = {
+  background: 'rgba(12,12,14,0.86)',
+  backdropFilter: 'blur(18px)',
+  WebkitBackdropFilter: 'blur(18px)',
+  borderColor: 'rgba(255,255,255,0.09)',
+};
 
 /** What the reader needs to draw a discovery on top of a chapter */
 export interface ReaderAnnotation {
@@ -140,32 +147,49 @@ interface Drawing {
 }
 
 /**
- * Draws the marks and the lines out to the margin notes, and places the notes beside
- * their phrases. Rendered inside the reader's (relative) text container.
+ * Floats a discovery on top of the reader without moving its text: the heading and
+ * "For context" sit over the blurred verses above the passage, the thread and next
+ * steps over the blurred verses below, and the notes in the empty margin beside the
+ * column (or, on narrow screens, under a phrase when it's tapped). Marks and lines
+ * are drawn in an overlay. Rendered inside the reader's (relative) text column.
  */
 export function AnnotationOverlay({
   container,
   discovery,
-  side,
+  readerWidth,
   active,
   onToggle,
   onGoTo,
   layoutKey,
+  intro,
+  after,
 }: {
   container: HTMLElement | null;
   discovery: Discovery;
-  side: boolean;
+  /** Width of the reading area around the column */
+  readerWidth: number;
   active: MarkId | null;
   onToggle: (id: MarkId) => void;
   onGoTo: (ref: BibleReference) => void;
   /** Anything that changes the text layout (font size, loaded chapters) */
   layoutKey: string;
+  intro: React.ReactNode;
+  after: (width: number) => React.ReactNode;
 }) {
   const [drawing, setDrawing] = useState<Drawing>({ shapes: [], lines: [] });
-  const [tops, setTops] = useState<Record<MarkId, number> | null>(null);
+  const [layout, setLayout] = useState<{ tops: Record<MarkId, number>; introTop: number; afterTop: number; float: { top: number; left: number } | null } | null>(null);
+  const [introEl, setIntroEl] = useState<HTMLDivElement | null>(null);
+  const [afterEl, setAfterEl] = useState<HTMLDivElement | null>(null);
   // The pen draws once; after that, redraws (resize, text size) appear instantly
   const [settled, setSettled] = useState(false);
 
+  const colW = container?.clientWidth ?? 680;
+  // Notes fit in the margin when there's room for them beside the column
+  const side = readerWidth >= colW + 2 * (NOTE_W + NOTE_GAP + 8);
+  const panelW = Math.max(0, Math.min(readerWidth - 16, 1000));
+  const panelLeft = (colW - panelW) / 2;
+  const focus = focusRange(discovery);
+  const chapter = discovery.walkthrough.chapter;
   const notes = discovery.walkthrough.verses.flatMap(v => (v.marks ?? []).map((m, i) => ({ m, id: markId(v.n, i) })));
 
   const draw = useCallback(() => {
@@ -194,7 +218,7 @@ export function AnnotationOverlay({
       let y0 = last.y + last.h + (style === 'circle' ? 5 : 4);
       while (used.some(u => Math.abs(u - y0) < 5)) y0 += 6;
       used.push(y0);
-      const x1 = Math.max(x0 + 4, n.left - box.left - NOTE_GAP + 12);
+      const x1 = Math.max(x0 + 4, box.width + 6);
       const x2 = n.left - box.left - 6;
       const y2 = n.top - box.top + 20;
       const cx = (x1 + x2) / 2;
@@ -203,32 +227,68 @@ export function AnnotationOverlay({
     setDrawing({ shapes, lines });
   }, [container, side]);
 
-  /** Each note beside its phrase, pushed down only to clear the note above; what follows the passage clears the notes */
   const place = useCallback(() => {
-    if (!container) return;
-    const after = container.querySelector<HTMLElement>('[data-discovery-after]');
-    if (!side) {
-      if (after) after.style.marginTop = '';
-      setTops(null);
-      return;
+    if (!container || !introEl || !afterEl) return;
+    const ch = container.querySelector<HTMLElement>(`[data-chapter="${chapter}"]`);
+    const start = ch?.querySelector<HTMLElement>(`[data-verse="${focus.start}"]`);
+    const end = ch?.querySelector<HTMLElement>(`[data-verse="${focus.end}"]`);
+    if (!ch || !start || !end) return;
+
+    // Room above the passage for the intro panel. Only a passage that opens its chapter
+    // (Psalm 23) needs extra space at the top of the reader; the text itself never moves.
+    const padTop = parseFloat(container.style.paddingTop || '0') || 0;
+    let box = container.getBoundingClientRect();
+    const heading = ch.querySelector<HTMLElement>('[data-focus-heading]');
+    const topOf = (el: Element | null | undefined) => (el ? el.getClientRects()[0]?.top ?? el.getBoundingClientRect().top : Infinity);
+    let focusTop = Math.min(topOf(heading), topOf(start)) - box.top;
+    const needTop = Math.max(0, Math.ceil(introEl.offsetHeight + PANEL_GAP + 8 - (focusTop - padTop)));
+    if (Math.abs(needTop - padTop) > 1) {
+      container.style.paddingTop = needTop ? `${needTop}px` : '';
+      box = container.getBoundingClientRect();
+      focusTop = Math.min(topOf(heading), topOf(start)) - box.top;
     }
-    const box = container.getBoundingClientRect();
-    const next: Record<MarkId, number> = {};
-    let floor = 0;
+    const introTop = focusTop - PANEL_GAP - introEl.offsetHeight;
+
+    // Notes beside their phrases, each pushed down only to clear the note above
+    const tops: Record<MarkId, number> = {};
+    let floor = -Infinity;
     container.querySelectorAll<HTMLElement>('[data-note]').forEach(note => {
       const id = note.dataset.note!;
       const first = container.querySelector<HTMLElement>(`[data-mark="${id}"]`)?.getClientRects()[0];
-      const top = Math.max(first ? first.top - box.top - 8 : floor, floor);
-      next[id] = Math.round(top);
+      const top = Math.max(first ? first.top - box.top - 8 : focusTop, floor);
+      tops[id] = Math.round(top);
       floor = top + note.offsetHeight + NOTE_SPACE;
     });
-    if (after) {
-      const current = parseFloat(after.style.marginTop || '0') || 0;
-      const natural = after.offsetTop - current;
-      after.style.marginTop = `${Math.max(0, Math.ceil(floor + 24 - natural))}px`;
+
+    // The thread and next steps start below the passage (and below the notes beside it)
+    const endRects = end.getClientRects();
+    const focusBottom = (endRects[endRects.length - 1]?.bottom ?? end.getBoundingClientRect().bottom) - box.top;
+    const afterTop = Math.max(focusBottom + PANEL_GAP, side && Number.isFinite(floor) ? floor + 12 : 0);
+    // Room below, only if the chapter ends before the panel does
+    const padBottom = parseFloat(container.style.paddingBottom || '0') || 0;
+    const natural = container.scrollHeight - padBottom;
+    const needBottom = Math.max(0, Math.ceil(afterTop + afterEl.offsetHeight + 48 - natural));
+    if (Math.abs(needBottom - padBottom) > 1) container.style.paddingBottom = needBottom ? `${needBottom}px` : '';
+
+    // Narrow screens: the tapped phrase's note opens just under it
+    let float: { top: number; left: number } | null = null;
+    if (!side && active) {
+      const rects = container.querySelector<HTMLElement>(`[data-mark="${active}"]`)?.getClientRects();
+      const last = rects?.[rects.length - 1];
+      if (last) float = { top: Math.round(last.bottom - box.top + 10), left: Math.round(Math.max(0, Math.min(last.left - box.left, colW - Math.min(320, colW)))) };
     }
-    setTops(prev => (prev && Object.keys(next).every(k => prev[k] === next[k]) ? prev : next));
-  }, [container, side]);
+
+    setLayout(prev => {
+      const same =
+        prev &&
+        prev.introTop === Math.round(introTop) &&
+        prev.afterTop === Math.round(afterTop) &&
+        prev.float?.top === float?.top &&
+        prev.float?.left === float?.left &&
+        Object.keys(tops).every(k => prev.tops[k] === tops[k]);
+      return same ? prev : { tops, introTop: Math.round(introTop), afterTop: Math.round(afterTop), float };
+    });
+  }, [container, introEl, afterEl, chapter, focus.start, focus.end, side, active, colW]);
 
   useLayoutEffect(() => {
     if (!container) return;
@@ -239,13 +299,26 @@ export function AnnotationOverlay({
     run();
     const ro = new ResizeObserver(run);
     ro.observe(container);
+    if (introEl) ro.observe(introEl);
+    if (afterEl) ro.observe(afterEl);
     document.fonts?.ready.then(run);
     return () => ro.disconnect();
-  }, [container, place, draw, layoutKey, active]);
+  }, [container, introEl, afterEl, place, draw, layoutKey]);
 
   useLayoutEffect(() => {
     draw();
-  }, [tops, draw]);
+  }, [layout, draw]);
+
+  // Leaving the discovery: the reader goes back to exactly how it was
+  useEffect(
+    () => () => {
+      if (container) {
+        container.style.paddingTop = '';
+        container.style.paddingBottom = '';
+      }
+    },
+    [container]
+  );
 
   useEffect(() => {
     const t = window.setTimeout(() => setSettled(true), 2800);
@@ -257,6 +330,8 @@ export function AnnotationOverlay({
   const delay = (id: MarkId, extra = 0) => `${0.5 + (order.get(id) ?? 0) * 0.28 + extra}s`;
   const stroke = (id: MarkId, extra = 0): React.CSSProperties =>
     settled ? {} : { strokeDasharray: 1, strokeDashoffset: 1, animation: `wl-draw 0.9s ease-out ${delay(id, extra)} forwards` };
+  const shown = layout ? 'visible' : 'hidden';
+  const activeNote = active ? notes.find(n => n.id === active) : undefined;
 
   return (
     <>
@@ -283,6 +358,16 @@ export function AnnotationOverlay({
         ))}
       </svg>
 
+      {/* Over the blurred verses above the passage */}
+      <div ref={setIntroEl} data-discovery-intro className="absolute z-[3] rounded-[28px] border px-7 py-6 max-sm:px-5" style={{ ...PANEL_STYLE, left: panelLeft, width: panelW, top: layout?.introTop ?? 0, visibility: shown }}>
+        {intro}
+      </div>
+
+      {/* Over the blurred verses after it */}
+      <div ref={setAfterEl} className="absolute z-[3] rounded-[28px] border px-7 py-8 max-sm:px-5" style={{ ...PANEL_STYLE, left: panelLeft, width: panelW, top: layout?.afterTop ?? 0, visibility: shown }}>
+        {after(panelW - 56)}
+      </div>
+
       {side &&
         notes.map(({ m, id }) => (
           <NoteCard
@@ -294,9 +379,21 @@ export function AnnotationOverlay({
             onToggle={onToggle}
             onGoTo={onGoTo}
             className="absolute z-[2]"
-            style={{ width: NOTE_W, right: 0, top: tops?.[id] ?? 0, visibility: tops ? 'visible' : 'hidden' }}
+            style={{ width: NOTE_W, left: colW + NOTE_GAP, top: layout?.tops[id] ?? 0, visibility: shown }}
           />
         ))}
+
+      {!side && activeNote && layout?.float && (
+        <NoteCard
+          id={activeNote.id}
+          mark={activeNote.m}
+          on
+          onToggle={onToggle}
+          onGoTo={onGoTo}
+          className="absolute z-[4] shadow-2xl"
+          style={{ width: Math.min(320, colW), left: layout.float.left, top: layout.float.top }}
+        />
+      )}
     </>
   );
 }
@@ -341,23 +438,6 @@ export function NoteCard({
   );
 }
 
-/** Notes listed after the passage, for narrow screens */
-export function StackedNotes({ discovery, active, onToggle, onGoTo }: { discovery: Discovery; active: MarkId | null; onToggle: (id: MarkId) => void; onGoTo: (ref: BibleReference) => void }) {
-  const notes = discovery.walkthrough.verses.flatMap(v => (v.marks ?? []).map((m, i) => ({ m, id: markId(v.n, i), v: v.n })));
-  return (
-    <div className="my-6 flex flex-col gap-3 border-l-2 pl-4 font-sans not-italic" style={{ borderColor: INK }}>
-      {notes.map(({ m, id, v }) => (
-        <div key={id} className="flex flex-col gap-1">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: INK }}>
-            Verse {v} · “{m.phrase}”
-          </span>
-          <NoteCard id={id} mark={m} on={active === id} onToggle={onToggle} onGoTo={onGoTo} />
-        </div>
-      ))}
-    </div>
-  );
-}
-
 function Cite({ cite, onGoTo }: { cite: CitedRef; onGoTo: (ref: BibleReference) => void }) {
   return (
     <button
@@ -380,7 +460,7 @@ function Cite({ cite, onGoTo }: { cite: CitedRef; onGoTo: (ref: BibleReference) 
 export function DiscoveryIntro({ discovery, onGoTo, onExit }: { discovery: Discovery; onGoTo: (ref: BibleReference) => void; onExit: () => void }) {
   const wt = discovery.walkthrough;
   return (
-    <div data-discovery-intro className="my-8 flex flex-col gap-6 font-sans not-italic" style={{ marginRight: 'var(--wl-notes-extend, 0px)' }}>
+    <div className="flex flex-col gap-6 font-sans not-italic">
       <header className="flex flex-col gap-3">
         <p className="flex flex-wrap items-center gap-x-3 text-sm text-foreground/55">
           <span className="font-semibold uppercase tracking-[0.14em] text-[11px]" style={{ color: INK }}>
@@ -430,7 +510,7 @@ export function DiscoveryAfter({ discovery, onGoTo, onAskSophia, width }: { disc
   const teaches = wantsTeaching(getQuizData());
 
   return (
-    <div data-discovery-after className="my-12 flex flex-col font-sans not-italic" style={{ marginRight: 'var(--wl-notes-extend, 0px)' }}>
+    <div className="flex flex-col font-sans not-italic">
       <section className="flex flex-col gap-3" aria-labelledby="wt-thread">
         <h2 id="wt-thread" className="font-playfair text-[32px] leading-tight text-foreground">
           {wt.threadTitle}
