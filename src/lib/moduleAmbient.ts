@@ -4,30 +4,31 @@
 // soft, muted glow of colour shining down from just above the header, like a dim
 // lamp off-screen. The colour is fixed per module (it does not change with the
 // time of day) and was drawn from the matching photo in the landscape library,
-// then muted, so the modules feel like a quieter extension of Home's photography.
+// then deepened (dark but saturated, like coloured light in shadow), so the modules
+// feel like a quieter extension of Home's photography.
 
 /** Near-black the glow fades into */
 export const MODULE_BASE = '#111111';
 
 /** One accent per module, as [r, g, b] */
 export const MODULE_COLORS: Record<string, [number, number, number]> = {
-  '/chat': [69, 114, 96], // Sophia Lake: sage teal
-  '/bible': [62, 92, 120], // Alpine: slate blue
-  '/study': [63, 107, 120], // Sophia Valley: steel teal
-  '/reading': [95, 107, 62], // Olive Grove: olive
-  '/translation': [95, 102, 80], // Translation Stones: moss gray
-  '/meditate': [72, 75, 116], // Rest Twilight: dusky indigo
-  '/learn': [122, 106, 66], // Formation Path: ochre
-  '/journey': [121, 86, 62], // Formation Terraces: amber clay
-  '/horizon': [110, 90, 110], // dusk mauve
-  '/insights': [94, 72, 104], // Evening Coast: plum
-  '/journal': [116, 72, 90], // Rest Dawn: dusty rose
-  '/patterns': [122, 90, 62], // Pattern Dunes: sand rust
-  '/timewalk': [106, 87, 71], // Judean Wilderness: warm taupe
+  '/chat': [36, 104, 84], // Sophia Lake: deep sage teal
+  '/bible': [36, 70, 112], // Alpine: ink blue
+  '/study': [34, 92, 106], // Sophia Valley: deep teal
+  '/reading': [84, 98, 40], // Olive Grove: olive
+  '/translation': [72, 86, 56], // Translation Stones: moss
+  '/meditate': [52, 54, 118], // Rest Twilight: indigo
+  '/learn': [108, 90, 30], // Formation Path: golden ochre
+  '/journey': [104, 56, 52], // Formation Terraces: clay rose
+  '/horizon': [96, 56, 96], // dusk mauve
+  '/insights': [84, 46, 110], // Evening Coast: plum violet
+  '/journal': [110, 44, 72], // Rest Dawn: deep rose
+  '/patterns': [118, 66, 38], // Pattern Dunes: rust
+  '/timewalk': [96, 74, 56], // Judean Wilderness: warm taupe
 };
 
 /** Search, Settings and anything unlisted: a quiet slate */
-const NEUTRAL: [number, number, number] = [74, 78, 86];
+const NEUTRAL: [number, number, number] = [56, 66, 84];
 
 export function moduleColor(pathname: string): [number, number, number] {
   const match = Object.entries(MODULE_COLORS).find(([path]) => pathname === path || pathname.startsWith(path + '/'));
@@ -43,7 +44,7 @@ export function moduleBackground(pathname: string): string {
   const c = (a: number) => `rgba(${r},${g},${b},${a})`;
   return [
     // the lamp: a wide, shallow pool of light centred just above the header
-    `radial-gradient(ellipse 72% 50% at 50% -6%, ${c(0.85)} 0%, ${c(0.5)} 30%, ${c(0.18)} 62%, ${c(0)} 100%)`,
+    `radial-gradient(ellipse 72% 50% at 50% -6%, ${c(1)} 0%, ${c(0.62)} 28%, ${c(0.22)} 60%, ${c(0)} 100%)`,
     // a fainter, wider spill for tonal depth
     `radial-gradient(ellipse 120% 62% at 50% 0%, ${c(0.22)} 0%, ${c(0.08)} 55%, ${c(0)} 100%)`,
     MODULE_BASE,
