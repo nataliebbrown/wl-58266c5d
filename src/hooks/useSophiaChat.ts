@@ -274,8 +274,11 @@ export function useSophiaChat({
       setError(errorMessage);
       toast.error(errorMessage);
 
-      // Remove the assistant placeholder on error
-      setMessages(prev => prev.slice(0, -1));
+      // Remove the empty assistant placeholder on error (if it was added), never their own message
+      setMessages(prev => {
+        const last = prev[prev.length - 1];
+        return last && last.role === 'assistant' && !last.content ? prev.slice(0, -1) : prev;
+      });
       return false;
     } finally {
       setIsTyping(false);

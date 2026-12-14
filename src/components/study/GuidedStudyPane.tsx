@@ -1,0 +1,481 @@
+// ============ Guided study, inside the Bible's study pane ============
+//
+// The same study methods as the Study page (SOAP, Inductive, Lectio Divina…),
+// worked through beside the real reader instead of on a page of their own:
+// pick a method, then each step in the pane; verses are tapped in the reader,
+// hints come from Sophia (the pane's other mode), and the finished study goes
+// to the journal. Progress is saved as they go, so leaving and coming back
+// (or switching to Sophia) picks up where they were.
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowRight, Check, ChevronRight, Clock, NotebookPen, User, X } from 'lucide-react';
+import { fetchPassage, type BiblePassage, type BibleReference } from '@/lib/bibleApi';
+import { STUDY_METHODS, fillTemplate, getMethod, type StudyStep } from '@/lib/studyMethods/methods';
+import { BIBLE_CHARACTERS } from '@/lib/studyMethods/characters';
+import {
+  createSession,
+  getSession,
+  getSessions,
+  passageLabel,
+  saveSession,
+  type StudySession,
+} from '@/lib/studyMethods/sessions';
+import { finishSession, studyContext, studyHintPrompt } from '@/lib/studyMethods/actions';
+import { getVerseWords, matchWordsByGloss, type OriginalWord } from '@/lib/originalLanguage';
+import { getAttribute } from '@/lib/portraits';
+import { StudyStepCard } from './StudyStepCard';
+
+/** The study open in the Bible pane (so it survives switching to Sophia, or leaving the page) */
+const ACTIVE_KEY = 'wl-bible-guided-session';
+
+/** Sophia's background for the study open in the Bible pane, if any (before the pane has mounted) */
+export function activeGuidedStudyContext(): string | undefined {
+  const s = readActive();
+  return s ? studyContext(s) : undefined;
+}
+
+function readActive(): StudySession | null {
+  try {
+    const id = localStorage.getItem(ACTIVE_KEY);
+    return id ? getSession(id) ?? null : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeActive(id: string | null) {
+  try {
+    if (id) localStorage.setItem(ACTIVE_KEY, id);
+    else localStorage.removeItem(ACTIVE_KEY);
+  } catch {
+    /* fine: it just won't reopen by itself */
+  }
+}
+
+const one = (book: string) => (book === 'Psalms' ? 'Psalm' : book);
+
+interface GuidedStudyPaneProps {
+  /** The chapter in view (where a new study starts) */
+  book: string;
+  chapter: number;
+  /** The verse last tapped in the reader */
+  focusVerse: { chapter: number; verse: number } | null;
+  /** Hand a question to Sophia (switches the pane to her) */
+  onAskSophia: (prompt: string) => void;
+  /** What Sophia should know about the study (undefined when none is open) */
+  onContext: (context: string | undefined) => void;
+  /** Take the reader to the study's passage */
+  onGoTo: (ref: BibleReference) => void;
+  /** Back to the study tools */
+  onDone: () => void;
+}
+
+export function GuidedStudyPane({ book, chapter, focusVerse, onAskSophia, onContext, onGoTo, onDone }: GuidedStudyPaneProps) {
+  const navigate = useNavigate();
+  const [session, setSession] = useState<StudySession | null>(() => readActive());
+  const [choosingPerson, setChoosingPerson] = useState(false);
+
+  // ---- Session ----
+  const open = (s: StudySession | null) => {
+    setSession(s);
+    writeActive(s?.id ?? null);
+  };
+  const update = useCallback((patch: Partial<StudySession>) => {
+    setSession(prev => {
+      if (!prev) return prev;
+      const next = { ...prev, ...patch };
+      saveSession(next);
+      return next;
+    });
+  }, []);
+  const start = (methodId: string, extra: { person?: string; characterId?: string } = {}) => {
+    const s = createSession(methodId, { book, chapter }, extra);
+    saveSession(s);
+    setChoosingPerson(false);
+    open(s);
+  };
+
+  // Sophia follows the study (and keeps it when the pane switches to her, which unmounts this view)
+  useEffect(() => {
+    onContext(session ? studyContext(session) : undefined);
+  }, [session, onContext]);
+
+  // ---- The study's passage text (verse text, read-aloud) ----
+  const [passage, setPassage] = useState<BiblePassage | null>(null);
+  const passageRef = session?.passage;
+  useEffect(() => {
+    if (!passageRef) return;
+    let cancelled = false;
+    fetchPassage({ book: passageRef.book, chapter: passageRef.chapter })
+      .then(p => !cancelled && setPassage(p))
+      .catch(() => !cancelled && setPassage(null));
+    return () => {
+      cancelled = true;
+    };
+  }, [passageRef?.book, passageRef?.chapter]); // eslint-disable-line react-hooks/exhaustive-deps
+  const passageText = useMemo(() => passage?.verses.map(v => v.text).join(' ') ?? '', [passage]);
+  const verseText = (n: number) => passage?.verses.find(v => v.number === n)?.text.trim().replace(/^[“”"‘’']+|[“”"‘’']+$/g, '') ?? '';
+
+  const method = session ? getMethod(session.methodId) : undefined;
+  const step: StudyStep | undefined = method && session ? method.steps[session.stepIndex] : undefined;
+  const here = !!session && session.passage.book === book && session.passage.chapter === chapter;
+  /** The tapped verse, if it's in the study's passage */
+  const tapped = session && focusVerse && session.passage.book === book && focusVerse.chapter === session.passage.chapter ? focusVerse.verse : null;
+
+  // A verse tapped in the reader answers a "pick a verse" step
+  useEffect(() => {
+    if (!session || step?.kind !== 'pick-verse' || !tapped) return;
+    if (session.verse?.number === tapped) return;
+    update({ verse: { number: tapped, text: verseText(tapped) } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tapped]);
+  // The verse text arrives after the tap (first load): fill it in
+  useEffect(() => {
+    if (session?.verse && !session.verse.text && passage) update({ verse: { ...session.verse, text: verseText(session.verse.number) } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [passage]);
+
+  // ---- Word study: the original word behind a chosen English word ----
+  const [candidates, setCandidates] = useState<{ verse: number; words: OriginalWord[]; all: OriginalWord[] } | null>(null);
+  const pickWord = async (english: string, verse: number) => {
+    update({ word: english, original: undefined });
+    setCandidates(null);
+    if (!session) return;
+    try {
+      const all = await getVerseWords(session.passage.book, session.passage.chapter, verse);
+      const matches = matchWordsByGloss(all, english);
+      if (matches.length === 1) {
+        const w = matches[0];
+        update({ original: { strong: w.strong, word: w.original, translit: w.translit, gloss: w.gloss, verse } });
+      } else {
+        setCandidates({ verse, words: matches, all });
+      }
+    } catch {
+      /* original text unavailable: an English-only word study still works */
+    }
+  };
+
+  // ============ Views ============
+
+  // No study open: choose a method (or pick up one in progress)
+  if (!session || !method || !step) {
+    if (choosingPerson) {
+      return <PersonChooser book={book} chapter={chapter} onBack={() => setChoosingPerson(false)} onStart={(person, id) => start('character', { person, characterId: id })} />;
+    }
+    return (
+      <MethodList
+        book={book}
+        chapter={chapter}
+        onChoose={id => (id === 'character' ? setChoosingPerson(true) : start(id))}
+        onResume={s => open(s)}
+        onAllStudies={() => navigate('/study')}
+      />
+    );
+  }
+
+  // Finished
+  if (session.status === 'complete') {
+    return (
+      <Summary
+        session={session}
+        onAnother={() => open(null)}
+        onDone={() => {
+          open(null);
+          onDone();
+        }}
+        onOpenJournal={() => navigate('/journal', { state: { entryId: session.journalEntryId } })}
+      />
+    );
+  }
+
+  // A step
+  const label = passageLabel(session.passage);
+  const verseWords = tapped ? wordsOf(verseText(tapped)) : [];
+  return (
+    <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4">
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <p className="min-w-0 truncate text-[13px] text-foreground/60">
+          <span className="font-medium text-foreground/85">{method.name}</span> · {session.person ? `${session.person} · ` : ''}
+          {label}
+        </p>
+        <button
+          type="button"
+          onClick={() => open(null)}
+          title="Leave this study (it's saved; pick it up any time)"
+          aria-label="Leave this study"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-foreground/45 hover:bg-foreground/[0.06] hover:text-foreground"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      {!here && (
+        <button
+          type="button"
+          onClick={() => onGoTo({ book: session.passage.book, chapter: session.passage.chapter })}
+          className="mb-4 flex w-full items-center justify-between gap-2 rounded-xl border border-border/50 bg-foreground/[0.03] px-3.5 py-2.5 text-left text-[13px] text-foreground/70 hover:bg-foreground/[0.05]"
+        >
+          This study is on {label}. Go there to tap its verses.
+          <ArrowRight className="h-4 w-4 shrink-0" />
+        </button>
+      )}
+
+      <StudyStepCard
+        method={method}
+        session={session}
+        passageLabel={label}
+        passageText={passageText}
+        onChange={update}
+        onBack={() => update({ stepIndex: Math.max(0, session.stepIndex - 1) })}
+        onNext={() => (session.stepIndex >= method.steps.length - 1 ? open(finishSession(session)) : update({ stepIndex: session.stepIndex + 1 }))}
+        onAskSophia={s => onAskSophia(studyHintPrompt(session, s))}
+        candidates={candidates}
+        onChooseOriginal={(w, verse) => {
+          update({ original: { strong: w.strong, word: w.original, translit: w.translit, gloss: w.gloss, verse } });
+          setCandidates(null);
+        }}
+        passageWhere="the reader"
+        wordPicker={
+          step.kind === 'pick-word' ? (
+            <div className={session.word ? 'mt-3' : ''}>
+              {tapped ? (
+                <>
+                  <p className="mb-1.5 text-xs text-foreground/55">{session.word ? 'Or choose another word' : 'Choose a word'} from v. {tapped}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {verseWords.map((w, i) => (
+                      <button
+                        key={`${w}-${i}`}
+                        type="button"
+                        onClick={() => void pickWord(w, tapped)}
+                        className={`rounded-full border px-2.5 py-1 font-serif text-[15px] transition-colors ${
+                          session.word === w ? 'border-foreground/50 bg-foreground/[0.08] text-foreground' : 'border-border/50 text-foreground/75 hover:bg-foreground/[0.05]'
+                        }`}
+                      >
+                        {w}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                !session.word && (
+                  <p className="rounded-xl border border-dashed border-border/60 px-4 py-3 text-sm text-foreground/50">
+                    Tap a verse in the reader, then choose its word here.
+                  </p>
+                )
+              )}
+            </div>
+          ) : undefined
+        }
+      />
+    </div>
+  );
+}
+
+/** The words of a verse, as someone would pick them (punctuation off, no repeats) */
+function wordsOf(text: string): string[] {
+  const seen = new Set<string>();
+  return text
+    .split(/\s+/)
+    .map(w => w.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ''))
+    .filter(w => w.length > 1 && !seen.has(w.toLowerCase()) && seen.add(w.toLowerCase()));
+}
+
+// ============ Choosing a method ============
+
+function MethodList({
+  book,
+  chapter,
+  onChoose,
+  onResume,
+  onAllStudies,
+}: {
+  book: string;
+  chapter: number;
+  onChoose: (methodId: string) => void;
+  onResume: (s: StudySession) => void;
+  onAllStudies: () => void;
+}) {
+  const label = `${one(book)} ${chapter}`;
+  // Studies of this chapter still in progress
+  const inProgress = getSessions().filter(s => s.status === 'in-progress' && s.passage.book === book && s.passage.chapter === chapter);
+
+  return (
+    <div className="flex-1 min-h-0 overflow-y-auto px-2 py-3">
+      <div className="px-3 pb-3">
+        <p className="font-serif text-xl text-foreground/90">Study {label}</p>
+        <p className="mt-1 text-[13px] leading-relaxed text-foreground/55">Choose a way in. Each one goes step by step, and always asks what the passage shows about God.</p>
+      </div>
+
+      {inProgress.length > 0 && (
+        <ul className="mb-2 flex flex-col">
+          {inProgress.map(s => {
+            const m = getMethod(s.methodId);
+            if (!m) return null;
+            return (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  onClick={() => onResume(s)}
+                  className="group flex w-full items-center gap-3 rounded-xl bg-foreground/[0.04] px-3 py-3 text-left hover:bg-foreground/[0.07]"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[11px] uppercase tracking-[0.14em] text-foreground/45">Continue</span>
+                    <span className="block text-sm font-medium text-foreground/90">
+                      {m.name}
+                      {s.person ? ` · ${s.person}` : ''}
+                    </span>
+                    <span className="block text-xs text-foreground/50">
+                      Step {s.stepIndex + 1} of {m.steps.length} · {m.steps[s.stepIndex]?.title}
+                    </span>
+                  </span>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-foreground/40 group-hover:text-foreground/70" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <ul className="flex flex-col">
+        {STUDY_METHODS.map(m => (
+          <li key={m.id}>
+            <button type="button" onClick={() => onChoose(m.id)} className="group flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-foreground/[0.04]">
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium text-foreground/90">{m.name}</span>
+                <span className="block truncate text-xs text-foreground/50">{m.tagline}</span>
+              </span>
+              <span className="flex shrink-0 items-center gap-1 text-[11px] text-foreground/40">
+                <Clock className="h-3 w-3" /> {m.minutes.replace(' per passage', '')}
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-foreground/30 group-hover:text-foreground/60" />
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <button type="button" onClick={onAllStudies} className="mx-3 mt-3 text-xs text-foreground/50 underline-offset-4 hover:text-foreground hover:underline">
+        All your studies
+      </button>
+    </div>
+  );
+}
+
+// ============ Character study: who, in this chapter ============
+
+function PersonChooser({ book, chapter, onBack, onStart }: { book: string; chapter: number; onBack: () => void; onStart: (person: string, characterId?: string) => void }) {
+  const [name, setName] = useState('');
+  const label = `${one(book)} ${chapter}`;
+  // People we have a full study for whose story includes this chapter
+  const here = BIBLE_CHARACTERS.filter(c => c.passages.some(p => p.book === book && p.chapter === chapter));
+
+  return (
+    <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4">
+      <button type="button" onClick={onBack} className="mb-3 text-[13px] text-foreground/55 hover:text-foreground">
+        ‹ All methods
+      </button>
+      <p className="font-serif text-xl text-foreground/90">Character study</p>
+      <p className="mt-1 mb-4 text-[13px] leading-relaxed text-foreground/55">Follow someone in {label} and watch what God does in their story.</p>
+
+      {here.length > 0 && (
+        <ul className="mb-4 flex flex-col gap-1">
+          {here.map(c => (
+            <li key={c.id}>
+              <button
+                type="button"
+                onClick={() => onStart(c.name, c.id)}
+                className="group flex w-full items-center gap-3 rounded-xl border border-border/40 px-3 py-2.5 text-left hover:bg-foreground/[0.04]"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-foreground/[0.05]">
+                  <User className="h-4 w-4 text-foreground/45" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium text-foreground/90">{c.name}</span>
+                  <span className="block truncate text-xs text-foreground/50">{c.passages.find(p => p.book === book && p.chapter === chapter)?.title}</span>
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-foreground/30 group-hover:text-foreground/60" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <form
+        className="flex gap-2"
+        onSubmit={e => {
+          e.preventDefault();
+          if (name.trim()) onStart(name.trim());
+        }}
+      >
+        <input
+          value={name}
+          onChange={e => setName(e.target.value)}
+          placeholder={here.length ? 'Or someone else, by name' : `Someone in ${label}, by name`}
+          aria-label="Name of the person to study"
+          className="min-w-0 flex-1 rounded-full border border-border/50 bg-foreground/[0.03] px-3.5 py-2 text-sm outline-none focus:border-foreground/30"
+        />
+        <button type="submit" disabled={!name.trim()} className="rounded-full bg-foreground px-4 py-2 text-sm text-background disabled:opacity-40">
+          Start
+        </button>
+      </form>
+    </div>
+  );
+}
+
+// ============ Finished ============
+
+function Summary({ session, onAnother, onDone, onOpenJournal }: { session: StudySession; onAnother: () => void; onDone: () => void; onOpenJournal: () => void }) {
+  const method = getMethod(session.methodId)!;
+  const label = passageLabel(session.passage);
+  const vars = { person: session.person, word: session.word, passage: label };
+  const attributes = session.attributeIds.map(id => getAttribute(id)?.name).filter(Boolean);
+
+  return (
+    <div className="flex-1 min-h-0 overflow-y-auto px-5 py-5">
+      <p className="mb-1 flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-foreground/45">
+        <Check className="h-3.5 w-3.5" /> Study complete
+      </p>
+      <p className="font-serif text-2xl leading-snug text-foreground/90">
+        {method.name} · {session.person ? `${session.person} · ` : ''}
+        {label}
+      </p>
+      <p className="mt-1 mb-5 flex items-center gap-1.5 text-[13px] text-foreground/55">
+        <NotebookPen className="h-3.5 w-3.5" /> Saved to your journal
+        {attributes.length > 0 && <> · added to Portraits of God</>}
+      </p>
+
+      {session.verse && (
+        <blockquote className="mb-5 rounded-xl border border-border/40 bg-foreground/[0.03] px-4 py-3 font-serif text-[17px] leading-relaxed text-foreground/85">
+          “{session.verse.text}” <span className="font-sans text-xs text-foreground/45">{label}:{session.verse.number}</span>
+        </blockquote>
+      )}
+      {session.word && <p className="mb-5 font-serif text-xl text-foreground/85">Word: “{session.word}”</p>}
+
+      <div className="mb-6 space-y-4">
+        {method.steps.map(step => {
+          const answer = session.answers[step.id]?.trim();
+          if (!answer) return null;
+          return (
+            <div key={step.id}>
+              <p className="mb-0.5 text-[11px] uppercase tracking-[0.14em] text-foreground/45">{step.title}</p>
+              <p className="mb-1 text-[13px] text-foreground/55">{fillTemplate(step.prompt, vars)}</p>
+              <p className="whitespace-pre-line text-[15px] leading-relaxed text-foreground/85">{answer}</p>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={onDone} className="rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background hover:opacity-90">
+          Done
+        </button>
+        <button type="button" onClick={onOpenJournal} className="rounded-full border border-border/60 px-4 py-2 text-sm text-foreground/75 hover:bg-foreground/[0.04]">
+          Open in journal
+        </button>
+        <button type="button" onClick={onAnother} className="rounded-full border border-border/60 px-4 py-2 text-sm text-foreground/75 hover:bg-foreground/[0.04]">
+          Another study
+        </button>
+      </div>
+    </div>
+  );
+}

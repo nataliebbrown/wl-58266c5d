@@ -15,11 +15,10 @@ import {
   getSessions,
   passageLabel,
   saveSession,
-  saveSessionToJournal,
 } from '@/lib/studyMethods/sessions';
-import { addPortraitEntry, getAttribute } from '@/lib/portraits';
+import { getAttribute } from '@/lib/portraits';
 import { getVerseWords, matchWordsByGloss, type OriginalWord } from '@/lib/originalLanguage';
-import { logActivity } from '@/lib/activityLog';
+import { finishSession, studyHintPrompt } from '@/lib/studyMethods/actions';
 import { StudyPassageView, type PassagePickMode } from '@/components/study/StudyPassageView';
 import { StudyStepCard } from '@/components/study/StudyStepCard';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
@@ -157,44 +156,14 @@ export default function Study() {
 
   const finish = () => {
     if (!session) return;
-    const completedAt = new Date().toISOString();
-    let finished: StudySession = { ...session, status: 'complete', completedAt };
-    const journalEntryId = saveSessionToJournal(finished);
-    finished = { ...finished, journalEntryId };
-    // Portraits of God: the reveals-god answer + chosen attributes
-    const godStep = getMethod(session.methodId)?.steps.find(s => s.kind === 'reveals-god');
-    const godAnswer = godStep ? session.answers[godStep.id] : '';
-    if (godAnswer?.trim() && session.attributeIds.length && session.status !== 'complete') {
-      addPortraitEntry({
-        attributeIds: session.attributeIds,
-        text: godAnswer,
-        reference: session.verse ? `${passageLabel(session.passage)}:${session.verse.number}` : passageLabel(session.passage),
-        source: 'study',
-      });
-    }
-    saveSession(finished);
-    logActivity({
-      type: 'study',
-      label: `${getMethod(session.methodId)?.name ?? 'Study'} · ${session.person ? `${session.person} · ` : ''}${passageLabel(session.passage)}`,
-      refId: `study:${session.id}`,
-    });
-    setSession(finished);
+    setSession(finishSession(session));
     setSessions(getSessions());
     setView('summary');
   };
 
   const askSophia = (step: StudyStep) => {
     if (!session) return;
-    const method = getMethod(session.methodId)!;
-    const label = passageLabel(session.passage);
-    const vars = { person: session.person, word: session.word, passage: label };
-    const prompt =
-      step.kind === 'word-original'
-        ? session.original
-          ? `I'm doing a word study of “${session.word}” in ${label} — the original word is ${session.original.word} (${session.original.translit}). What does it mean, how is it used elsewhere in Scripture, and what does it show about God?`
-          : `I'm doing a word study of “${session.word}” in ${label}. What is the original Hebrew or Greek word behind it, and what does it mean? Please mention if translations differ.`
-        : `I'm doing a ${method.name} study of ${label}${session.person ? ` focused on ${session.person}` : ''}. I'm on the “${step.title}” step: “${fillTemplate(step.prompt, vars)}” Please don't give me the answer — help me with a guiding question or a hint so I can see it in the text myself.`;
-    setSophia({ prompt, key: Date.now() });
+    setSophia({ prompt: studyHintPrompt(session, step), key: Date.now() });
   };
 
   const method = session ? getMethod(session.methodId) : undefined;

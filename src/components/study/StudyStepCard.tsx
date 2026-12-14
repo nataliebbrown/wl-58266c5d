@@ -23,6 +23,10 @@ interface StudyStepCardProps {
   /** Word study: original words that might match the tapped English word */
   candidates?: { verse: number; words: OriginalWord[]; all: OriginalWord[] } | null;
   onChooseOriginal?: (word: OriginalWord, verse: number) => void;
+  /** Where the passage is (e.g. "the reader"), for the "tap one" prompts */
+  passageWhere?: string;
+  /** Word study: a chooser for the word, shown under the pick-word step (the Bible pane's words of the tapped verse) */
+  wordPicker?: React.ReactNode;
 }
 
 const MAX_ATTRIBUTES = 3;
@@ -38,6 +42,8 @@ export function StudyStepCard({
   onAskSophia,
   candidates,
   onChooseOriginal,
+  passageWhere = 'the passage',
+  wordPicker,
 }: StudyStepCardProps) {
   const step = method.steps[session.stepIndex];
   const vars = { person: session.person, word: session.word, passage: passageLabel };
@@ -68,7 +74,14 @@ export function StudyStepCard({
         {method.name} · Step {session.stepIndex + 1} of {method.steps.length} · {step.title}
       </p>
       <h3 className="font-serif text-2xl leading-snug text-foreground/90 mb-2">{fillTemplate(step.prompt, vars)}</h3>
-      {step.hint && <p className="text-sm text-foreground/55 leading-relaxed mb-5">{fillTemplate(step.hint, vars)}</p>}
+      {step.hint && (
+        <p className="text-sm text-foreground/55 leading-relaxed mb-5">
+          {/* Beside the reader, words are chosen from a tapped verse */}
+          {wordPicker && step.kind === 'pick-word'
+            ? fillTemplate(step.hint, vars).replace(/^Tap a word in the passage\./, 'Tap a verse in the reader, then choose a word.')
+            : fillTemplate(step.hint, vars).replace(/in the passage/, `in ${passageWhere}`)}
+        </p>
+      )}
 
       {/* Read-aloud for Lectio Divina readings */}
       {step.reading && <ListenControl key={`${step.id}-listen`} text={passageText} reading={step.reading} />}
@@ -85,7 +98,7 @@ export function StudyStepCard({
             </blockquote>
           ) : (
             <p className="rounded-xl border border-dashed border-border/60 px-4 py-3 text-sm text-foreground/50">
-              No verse chosen yet — tap one in the passage.
+              No verse chosen yet — tap one in {passageWhere}.
             </p>
           )}
         </div>
@@ -127,11 +140,12 @@ export function StudyStepCard({
                 </div>
               )}
             </div>
-          ) : (
+          ) : wordPicker ? null : (
             <p className="rounded-xl border border-dashed border-border/60 px-4 py-3 text-sm text-foreground/50">
-              No word chosen yet — tap one in the passage.
+              No word chosen yet — tap one in {passageWhere}.
             </p>
           )}
+          {wordPicker}
         </div>
       )}
 

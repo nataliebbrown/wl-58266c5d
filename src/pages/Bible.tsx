@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { BibleNavigator } from '@/components/bible/BibleNavigator';
 import { ReadingView, type BibleMode } from '@/components/bible/ReadingView';
 import { StudyPanel, type StudyTab } from '@/components/bible/StudyPanel';
+import { GuidedStudyPane, activeGuidedStudyContext } from '@/components/study/GuidedStudyPane';
 import { PlanDayBar } from '@/components/bible/PlanDayBar';
 import type { PlanDayState } from '@/lib/readingPlan';
 import type { OriginalWord } from '@/lib/originalLanguage';
@@ -461,6 +462,20 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
         ? `${reference.book === 'Psalms' ? 'Psalm' : reference.book} ${focusVerse.chapter}:${focusVerse.verse}`
         : `${reference.book === 'Psalms' ? 'Psalm' : reference.book} ${studyChapter}`;
 
+  // A guided study open in the study pane: Sophia knows the step and what they've written
+  const [guidedContext, setGuidedContext] = useState<string | undefined>(() => activeGuidedStudyContext());
+  const guidedPane = reference ? (
+    <GuidedStudyPane
+      book={reference.book}
+      chapter={studyChapter}
+      focusVerse={focusVerse}
+      onAskSophia={openSophia}
+      onContext={setGuidedContext}
+      onGoTo={handleStudyNavigate}
+      onDone={() => setStudyTab('tools')}
+    />
+  ) : null;
+
   const sophiaPane = (
     <Suspense fallback={<div className="flex items-center justify-center h-full text-foreground/40 text-sm">Loading...</div>}>
       <ContextualSophiaPane
@@ -470,7 +485,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
         bibleReference={reference}
         existingConversationId={resumeConversationId}
         onNavigateToPassage={handlePassageNavigate}
-        extraContext={walkthrough ? discoveryContext(walkthrough) : undefined}
+        extraContext={walkthrough ? discoveryContext(walkthrough) : mode === 'study' ? guidedContext : undefined}
         // Sent once: the page lets go of it, so reopening the pane doesn't ask again
         onInitialPromptSent={() => setSophiaPrompt(undefined)}
         focusLabel={sophiaFocusLabel}
@@ -648,6 +663,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               onTabChange={setStudyTab}
               onGoToReference={handleStudyNavigate}
               onStartStudy={startStudy}
+              guided={guidedPane}
               sophia={sophiaPane}
               onAskSophia={openSophia}
               onStudyWord={studyWord}

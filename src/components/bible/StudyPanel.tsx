@@ -21,8 +21,8 @@ import {
 } from '@/lib/studyResources';
 
 /** 'tools' is the list of study tools; the others are one tool open, or Sophia */
-export type StudyTab = 'tools' | 'notes' | 'crossrefs' | 'footnotes' | 'original' | 'places' | 'setting' | 'sophia';
-type ToolId = Exclude<StudyTab, 'tools' | 'sophia'>;
+export type StudyTab = 'tools' | 'guided' | 'notes' | 'crossrefs' | 'footnotes' | 'original' | 'places' | 'setting' | 'sophia';
+type ToolId = Exclude<StudyTab, 'tools' | 'guided' | 'sophia'>;
 
 interface StudyPanelProps {
   book: string;
@@ -33,8 +33,10 @@ interface StudyPanelProps {
   onTabChange: (tab: StudyTab) => void;
   /** Open a reference in the reader */
   onGoToReference: (ref: BibleReference) => void;
-  /** Start a guided study of this chapter */
+  /** Start a guided study of this chapter (the Study page; used where `guided` isn't given) */
   onStartStudy?: () => void;
+  /** The guided study, worked through in this pane */
+  guided?: ReactNode;
   /** Rendered in the Sophia tab (omit to hide the tab, e.g. on mobile) */
   sophia?: ReactNode;
   /** Ask Sophia a question (e.g. "Why do these translations differ?") */
@@ -82,12 +84,17 @@ export function StudyPanel({
   onTabChange,
   onGoToReference,
   onStartStudy,
+  guided,
   sophia,
   onAskSophia,
   onStudyWord,
   onClose,
 }: StudyPanelProps) {
   const inSophia = tab === 'sophia' && !!sophia;
+  const inGuided = tab === 'guided' && !!guided;
+  // The Study side remembers where it was (a tool, or the guided study) for when they come back from Sophia
+  const lastStudy = useRef<StudyTab>('tools');
+  if (tab !== 'sophia') lastStudy.current = tab;
   const chapterName = `${one(book)} ${chapter}`;
   const tool = TOOLS.find(t => t.id === tab);
 
@@ -118,7 +125,7 @@ export function StudyPanel({
           <div className="grid grid-cols-2 rounded-full bg-foreground/[0.06] p-0.5 text-[13px]" role="tablist">
             {(
               [
-                { id: 'study', label: 'Study', icon: BookOpenCheck, on: !inSophia, go: () => onTabChange(tool ? tool.id : 'tools') },
+                { id: 'study', label: 'Study', icon: BookOpenCheck, on: !inSophia, go: () => onTabChange(lastStudy.current) },
                 { id: 'sophia', label: 'Sophia', icon: Sparkles, on: inSophia, go: () => onTabChange('sophia') },
               ] as const
             ).map(m => (
@@ -143,8 +150,27 @@ export function StudyPanel({
       {/* Body */}
       {inSophia ? (
         <div className="flex-1 min-h-0">{sophia}</div>
+      ) : inGuided ? (
+        <div className="flex-1 min-h-0 flex flex-col">
+          <div className="flex items-center px-2 py-1.5 border-b border-border/20">
+            <button
+              type="button"
+              onClick={() => onTabChange('tools')}
+              className="flex items-center gap-1 rounded-full px-2 h-8 text-[13px] text-foreground/60 hover:text-foreground hover:bg-foreground/[0.05]"
+            >
+              <ChevronLeft className="w-4 h-4" /> Study tools
+            </button>
+          </div>
+          {guided}
+        </div>
       ) : !tool ? (
-        <ToolList book={book} chapter={chapter} focusVerse={focusVerse} onOpen={onTabChange} onStartStudy={onStartStudy} />
+        <ToolList
+          book={book}
+          chapter={chapter}
+          focusVerse={focusVerse}
+          onOpen={onTabChange}
+          onStartStudy={guided ? () => onTabChange('guided') : onStartStudy}
+        />
       ) : (
         <div className="flex-1 min-h-0 flex flex-col">
           {/* One tool open: a way back to the list */}
