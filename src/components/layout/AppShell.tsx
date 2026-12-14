@@ -1,5 +1,5 @@
 import { Outlet, useLocation } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { HomeHeader, type HeaderLook } from '@/components/home/HomeHeader';
 import { SearchOverlay } from '@/components/search/SearchOverlay';
 import { moduleBackground, moduleVars } from '@/lib/moduleAmbient';
@@ -11,17 +11,33 @@ import { DarkModeContext } from './DarkModeContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { AuthGateModal } from '@/components/auth/AuthGateModal';
 
-/** Header on module pages: just the outline, with no fill or blur, so the glow behind it shows at full strength */
+/** Header on module pages: identical to Home's (Figma's dark glass, blur and nav underline) */
 const MODULE_HEADER: HeaderLook = {
-  underline: '#f2ece2',
-  fill: 'transparent',
-  menuBg: '#242427',
+  underline: '#ffd1bd',
+  blur: 'blur(5px)',
+  menuBg: '#1c1c1e',
   menuBorder: 'rgba(255,255,255,0.12)',
 };
+
+/** Home's design width; on desktop the header scales with the window exactly as Home's does */
+const DESIGN_W = 1846;
+const DESKTOP_MIN = 1024;
+
+function useHeaderZoom() {
+  const read = () => (window.innerWidth >= DESKTOP_MIN ? Math.min(1, window.innerWidth / DESIGN_W) : null);
+  const [zoom, setZoom] = useState(read);
+  useEffect(() => {
+    const onResize = () => setZoom(read());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  return zoom;
+}
 
 export function AppShell() {
   const location = useLocation();
   const [searchOpen, setSearchOpen] = useState(false);
+  const headerZoom = useHeaderZoom();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
 
   // Show auth gate on all routes except dashboard and terms when not authenticated
@@ -59,8 +75,12 @@ export function AppShell() {
         className="dark relative flex h-screen flex-col overflow-auto lg:overflow-hidden"
         style={{ background: moduleBackground(location.pathname), ...moduleVars(location.pathname) }}
       >
-        <div className="relative z-30 w-full shrink-0 px-4 pt-4 sm:px-6">
-          <HomeHeader look={MODULE_HEADER} onSearch={() => setSearchOpen(true)} navClassName="gap-6 lg:gap-12 xl:gap-[72px]" />
+        {/* Same size, spacing and placement as Home's header (Home: 24px sides, 16px top, in design pixels) */}
+        <div
+          className={`relative z-30 w-full shrink-0 ${headerZoom ? '' : 'px-4 pt-4'}`}
+          style={headerZoom ? { zoom: headerZoom, padding: '16px 24.65px 0 24px', ['--home-nav-size' as string]: `${14 / headerZoom}px` } : undefined}
+        >
+          <HomeHeader look={MODULE_HEADER} onSearch={() => setSearchOpen(true)} />
         </div>
 
         <div className="relative min-h-0 flex-1 overflow-hidden">
