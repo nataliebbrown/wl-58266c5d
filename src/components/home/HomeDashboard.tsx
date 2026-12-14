@@ -16,6 +16,7 @@ import { HomeSophia, type SophiaReflection } from './HomeSophia';
 import { HomeRhythm } from './HomeRhythm';
 import { HomeIntention } from './HomeIntention';
 import { HomeBackdrop } from './HomeBackdrop';
+import { HomeWeek } from './HomeWeek';
 import { Constellation, ContinueReading, CurriculumGauge, GodShowing, TodaysReading, type ContinueInfo, type ShowingEntry, type TodayReading } from './HomeCards';
 import { DAWN, DAY, DUSK, HILLS, NIGHT, TYPE, homeTimeFor, type HomeTheme, type HomeTime } from './homeTheme';
 
@@ -206,6 +207,7 @@ export function HomeDashboard() {
         <HomeIntention theme={theme} />
         <ContinueReading theme={theme} info={data.continueInfo} onResume={data.resume} />
         <Constellation theme={theme} count={data.insightCount} label={data.topTheme} onExplore={() => navigate('/insights')} />
+        <HomeWeek theme={theme} />
         <GodShowing
           theme={theme}
           entries={data.showing}
