@@ -33,7 +33,7 @@ export interface HeaderLook {
 const isActive = (pathname: string, path: string) => pathname === path || pathname.startsWith(path + '/');
 
 /** Floating top navigation, shared by Home and every module (Figma: "Home dashboard / Header") */
-export function HomeHeader({ look, onSearch, navClassName = 'xl:gap-[102px]' }: { look: HeaderLook; onSearch: () => void; navClassName?: string }) {
+export function HomeHeader({ look, onSearch, navClassName = 'xl:gap-[76px]' }: { look: HeaderLook; onSearch: () => void; navClassName?: string }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const moreActive = MORE.find(i => isActive(pathname, i.path));
