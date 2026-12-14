@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, BookOpenCheck, ChevronRight, Search, X } from 'lucide-react';
 import { KEY_WORDS, wordOfTheDay, type KeyWord } from '@/lib/translationBridge/keyWords';
 import { getPublishedNote } from '@/lib/translationBridge/culturalNotes';
@@ -16,7 +16,9 @@ export default function TranslationBridge() {
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const [hits, setHits] = useState<LexiconHit[] | null>(null);
-  const [lookup, setLookup] = useState<string | null>(null);
+  // Home's word study opens straight to a word: navigate('/translation', { state: { strong: 'G4416' } })
+  const location = useLocation();
+  const [lookup, setLookup] = useState<string | null>(() => (location.state as { strong?: string } | null)?.strong ?? null);
   const topRef = useRef<HTMLDivElement>(null);
   const today = wordOfTheDay();
 

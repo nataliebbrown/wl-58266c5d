@@ -50,7 +50,7 @@ export function HomeStartHere({ theme, plan, onGraduate }: { theme: HomeTheme; p
         return homeEvent('home:focus-sophia');
       case 'visit':
         markVisited(step.path);
-        return navigate(step.path);
+        return navigate(step.path, step.state ? { state: step.state } : undefined);
     }
   };
 
@@ -71,7 +71,7 @@ export function HomeStartHere({ theme, plan, onGraduate }: { theme: HomeTheme; p
         <span className="h-px w-full" style={{ background: theme.card.divider }} />
       </div>
 
-      <ul className="flex flex-col gap-4">
+      <ul className={`flex flex-col ${plan.steps.some(s => s.tag) ? 'gap-6' : 'gap-4'}`}>
         {plan.steps.map((step, i) => (
           <li key={step.id}>
             <button type="button" onClick={() => go(step)} className="group flex w-full items-start gap-3.5 text-left">
@@ -79,6 +79,12 @@ export function HomeStartHere({ theme, plan, onGraduate }: { theme: HomeTheme; p
                 {done[i] ? <Check /> : <span className={`${TYPE.small} text-white/70`}>{i + 1}</span>}
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-px text-white">
+                {step.tag && (
+                  <span className={`mb-0.5 ${TYPE.label}`} style={{ color: theme.portraits.desc, opacity: 0.8 }}>
+                    {step.tag}
+                    {step.time && <span className="font-normal normal-case tracking-normal">{`  ·  ${step.time}`}</span>}
+                  </span>
+                )}
                 <span className={`font-medium ${TYPE.bodyL} ${done[i] ? 'line-through decoration-white/40 opacity-60' : ''}`}>{step.label}</span>
                 <span className={`${TYPE.small}`} style={{ color: theme.portraits.desc, opacity: done[i] ? 0.6 : 0.9 }}>
                   {step.detail}

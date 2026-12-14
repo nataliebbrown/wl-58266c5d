@@ -21,6 +21,8 @@ import { HomeIntention } from './HomeIntention';
 import { HomeBackdrop } from './HomeBackdrop';
 import { HomeWeek } from './HomeWeek';
 import { HomeStartHere } from './HomeStartHere';
+import { DiscoveryHero, DiscoveryJourney, DiscoveryTeach, DiscoveryThread } from './HomeDiscovery';
+import { journeyDay, wantsTeaching } from '@/lib/home/discoveries';
 import { Constellation, ContinueReading, CurriculumGauge, GodShowing, TodaysReading, type ContinueInfo, type ShowingEntry, type TodayReading } from './HomeCards';
 import { DAWN, DAY, DUSK, HILLS, NIGHT, TYPE, homeTimeFor, type HomeTheme, type HomeTime } from './homeTheme';
 
@@ -135,7 +137,10 @@ function useHomeData(night: boolean, beginner: boolean, previewPersona: string |
   const reflectionBook = firstChapter?.book ?? firstReading?.book ?? last?.book ?? 'John';
   const reflectionFocus = getBookFocus(reflectionBook);
   const parsed = reflectionFocus ? parseFocusRef(reflectionFocus.ref) : null;
-  const reflection: SophiaReflection | null = reflectionFocus
+  const discovery = beginner && !plan ? starter.discovery : undefined;
+  const reflection: SophiaReflection | null = discovery
+    ? { place: discovery.reflection.place, text: discovery.reflection.text, ref: discovery.reflection.cite.label, goTo: discovery.reflection.cite.ref, title: discovery.thread.title }
+    : reflectionFocus
     ? {
         place: firstChapter ? `${short(firstChapter.book)} ${firstChapter.chapter}` : firstReading ? `${short(firstReading.book)} ${firstReading.chapter}` : short(reflectionBook),
         text: reflectionFocus.reflection,
@@ -164,7 +169,7 @@ function useHomeData(night: boolean, beginner: boolean, previewPersona: string |
     week: weekDots(getActivities()).some(d => d.active),
   };
 
-  return { quiz, starter, firstReading, has, curriculum, percent, today, startReading, continueInfo, resume, reflection, insightCount, topTheme, showing };
+  return { quiz, starter, firstReading, discovery, has, curriculum, percent, today, startReading, continueInfo, resume, reflection, insightCount, topTheme, showing };
 }
 
 // ============ Page ============
@@ -234,9 +239,14 @@ export function HomeDashboard() {
       {date}
     </p>
   );
+  const discovery = data.discovery;
   const leftColumn = (
     <>
+      {discovery ? (
+        <DiscoveryJourney theme={theme} discovery={discovery} day={journeyDay(discovery)} />
+      ) : (
       <CurriculumGauge theme={theme} title={data.curriculum.title} percent={data.percent} onClick={() => navigate('/learn')} />
+      )}
       <HomeRhythm theme={theme} firstReading={data.firstReading} />
     </>
   );
@@ -244,9 +254,17 @@ export function HomeDashboard() {
   const sophiaQuestions = beginner ? data.starter.questions : undefined;
   const readingCards = (
     <>
-      <TodaysReading theme={theme} reading={data.today} onStart={data.startReading} />
+      {discovery ? <DiscoveryHero theme={theme} discovery={discovery} name={name} /> : <TodaysReading theme={theme} reading={data.today} onStart={data.startReading} />}
       <div className="flex w-full flex-col" style={{ gap: theme.cardsGap }}>
+        {discovery && <DiscoveryThread theme={theme} discovery={discovery} />}
         {beginner && <HomeStartHere theme={theme} plan={data.starter} onGraduate={() => setGraduated(true)} />}
+        {discovery && wantsTeaching(data.quiz) && (
+          <DiscoveryTeach
+            theme={theme}
+            discovery={discovery}
+            reason={data.quiz.currentSeason === 'ministry_preparation' ? 'Shown because you’re preparing for ministry or leadership' : 'Shown because you lead a group'}
+          />
+        )}
         <HomeIntention theme={theme} hideWhenEmpty={beginner} />
         {(!beginner || data.has.history) && <ContinueReading theme={theme} info={data.continueInfo} onResume={data.resume} />}
         {(!beginner || data.insightCount > 0) && <Constellation theme={theme} count={data.insightCount} label={data.topTheme} onExplore={() => navigate('/insights')} />}

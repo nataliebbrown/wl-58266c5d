@@ -11,18 +11,30 @@ import { getActivePlan } from '@/lib/readingPlan';
 import { getIntention, getRhythm, saveRhythm, getPractice } from '@/lib/today/practices';
 import { getInsightCount } from '@/lib/insights';
 import { getPortraitEntries } from '@/lib/portraits';
+import { FIRSTBORN, type Discovery } from './discoveries';
 
 export type PersonaId = 'new_to_faith' | 'exploring_faith' | 'believer_going_deeper' | 'pastor_leader' | 'seminary_student' | 'default';
 
-export type BeginnerStep =
-  | { id: string; kind: 'read'; label: string; detail: string; book: string; chapter: number }
-  | { id: string; kind: 'sophia'; label: string; detail: string; prompt?: string }
-  | { id: string; kind: 'practice'; label: string; detail: string; practiceId: string; activity: ActivityType }
-  | { id: string; kind: 'plan'; label: string; detail: string }
-  | { id: string; kind: 'study'; label: string; detail: string }
-  | { id: string; kind: 'intention'; label: string; detail: string }
-  | { id: string; kind: 'insight'; label: string; detail: string }
-  | { id: string; kind: 'visit'; label: string; detail: string; path: string };
+/** Shared by every step: the optional tag and time show above the label ("Word study · 5 min") */
+interface StepBase {
+  id: string;
+  label: string;
+  detail: string;
+  tag?: string;
+  time?: string;
+}
+
+export type BeginnerStep = StepBase &
+  (
+    | { kind: 'read'; book: string; chapter: number }
+    | { kind: 'sophia'; prompt?: string }
+    | { kind: 'practice'; practiceId: string; activity: ActivityType }
+    | { kind: 'plan' }
+    | { kind: 'study' }
+    | { kind: 'intention' }
+    | { kind: 'insight' }
+    | { kind: 'visit'; path: string; state?: Record<string, unknown> }
+  );
 
 export interface BeginnerPlan {
   title: string;
@@ -34,6 +46,8 @@ export interface BeginnerPlan {
   rhythm: string[];
   /** Questions above Sophia's composer; empty means the passage questions */
   questions: { label: string; prompt: string }[];
+  /** Long-time readers open on a discovery instead of a first reading */
+  discovery?: Discovery;
 }
 
 const readJohn: BeginnerStep = { id: 'read', kind: 'read', label: 'Read John 1', detail: 'Meet Jesus, the Word who became flesh', book: 'John', chapter: 1 };
@@ -72,16 +86,46 @@ export const BEGINNER_PLANS: Record<PersonaId, BeginnerPlan> = {
     ],
   },
   believer_going_deeper: {
-    title: 'Go deeper',
-    intro: 'Three ways to make Scripture your daily ground.',
+    title: 'Go deeper from here',
+    intro: 'Three ways into the same discovery. Pick by the time you have.',
     steps: [
-      { id: 'plan', kind: 'plan', label: 'Choose a reading plan', detail: 'A steady path through Scripture' },
-      { id: 'study', kind: 'study', label: 'Try a study method', detail: 'SOAP, inductive, and more' },
-      { id: 'intention', kind: 'intention', label: 'Set an intention', detail: 'What is God inviting you into this season?' },
+      {
+        id: 'word',
+        kind: 'visit',
+        tag: 'Word study',
+        time: '5 min',
+        label: 'Prōtotokos: a rank, not only a birth order',
+        detail: 'In Psalm 89:27 God says of David, the youngest son, “I will also appoint him my firstborn.” That changes how Colossians 1:15 reads.',
+        path: '/translation',
+        state: { strong: 'G4416' },
+      },
+      {
+        id: 'timewalk',
+        kind: 'visit',
+        tag: 'TimeWalk',
+        time: '12 min',
+        label: 'What the firstborn stood to inherit',
+        detail: 'Deuteronomy 21:17 promised the firstborn a double portion. Step into the world of the patriarchs and see why each reversal would have shocked its first hearers.',
+        path: '/timewalk',
+        state: { eraId: 'patriarchs' },
+      },
+      {
+        id: 'sophia',
+        kind: 'sophia',
+        tag: 'Reflect with Sophia',
+        time: 'Open-ended',
+        label: 'Where has God chosen the unexpected in your life?',
+        detail: 'A sentence or two is enough.',
+        prompt: 'Help me reflect: where has God chosen the unexpected in my life? Ask me one question at a time.',
+      },
     ],
-    firstReading: { book: 'Ephesians', chapter: 1, title: 'The God who has blessed you in Christ', invite: 'Every spiritual blessing, chosen before the foundation of the world' },
+    firstReading: { book: 'Romans', chapter: 8, title: 'The firstborn among many', invite: 'Where your first discovery begins' },
     rhythm: ['scripture', 'examen'],
-    questions: [],
+    questions: [
+      { label: 'Why does God keep choosing the younger?', prompt: 'Why does God keep choosing the younger son in Genesis? Show me the passages.' },
+      { label: 'What does “firstborn of all creation” mean?', prompt: 'What does “firstborn of all creation” mean in Colossians 1:15? Walk me through the Greek and the context.' },
+    ],
+    discovery: FIRSTBORN,
   },
   pastor_leader: {
     title: 'For your own soul first',

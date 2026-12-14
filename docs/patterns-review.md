@@ -145,3 +145,15 @@ The data-driven views (Connections arc web, OT in the NT, the promised line itse
 - [ ] Judah
 - [ ] David
 - [ ] Jesus
+
+## Home discovery: the firstborn (`src/lib/home/discoveries.ts`)
+
+Shown on Home to first-time "going deeper" readers (e.g. the Holistic Veteran). Marked `reviewed: false` but **visible now**, so please check:
+
+- [ ] Romans 8:29 quote (World English Bible) and the hero/lede wording
+- [ ] The six reversals and their references: Gen 4:4–5, Gen 17:19–21, Gen 25:23, 1 Chr 5:1–2, Gen 48:14–19, 1 Sam 16:6–13
+- [ ] Full discovery sections, especially "Where the pattern ends" (Colossians 1:15 read as preeminence, not creation)
+- [ ] Psalm 89:27, Exodus 4:22, Deuteronomy 21:17, Hebrews 12:23 as cited
+- [ ] The 30-day journey titles and passages
+- [ ] Teaching outline (shown only to people preparing for ministry or leading a group)
+- [ ] Go-deeper copy in `src/lib/home/beginner.ts` (word study G4416, TimeWalk, Sophia reflection)
