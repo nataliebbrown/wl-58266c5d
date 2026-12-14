@@ -1,5 +1,6 @@
 // @ts-nocheck - Deno runtime file, not processed by VS Code TypeScript
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { ModelError, streamChat } from "../_shared/sophiaModel.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -128,12 +129,6 @@ serve(async (req) => {
       hasPersona: !!userPersona 
     });
 
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) {
-      console.error("LOVABLE_API_KEY is not configured");
-      throw new Error("LOVABLE_API_KEY is not configured");
-    }
-
     // Build persona-aware system prompt
     let systemPrompt = SOPHIA_SYSTEM_PROMPT;
     
@@ -150,47 +145,25 @@ Adapt your responses to match their background and learning preferences. For exa
 - If they're in a difficult season, be extra gentle and compassionate`;
     }
 
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
-        messages: [
-          { role: "system", content: systemPrompt },
-          ...messages,
-        ],
-        stream: true,
-      }),
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error("AI gateway error:", response.status, errorText);
-      
-      if (response.status === 429) {
+    // Sophia's model (Gemini today; see ../_shared/sophiaModel.ts)
+    let response: Response;
+    try {
+      response = await streamChat([{ role: "system", content: systemPrompt }, ...messages]);
+    } catch (err) {
+      const status = err instanceof ModelError ? err.status : 500;
+      if (status === 429) {
         return new Response(
-          JSON.stringify({ error: "I'm receiving many requests right now. Please try again in a moment." }), 
+          JSON.stringify({ error: "I'm receiving many requests right now. Please try again in a moment." }),
           { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
-      
-      if (response.status === 402) {
-        return new Response(
-          JSON.stringify({ error: "Usage limit reached. Please check your account settings." }), 
-          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-      
       return new Response(
-        JSON.stringify({ error: "I'm having trouble connecting right now. Please try again." }), 
+        JSON.stringify({ error: "I'm having trouble connecting right now. Please try again." }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    console.log("Streaming response from AI gateway");
+
     
     return new Response(response.body, {
       headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
