@@ -79,7 +79,8 @@ export interface TodayReading {
   /** Today's chapters; left out when there's no reading plan */
   passages?: string;
   minutes?: number;
-  verse: { text: string; ref: string };
+  /** One scripture per day: the verse shows only when there's no passage to read */
+  verse?: { text: string; ref: string };
   /** Beginner view: replaces "Today's reading" */
   label?: string;
   /** Beginner view: a line under the title, and a button that opens the reading */
@@ -123,14 +124,18 @@ export function TodaysReading({ theme, reading, onStart }: T & { reading: TodayR
           </p>
         </>
       )}
-      <span className="h-3" />
-      <p className={TYPE.bodyL} style={{ color: t.text }}>
-        “{reading.verse.text}”
-      </p>
-      <span className="h-1" />
-      <p className={TYPE.label} style={{ color: t.soft }}>
-        {reading.verse.ref}
-      </p>
+      {reading.verse && (
+        <>
+          <span className="h-3" />
+          <p className={TYPE.bodyL} style={{ color: t.text }}>
+            “{reading.verse.text}”
+          </p>
+          <span className="h-1" />
+          <p className={TYPE.label} style={{ color: t.soft }}>
+            {reading.verse.ref}
+          </p>
+        </>
+      )}
       {reading.minutes !== undefined && (
         <>
           <span className="h-3.5" />

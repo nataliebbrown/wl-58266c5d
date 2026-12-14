@@ -67,7 +67,7 @@ function useViewport() {
 
 // ============ Data ============
 
-function useHomeData(night: boolean, beginner: boolean, previewPersona: string | null) {
+function useHomeData(night: boolean, beginner: boolean, previewPersona: string | null, previewFresh: boolean) {
   const navigate = useNavigate();
   const { period } = useTimePeriod();
   // ?persona=believer_going_deeper previews Home as that profile
@@ -80,13 +80,14 @@ function useHomeData(night: boolean, beginner: boolean, previewPersona: string |
   const percent = getProgressPercentage(curriculum);
 
   // Today's reading
-  const plan = getActivePlan();
+  // ?beginner=1 previews a brand-new reader, so any saved reading plan is ignored
+  const plan = previewFresh ? null : getActivePlan();
   const planDay = plan && !isPlanFinished(plan) ? getPlanDay(plan.planId, getCurrentDay(plan)) : undefined;
   const firstChapter = planDay?.chapters[0];
   const todayFocus = getBookFocus(firstChapter?.book ?? 'John');
   const verse = getDayVerse(night);
   const today: TodayReading = planDay
-    ? { day: planDay.day, title: todayFocus?.title ?? 'Today’s reading', passages: formatDay(planDay).replace(/ · /g, '  ·  '), minutes: planDay.chapters.length * 4, verse }
+    ? { day: planDay.day, title: todayFocus?.title ?? 'Today’s reading', passages: formatDay(planDay).replace(/ · /g, '  ·  '), minutes: planDay.chapters.length * 4 }
     : plan
       ? { title: 'You’ve read the whole Bible', passages: 'Start again, or choose a new plan', verse }
       : beginner
@@ -95,7 +96,6 @@ function useHomeData(night: boolean, beginner: boolean, previewPersona: string |
             title: starter.firstReading.title,
             invite: starter.firstReading.invite,
             passages: `${short(starter.firstReading.book)} ${starter.firstReading.chapter}`,
-            verse,
             cta: 'Start reading',
           }
         : { title: 'The God who speaks', verse };
@@ -190,7 +190,7 @@ export function HomeDashboard() {
   const [graduated, setGraduated] = useState(false);
   const forcedBeginner = params.get('beginner');
   const beginner = !graduated && (forcedBeginner === '1' || (forcedBeginner !== '0' && isBeginner()));
-  const data = useHomeData(night, beginner, params.get('persona'));
+  const data = useHomeData(night, beginner, params.get('persona'), forcedBeginner === '1');
   const headerLook = { underline: theme.navUnderline, blur: theme.headerBlur, menuBg: theme.sophia.composerBg, menuBorder: theme.sophia.border };
 
   const [searchOpen, setSearchOpen] = useState(false);
