@@ -178,7 +178,7 @@ export function CinematicIntro({ onComplete, onSkip }: CinematicIntroProps) {
       <motion.div 
         className="absolute inset-0"
         style={{
-          background: 'linear-gradient(to bottom, rgba(54, 46, 35, 0.5) 0%, rgba(54, 46, 35, 0.85) 50%, rgba(54, 46, 35, 0.95) 100%)',
+          background: 'linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.85) 50%, rgba(0, 0, 0, 0.95) 100%)',
         }}
         initial={{ opacity: 0 }}
         animate={{ 
