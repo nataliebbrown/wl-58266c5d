@@ -12,6 +12,18 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Check, ChevronRight, Clock, NotebookPen, RotateCcw, User, X } from 'lucide-react';
 import { TooltipPortal } from '@radix-ui/react-tooltip';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Checkbox } from '@/components/ui/checkbox';
+import { useDarkMode } from '@/components/layout/DarkModeContext';
 import { fetchPassage, type BiblePassage, type BibleReference } from '@/lib/bibleApi';
 import { STUDY_METHODS, fillTemplate, getMethod, type StudyStep } from '@/lib/studyMethods/methods';
 import { BIBLE_CHARACTERS } from '@/lib/studyMethods/characters';
@@ -53,6 +65,23 @@ function writeActive(id: string | null) {
     else localStorage.removeItem(ACTIVE_KEY);
   } catch {
     /* fine: it just won't reopen by itself */
+  }
+}
+
+/** "Don't ask me again" on starting a study over */
+const SKIP_START_OVER_KEY = 'wl-study-start-over-no-ask';
+function skipStartOverCheck(): boolean {
+  try {
+    return localStorage.getItem(SKIP_START_OVER_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+function setSkipStartOverCheck() {
+  try {
+    localStorage.setItem(SKIP_START_OVER_KEY, '1');
+  } catch {
+    /* then it just asks next time */
   }
 }
 
@@ -300,6 +329,22 @@ function MethodList({
   onAllStudies: () => void;
 }) {
   const label = `${one(book)} ${chapter}`;
+  const isDarkMode = useDarkMode();
+
+  // Starting over loses what they wrote: ask first, unless they've said not to
+  const [confirm, setConfirm] = useState<{ session: StudySession; methodId: string } | null>(null);
+  const [dontAsk, setDontAsk] = useState(false);
+  const startOver = (session: StudySession, methodId: string) => {
+    deleteSession(session.id);
+    onChoose(methodId);
+  };
+  const askStartOver = (session: StudySession, methodId: string) => {
+    if (skipStartOverCheck()) startOver(session, methodId);
+    else {
+      setDontAsk(false);
+      setConfirm({ session, methodId });
+    }
+  };
   // Studies of this chapter still in progress
   const inProgress = getSessions()
     .sort((x, y) => y.updatedAt.localeCompare(x.updatedAt))
@@ -347,10 +392,7 @@ function MethodList({
                   <TooltipTrigger asChild>
                     <button
                       type="button"
-                      onClick={() => {
-                        deleteSession(open.id);
-                        onChoose(m.id);
-                      }}
+                      onClick={() => askStartOver(open, m.id)}
                       aria-label={`Start ${m.name} over`}
                       className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full border border-border/70 text-foreground/60 transition-colors hover:border-foreground/30 hover:bg-foreground/[0.04] hover:text-foreground"
                     >
@@ -370,6 +412,34 @@ function MethodList({
           );
         })}
       </ul>
+
+      <AlertDialog open={!!confirm} onOpenChange={o => !o && setConfirm(null)}>
+        {/* The dialog renders outside the app's theme wrapper, so carry the theme in */}
+        <AlertDialogContent className={`max-w-[400px] rounded-2xl font-sans${isDarkMode ? ' dark' : ''}`}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Start this study over?</AlertDialogTitle>
+            <AlertDialogDescription>
+              You'll begin {confirm ? getMethod(confirm.methodId)?.name : ''} again from the first step, and everything you wrote last time will be lost.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <label className="flex cursor-pointer items-center gap-2.5 text-sm text-foreground/70">
+            <Checkbox checked={dontAsk} onCheckedChange={v => setDontAsk(v === true)} />
+            Don't ask me again
+          </label>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (dontAsk) setSkipStartOverCheck();
+                if (confirm) startOver(confirm.session, confirm.methodId);
+                setConfirm(null);
+              }}
+            >
+              Start over
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <button type="button" onClick={onAllStudies} className="mx-3 mt-3 text-xs text-foreground/50 underline-offset-4 hover:text-foreground hover:underline">
         All your studies
