@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import introBackground from "@/assets/homepage-bg.png";
+import introBackground from "@/assets/landscape imagery/Sunrise-Clouds-3840x2160.png";
 import wholelicityLogo from "@/assets/logo_white.svg";
 import startedText from "@/assets/started.svg";
 import { ChatOnboardingPanel } from './ChatOnboardingPanel';
@@ -19,7 +19,7 @@ export function SplitOnboarding({ onComplete }: SplitOnboardingProps) {
       <div
         className="absolute inset-0"
         style={{
-          background: 'linear-gradient(to bottom, rgba(54, 46, 35, 0.5) 0%, rgba(54, 46, 35, 0.85) 50%, rgba(54, 46, 35, 0.95) 100%)',
+          background: 'linear-gradient(to bottom, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.55) 50%, rgba(0, 0, 0, 0.75) 100%)',
         }}
       />
 
@@ -55,18 +55,18 @@ export function SplitOnboarding({ onComplete }: SplitOnboardingProps) {
           <div
             className="h-screen md:h-[calc(100vh-4rem)] rounded-none md:rounded-3xl overflow-hidden relative flex flex-col"
             style={{
-              background: 'linear-gradient(135deg, rgba(244, 239, 230, 0.18) 0%, rgba(222, 209, 186, 0.1) 50%, rgba(197, 180, 155, 0.06) 100%)',
-              backdropFilter: 'blur(24px)',
-              WebkitBackdropFilter: 'blur(24px)',
+              background: 'linear-gradient(135deg, rgba(244, 239, 230, 0.09) 0%, rgba(222, 209, 186, 0.05) 50%, rgba(197, 180, 155, 0.03) 100%)',
+              backdropFilter: 'blur(12px)',
+              WebkitBackdropFilter: 'blur(12px)',
               border: '1px solid rgba(244, 239, 230, 0.3)',
-              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1), inset 0 0 80px rgba(255, 255, 255, 0.1)',
+              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1), inset 0 0 80px rgba(255, 255, 255, 0.04)',
             }}
           >
             {/* Subtle inner glow/gradient overlay */}
             <div
               className="absolute inset-0 pointer-events-none"
               style={{
-                background: 'radial-gradient(ellipse at top right, rgba(244, 239, 230, 0.4) 0%, transparent 50%)',
+                background: 'radial-gradient(ellipse at top right, rgba(244, 239, 230, 0.15) 0%, transparent 50%)',
               }}
             />
 
