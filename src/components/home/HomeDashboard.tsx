@@ -65,10 +65,12 @@ function useViewport() {
 
 // ============ Data ============
 
-function useHomeData(night: boolean, beginner: boolean) {
+function useHomeData(night: boolean, beginner: boolean, previewPersona: string | null) {
   const navigate = useNavigate();
   const { period } = useTimePeriod();
-  const quiz = getQuizData();
+  // ?persona=believer_going_deeper previews Home as that profile
+  const saved = getQuizData();
+  const quiz = useMemo(() => (previewPersona ? { ...saved, spiritualBackground: previewPersona } : saved), [JSON.stringify(saved), previewPersona]); // eslint-disable-line react-hooks/exhaustive-deps
   // First-time readers get steps, a first reading, and a starter rhythm chosen for who they are
   const starter = beginnerPlanFor(quiz.spiritualBackground);
   if (beginner) seedStarterRhythm(starter);
@@ -183,7 +185,7 @@ export function HomeDashboard() {
   const [graduated, setGraduated] = useState(false);
   const forcedBeginner = params.get('beginner');
   const beginner = !graduated && (forcedBeginner === '1' || (forcedBeginner !== '0' && isBeginner()));
-  const data = useHomeData(night, beginner);
+  const data = useHomeData(night, beginner, params.get('persona'));
   const headerLook = { underline: theme.navUnderline, blur: theme.headerBlur, menuBg: theme.sophia.composerBg, menuBorder: theme.sophia.border };
 
   const [searchOpen, setSearchOpen] = useState(false);
