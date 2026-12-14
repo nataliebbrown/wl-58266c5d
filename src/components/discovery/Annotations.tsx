@@ -512,13 +512,6 @@ export function DiscoveryGuide({
   const wt = discovery.walkthrough;
   const teaches = wantsTeaching(getQuizData());
   const generated = !!discovery.generated;
-  const [question, setQuestion] = useState('');
-  const ask = () => {
-    const q = question.trim();
-    if (!q) return;
-    onAskSophia(q);
-    setQuestion('');
-  };
   const headerRef = useRef<HTMLElement>(null);
   const [collapsed, setCollapsed] = useState(false);
   useEffect(() => setCollapsed(false), [discovery.id]);
@@ -706,28 +699,22 @@ export function DiscoveryGuide({
           )}
         </Accordion>
 
-        {/* Ask Sophia about this discovery: she knows the passage, the notes and the thread */}
-        <form
-          className="mt-4 flex items-center gap-2 rounded-full border border-foreground/[0.12] bg-foreground/[0.03] py-1.5 pl-4 pr-1.5"
-          onSubmit={e => {
-            e.preventDefault();
-            ask();
-          }}
+        {/* Talk it over with Sophia: opens her pane, and she starts the conversation on this passage
+            (she already knows the passage, the notes and the thread) */}
+        <button
+          type="button"
+          onClick={() =>
+            onAskSophia(
+              `Let's talk about ${wt.label}. What does it show us about God? Then ask me a question to reflect on.`
+            )
+          }
+          className="mt-4 flex w-full items-center gap-2 rounded-full border border-foreground/[0.12] bg-foreground/[0.03] py-1.5 pl-4 pr-1.5 text-left transition-colors hover:border-foreground/25 hover:bg-foreground/[0.06]"
         >
-          <label htmlFor="discovery-ask" className="sr-only">
-            Ask Sophia about this discovery
-          </label>
-          <input
-            id="discovery-ask"
-            value={question}
-            onChange={e => setQuestion(e.target.value)}
-            placeholder="Ask Sophia about this…"
-            className="min-w-0 flex-1 bg-transparent text-[14px] text-foreground outline-none placeholder:text-foreground/45"
-          />
-          <button type="submit" disabled={!question.trim()} aria-label="Ask Sophia" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-opacity disabled:opacity-30">
-            <ArrowRight className="size-4" />
-          </button>
-        </form>
+          <span className="min-w-0 flex-1 text-[14px] text-foreground/70">Ask Sophia about this</span>
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
+            <ArrowRight className="size-4" aria-hidden />
+          </span>
+        </button>
 
         {/* After the sections, in the scroll: on to Home (first discovery only) */}
         {!generated && (

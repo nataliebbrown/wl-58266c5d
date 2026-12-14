@@ -239,7 +239,7 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
   const personaData = getPersonaFromOnboarding();
   const userName = personaData?.name || null;
   const scrollRef = useRef<HTMLDivElement>(null);
-  const initialPromptSentRef = useRef(false);
+  const initialPromptSentRef = useRef<string | null>(null);
   const convIdRef = useRef<string | null>(existingConversationId ?? null);
   const [isLoadingConversation, setIsLoadingConversation] = useState(!!existingConversationId);
 
@@ -299,10 +299,10 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [existingConversationId]);
 
-  // Auto-send initialPrompt on mount
+  // Auto-send initialPrompt on mount, and any new one sent to the pane while it's open
   useEffect(() => {
-    if (initialPrompt && !initialPromptSentRef.current) {
-      initialPromptSentRef.current = true;
+    if (initialPrompt && initialPromptSentRef.current !== initialPrompt) {
+      initialPromptSentRef.current = initialPrompt;
       handleSend(initialPrompt);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
