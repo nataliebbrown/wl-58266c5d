@@ -17,6 +17,7 @@ import { useSophiaOrbIntercept } from '@/components/sophia/SophiaOrbInterceptCon
 import type { BibleReference, BibleVerse } from '@/lib/bibleApi';
 import { buildChapterRevealsGodPrompt } from '@/lib/sophiaHermeneutics';
 import { discoveryById, type Discovery } from '@/lib/home/discoveries';
+import { DiscoveryIntro } from '@/components/discovery/Annotations';
 
 const ContextualSophiaPane = lazy(() =>
   import('@/components/sophia/ContextualSophiaPane').then(m => ({ default: m.ContextualSophiaPane }))
@@ -180,6 +181,24 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
 
   const studyChapter = visibleChapter ?? reference?.chapter ?? 1;
 
+  // First discovery: follow a reference out of it, or clear it, keeping a way back
+  const leaveDiscoveryTo = useCallback(
+    (ref: BibleReference) => {
+      setReturnTo(walkthrough);
+      setWalkthrough(null);
+      setReference(ref);
+    },
+    [walkthrough]
+  );
+  const clearDiscovery = useCallback(() => {
+    if (!walkthrough) return;
+    setReturnTo(walkthrough);
+    setWalkthrough(null);
+    setReference({ book: walkthrough.walkthrough.book, chapter: walkthrough.walkthrough.chapter });
+  }, [walkthrough]);
+  /** On desktop the discovery's heading and context float over the (blurred) left pane */
+  const introOnPane = !!walkthrough && !embedded && cards && showNav;
+
   const studyWord = useCallback(
     (word: OriginalWord, verse: number) => {
       if (!reference) return;
@@ -236,15 +255,21 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
       {/* Body */}
       <div className={`flex-1 flex min-h-0 ${cards ? 'gap-4 px-4 pb-4 pt-3' : ''}`}>
         {/* Navigator sidebar (a card column on desktop) */}
+        {/* During a first discovery its heading and context sit on top of this pane, which fades and blurs */}
         <motion.div
-          className={`overflow-hidden ${cards ? 'neutral-card' : 'border-r border-border/30 bg-card/30'} ${
-            showNav ? 'w-72' : cards ? 'w-0 -mr-4' : 'w-0'
+          className={`relative overflow-hidden ${cards ? 'neutral-card' : 'border-r border-border/30 bg-card/30'} ${
+            showNav ? (introOnPane ? 'w-[360px]' : 'w-72') : cards ? 'w-0 -mr-4' : 'w-0'
           } transition-all duration-300 flex-shrink-0`}
           style={cards && showNav ? MODULE_CARD_STYLE : undefined}
         >
-          <div className="w-72 h-full">
+          <div className={`h-full transition-[opacity,filter] duration-300 ${introOnPane ? 'pointer-events-none w-[360px] opacity-[0.28] blur-[1.6px]' : 'w-72'}`} aria-hidden={introOnPane || undefined}>
             <BibleNavigator onSelect={handleSelect} currentRef={reference} />
           </div>
+          {introOnPane && walkthrough && (
+            <div className="absolute inset-0 overflow-y-auto px-6 py-6" style={{ background: 'rgba(12,12,14,0.55)' }}>
+              <DiscoveryIntro discovery={walkthrough} onGoTo={leaveDiscoveryTo} onExit={clearDiscovery} />
+            </div>
+          )}
         </motion.div>
 
         {/* Reading area */}
@@ -280,20 +305,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               reference={walkthrough && !embedded ? { book: walkthrough.walkthrough.book, chapter: walkthrough.walkthrough.chapter } : reference}
               annotation={
                 walkthrough && !embedded
-                  ? {
-                      discovery: walkthrough,
-                      onGoTo: ref => {
-                        setReturnTo(walkthrough);
-                        setWalkthrough(null);
-                        setReference(ref);
-                      },
-                      onAskSophia: openSophia,
-                      onExit: () => {
-                        setReturnTo(walkthrough);
-                        setWalkthrough(null);
-                        setReference({ book: walkthrough.walkthrough.book, chapter: walkthrough.walkthrough.chapter });
-                      },
-                    }
+                  ? { discovery: walkthrough, introInReader: !introOnPane, onGoTo: leaveDiscoveryTo, onAskSophia: openSophia, onExit: clearDiscovery }
                   : undefined
               }
               onNavigate={setReference}

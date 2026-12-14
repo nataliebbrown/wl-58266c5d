@@ -19,8 +19,8 @@ export const INK = '#D9AE7A';
 export const INK_SOFT = 'rgba(217,174,122,0.26)';
 
 /** Margin notes: width, gap from the reading column, space between notes */
-const NOTE_W = 228;
-const NOTE_GAP = 28;
+const NOTE_W = 200;
+const NOTE_GAP = 24;
 const NOTE_SPACE = 12;
 /** Space between the passage and the panels above and below it */
 const PANEL_GAP = 32;
@@ -35,6 +35,8 @@ const PANEL_STYLE: React.CSSProperties = {
 /** What the reader needs to draw a discovery on top of a chapter */
 export interface ReaderAnnotation {
   discovery: Discovery;
+  /** Show the heading and "For context" in the reader (when they aren't over the left pane) */
+  introInReader: boolean;
   /** Open a cited passage (leaves the discovery, with a way back) */
   onGoTo: (ref: BibleReference) => void;
   onAskSophia: (prompt: string) => void;
@@ -173,7 +175,8 @@ export function AnnotationOverlay({
   onGoTo: (ref: BibleReference) => void;
   /** Anything that changes the text layout (font size, loaded chapters) */
   layoutKey: string;
-  intro: React.ReactNode;
+  /** Shown over the blurred verses above the passage; left out when it's over the left pane */
+  intro?: React.ReactNode;
   after: (width: number) => React.ReactNode;
 }) {
   const [drawing, setDrawing] = useState<Drawing>({ shapes: [], lines: [] });
@@ -185,7 +188,7 @@ export function AnnotationOverlay({
 
   const colW = container?.clientWidth ?? 680;
   // Notes fit in the margin when there's room for them beside the column
-  const side = readerWidth >= colW + 2 * (NOTE_W + NOTE_GAP + 8);
+  const side = readerWidth >= colW + 2 * (NOTE_W + NOTE_GAP);
   const panelW = Math.max(0, Math.min(readerWidth - 16, 1000));
   const panelLeft = (colW - panelW) / 2;
   const focus = focusRange(discovery);
@@ -228,7 +231,7 @@ export function AnnotationOverlay({
   }, [container, side]);
 
   const place = useCallback(() => {
-    if (!container || !introEl || !afterEl) return;
+    if (!container || !afterEl || (intro && !introEl)) return;
     const ch = container.querySelector<HTMLElement>(`[data-chapter="${chapter}"]`);
     const start = ch?.querySelector<HTMLElement>(`[data-verse="${focus.start}"]`);
     const end = ch?.querySelector<HTMLElement>(`[data-verse="${focus.end}"]`);
@@ -241,13 +244,13 @@ export function AnnotationOverlay({
     const heading = ch.querySelector<HTMLElement>('[data-focus-heading]');
     const topOf = (el: Element | null | undefined) => (el ? el.getClientRects()[0]?.top ?? el.getBoundingClientRect().top : Infinity);
     let focusTop = Math.min(topOf(heading), topOf(start)) - box.top;
-    const needTop = Math.max(0, Math.ceil(introEl.offsetHeight + PANEL_GAP + 8 - (focusTop - padTop)));
+    const needTop = introEl ? Math.max(0, Math.ceil(introEl.offsetHeight + PANEL_GAP + 8 - (focusTop - padTop))) : 0;
     if (Math.abs(needTop - padTop) > 1) {
       container.style.paddingTop = needTop ? `${needTop}px` : '';
       box = container.getBoundingClientRect();
       focusTop = Math.min(topOf(heading), topOf(start)) - box.top;
     }
-    const introTop = focusTop - PANEL_GAP - introEl.offsetHeight;
+    const introTop = introEl ? focusTop - PANEL_GAP - introEl.offsetHeight : 0;
 
     // Notes beside their phrases, each pushed down only to clear the note above
     const tops: Record<MarkId, number> = {};
@@ -288,7 +291,7 @@ export function AnnotationOverlay({
         Object.keys(tops).every(k => prev.tops[k] === tops[k]);
       return same ? prev : { tops, introTop: Math.round(introTop), afterTop: Math.round(afterTop), float };
     });
-  }, [container, introEl, afterEl, chapter, focus.start, focus.end, side, active, colW]);
+  }, [container, introEl, afterEl, intro, chapter, focus.start, focus.end, side, active, colW]);
 
   useLayoutEffect(() => {
     if (!container) return;
@@ -359,9 +362,11 @@ export function AnnotationOverlay({
       </svg>
 
       {/* Over the blurred verses above the passage */}
+      {intro && (
       <div ref={setIntroEl} data-discovery-intro className="absolute z-[3] rounded-[28px] border px-7 py-6 max-sm:px-5" style={{ ...PANEL_STYLE, left: panelLeft, width: panelW, top: layout?.introTop ?? 0, visibility: shown }}>
         {intro}
       </div>
+      )}
 
       {/* Over the blurred verses after it */}
       <div ref={setAfterEl} className="absolute z-[3] rounded-[28px] border px-7 py-8 max-sm:px-5" style={{ ...PANEL_STYLE, left: panelLeft, width: panelW, top: layout?.afterTop ?? 0, visibility: shown }}>
@@ -459,43 +464,45 @@ function Cite({ cite, onGoTo }: { cite: CitedRef; onGoTo: (ref: BibleReference) 
 /** Heading, intro, and the "For context" card, just above the passage */
 export function DiscoveryIntro({ discovery, onGoTo, onExit }: { discovery: Discovery; onGoTo: (ref: BibleReference) => void; onExit: () => void }) {
   const wt = discovery.walkthrough;
+  // Body text matches the Bible reader's (16px, 2rem lines)
   return (
-    <div className="flex flex-col gap-6 font-sans not-italic">
-      <header className="flex flex-col gap-3">
-        <p className="flex flex-wrap items-center gap-x-3 text-sm text-foreground/55">
-          <span className="font-semibold uppercase tracking-[0.14em] text-[11px]" style={{ color: INK }}>
-            Your first discovery
-          </span>
-          <span>
-            {wt.label} · about {wt.minutes} minutes
-          </span>
-          <button type="button" onClick={onExit} className="ml-auto text-xs text-foreground/45 underline-offset-4 hover:text-foreground hover:underline">
-            Clear the drawings
-          </button>
+    <div className="flex flex-col gap-5 font-sans not-italic">
+      <header className="flex flex-col gap-2.5">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: INK }}>
+          Your first discovery
         </p>
-        <h2 className="font-playfair text-[38px] leading-[1.1] tracking-[-0.5px] text-foreground max-sm:text-[28px]">{wt.heading}</h2>
-        <p className="font-serif text-[19px] italic leading-relaxed text-foreground/65">{wt.intro}</p>
+        <p className="text-[13px] text-foreground/55">
+          {wt.label} · about {wt.minutes} minutes
+        </p>
+        <h2 className="font-playfair text-[26px] leading-[1.15] tracking-[-0.3px] text-foreground">{wt.heading}</h2>
+        <p className="font-serif text-base italic leading-8 text-foreground/65">{wt.intro}</p>
       </header>
 
-      <section className="rounded-[20px] border border-white/[0.09] bg-white/[0.03] px-6 py-5 sm:px-7" aria-labelledby="wt-context">
+      <section className="rounded-[18px] border border-white/[0.09] bg-white/[0.03] px-5 py-4" aria-labelledby="wt-context">
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: INK }}>
           For context
         </p>
-        <h3 id="wt-context" className="mt-1.5 font-playfair text-[22px] leading-snug text-foreground">
+        <h3 id="wt-context" className="mt-1.5 font-playfair text-[19px] leading-snug text-foreground">
           {wt.context.heading}
         </h3>
-        <div className="mt-3 flex flex-col gap-3 font-serif text-[17px] leading-relaxed text-foreground/80">
+        <div className="mt-2 flex flex-col gap-3 font-serif text-base leading-8 text-foreground/80">
           {wt.context.paragraphs.map(para => (
             <p key={para.slice(0, 24)}>{para}</p>
           ))}
         </div>
-        <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
           {wt.context.cites.map(c => (
             <Cite key={c.label} cite={c} onGoTo={onGoTo} />
           ))}
         </p>
       </section>
-      <p className="text-xs text-foreground/40">Tap a marked phrase to see its note.</p>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <p className="text-foreground/40">Tap a marked phrase to see its note.</p>
+        <button type="button" onClick={onExit} className="text-foreground/45 underline-offset-4 hover:text-foreground hover:underline">
+          Clear the drawings
+        </button>
+      </div>
     </div>
   );
 }

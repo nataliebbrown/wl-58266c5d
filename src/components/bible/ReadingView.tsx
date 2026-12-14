@@ -521,13 +521,20 @@ export function ReadingView({
       return;
     }
     if (initialLoading || scrolledToDiscovery.current === annotationId) return;
-    if (!scrollRef.current?.querySelector('[data-discovery-intro]')) return;
+    const wt = annotation!.discovery.walkthrough;
+    const start = focusRange(annotation!.discovery).start;
+    const ch = scrollRef.current?.querySelector(`[data-chapter="${wt.chapter}"]`);
+    if (!ch?.querySelector(`[data-verse="${start}"]`)) return;
     scrolledToDiscovery.current = annotationId;
     // Wait for the panels to be placed over the blurred verses, then open on the intro
+    // (or, when the intro is over the left pane, on the passage itself)
     window.setTimeout(() => {
-      const el = scrollRef.current?.querySelector<HTMLElement>('[data-discovery-intro]');
       const box = scrollRef.current;
-      if (el && box) box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top - 24;
+      const target =
+        (annotation?.introInReader ? box?.querySelector<HTMLElement>('[data-discovery-intro]') : null) ??
+        ch.querySelector<HTMLElement>('[data-focus-heading]') ??
+        ch.querySelector<HTMLElement>(`[data-verse="${start}"]`);
+      if (target && box) box.scrollTop += target.getBoundingClientRect().top - box.getBoundingClientRect().top - (annotation?.introInReader ? 24 : 96);
     }, 400);
   }, [annotationId, initialLoading, chapters.length]);
 
@@ -978,7 +985,7 @@ export function ReadingView({
                   onToggle={toggleMark}
                   onGoTo={annotation.onGoTo}
                   layoutKey={`${fontSize}-${chapters.map(c => c.chapter).join(',')}`}
-                  intro={<DiscoveryIntro discovery={annotation.discovery} onGoTo={annotation.onGoTo} onExit={annotation.onExit} />}
+                  intro={annotation.introInReader ? <DiscoveryIntro discovery={annotation.discovery} onGoTo={annotation.onGoTo} onExit={annotation.onExit} /> : undefined}
                   after={(width: number) => <DiscoveryAfter discovery={annotation.discovery} onGoTo={annotation.onGoTo} onAskSophia={annotation.onAskSophia} width={width} />}
                 />
               )}
