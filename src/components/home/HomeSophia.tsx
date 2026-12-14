@@ -72,30 +72,24 @@ export function HomeSophia({ theme, reflection, className = '', style }: { theme
     >
       {/* Heading */}
       <div className="flex shrink-0 flex-col gap-[21px]">
-        <div className="flex w-full items-start justify-between">
+        <div className="flex w-full items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="relative size-[43px] shrink-0">
               <img src={sophiaOrb} alt="" className="absolute left-1/2 top-1/2 size-[57px] max-w-none -translate-x-1/2 -translate-y-1/2 object-contain" />
             </div>
-            <div className="flex flex-col" style={{ color: sp.soft }}>
-              <p className={`font-semibold ${TYPE.body}`}>Sophia</p>
-              <p className={TYPE.small}>Your companion in faith</p>
+            <div className="flex min-w-0 flex-col">
+              <h3 className={TYPE.heading} style={{ color: theme.card.title }}>
+                A space to wonder.
+              </h3>
+              <p className={TYPE.small} style={{ color: sp.soft }}>
+                Bring your questions. Let’s turn toward God, together.
+              </p>
             </div>
           </div>
           <button type="button" onClick={() => navigate('/chat')} aria-label="Open the full conversation" className="p-0.5">
             <Expand color={sp.accent} />
           </button>
         </div>
-        {!hasMessages && (
-          <div className="flex flex-col gap-[5px]">
-            <h3 className={TYPE.title} style={{ color: theme.card.title }}>
-              A space to wonder.
-            </h3>
-            <p className={TYPE.small} style={{ color: sp.soft }}>
-              Bring your questions. Let’s turn toward God, together.
-            </p>
-          </div>
-        )}
       </div>
 
       {/* Middle */}
