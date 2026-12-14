@@ -26,7 +26,7 @@ export function BottomTabBar() {
           background: 'rgba(255, 255, 255, 0.85)',
           backdropFilter: 'blur(16px)',
           WebkitBackdropFilter: 'blur(16px)',
-          borderTop: '1px solid rgba(222, 209, 186, 0.3)',
+          borderTop: '1px solid rgba(212, 212, 212, 0.3)',
           paddingBottom: 'env(safe-area-inset-bottom, 0px)',
         }}
       >

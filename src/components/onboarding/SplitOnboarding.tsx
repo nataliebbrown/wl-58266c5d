@@ -58,7 +58,7 @@ export function SplitOnboarding({ onComplete }: SplitOnboardingProps) {
               background: 'rgba(10, 10, 10, 0.15)',
               backdropFilter: 'blur(12px)',
               WebkitBackdropFilter: 'blur(12px)',
-              border: '1px solid rgba(244, 239, 230, 0.14)',
+              border: '1px solid rgba(245, 245, 245, 0.14)',
               boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)',
             }}
           >

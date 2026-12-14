@@ -18,8 +18,8 @@ export function AppHeader({ isDarkMode }: AppHeaderProps) {
   const location = useLocation();
   const [previewModule, setPreviewModule] = useState<ModuleType | null>(null);
 
-  const iconColor = isDarkMode ? '#FBF9F5' : '#5A4C3A';
-  const navIconColor = isDarkMode ? '#FBF9F5' : '#5A4C3A';
+  const iconColor = isDarkMode ? '#FAFAFA' : '#404040';
+  const navIconColor = isDarkMode ? '#FAFAFA' : '#404040';
 
   const handleNavClick = (item: NavItem) => {
     if (!item.available) {
@@ -46,7 +46,7 @@ export function AppHeader({ isDarkMode }: AppHeaderProps) {
             const isActive = location.pathname === item.path;
             const activeBg = isDarkMode
               ? 'rgba(241, 241, 239, 0.15)'
-              : 'rgba(90, 76, 58, 0.12)';
+              : 'rgba(0, 0, 0, 0.12)';
 
             return (
               <div key={item.label} className="relative group">
@@ -77,8 +77,8 @@ export function AppHeader({ isDarkMode }: AppHeaderProps) {
                 {!isActive && (
                   <span className="absolute left-1/2 -translate-x-1/2 top-full mt-2 px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-150"
                     style={{
-                      background: isDarkMode ? '#FBF9F5' : '#2F2921',
-                      color: isDarkMode ? '#171411' : '#FBF9F5',
+                      background: isDarkMode ? '#FAFAFA' : '#171717',
+                      color: isDarkMode ? '#171411' : '#FAFAFA',
                     }}
                   >
                     {item.label}

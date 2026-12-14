@@ -18,7 +18,7 @@ import { ThreadIcon } from './ThreadIcon';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 /** Ink for the drawings: a warm study-Bible ochre */
-/** Ink for the drawings: ochre on dark pages, a deeper ochre on light ones (set per theme in moduleVars) */
+/** Ink for the drawings: the accent blue (set per theme in moduleVars) */
 export const INK = 'rgb(var(--wl-ink, 217 174 122))';
 export const INK_SOFT = 'rgb(var(--wl-ink, 217 174 122) / 0.26)';
 

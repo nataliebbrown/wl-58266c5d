@@ -88,7 +88,7 @@ function PillInput({
       />
       <button
         className="flex-shrink-0 p-1 transition-opacity opacity-40 hover:opacity-70"
-        style={{ color: '#5A4C3A' }}
+        style={{ color: '#404040' }}
       >
         <Mic className="w-5 h-5" />
       </button>
@@ -96,7 +96,7 @@ function PillInput({
         onClick={onSend}
         disabled={!value.trim() || isLoading}
         className="flex-shrink-0 p-1 transition-opacity disabled:opacity-20 opacity-40 hover:opacity-70"
-        style={{ color: '#5A4C3A' }}
+        style={{ color: '#404040' }}
       >
         <Send className="w-5 h-5" />
       </button>

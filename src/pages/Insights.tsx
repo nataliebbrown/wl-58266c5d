@@ -65,10 +65,10 @@ function InsightRow({ insight, isLast }: { insight: Insight; isLast: boolean }) 
   const thumbnailClasses = isScripture
     ? 'bg-wl-olive/[0.08] dark:bg-wl-olive-300/[0.08]'
     : 'bg-wl-sage/[0.12] dark:bg-wl-olive-300/[0.12]';
-  const starColor = isScripture ? '#746653' : '#C5B49B';
+  const starColor = isScripture ? '#525252' : '#A3A3A3';
   const glowColor = isScripture
     ? 'rgba(117, 102, 83, 0.1)'
-    : 'rgba(197, 180, 155, 0.15)';
+    : 'rgba(163, 163, 163, 0.15)';
 
   return (
     <div

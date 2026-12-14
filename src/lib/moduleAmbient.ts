@@ -143,27 +143,37 @@ export const LIGHT_GREYS: Record<string, string> = {
   '--ring': '0 0% 45%',
 };
 
-/** Discovery drawings and their labels: ochre on dark; a deeper ochre that reads on white */
-const INK_DARK: RGB = [217, 174, 122];
-export const INK_LIGHT: RGB = readableOnWhite(INK_DARK, 4.5);
+/**
+ * The one accent across the site: the Bible's blue (213°, the hue of the Bible page's glow)
+ * in two shades, each meeting 4.5:1 on its background.
+ */
+export const ACCENT_BLUE = {
+  light: [57, 119, 196] as RGB, // #3977C4 on white
+  dark: [121, 164, 216] as RGB, // #79A4D8 on #0A0A0A (same 55% saturation as the light shade)
+};
+
+/** Discovery drawings and their labels: the blue (a deeper shade that reads on white) */
+const INK_DARK: RGB = ACCENT_BLUE.dark;
+export const INK_LIGHT: RGB = readableOnWhite(ACCENT_BLUE.light, 4.5);
 
 /**
  * CSS variables for a module page: the glow colour itself (for lower cards and
- * chart washes) and shades of it that replace the app's olive and green accents
- * on buttons, icons and links. In dark mode the accents are lighter shades; in
+ * chart washes), and the accent on buttons, icons and links, which is the same
+ * Bible blue on every page. In dark mode the accents are lighter shades; in
  * light mode they're the lightest shades that still meet WCAG AA on white
  * (4.5:1 for text and buttons, 3:1 for icons and borders).
  */
 export function moduleVars(pathname: string, theme: Theme = 'dark'): Record<string, string> {
   const rgb = moduleColor(pathname);
   if (theme === 'light') {
+    const blue = ACCENT_BLUE.light;
     return {
       '--module-rgb': css(tint(rgb, 0.35)),
-      '--hl-green-rgb': css(readableOnWhite(rgb, 4.5)),
-      '--wl-olive-rgb': css(readableOnWhite(rgb, 4.5)),
-      '--wl-olive-300-rgb': css(readableOnWhite(rgb, 3)),
+      '--hl-green-rgb': css(readableOnWhite(blue, 4.5)),
+      '--wl-olive-rgb': css(readableOnWhite(blue, 4.5)),
+      '--wl-olive-300-rgb': css(readableOnWhite(blue, 3)),
       // Pale fills only (never text)
-      '--wl-olive-200-rgb': css(tint(rgb, 0.78)),
+      '--wl-olive-200-rgb': css(tint(blue, 0.78)),
       '--wl-ink': css(INK_LIGHT),
       '--module-card-border': 'rgba(15,23,42,0.09)',
       '--module-card-bg': 'rgba(255,255,255,0.62)',
@@ -174,21 +184,16 @@ export function moduleVars(pathname: string, theme: Theme = 'dark'): Record<stri
       ...LIGHT_GREYS,
     };
   }
+  const blue = ACCENT_BLUE.dark;
   return {
     '--module-rgb': rgb.join(' '),
-    '--hl-green-rgb': mix(rgb, 0.3),
-    '--wl-olive-rgb': mix(rgb, 0.4),
-    '--wl-olive-300-rgb': mix(rgb, 0.52),
-    '--wl-olive-200-rgb': mix(rgb, 0.68),
+    '--hl-green-rgb': css(blue),
+    '--wl-olive-rgb': css(blue),
+    '--wl-olive-300-rgb': mix(blue, 0.18),
+    '--wl-olive-200-rgb': mix(blue, 0.4),
     '--wl-ink': css(INK_DARK),
   };
 }
 
-/**
- * Bible verse numbers: the Bible page's own blue (the hue of its background glow, 213°)
- * in two shades, each meeting 4.5:1 on its background (used in VerseText)
- */
-export const VERSE_NUMBER_BLUE = {
-  light: [57, 119, 196] as RGB, // #3977C4 on white
-  dark: [121, 164, 216] as RGB, // #79A4D8 on #0A0A0A (same 55% saturation as the light shade)
-};
+/** Bible verse numbers: the accent blue (used in VerseText) */
+export const VERSE_NUMBER_BLUE = ACCENT_BLUE;

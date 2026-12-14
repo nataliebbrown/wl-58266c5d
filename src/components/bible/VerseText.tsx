@@ -22,9 +22,9 @@ export function VerseText({ verse, highlight, isSelected, isHighlighted, onSelec
   const bgStyle = highlight
     ? { backgroundColor: HIGHLIGHT_COLORS[highlight.color].bg }
     : isHighlighted
-      ? { backgroundColor: 'rgba(135, 169, 107, 0.18)' }
+      ? { backgroundColor: 'rgba(57, 119, 196, 0.18)' }
       : isSelected
-        ? { backgroundColor: 'rgba(135, 169, 107, 0.12)' }
+        ? { backgroundColor: 'rgba(57, 119, 196, 0.12)' }
         : {};
 
   return (

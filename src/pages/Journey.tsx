@@ -91,7 +91,7 @@ function EmptyPath() {
         y1={startY + NODE_RADIUS_CURRENT}
         x2={PATH_LEFT}
         y2={horizonY}
-        stroke="#C5B49B"
+        stroke="#A3A3A3"
         strokeWidth={2}
         strokeOpacity={0.3}
         strokeDasharray="4 6"
@@ -139,7 +139,7 @@ function PopulatedPath({ nodes }: { nodes: JourneyNode[] }) {
                 y1={y + (node.isCurrent ? NODE_RADIUS_CURRENT : NODE_RADIUS_PAST)}
                 x2={PATH_LEFT}
                 y2={nextY - (nodes[index + 1].isCurrent ? NODE_RADIUS_CURRENT : NODE_RADIUS_PAST)}
-                stroke="#C5B49B"
+                stroke="#A3A3A3"
                 strokeWidth={2}
                 strokeOpacity={0.4}
               />
@@ -150,7 +150,7 @@ function PopulatedPath({ nodes }: { nodes: JourneyNode[] }) {
                 y1={y + (node.isCurrent ? NODE_RADIUS_CURRENT : NODE_RADIUS_PAST)}
                 x2={PATH_LEFT}
                 y2={y + NODE_SPACING}
-                stroke="#C5B49B"
+                stroke="#A3A3A3"
                 strokeWidth={2}
                 strokeOpacity={0.3}
                 strokeDasharray="4 6"
@@ -171,7 +171,7 @@ function PopulatedPath({ nodes }: { nodes: JourneyNode[] }) {
                 cx={PATH_LEFT}
                 cy={y}
                 r={NODE_RADIUS_PAST}
-                fill="#C5B49B"
+                fill="#A3A3A3"
                 opacity={0.6}
               />
             )}
@@ -208,8 +208,8 @@ function HorizonNode({ cy }: { cy: number }) {
     <g>
       <defs>
         <radialGradient id="horizon-glow">
-          <stop offset="0%" stopColor="rgba(222, 209, 186, 0.6)" />
-          <stop offset="100%" stopColor="rgba(222, 209, 186, 0)" />
+          <stop offset="0%" stopColor="rgba(212, 212, 212, 0.6)" />
+          <stop offset="100%" stopColor="rgba(212, 212, 212, 0)" />
         </radialGradient>
       </defs>
       <motion.circle
@@ -224,7 +224,7 @@ function HorizonNode({ cy }: { cy: number }) {
         cx={PATH_LEFT}
         cy={cy}
         r={HORIZON_RADIUS}
-        fill="#DED1BA"
+        fill="#D4D4D4"
         opacity={0.6}
         animate={{ scale: [1, 1.1, 1] }}
         transition={{ duration: 4, ease: 'easeInOut', repeat: Infinity }}

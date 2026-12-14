@@ -732,7 +732,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
             whileTap={{ scale: 0.98 }}
             onClick={handleContinue}
             className="w-full py-3 px-6 rounded-full text-white font-medium text-base shadow-lg hover:shadow-xl transition-all"
-            style={{ backgroundColor: '#2F2921', outline: '7px solid rgba(47, 41, 33, 0.25)', outlineOffset: '0px' }}
+            style={{ backgroundColor: '#171717', outline: '7px solid rgba(23, 23, 23, 0.25)', outlineOffset: '0px' }}
           >
             Let's go!
           </motion.button>

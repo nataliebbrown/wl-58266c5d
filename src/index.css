@@ -4,132 +4,139 @@
 @tailwind components;
 @tailwind utilities;
 
-/* WL (Wholelicity) Design System - Warm, contemplative aesthetic */
+/* WL (Wholelicity) Design System - black, white and greys, with the Bible's blue as the one accent */
 
 @layer base {
   :root {
-    /* Core brand colors - Wholelicity earthy palette HSL format */
-    
-    /* Carbon Black #262721 - Dark backgrounds */
-    --carbon: 72 10% 14%;
-    
-    /* Stone Brown #5A4C3A */
-    --terracotta: 34 22% 29%;
-    --terracotta-light: 34 22% 39%;
-    --terracotta-dark: 34 22% 22%;
-    
-    /* Olive Wood #756653 */
-    --olive: 34 18% 39%;
-    --olive-light: 34 18% 49%;
-    --olive-dark: 34 18% 29%;
-    
-    /* Faded Copper #8A7356 - Primary accent */
-    --sage: 34 24% 44%;
-    --sage-light: 34 24% 54%;
-    --sage-dark: 34 24% 34%;
-    
-    /* Khaki Beige #C5B49B */
-    --ochre: 37 27% 69%;
-    --ochre-light: 37 27% 79%;
-    --ochre-dark: 37 27% 59%;
-    
-    /* Soft Linen #F4EFE6 */
-    --cream: 39 42% 93%;
-    --cream-dark: 39 30% 88%;
-    
-    /* Pale Oak #DED1BA */
-    --charcoal: 72 10% 14%;
-    --charcoal-light: 37 27% 79%;
-    
-    /* Semantic tokens */
-    /* Discovery drawings (set per theme on module pages) */
-    --wl-ink: 217 174 122;
+    /* WL palette: black, white and neutral greys, with one accent, the Bible's blue
+       (213°, the hue of the Bible page's glow). The older brand names below are kept
+       so existing classes still work, but they now resolve to greys (and the old gold
+       "ochre" to the blue). */
 
-    --background: 39 42% 93%;
-    --foreground: 34 22% 22%;
+    --carbon: 0 0% 8%;
+
+    --terracotta: 0 0% 25%;
+    --terracotta-light: 0 0% 35%;
+    --terracotta-dark: 0 0% 15%;
+
+    --olive: 0 0% 38%;
+    --olive-light: 0 0% 48%;
+    --olive-dark: 0 0% 28%;
+
+    --sage: 0 0% 42%;
+    --sage-light: 0 0% 52%;
+    --sage-dark: 0 0% 32%;
+
+    /* The accent: Bible blue (#3977C4 on white; #79A4D8 on black) */
+    --ochre: 213 55% 50%;
+    --ochre-light: 213 55% 66%;
+    --ochre-dark: 213 55% 40%;
+
+    --cream: 0 0% 97%;
+    --cream-dark: 0 0% 92%;
+
+    --charcoal: 0 0% 8%;
+    --charcoal-light: 0 0% 80%;
+
+    /* Semantic tokens */
+    /* Discovery drawings (set per theme on module pages): the blue */
+    --wl-ink: 57 119 196;
+
+    --background: 0 0% 100%;
+    --foreground: 0 0% 4%;
 
     --card: 0 0% 100%;
-    --card-foreground: 34 22% 22%;
+    --card-foreground: 0 0% 4%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 34 22% 22%;
+    --popover-foreground: 0 0% 4%;
 
-    /* Primary - Faded Copper */
-    --primary: 34 24% 44%;
-    --primary-foreground: 39 42% 96%;
+    /* Buttons: black on light, white on dark */
+    --primary: 0 0% 4%;
+    --primary-foreground: 0 0% 100%;
 
-    /* Secondary - Khaki Beige */
-    --secondary: 37 27% 69%;
-    --secondary-foreground: 34 22% 22%;
+    --secondary: 0 0% 94%;
+    --secondary-foreground: 0 0% 4%;
 
-    /* Muted - Pale Oak */
-    --muted: 37 30% 80%;
-    --muted-foreground: 34 22% 35%;
+    --muted: 0 0% 95%;
+    --muted-foreground: 0 0% 36%;
 
-    /* Accent - Khaki Beige */
-    --accent: 37 27% 69%;
-    --accent-foreground: 34 22% 22%;
+    --accent: 0 0% 93%;
+    --accent-foreground: 0 0% 4%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 72% 46%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 37 25% 80%;
-    --input: 37 25% 80%;
-    --ring: 34 24% 44%;
+    --border: 0 0% 87%;
+    --input: 0 0% 87%;
+    /* Focus rings: the blue */
+    --ring: 213 55% 50%;
 
     --radius: 0.75rem;
 
-    --sidebar-background: 39 42% 93%;
-    --sidebar-foreground: 34 22% 22%;
-    --sidebar-primary: 34 24% 44%;
-    --sidebar-primary-foreground: 39 42% 96%;
-    --sidebar-accent: 37 30% 80%;
-    --sidebar-accent-foreground: 34 22% 22%;
-    --sidebar-border: 37 25% 80%;
-    --sidebar-ring: 34 24% 44%;
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 0 0% 4%;
+    --sidebar-primary: 0 0% 4%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 93%;
+    --sidebar-accent-foreground: 0 0% 4%;
+    --sidebar-border: 0 0% 87%;
+    --sidebar-ring: 213 55% 50%;
+
+    /* The accent as rgb channels (outside module pages, which set their own) */
+    --hl-green-rgb: 57 119 196;
+    --wl-olive-rgb: 57 119 196;
+    --wl-olive-300-rgb: 92 142 206;
+    --wl-olive-200-rgb: 214 227 243;
 
     /* Fill for surfaces layered over a drawer gradient — see .gradient-veil */
     --veil-fill: rgba(255, 255, 255, 0.42);
   }
 
   .dark {
-    /* Soft black #0A0A0A (module glow base); cards a shade lighter */
+    /* Soft black #0A0A0A (module glow base); cards a shade lighter; text near-white */
     --background: 0 0% 3.92%; /* #0A0A0A */
-    --foreground: 39 42% 93%;
+    --foreground: 0 0% 93%;
 
     --card: 0 0% 10%;
-    --card-foreground: 39 42% 93%;
+    --card-foreground: 0 0% 93%;
 
     --popover: 0 0% 10%;
-    --popover-foreground: 39 42% 93%;
+    --popover-foreground: 0 0% 93%;
 
-    --primary: 34 24% 50%;
-    --primary-foreground: 0 0% 3.92%;
+    --primary: 0 0% 93%;
+    --primary-foreground: 0 0% 4%;
 
-    --secondary: 34 18% 39%;
-    --secondary-foreground: 39 42% 93%;
+    --secondary: 0 0% 18%;
+    --secondary-foreground: 0 0% 93%;
 
     --muted: 0 0% 14%;
-    --muted-foreground: 37 25% 70%;
+    --muted-foreground: 0 0% 64%;
 
-    --accent: 37 27% 50%;
-    --accent-foreground: 39 42% 93%;
+    --accent: 0 0% 18%;
+    --accent-foreground: 0 0% 93%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 40%;
+    --destructive-foreground: 0 0% 100%;
 
     --border: 0 0% 20%;
     --input: 0 0% 20%;
-    --ring: 34 24% 50%;
+    --ring: 213 55% 66%;
 
     --sidebar-background: 0 0% 3.92%;
-    --sidebar-foreground: 39 42% 93%;
-    --sidebar-primary: 34 24% 50%;
-    --sidebar-primary-foreground: 0 0% 3.92%;
+    --sidebar-foreground: 0 0% 93%;
+    --sidebar-primary: 0 0% 93%;
+    --sidebar-primary-foreground: 0 0% 4%;
     --sidebar-accent: 0 0% 14%;
-    --sidebar-accent-foreground: 39 42% 93%;
+    --sidebar-accent-foreground: 0 0% 93%;
     --sidebar-border: 0 0% 20%;
-    --sidebar-ring: 34 24% 50%;
+    --sidebar-ring: 213 55% 66%;
+
+    --wl-ink: 121 164 216;
+    --hl-green-rgb: 121 164 216;
+    --wl-olive-rgb: 121 164 216;
+    --wl-olive-300-rgb: 150 186 226;
+    --wl-olive-200-rgb: 190 211 236;
 
     /* Translucent so the module glow reads through cards */
     --veil-fill: rgba(255, 255, 255, 0.04);
@@ -211,7 +218,7 @@
   }
 
   /* Glass card - Dark Mode */
-  /* wl-olive-800 (#2F2921), wl-earth-800 (#241E17), wl-earth-50 (#F1EDE9) */
+  /* wl-olive-800 (#171717), wl-earth-800 (#262626), wl-earth-50 (#F5F5F5) */
   /* A shade lighter than the charcoal base and slightly translucent, so cards
      pick up the module's ambient glow. Depth comes from brightness, not shadow. */
   .dark .glass-card {
@@ -238,26 +245,26 @@
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     border: 1px solid rgba(255, 255, 255, 0.45);
-    box-shadow: 0 6px 28px rgba(90, 76, 58, 0.12);
+    box-shadow: 0 6px 28px rgba(0, 0, 0, 0.12);
   }
 
   .dark .glass-card-veil {
     /* Must be repeated here: `.dark .glass-card` above is more specific than
        `.glass-card-veil`, so without this its opaque fill wins in dark mode. */
     background: var(--veil-fill);
-    border: 1px solid rgba(241, 237, 233, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.10);
     box-shadow: 0 6px 28px rgba(12, 12, 10, 0.38);
   }
 
   /* Subtle noise overlay for page background texture */
   /* Pulsating glow for recommended starting card */
-  /* Light: wl-olive (#746653), Dark: wl-olive-300 (#B2A492) */
+  /* Light: wl-olive (#525252), Dark: wl-olive-300 (#A3A3A3) */
   /* Dashboard tour — active card glow + dimmed cards */
   .tour-active {
     z-index: 46 !important;
     transform: scale(1.02);
     transition: all 0.4s ease;
-    box-shadow: 0 0 30px rgba(116, 102, 83, 0.15), 0 0 60px rgba(116, 102, 83, 0.08);
+    box-shadow: 0 0 30px rgba(57, 119, 196, 0.15), 0 0 60px rgba(57, 119, 196, 0.08);
     pointer-events: none;
   }
 
@@ -268,12 +275,12 @@
   }
 
   .dark .tour-active {
-    box-shadow: 0 0 30px rgba(178, 164, 146, 0.15), 0 0 60px rgba(178, 164, 146, 0.08);
+    box-shadow: 0 0 30px rgba(121, 164, 216, 0.15), 0 0 60px rgba(121, 164, 216, 0.08);
   }
 
   /* Tour bubble card — darker in light mode, lighter in dark mode for contrast */
   .tour-bubble-card {
-    background: rgba(90, 76, 58, 0.08);
+    background: rgba(0, 0, 0, 0.08);
   }
 
   .dark .tour-bubble-card {
@@ -298,13 +305,13 @@
   }
 
   /* Scripture preview fade-out gradient (ContinueReadingCard) */
-  /* Light: wl-stone-50 (#F4F1ED), Dark: wl-earth-800 (#241E17) */
+  /* Light: wl-stone-50 (#F4F1ED), Dark: wl-earth-800 (#262626) */
   .scripture-preview-fade {
     background: linear-gradient(to bottom, rgba(244, 241, 237, 0), #F4F1ED);
   }
 
   .dark .scripture-preview-fade {
-    background: linear-gradient(to bottom, rgba(36, 30, 23, 0), #241E17);
+    background: linear-gradient(to bottom, rgba(36, 30, 23, 0), #262626);
   }
 
   .noise-overlay::before {
@@ -443,7 +450,7 @@
   --secondary-foreground: 0 0% 11%;
   --accent: 0 0% 90%;
   --accent-foreground: 0 0% 11%;
-  --ring: 0 0% 45%;
+  --ring: 213 55% 50%;
   --hl-green-rgb: 64 64 64;
   --wl-olive-rgb: 82 82 82;
   --wl-olive-300-rgb: 110 110 110;
@@ -467,7 +474,7 @@
   --secondary-foreground: 0 0% 93%;
   --accent: 0 0% 26%;
   --accent-foreground: 0 0% 93%;
-  --ring: 0 0% 60%;
+  --ring: 213 55% 66%;
   --hl-green-rgb: 205 205 205;
   --wl-olive-rgb: 160 160 160;
   --wl-olive-300-rgb: 185 185 185;

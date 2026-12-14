@@ -45,27 +45,27 @@ export function ChatInput({
         onClick={() => inputRef.current?.focus()}
         style={{
           background: isFocused
-            ? (isDarkMode ? 'rgba(241,237,233,0.14)' : 'rgba(255,255,255,0.95)')
-            : (isDarkMode ? 'rgba(241,237,233,0.1)' : 'rgba(255,255,255,0.85)'),
+            ? (isDarkMode ? 'rgba(255, 255, 255,0.14)' : 'rgba(255,255,255,0.95)')
+            : (isDarkMode ? 'rgba(255, 255, 255,0.1)' : 'rgba(255,255,255,0.85)'),
           boxShadow: isFocused
             ? (isDarkMode
-                ? '0 0 0 2px rgba(178,164,146,0.3), inset 0 1px 0 rgba(241,237,233,0.08)'
-                : '0 0 0 2px rgba(116,102,83,0.15), 0 2px 12px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.9)')
+                ? '0 0 0 2px rgba(121, 164, 216,0.3), inset 0 1px 0 rgba(255, 255, 255,0.08)'
+                : '0 0 0 2px rgba(57, 119, 196,0.15), 0 2px 12px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.9)')
             : (isDarkMode
-                ? 'inset 0 1px 0 rgba(241,237,233,0.06)'
+                ? 'inset 0 1px 0 rgba(255, 255, 255,0.06)'
                 : '0 2px 8px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.8)'),
         }}
         onMouseEnter={(e) => {
           if (!isFocused) {
             e.currentTarget.style.boxShadow = isDarkMode
-              ? '0 0 0 1px rgba(178,164,146,0.2), inset 0 1px 0 rgba(241,237,233,0.08)'
-              : '0 0 0 1px rgba(116,102,83,0.1), 0 2px 10px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.8)';
+              ? '0 0 0 1px rgba(121, 164, 216,0.2), inset 0 1px 0 rgba(255, 255, 255,0.08)'
+              : '0 0 0 1px rgba(57, 119, 196,0.1), 0 2px 10px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.8)';
           }
         }}
         onMouseLeave={(e) => {
           if (!isFocused) {
             e.currentTarget.style.boxShadow = isDarkMode
-              ? 'inset 0 1px 0 rgba(241,237,233,0.06)'
+              ? 'inset 0 1px 0 rgba(255, 255, 255,0.06)'
               : '0 2px 8px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.8)';
           }
         }}

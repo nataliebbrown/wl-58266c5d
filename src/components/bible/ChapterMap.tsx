@@ -45,25 +45,26 @@ const FIT: View = { k: 1, x: 0, y: 0 };
 const MAX_LABELS = 10;
 
 const LIGHT = {
-  sea: '#D9E1E0',
-  land: '#F6F1E8',
-  coast: '#C9BBA3',
-  river: '#9DB3BC',
-  marker: '#8A7356',
-  selected: '#6F8F55',
-  halo: '#F6F1E8',
-  label: '#3D3427',
+  // Greys for the land and water; the accent blue marks the places
+  sea: '#E4E7EA',
+  land: '#F7F7F7',
+  coast: '#C4C4C4',
+  river: '#A9B4BD',
+  marker: '#3977C4',
+  selected: '#1F4F8A',
+  halo: '#F7F7F7',
+  label: '#262626',
 };
 
 const DARK: typeof LIGHT = {
-  sea: '#172022',
-  land: '#3A3A30',
-  coast: '#5A5848',
-  river: '#4F6670',
-  marker: '#C5B49B',
-  selected: '#9BBF7E',
-  halo: '#3A3A30',
-  label: '#EDE6D8',
+  sea: '#16191C',
+  land: '#2A2A2A',
+  coast: '#4A4A4A',
+  river: '#4A5761',
+  marker: '#79A4D8',
+  selected: '#B5CDEB',
+  halo: '#2A2A2A',
+  label: '#EDEDED',
 };
 
 type Palette = typeof LIGHT;

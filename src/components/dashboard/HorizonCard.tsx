@@ -208,7 +208,7 @@ function EmptyState({ onExplore, quote, ctaText }: { onExplore: () => void; quot
         <motion.div
           className="w-40 h-12 rounded-full"
           style={{
-            background: 'radial-gradient(ellipse, rgba(222, 209, 186, 0.4) 0%, rgba(222, 209, 186, 0.1) 50%, transparent 80%)',
+            background: 'radial-gradient(ellipse, rgba(212, 212, 212, 0.4) 0%, rgba(212, 212, 212, 0.1) 50%, transparent 80%)',
           }}
           animate={{ opacity: [0.4, 0.7, 0.4] }}
           transition={{ duration: 5, ease: 'easeInOut', repeat: Infinity }}

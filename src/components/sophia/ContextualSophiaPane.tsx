@@ -185,7 +185,7 @@ function PillChatInput({
         boxShadow: isFocused
           ? (isDarkMode
               ? '0 0 0 1px rgba(255,255,255,0.16)'
-              : '0 0 0 2px rgba(116,102,83,0.15), 0 2px 12px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.9)')
+              : '0 0 0 2px rgba(57, 119, 196,0.15), 0 2px 12px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.9)')
           : (isDarkMode
               ? 'none'
               : '0 2px 8px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.8)'),
@@ -194,7 +194,7 @@ function PillChatInput({
         if (!isFocused) {
           e.currentTarget.style.boxShadow = isDarkMode
             ? '0 0 0 1px rgba(255,255,255,0.12)'
-            : '0 0 0 1px rgba(116,102,83,0.1), 0 2px 10px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.8)';
+            : '0 0 0 1px rgba(57, 119, 196,0.1), 0 2px 10px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.8)';
         }
       }}
       onMouseLeave={(e) => {
