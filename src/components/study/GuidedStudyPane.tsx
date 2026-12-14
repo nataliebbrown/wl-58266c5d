@@ -50,6 +50,20 @@ export function activeGuidedStudyContext(): string | undefined {
   return s ? studyContext(s) : undefined;
 }
 
+export type StudyVerseRef = { book: string; chapter: number; verse: number };
+
+/** The verse a study has chosen (its SOAP verse, or the verse of its word), marked in the reader while it's open */
+function chosenVerse(s: StudySession | null): StudyVerseRef | null {
+  if (!s || s.status !== 'in-progress') return null;
+  const verse = s.verse?.number ?? s.original?.verse;
+  return verse ? { book: s.passage.book, chapter: s.passage.chapter, verse } : null;
+}
+
+/** The chosen verse of the study open in the Bible pane (before the pane has mounted) */
+export function activeGuidedStudyVerse(): StudyVerseRef | null {
+  return chosenVerse(readActive());
+}
+
 function readActive(): StudySession | null {
   try {
     const id = localStorage.getItem(ACTIVE_KEY);
@@ -101,9 +115,13 @@ interface GuidedStudyPaneProps {
   onGoTo: (ref: BibleReference) => void;
   /** Back to the study tools */
   onDone: () => void;
+  /** The study's chosen verse, to keep marked in the reader (null when there's none) */
+  onStudyVerse: (ref: StudyVerseRef | null) => void;
+  /** Close the reader's verse menu (the verse was used; moving on) */
+  onClearSelection: () => void;
 }
 
-export function GuidedStudyPane({ book, chapter, focusVerse, onAskSophia, onContext, onGoTo, onDone }: GuidedStudyPaneProps) {
+export function GuidedStudyPane({ book, chapter, focusVerse, onAskSophia, onContext, onGoTo, onDone, onStudyVerse, onClearSelection }: GuidedStudyPaneProps) {
   const navigate = useNavigate();
   const [session, setSession] = useState<StudySession | null>(() => readActive());
   const [choosingPerson, setChoosingPerson] = useState(false);
@@ -132,6 +150,13 @@ export function GuidedStudyPane({ book, chapter, focusVerse, onAskSophia, onCont
   useEffect(() => {
     onContext(session ? studyContext(session) : undefined);
   }, [session, onContext]);
+  // The chosen verse stays marked in the reader
+  const marked = chosenVerse(session);
+  const markedKey = marked ? `${marked.book}:${marked.chapter}:${marked.verse}` : '';
+  useEffect(() => {
+    onStudyVerse(marked);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [markedKey, onStudyVerse]);
 
   // ---- The study's passage text (verse text, read-aloud) ----
   const [passage, setPassage] = useState<BiblePassage | null>(null);
@@ -260,7 +285,12 @@ export function GuidedStudyPane({ book, chapter, focusVerse, onAskSophia, onCont
         passageText={passageText}
         onChange={update}
         onBack={() => update({ stepIndex: Math.max(0, session.stepIndex - 1) })}
-        onNext={() => (session.stepIndex >= method.steps.length - 1 ? open(finishSession(session)) : update({ stepIndex: session.stepIndex + 1 }))}
+        onNext={() => {
+          // The verse was tapped for this step: its menu closes (the verse stays marked as the study's)
+          if (step.kind === 'pick-verse' || step.kind === 'pick-word') onClearSelection();
+          if (session.stepIndex >= method.steps.length - 1) open(finishSession(session));
+          else update({ stepIndex: session.stepIndex + 1 });
+        }}
         onAskSophia={s => onAskSophia(studyHintPrompt(session, s))}
         candidates={candidates}
         onChooseOriginal={(w, verse) => {

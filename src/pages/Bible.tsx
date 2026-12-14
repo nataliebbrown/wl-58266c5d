@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { BibleNavigator } from '@/components/bible/BibleNavigator';
 import { ReadingView, type BibleMode } from '@/components/bible/ReadingView';
 import { StudyPanel, type StudyTab } from '@/components/bible/StudyPanel';
-import { GuidedStudyPane, activeGuidedStudyContext } from '@/components/study/GuidedStudyPane';
+import { GuidedStudyPane, activeGuidedStudyContext, activeGuidedStudyVerse, type StudyVerseRef } from '@/components/study/GuidedStudyPane';
 import { PlanDayBar } from '@/components/bible/PlanDayBar';
 import type { PlanDayState } from '@/lib/readingPlan';
 import type { OriginalWord } from '@/lib/originalLanguage';
@@ -464,6 +464,9 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
 
   // A guided study open in the study pane: Sophia knows the step and what they've written
   const [guidedContext, setGuidedContext] = useState<string | undefined>(() => activeGuidedStudyContext());
+  // Its chosen verse stays marked in the reader (study mode, that book), its menu closed once used
+  const [studyVerse, setStudyVerse] = useState<StudyVerseRef | null>(() => activeGuidedStudyVerse());
+  const clearReaderSelection = useCallback(() => setClearSelection(n => n + 1), []);
   const guidedPane = reference ? (
     <GuidedStudyPane
       book={reference.book}
@@ -473,6 +476,8 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
       onContext={setGuidedContext}
       onGoTo={handleStudyNavigate}
       onDone={() => setStudyTab('tools')}
+      onStudyVerse={setStudyVerse}
+      onClearSelection={clearReaderSelection}
     />
   ) : null;
 
@@ -626,6 +631,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               onModeChange={embedded ? undefined : handleModeChange}
               onVerseFocus={handleVerseFocus}
               clearSelection={clearSelection}
+              studyVerse={mode === 'study' && studyVerse && reference && studyVerse.book === reference.book ? studyVerse : null}
               onVisibleChapterChange={handleVisibleChapter}
               // Phones only: the study sheet's way in (on desktop the pane is always there in study mode)
               onOpenStudyPanel={!isDesktop ? () => setStudySheetOpen(true) : undefined}

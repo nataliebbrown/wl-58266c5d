@@ -44,6 +44,8 @@ interface ReadingViewProps {
   onVerseFocus?: (chapter: number, verse: number | null) => void;
   /** Chapter currently at the top of the reader */
   onVisibleChapterChange?: (chapter: number) => void;
+  /** A guided study's chosen verse: marked in the text for as long as the study is open */
+  studyVerse?: { chapter: number; verse: number } | null;
   /** Bump to clear the selected verse from outside */
   clearSelection?: number;
   /** Mobile: open the study panel */
@@ -102,7 +104,10 @@ function ChapterBlock({
   annot,
   dimAll,
   pending,
+  studyVerse,
 }: {
+  /** A guided study's chosen verse in this chapter: stays marked after its menu closes */
+  studyVerse?: number | null;
   annot?: ChapterAnnotation;
   /** Sophia is writing a discovery on these verses: they stay clear, the rest blurs */
   pending?: { start: number; end: number };
@@ -121,9 +126,10 @@ function ChapterBlock({
     chapter.highlights.find(h => h.verse === verseNumber);
 
   const isSelected = (verseNumber: number) =>
-    selectedVerse !== null &&
+    studyVerse === verseNumber ||
+    (selectedVerse !== null &&
     selectedVerse.chapter === chapter.chapter &&
-    selectedVerse.verseNumber === verseNumber;
+    selectedVerse.verseNumber === verseNumber);
 
   const isInHighlightedRange = (verseNumber: number) =>
     highlightedRange !== null &&
@@ -407,6 +413,7 @@ export function ReadingView({
   onVisibleChapterChange,
   onOpenStudyPanel,
   clearSelection,
+  studyVerse,
   compact,
   annotation,
   onDiscover,
@@ -1090,6 +1097,7 @@ export function ReadingView({
                   chapter={ch}
                   isFirst={idx === 0}
                   selectedVerse={selectedVerse}
+                  studyVerse={studyVerse && studyVerse.chapter === ch.chapter ? studyVerse.verse : null}
                   highlightedRange={highlightedRange}
                   onVerseSelect={handleVerseSelect}
                   onReflectOnChapter={onReflectOnChapter}
