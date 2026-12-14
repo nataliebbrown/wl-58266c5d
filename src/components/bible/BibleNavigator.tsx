@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, Clock, Search, X } from 'lucide-react';
+import { ChevronRight, Clock, PanelLeftClose, Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   OT_BOOKS,
@@ -17,6 +17,8 @@ import {
 interface BibleNavigatorProps {
   onSelect: (ref: BibleReference) => void;
   currentRef?: BibleReference | null;
+  /** Fold the navigator into its rail (desktop) */
+  onCollapse?: () => void;
 }
 
 type NavStep = 'books' | 'chapters';
@@ -24,7 +26,7 @@ type Testament = 'OT' | 'NT';
 
 // ============ Component ============
 
-export function BibleNavigator({ onSelect, currentRef }: BibleNavigatorProps) {
+export function BibleNavigator({ onSelect, currentRef, onCollapse }: BibleNavigatorProps) {
   const [step, setStep] = useState<NavStep>('books');
   const [testament, setTestament] = useState<Testament>('NT');
   const [selectedBook, setSelectedBook] = useState<BibleBook | null>(null);
@@ -144,6 +146,18 @@ export function BibleNavigator({ onSelect, currentRef }: BibleNavigatorProps) {
               >
                 <Search className="w-4 h-4" />
               </Button>
+              {onCollapse && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 -mr-1.5 text-muted-foreground hover:text-foreground"
+                  onClick={onCollapse}
+                  aria-label="Collapse the book list"
+                  title="Collapse"
+                >
+                  <PanelLeftClose className="w-4 h-4" />
+                </Button>
+              )}
             </motion.div>
           )}
         </AnimatePresence>

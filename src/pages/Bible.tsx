@@ -30,6 +30,17 @@ interface BibleProps {
   initialReference?: BibleReference;
 }
 
+/** Right pane: its usual widths, how wide it can go, and when the book list folds away */
+const RIGHT_MIN_READ = 380;
+const RIGHT_MIN_STUDY = 420;
+const RIGHT_MAX = 760;
+const AUTO_COLLAPSE_AT = 540;
+/** The Bible always keeps at least this much width to read in */
+const READER_MIN = 560;
+const NAV_OPEN = 288;
+const NAV_RAIL = 56;
+const RIGHT_WIDTH_KEY = 'wl-bible-right-width';
+
 export default function Bible({ embedded, initialReference }: BibleProps) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -271,6 +282,109 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
 
   // The card runs from the left edge to just short of the reading column, below the chapter title
   const bodyRef = useRef<HTMLDivElement>(null);
+
+  // ---- Right pane width (desktop): drag its edge to widen it ----
+  // From its usual size up to RIGHT_MAX, always leaving the Bible READER_MIN to read in.
+  // Past AUTO_COLLAPSE_AT the book list folds to its rail, and it comes back when the pane narrows again.
+  // If they open the book list themselves while the pane is wide, it stays open and the pane makes room.
+  const [bodyWidth, setBodyWidth] = useState(0);
+  useEffect(() => {
+    const el = bodyRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setBodyWidth(el.clientWidth));
+    ro.observe(el);
+    setBodyWidth(el.clientWidth);
+    return () => ro.disconnect();
+  }, []);
+  const rightMin = mode === 'study' ? RIGHT_MIN_STUDY : RIGHT_MIN_READ;
+  const [rightWanted, setRightWanted] = useState(() => {
+    try {
+      return Number(localStorage.getItem(RIGHT_WIDTH_KEY)) || 0;
+    } catch {
+      return 0;
+    }
+  });
+  const [navAuto, setNavAuto] = useState(false); // folded by us, not by them
+  const [navPinned, setNavPinned] = useState(false); // opened by them while the pane was wide
+  const [dragging, setDragging] = useState(false);
+  const rightMaxFor = (navOpen: boolean) =>
+    Math.max(rightMin, Math.min(RIGHT_MAX, bodyWidth - 32 - (navOpen ? NAV_OPEN : NAV_RAIL) - 32 - READER_MIN));
+  const rightWidth = bodyWidth ? Math.min(Math.max(rightWanted, rightMin), rightMaxFor(showNav)) : rightMin;
+  // A discovery leans on the book list's space for its card: leave the list alone while one is open
+  const discoveryOpen = !!walkthrough || !!pending;
+  useEffect(() => {
+    if (!cards || discoveryOpen) return;
+    if (rightWanted >= AUTO_COLLAPSE_AT && showNav && !navPinned) {
+      setShowNav(false);
+      setNavAuto(true);
+    } else if (rightWanted < AUTO_COLLAPSE_AT) {
+      if (navAuto) {
+        setShowNav(true);
+        setNavAuto(false);
+      }
+      if (navPinned) setNavPinned(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rightWanted, cards, discoveryOpen]);
+  const toggleNav = (open: boolean) => {
+    setShowNav(open);
+    setNavAuto(false);
+    // Opening it while the pane is wide: their choice, keep it open (the pane narrows to fit)
+    setNavPinned(open && rightWanted >= AUTO_COLLAPSE_AT);
+  };
+  const setRight = (w: number) => {
+    setRightWanted(w);
+    try {
+      localStorage.setItem(RIGHT_WIDTH_KEY, String(Math.round(w)));
+    } catch {
+      /* fine: the width just isn't remembered */
+    }
+  };
+  const startResize = (e: React.PointerEvent) => {
+    e.preventDefault();
+    const startX = e.clientX;
+    const startW = rightWidth;
+    // Dragging past what fits with the list open is how the list folds away
+    const limit = () => rightMaxFor(false);
+    setDragging(true);
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+    const move = (ev: PointerEvent) => setRight(Math.min(Math.max(startW + (startX - ev.clientX), rightMin), limit()));
+    const up = () => {
+      setDragging(false);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+  const resizeHandle = (
+    <div
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize the side pane"
+      aria-valuemin={rightMin}
+      aria-valuemax={rightMaxFor(false)}
+      aria-valuenow={Math.round(rightWidth)}
+      tabIndex={0}
+      onPointerDown={startResize}
+      onDoubleClick={() => setRight(rightMin)}
+      onKeyDown={e => {
+        if (e.key === 'ArrowLeft') setRight(Math.min(rightWidth + 40, rightMaxFor(false)));
+        if (e.key === 'ArrowRight') setRight(Math.max(rightWidth - 40, rightMin));
+      }}
+      title="Drag to resize · double-click to reset"
+      className="group relative -mx-4 w-4 flex-shrink-0 cursor-col-resize self-stretch outline-none"
+    >
+      <span
+        className={`absolute left-1/2 top-1/2 h-12 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full transition-colors ${
+          dragging ? 'bg-foreground/50' : 'bg-foreground/0 group-hover:bg-foreground/30 group-focus-visible:bg-foreground/40'
+        }`}
+      />
+    </div>
+  );
   const [introBox, setIntroBox] = useState<{ top: number; width: number } | null>(null);
   useEffect(() => {
     if (!introOnPane) {
@@ -377,12 +491,31 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
         {/* During a first discovery this pane fades and blurs; the discovery's card sits over it (below) */}
         <motion.div
           className={`overflow-hidden ${cards ? 'neutral-card' : 'border-r border-border/30 bg-card/30'} ${
-            showNav ? 'w-72' : cards ? 'w-0 -mr-4' : 'w-0'
-          } transition-all duration-300 flex-shrink-0`}
-          style={cards && showNav ? MODULE_CARD_STYLE : undefined}
+            showNav ? 'w-72' : cards ? 'w-14' : 'w-0'
+          } transition-all duration-300 flex-shrink-0 relative`}
+          style={cards ? MODULE_CARD_STYLE : undefined}
         >
-          <div className={`w-72 h-full transition-[opacity,filter] duration-300 ${introOnPane ? 'pointer-events-none opacity-[0.28] blur-[1.6px]' : ''}`} aria-hidden={introOnPane || undefined}>
-            <BibleNavigator onSelect={handleSelect} currentRef={reference} />
+          {/* Folded (desktop): a slim rail to open it again */}
+          {cards && !showNav && (
+            <div className="absolute inset-0 z-10 flex flex-col items-center gap-2 pt-3">
+              <button
+                type="button"
+                onClick={() => toggleNav(true)}
+                className="flex h-9 w-9 items-center justify-center rounded-full text-foreground/60 hover:bg-foreground/[0.06] hover:text-foreground"
+                aria-label="Open the book list"
+                title="Open the book list"
+              >
+                <PanelLeftOpen className="w-4 h-4" />
+              </button>
+              {reference && (
+                <span className="mt-2 text-[11px] font-medium tracking-wide text-foreground/45 [writing-mode:vertical-rl] rotate-180">
+                  {reference.book === 'Psalms' ? 'Psalm' : reference.book} {reference.chapter}
+                </span>
+              )}
+            </div>
+          )}
+          <div className={`w-72 h-full transition-[opacity,filter] duration-300 ${cards && !showNav ? 'invisible' : ''} ${introOnPane ? 'pointer-events-none opacity-[0.28] blur-[1.6px]' : ''}`} aria-hidden={introOnPane || undefined}>
+            <BibleNavigator onSelect={handleSelect} currentRef={reference} onCollapse={cards ? () => toggleNav(false) : undefined} />
           </div>
         </motion.div>
 
@@ -483,8 +616,12 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
         </div>
 
         {/* Desktop right column: study panel (study mode) or Sophia pane (read mode) */}
+        {!embedded && isDesktop && mode === 'study' && reference && studyPaneOpen && resizeHandle}
         {!embedded && isDesktop && mode === 'study' && reference && studyPaneOpen && (
-          <div className="neutral-card w-[420px] flex-shrink-0 overflow-hidden" style={MODULE_CARD_STYLE}>
+          <div
+            className={`neutral-card flex-shrink-0 overflow-hidden ${dragging ? '' : 'transition-[width] duration-300'}`}
+            style={{ ...MODULE_CARD_STYLE, width: rightWidth }}
+          >
             <StudyPanel
               book={reference.book}
               chapter={studyChapter}
@@ -499,18 +636,19 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
             />
           </div>
         )}
+        {!embedded && isDesktop && mode === 'read' && isSophiaOpen && resizeHandle}
         {!embedded && isDesktop && mode === 'read' && (
           <AnimatePresence>
             {isSophiaOpen && (
               <motion.div
                 initial={{ width: 0, opacity: 0 }}
-                animate={{ width: 380, opacity: 1 }}
+                animate={{ width: rightWidth, opacity: 1 }}
                 exit={{ width: 0, opacity: 0 }}
-                transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+                transition={dragging ? { duration: 0 } : { duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
                 className="neutral-card flex-shrink-0 overflow-hidden"
                 style={MODULE_CARD_STYLE}
               >
-                <div className="w-[380px] h-full [&>*]:!border-l-0">{sophiaPane}</div>
+                <div className="h-full [&>*]:!border-l-0" style={{ width: rightWidth }}>{sophiaPane}</div>
               </motion.div>
             )}
           </AnimatePresence>
