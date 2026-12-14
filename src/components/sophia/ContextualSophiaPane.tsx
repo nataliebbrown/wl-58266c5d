@@ -118,8 +118,8 @@ function MiniChatBubble({ message, onPassageClick }: { message: Message; onPassa
       <div
         className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm leading-relaxed ${
           isUser
-            ? 'bg-wl-olive/20 dark:bg-wl-olive-300/20 text-foreground'
-            : 'bg-white/60 dark:bg-wl-olive-300/15 text-foreground'
+            ? 'bg-wl-olive/20 dark:bg-white/[0.09] text-foreground'
+            : 'bg-white/60 dark:bg-white/[0.05] text-foreground'
         }`}
         style={{ backdropFilter: 'blur(4px)' }}
       >
@@ -168,27 +168,27 @@ function PillChatInput({
       onClick={() => inputRef.current?.focus()}
       style={{
         background: isFocused
-          ? (isDarkMode ? 'rgba(241,237,233,0.14)' : 'rgba(255,255,255,0.95)')
-          : (isDarkMode ? 'rgba(241,237,233,0.1)' : 'rgba(255,255,255,0.85)'),
+          ? (isDarkMode ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.95)')
+          : (isDarkMode ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.85)'),
         boxShadow: isFocused
           ? (isDarkMode
-              ? '0 0 0 2px rgba(178,164,146,0.3), inset 0 1px 0 rgba(241,237,233,0.08)'
+              ? '0 0 0 1px rgba(255,255,255,0.16)'
               : '0 0 0 2px rgba(116,102,83,0.15), 0 2px 12px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.9)')
           : (isDarkMode
-              ? 'inset 0 1px 0 rgba(241,237,233,0.06)'
+              ? 'none'
               : '0 2px 8px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.8)'),
       }}
       onMouseEnter={(e) => {
         if (!isFocused) {
           e.currentTarget.style.boxShadow = isDarkMode
-            ? '0 0 0 1px rgba(178,164,146,0.2), inset 0 1px 0 rgba(241,237,233,0.08)'
+            ? '0 0 0 1px rgba(255,255,255,0.12)'
             : '0 0 0 1px rgba(116,102,83,0.1), 0 2px 10px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.8)';
         }
       }}
       onMouseLeave={(e) => {
         if (!isFocused) {
           e.currentTarget.style.boxShadow = isDarkMode
-            ? 'inset 0 1px 0 rgba(241,237,233,0.06)'
+            ? 'none'
             : '0 2px 8px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.8)';
         }
       }}
@@ -336,7 +336,7 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
   })();
 
   return (
-    <div className="h-full flex flex-col relative glass-card !rounded-none !border-0 !shadow-none border-l border-border/30">
+    <div className="h-full flex flex-col relative glass-card !rounded-none !border-0 !shadow-none border-l border-border/30 dark:!bg-transparent">
       {/* Dismiss button */}
       <button
         onClick={onDismiss}
@@ -365,7 +365,7 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
 
             {/* Greeting */}
             <div className="mb-4">
-              <p className="text-[10px] font-medium uppercase tracking-[0.35em] text-foreground/40 dark:text-wl-olive-300 mb-2">
+              <p className="text-[10px] font-medium uppercase tracking-[0.35em] text-foreground/40 dark:text-white/45 mb-2">
                 Chat with Sophia
               </p>
               <h2 className="text-2xl leading-snug text-foreground">
@@ -394,18 +394,18 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
                 <button
                   key={starter.label}
                   onClick={() => handleSend(starter.prompt)}
-                  className="flex items-start gap-3.5 rounded-xl px-4 py-3.5 border border-wl-olive/15 dark:border-wl-olive-300/15 hover:border-wl-olive/35 dark:hover:border-wl-olive-300/35 hover:bg-wl-olive/5 dark:hover:bg-wl-olive-300/5 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-wl-olive/40 dark:focus:ring-wl-olive-300/40 transition-all duration-200 text-left"
+                  className="flex items-start gap-3.5 rounded-xl px-4 py-3.5 border border-wl-olive/15 dark:border-white/[0.08] hover:border-wl-olive/35 dark:hover:border-white/[0.18] hover:bg-wl-olive/5 dark:bg-white/[0.025] dark:hover:bg-white/[0.05] hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-wl-olive/40 dark:focus:ring-white/25 transition-all duration-200 text-left"
                 >
-                  <div className="flex-shrink-0 w-8 h-8 rounded-full border border-wl-olive/20 dark:border-wl-olive-300/20 flex items-center justify-center mt-0.5">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-full border border-wl-olive/20 dark:border-white/[0.12] flex items-center justify-center mt-0.5">
                     <starter.icon
-                      className="w-4 h-4 text-wl-olive/50 dark:text-wl-olive-300/50"
+                      className="w-4 h-4 text-wl-olive/50 dark:text-white/50"
                     />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <span className="block text-[15px] leading-snug font-semibold text-foreground/85 dark:text-wl-olive-200">
+                    <span className="block text-[15px] leading-snug font-semibold text-foreground/85 dark:text-white/90">
                       {starter.label}
                     </span>
-                    <span className="block text-[13px] leading-snug mt-0.5 text-foreground/45 dark:text-wl-olive-300/50">
+                    <span className="block text-[13px] leading-snug mt-0.5 text-foreground/45 dark:text-white/45">
                       {starter.description}
                     </span>
                   </div>
@@ -444,7 +444,7 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
               {[0, 1, 2].map((i) => (
                 <motion.div
                   key={i}
-                  className="w-1.5 h-1.5 rounded-full bg-wl-olive dark:bg-wl-olive-300"
+                  className="w-1.5 h-1.5 rounded-full bg-wl-olive dark:bg-white/60"
                   animate={{ opacity: [0.3, 1, 0.3] }}
                   transition={{
                     duration: 1,
