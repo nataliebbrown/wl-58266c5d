@@ -150,6 +150,8 @@ export function ChatSidebar({
           "bg-background/80 md:bg-transparent",
           "backdrop-blur-xl md:backdrop-blur-none",
           "border-r border-border/30",
+          // Desktop: a floating card, like the Bible page (Home's 28px corners and stroke)
+          "lg:my-4 lg:mt-3 lg:ml-4 lg:h-auto lg:overflow-hidden lg:rounded-[28px] lg:border lg:border-[rgba(175,203,231,0.18)] lg:bg-white/[0.045] lg:backdrop-blur-[8px]",
           "flex flex-col"
         )}
       >
