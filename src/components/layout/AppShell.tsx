@@ -11,6 +11,9 @@ import { DarkModeContext } from './DarkModeContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { AuthGateModal } from '@/components/auth/AuthGateModal';
 
+/** The sign-up prompt on every page except Home and Terms. Off for now. */
+const AUTH_GATE_ON = false;
+
 /** Header on module pages: identical to Home's (Figma's dark glass, blur and nav underline) */
 const MODULE_HEADER: HeaderLook = {
   underline: '#ffd1bd',
@@ -41,9 +44,10 @@ export function AppShell() {
   const headerZoom = useHeaderZoom();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
 
-  // Show auth gate on all routes except dashboard and terms when not authenticated
+  // Show auth gate on all routes except dashboard and terms when not authenticated.
+  // Turned off for now (AUTH_GATE_ON): set it back to true to ask signed-out visitors to sign up again.
   const publicPaths = ['/dashboard', '/terms'];
-  const needsAuth = !authLoading && !isAuthenticated && !publicPaths.includes(location.pathname);
+  const needsAuth = AUTH_GATE_ON && !authLoading && !isAuthenticated && !publicPaths.includes(location.pathname);
 
   // Show floating Sophia on pages that don't already have a chat pane
   const hideSophiaOrb = ['/dashboard', '/chat'].some(
