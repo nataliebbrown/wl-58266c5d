@@ -54,7 +54,7 @@ export function moduleBackground(pathname: string): string {
 /** Card columns on module pages: Home's corner radius and stroke over a deep, neutral translucent fill */
 export const MODULE_CARD_STYLE = {
   borderRadius: 28,
-  border: '1px solid rgba(175,203,231,0.18)',
+  border: '1px solid rgba(175,203,231,0.09)',
   background: 'rgba(10,10,11,0.15)',
   backdropFilter: 'blur(8px)',
   WebkitBackdropFilter: 'blur(8px)',
