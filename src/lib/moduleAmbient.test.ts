@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { INK_LIGHT, LIGHT_GREYS, MODULE_COLORS, contrastRatio, moduleVars } from './moduleAmbient';
+import { INK_LIGHT, LIGHT_GREYS, MODULE_COLORS, VERSE_NUMBER_BLUE, contrastRatio, moduleVars } from './moduleAmbient';
 
 const WHITE: [number, number, number] = [255, 255, 255];
 const rgb = (v: string) => v.split(' ').map(Number) as [number, number, number];
@@ -30,4 +30,9 @@ describe('light mode accents meet WCAG AA on white', () => {
     expect(contrastRatio(grey(LIGHT_GREYS['--foreground']), WHITE)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(grey(LIGHT_GREYS['--muted-foreground']), WHITE)).toBeGreaterThanOrEqual(4.5);
   });
+});
+
+describe('Bible verse numbers meet WCAG AA', () => {
+  it('deep blue on white', () => expect(contrastRatio(VERSE_NUMBER_BLUE.light, [255, 255, 255])).toBeGreaterThanOrEqual(4.5));
+  it('bright blue on the dark page', () => expect(contrastRatio(VERSE_NUMBER_BLUE.dark, [10, 10, 10])).toBeGreaterThanOrEqual(4.5));
 });
