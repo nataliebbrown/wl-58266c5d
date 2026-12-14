@@ -91,7 +91,7 @@
 
   .dark {
     /* Near-black #111111 (module glow base); cards a shade lighter */
-    --background: 0 0% 7%;
+    --background: 0 0% 6.67%; /* exactly #111111 */
     --foreground: 39 42% 93%;
 
     --card: 0 0% 10%;
@@ -101,7 +101,7 @@
     --popover-foreground: 39 42% 93%;
 
     --primary: 34 24% 50%;
-    --primary-foreground: 0 0% 7%;
+    --primary-foreground: 0 0% 6.67%;
 
     --secondary: 34 18% 39%;
     --secondary-foreground: 39 42% 93%;
@@ -119,10 +119,10 @@
     --input: 0 0% 20%;
     --ring: 34 24% 50%;
 
-    --sidebar-background: 0 0% 7%;
+    --sidebar-background: 0 0% 6.67%;
     --sidebar-foreground: 39 42% 93%;
     --sidebar-primary: 34 24% 50%;
-    --sidebar-primary-foreground: 0 0% 7%;
+    --sidebar-primary-foreground: 0 0% 6.67%;
     --sidebar-accent: 0 0% 14%;
     --sidebar-accent-foreground: 39 42% 93%;
     --sidebar-border: 0 0% 20%;
