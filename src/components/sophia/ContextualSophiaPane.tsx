@@ -144,10 +144,13 @@ function PillChatInput({
   onSend,
   isLoading,
   isDarkMode,
+  top,
 }: {
   onSend: (msg: string) => void;
   isLoading: boolean;
   isDarkMode: boolean;
+  /** Shown inside the box, above the text (the passage chip) */
+  top?: React.ReactNode;
 }) {
   const [value, setValue] = useState('');
   const [isFocused, setIsFocused] = useState(false);
@@ -173,7 +176,7 @@ function PillChatInput({
 
   return (
     <div
-      className="flex items-center gap-2 rounded-full px-5 py-3 transition-all duration-200 cursor-text"
+      className={`flex flex-col gap-2 transition-all duration-200 cursor-text ${top ? 'rounded-[24px] pl-3 pr-5 pt-3 pb-3' : 'rounded-full px-5 py-3'}`}
       onClick={() => inputRef.current?.focus()}
       style={{
         background: isFocused
@@ -202,6 +205,8 @@ function PillChatInput({
         }
       }}
     >
+      {top && <div className="flex" onClick={e => e.stopPropagation()}>{top}</div>}
+      <div className={`flex items-center gap-2 ${top ? 'pl-2' : ''}`}>
       <label className="sr-only" htmlFor="sophia-contextual-input">Ask Sophia</label>
       <input
         id="sophia-contextual-input"
@@ -234,6 +239,7 @@ function PillChatInput({
       >
         <Send className="w-5 h-5" />
       </button>
+      </div>
     </div>
   );
 }
@@ -399,6 +405,31 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
     return STARTERS[quizData.spiritualBackground ?? ''] ?? DEFAULT_STARTERS;
   })();
 
+  // What Sophia is looking at, inside the input: tap × to narrow or drop it, or tap it back on
+  const passageChip = !focusLabel ? undefined : grounded ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/[0.12] bg-foreground/[0.04] py-1 pl-2.5 pr-1 text-[12px] text-foreground/75">
+                <BookOpen className="w-3.5 h-3.5 text-foreground/50" aria-hidden />
+                {focusLabel}
+                <button
+                  type="button"
+                  onClick={() => (onDismissFocus ? onDismissFocus() : setGrounded(false))}
+                  className="flex h-5 w-5 items-center justify-center rounded-full text-foreground/45 hover:bg-foreground/10 hover:text-foreground"
+                  aria-label={onDismissFocus ? `Use the whole chapter instead of ${focusLabel}` : `Ask without ${focusLabel}`}
+                  title={onDismissFocus ? 'Use the whole chapter' : 'Ask without this passage'}
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setGrounded(true)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-foreground/[0.18] py-1 px-2.5 text-[12px] text-foreground/50 hover:text-foreground/80"
+              >
+                <BookOpen className="w-3.5 h-3.5" aria-hidden /> Add {focusLabel}
+              </button>
+            );
+
   return (
     <div className="h-full flex flex-col relative glass-card !rounded-none !border-0 !shadow-none border-l border-border/30 dark:!bg-transparent dark:![backdrop-filter:none]">
       {/* New chat (once there's a conversation to leave) */}
@@ -540,35 +571,8 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
 
       {/* Input (no "View full chat history" link) */}
       <div className="p-4 pt-2">
-        {/* What Sophia is looking at: tap × to ask without it, or tap it back on */}
-        {focusLabel && (
-          <div className="mb-2 flex px-1">
-            {grounded ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/[0.12] bg-foreground/[0.04] py-1 pl-2.5 pr-1 text-[12px] text-foreground/75">
-                <BookOpen className="w-3.5 h-3.5 text-foreground/50" aria-hidden />
-                {focusLabel}
-                <button
-                  type="button"
-                  onClick={() => (onDismissFocus ? onDismissFocus() : setGrounded(false))}
-                  className="flex h-5 w-5 items-center justify-center rounded-full text-foreground/45 hover:bg-foreground/10 hover:text-foreground"
-                  aria-label={onDismissFocus ? `Use the whole chapter instead of ${focusLabel}` : `Ask without ${focusLabel}`}
-                  title={onDismissFocus ? 'Use the whole chapter' : 'Ask without this passage'}
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              </span>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setGrounded(true)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-foreground/[0.18] py-1 px-2.5 text-[12px] text-foreground/50 hover:text-foreground/80"
-              >
-                <BookOpen className="w-3.5 h-3.5" aria-hidden /> Add {focusLabel}
-              </button>
-            )}
-          </div>
-        )}
         <PillChatInput
+          top={passageChip}
           onSend={handleSend}
           isLoading={isTyping}
           isDarkMode={isDarkMode}
