@@ -67,7 +67,7 @@ export function HomeSophia({ theme, reflection, className = '', style }: { theme
   return (
     <section
       data-tour="sophia-panel"
-      className={`flex flex-col justify-between gap-6 overflow-hidden rounded-[27px] border p-6 ${className}`}
+      className={`flex flex-col gap-5 overflow-hidden rounded-[27px] border p-6 ${className}`}
       style={{ background: theme.sophia.panelBg, borderColor: theme.glass.border, backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)', ...style }}
     >
       {/* Heading */}
@@ -114,7 +114,8 @@ export function HomeSophia({ theme, reflection, className = '', style }: { theme
           )}
         </div>
       ) : (
-        <div className="home-scroll flex min-h-0 flex-col overflow-y-auto" style={{ gap: sp.gap }}>
+        // Sophia's reflection sits under the heading; it scrolls if the window is short
+        <div className="home-scroll flex min-h-0 flex-1 flex-col overflow-y-auto">
           {reflection && (
             <div className="flex flex-col gap-2.5 rounded-[18px] border px-4 py-3.5" style={{ background: sp.reflectionBg, borderColor: sp.border }}>
               <div className="flex items-center gap-2.5">
@@ -149,23 +150,27 @@ export function HomeSophia({ theme, reflection, className = '', style }: { theme
               </div>
             </div>
           )}
-          <div className="flex flex-col gap-[11px]">
-            <p className={TYPE.label} style={{ color: sp.soft }}>
-              START WITH A QUESTION
-            </p>
-            <div className="flex flex-col gap-3">
-              {questions.map(q => (
-                <button
-                  key={q.label}
-                  type="button"
-                  onClick={() => send(q.prompt)}
-                  className={`flex min-h-[33px] items-center rounded-[12px] border px-3 py-[7px] text-left transition-colors hover:bg-white/[0.06] ${TYPE.small}`}
-                  style={{ background: sp.chipBg, borderColor: sp.border, color: sp.soft }}
-                >
-                  {q.label}
-                </button>
-              ))}
-            </div>
+        </div>
+      )}
+
+      {/* Questions, right above the composer */}
+      {!hasMessages && (
+        <div className="flex flex-col gap-[11px]">
+          <p className={TYPE.label} style={{ color: sp.soft }}>
+            START WITH A QUESTION
+          </p>
+          <div className="flex flex-col gap-3">
+            {questions.map(q => (
+              <button
+                key={q.label}
+                type="button"
+                onClick={() => send(q.prompt)}
+                className={`flex min-h-[33px] items-center rounded-[12px] border px-3 py-[7px] text-left transition-colors hover:bg-white/[0.06] ${TYPE.small}`}
+                style={{ background: sp.chipBg, borderColor: sp.border, color: sp.soft }}
+              >
+                {q.label}
+              </button>
+            ))}
           </div>
         </div>
       )}

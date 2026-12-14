@@ -148,13 +148,32 @@ export function HomeDashboard() {
   const data = useHomeData(night);
 
   const [searchOpen, setSearchOpen] = useState(false);
+
+  const isDesktop = vp.w >= DESKTOP_MIN;
+
+  // Sophia's panel is at least as tall as the left column's cards, so both columns end together
+  const leftRef = useRef<HTMLDivElement>(null);
+  const [leftHeight, setLeftHeight] = useState(0);
+  useEffect(() => {
+    const el = leftRef.current;
+    if (!el) return;
+    const measure = () => {
+      const last = el.lastElementChild as HTMLElement | null;
+      setLeftHeight(last ? last.offsetTop + last.offsetHeight : 0);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    Array.from(el.children).forEach(c => ro.observe(c));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isDesktop]);
   const [tourActive, setTourActive] = useState(() => shouldShowWelcomeDashboard());
 
   // Placeholder until every profile has a name
   const name = data.quiz.name?.trim() || 'Nia';
   const date = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 
-  const desktop = vp.w >= DESKTOP_MIN;
+  const desktop = isDesktop;
   const zoom = desktop ? Math.min(1, vp.w / DESIGN_W) : 1;
   const canvasW = desktop ? Math.max(DESIGN_W, vp.w / zoom) : vp.w;
   const canvasH = desktop ? Math.max(MIN_DESIGN_H, vp.h / zoom) : 0;
@@ -217,14 +236,14 @@ export function HomeDashboard() {
             </div>
 
             <div className="absolute inset-x-[58px] bottom-0 top-[271px] mx-auto max-w-[1730px]">
-              <div className="absolute left-0 top-0 z-[2] flex w-[400px] flex-col gap-8" style={{ bottom: SIDE_BOTTOM }}>{leftColumn}</div>
+              <div ref={leftRef} className="absolute left-0 top-0 z-[2] flex w-[400px] flex-col gap-8" style={{ bottom: SIDE_BOTTOM }}>{leftColumn}</div>
 
               <CenterColumn theme={theme}>
                 {readingCards}
               </CenterColumn>
 
               {/* Hugs its content; never taller than the space above the bottom margin */}
-              <HomeSophia theme={theme} reflection={data.reflection} className="absolute right-0 top-0 z-[2] w-[400px]" style={{ maxHeight: `calc(100% - ${SIDE_BOTTOM}px)` }} />
+              <HomeSophia theme={theme} reflection={data.reflection} className="absolute right-0 top-0 z-[2] w-[400px]" style={{ maxHeight: `calc(100% - ${SIDE_BOTTOM}px)`, minHeight: leftHeight || undefined }} />
             </div>
           </div>
         ) : (
