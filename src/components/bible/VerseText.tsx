@@ -1,5 +1,7 @@
 import { type VerseHighlight, HIGHLIGHT_COLORS } from '@/lib/highlights';
 import type { BibleVerse } from '@/lib/bibleApi';
+import type { PassageMark } from '@/lib/home/discoveries';
+import { MarkedText, type MarkId } from '@/components/discovery/Annotations';
 
 interface VerseTextProps {
   verse: BibleVerse;
@@ -8,9 +10,15 @@ interface VerseTextProps {
   isHighlighted?: boolean;
   onSelect: (verseNumber: number) => void;
   isDropCap?: boolean;
+  /** First discovery: phrases drawn on this verse */
+  marks?: PassageMark[];
+  activeMark?: MarkId | null;
+  onMarkToggle?: (id: MarkId) => void;
+  /** First discovery: verses around the passage fade and blur (clear on hover) */
+  dimmed?: boolean;
 }
 
-export function VerseText({ verse, highlight, isSelected, isHighlighted, onSelect, isDropCap }: VerseTextProps) {
+export function VerseText({ verse, highlight, isSelected, isHighlighted, onSelect, isDropCap, marks, activeMark = null, onMarkToggle, dimmed }: VerseTextProps) {
   const bgStyle = highlight
     ? { backgroundColor: HIGHLIGHT_COLORS[highlight.color].bg }
     : isHighlighted
@@ -22,9 +30,9 @@ export function VerseText({ verse, highlight, isSelected, isHighlighted, onSelec
   return (
     <span
       data-verse={verse.number}
-      className={`inline cursor-pointer rounded-sm transition-colors duration-150 ${
+      className={`inline cursor-pointer rounded-sm transition-[background-color,opacity,filter] duration-300 ${
         isHighlighted ? 'ring-1 ring-hl-green/40' : isSelected ? 'ring-1 ring-hl-green/30' : ''
-      }`}
+      } ${dimmed ? 'opacity-[0.28] blur-[1.6px] hover:opacity-75 hover:blur-0' : ''}`}
       style={bgStyle}
       onClick={() => onSelect(verse.number)}
     >
@@ -40,7 +48,9 @@ export function VerseText({ verse, highlight, isSelected, isHighlighted, onSelec
           {verse.number}
         </sup>
       )}
-      <span className="text-foreground/90">{verse.text} </span>
+      <span className="text-foreground/90">
+        {marks?.length && onMarkToggle ? <MarkedText verse={verse.number} text={verse.text} marks={marks} active={activeMark} onToggle={onMarkToggle} /> : verse.text}{' '}
+      </span>
     </span>
   );
 }

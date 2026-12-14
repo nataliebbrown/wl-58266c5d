@@ -176,15 +176,17 @@ function getCacheKey(ref: BibleReference): string {
 
 // ============ Unified Fetch ============
 
-export async function fetchPassage(ref: BibleReference): Promise<BiblePassage> {
-  const cacheKey = getCacheKey(ref);
+/** `translation: 'BSB'` reads the Berean Standard Bible even when the ESV is available */
+export async function fetchPassage(ref: BibleReference, opts?: { translation?: 'BSB' }): Promise<BiblePassage> {
+  const forceBSB = opts?.translation === 'BSB';
+  const cacheKey = `${forceBSB ? 'bsb:' : ''}${getCacheKey(ref)}`;
   const cached = passageCache.get(cacheKey);
   if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
     return cached.data;
   }
 
   // Use ESV when key is available, otherwise fall back to HelloAO (BSB)
-  const passage = ESV_API_KEY
+  const passage = ESV_API_KEY && !forceBSB
     ? await fetchFromEsv(ref)
     : await fetchFromHelloAO(ref);
 
@@ -355,13 +357,17 @@ function parseHelloAOResponse(data: { chapter?: { content?: HelloAOVerse[] } }, 
         blocks.push({ type: 'heading', text: headingText });
       }
     } else if (item.type === 'verse' && item.number && item.content) {
+      // Poetry arrives as separate lines; join them with spaces ("righteousness for", not "righteousnessfor")
       const text = item.content
         .map((part) => {
           if (typeof part === 'string') return part;
           if (typeof part === 'object' && part.text) return part.text;
           return '';
         })
-        .join('')
+        .join(' ')
+        .replace(/\s+/g, ' ')
+        .replace(/\s+([,.;:!?’”)])/g, '$1')
+        .replace(/([“‘(])\s+/g, '$1')
         .trim();
 
       if (text) {

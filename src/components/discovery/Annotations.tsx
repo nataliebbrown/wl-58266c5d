@@ -1,0 +1,519 @@
+// ============ Annotations drawn on the Bible reader ============
+//
+// A first discovery opens on the real reader: the passage stays clear while the
+// verses around it fade and blur, its phrases are circled, underlined and
+// highlighted, and lines run out to margin notes. Above the passage sits a
+// "For context" card; after it, the thread through Scripture and ways deeper.
+
+import { Fragment, useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { getQuizData } from '@/lib/onboardingState';
+import { markVisited } from '@/lib/home/beginner';
+import { wantsTeaching, type CitedRef, type Discovery, type MarkStyle, type PassageMark } from '@/lib/home/discoveries';
+import type { BibleReference } from '@/lib/bibleApi';
+import { ThreadIcon } from './ThreadIcon';
+
+/** Ink for the drawings: a warm study-Bible ochre */
+export const INK = '#D9AE7A';
+export const INK_SOFT = 'rgba(217,174,122,0.26)';
+
+/** Margin notes: column width, gap from the text, space between notes */
+export const NOTE_W = 260;
+export const NOTE_GAP = 56;
+const NOTE_SPACE = 12;
+/** The notes go in the margin from this reader width; below it they follow the passage */
+export const SIDE_NOTES_MIN = 860;
+
+/** What the reader needs to draw a discovery on top of a chapter */
+export interface ReaderAnnotation {
+  discovery: Discovery;
+  /** Open a cited passage (leaves the discovery, with a way back) */
+  onGoTo: (ref: BibleReference) => void;
+  onAskSophia: (prompt: string) => void;
+  /** Clear the drawings and read normally */
+  onExit: () => void;
+}
+
+export type MarkId = string;
+export const markId = (verse: number, i: number): MarkId => `${verse}-${i}`;
+
+/** The verses that stay clear (context verses fade with the rest) */
+export function focusRange(d: Discovery): { start: number; end: number } {
+  const ns = d.walkthrough.verses.filter(v => !v.context).map(v => v.n);
+  return { start: Math.min(...ns), end: Math.max(...ns) };
+}
+
+export function marksFor(d: Discovery, verse: number): PassageMark[] {
+  return d.walkthrough.verses.find(v => v.n === verse)?.marks ?? [];
+}
+
+/** Split a verse into plain text and marked phrases (each phrase's first occurrence, no overlaps) */
+function segments(text: string, marks: PassageMark[]) {
+  const found = marks
+    .map((m, i) => ({ m, i, at: text.indexOf(m.phrase) }))
+    .filter(x => x.at >= 0)
+    .sort((a, b) => a.at - b.at);
+  const out: { text: string; mark?: { m: PassageMark; i: number } }[] = [];
+  let pos = 0;
+  for (const f of found) {
+    if (f.at < pos) continue;
+    if (f.at > pos) out.push({ text: text.slice(pos, f.at) });
+    out.push({ text: f.m.phrase, mark: { m: f.m, i: f.i } });
+    pos = f.at + f.m.phrase.length;
+  }
+  if (pos < text.length) out.push({ text: text.slice(pos) });
+  return out;
+}
+
+/** A verse's words with its phrases marked (the drawings themselves are in the overlay) */
+export function MarkedText({ verse, text, marks, active, onToggle }: { verse: number; text: string; marks: PassageMark[]; active: MarkId | null; onToggle: (id: MarkId) => void }) {
+  return (
+    <>
+      {segments(text, marks).map((seg, k) => {
+        if (!seg.mark) return <Fragment key={k}>{seg.text}</Fragment>;
+        const id = markId(verse, seg.mark.i);
+        const on = active === id;
+        const style = seg.mark.m.style;
+        return (
+          <span
+            key={k}
+            role="button"
+            tabIndex={0}
+            data-mark={id}
+            data-style={style}
+            onClick={e => {
+              e.stopPropagation(); // a mark opens its note, not the verse menu
+              onToggle(id);
+            }}
+            onKeyDown={e => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                e.stopPropagation();
+                onToggle(id);
+              }
+            }}
+            aria-label={`${seg.mark.m.phrase}: ${seg.mark.m.note.title}`}
+            className="cursor-pointer rounded-[2px] outline-none focus-visible:ring-2 focus-visible:ring-[#D9AE7A]/60"
+            style={{
+              background: style === 'highlight' || on ? `linear-gradient(transparent ${on ? 8 : 52}%, ${INK_SOFT} ${on ? 8 : 52}%)` : undefined,
+              color: on ? '#fff' : undefined,
+              transition: 'background .3s, color .3s',
+            }}
+          >
+            {seg.text}
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
+// ---- Drawing ----
+
+/** A loose, hand-drawn ellipse around a box */
+function roughEllipse(x: number, y: number, w: number, h: number) {
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  const rx = w / 2 + 4;
+  const ry = h / 2 + 5;
+  const pts: string[] = [];
+  // A little more than a full turn, drifting outward, so the ends overlap like a pen stroke
+  for (let k = 0; k <= 30; k++) {
+    const t = -Math.PI * 0.85 + (k / 30) * Math.PI * 2.12;
+    const drift = 1 + 0.035 * (k / 30) + 0.015 * Math.sin(k * 1.7);
+    pts.push(`${(cx + Math.cos(t) * rx * drift).toFixed(1)},${(cy + Math.sin(t) * ry * drift).toFixed(1)}`);
+  }
+  return `M${pts.join(' L')}`;
+}
+
+/** A slightly uneven line under a run of text */
+function roughUnderline(x1: number, x2: number, y: number) {
+  const mid = (x1 + x2) / 2;
+  return `M${x1 - 2},${y + 1} Q${mid},${y + 4.5} ${x2 + 3},${y - 0.5}`;
+}
+
+interface Drawing {
+  shapes: { d: string; id: MarkId }[];
+  /** leader: dotted, through the text (in the gap between lines); d: solid, across the margin to the note */
+  lines: { leader: string; d: string; id: MarkId; x0: number; y0: number; x2: number; y2: number }[];
+}
+
+/**
+ * Draws the marks and the lines out to the margin notes, and places the notes beside
+ * their phrases. Rendered inside the reader's (relative) text container.
+ */
+export function AnnotationOverlay({
+  container,
+  discovery,
+  side,
+  active,
+  onToggle,
+  onGoTo,
+  layoutKey,
+}: {
+  container: HTMLElement | null;
+  discovery: Discovery;
+  side: boolean;
+  active: MarkId | null;
+  onToggle: (id: MarkId) => void;
+  onGoTo: (ref: BibleReference) => void;
+  /** Anything that changes the text layout (font size, loaded chapters) */
+  layoutKey: string;
+}) {
+  const [drawing, setDrawing] = useState<Drawing>({ shapes: [], lines: [] });
+  const [tops, setTops] = useState<Record<MarkId, number> | null>(null);
+  // The pen draws once; after that, redraws (resize, text size) appear instantly
+  const [settled, setSettled] = useState(false);
+
+  const notes = discovery.walkthrough.verses.flatMap(v => (v.marks ?? []).map((m, i) => ({ m, id: markId(v.n, i) })));
+
+  const draw = useCallback(() => {
+    if (!container) return;
+    const box = container.getBoundingClientRect();
+    const shapes: Drawing['shapes'] = [];
+    const lines: Drawing['lines'] = [];
+    const used: number[] = [];
+    container.querySelectorAll<HTMLElement>('[data-mark]').forEach(el => {
+      const id = el.dataset.mark!;
+      const rects = Array.from(el.getClientRects()).filter(r => r.width > 1);
+      if (!rects.length) return;
+      // A circle only reads as one when the phrase sits on one line; a wrapped phrase is underlined
+      const style = (el.dataset.style === 'circle' && rects.length > 1 ? 'underline' : el.dataset.style) as MarkStyle;
+      const rel = rects.map(r => ({ x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height }));
+      if (style === 'circle') rel.forEach(r => shapes.push({ id, d: roughEllipse(r.x, r.y + r.h * 0.08, r.w, r.h * 0.84) }));
+      else if (style === 'underline') rel.forEach(r => shapes.push({ id, d: roughUnderline(r.x, r.x + r.w, r.y + r.h * 0.95) }));
+      if (!side) return;
+      const note = container.querySelector<HTMLElement>(`[data-note="${id}"]`);
+      if (!note) return;
+      const n = note.getBoundingClientRect();
+      const last = rel[rel.length - 1];
+      // Leave from the end of the phrase, just below its line, so the leader runs in the gap
+      // between lines instead of underlining the words that follow
+      const x0 = last.x + last.w + (style === 'circle' ? 8 : 3);
+      let y0 = last.y + last.h + (style === 'circle' ? 5 : 4);
+      while (used.some(u => Math.abs(u - y0) < 5)) y0 += 6;
+      used.push(y0);
+      const x1 = Math.max(x0 + 4, n.left - box.left - NOTE_GAP + 12);
+      const x2 = n.left - box.left - 6;
+      const y2 = n.top - box.top + 20;
+      const cx = (x1 + x2) / 2;
+      lines.push({ id, x0, y0, x2, y2, leader: `M${x0},${y0} L${x1},${y0}`, d: `M${x1},${y0} C${cx},${y0} ${cx},${y2} ${x2},${y2}` });
+    });
+    setDrawing({ shapes, lines });
+  }, [container, side]);
+
+  /** Each note beside its phrase, pushed down only to clear the note above; what follows the passage clears the notes */
+  const place = useCallback(() => {
+    if (!container) return;
+    const after = container.querySelector<HTMLElement>('[data-discovery-after]');
+    if (!side) {
+      if (after) after.style.marginTop = '';
+      setTops(null);
+      return;
+    }
+    const box = container.getBoundingClientRect();
+    const next: Record<MarkId, number> = {};
+    let floor = 0;
+    container.querySelectorAll<HTMLElement>('[data-note]').forEach(note => {
+      const id = note.dataset.note!;
+      const first = container.querySelector<HTMLElement>(`[data-mark="${id}"]`)?.getClientRects()[0];
+      const top = Math.max(first ? first.top - box.top - 8 : floor, floor);
+      next[id] = Math.round(top);
+      floor = top + note.offsetHeight + NOTE_SPACE;
+    });
+    if (after) {
+      const current = parseFloat(after.style.marginTop || '0') || 0;
+      const natural = after.offsetTop - current;
+      after.style.marginTop = `${Math.max(0, Math.ceil(floor + 24 - natural))}px`;
+    }
+    setTops(prev => (prev && Object.keys(next).every(k => prev[k] === next[k]) ? prev : next));
+  }, [container, side]);
+
+  useLayoutEffect(() => {
+    if (!container) return;
+    const run = () => {
+      place();
+      requestAnimationFrame(draw);
+    };
+    run();
+    const ro = new ResizeObserver(run);
+    ro.observe(container);
+    document.fonts?.ready.then(run);
+    return () => ro.disconnect();
+  }, [container, place, draw, layoutKey, active]);
+
+  useLayoutEffect(() => {
+    draw();
+  }, [tops, draw]);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setSettled(true), 2800);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  // Pen-stroke animation: each drawing in order, then the line out to its note
+  const order = new Map<MarkId, number>(notes.map((n, i) => [n.id, i]));
+  const delay = (id: MarkId, extra = 0) => `${0.5 + (order.get(id) ?? 0) * 0.28 + extra}s`;
+  const stroke = (id: MarkId, extra = 0): React.CSSProperties =>
+    settled ? {} : { strokeDasharray: 1, strokeDashoffset: 1, animation: `wl-draw 0.9s ease-out ${delay(id, extra)} forwards` };
+
+  return (
+    <>
+      <style>{`@keyframes wl-draw{to{stroke-dashoffset:0}} @keyframes wl-pop{from{opacity:0}to{opacity:1}}`}</style>
+      <svg className="pointer-events-none absolute inset-0 z-[1] h-full w-full overflow-visible" aria-hidden>
+        {drawing.shapes.map((s, i) => (
+          <path key={`s${i}`} d={s.d} pathLength={1} fill="none" stroke={INK} strokeWidth={active === s.id ? 2.4 : 1.7} strokeLinecap="round" strokeLinejoin="round" style={stroke(s.id)} />
+        ))}
+        {drawing.lines.map(l => (
+          <g key={`l${l.id}`} opacity={active && active !== l.id ? 0.35 : 1} style={{ transition: 'opacity .3s' }}>
+            <circle cx={l.x0} cy={l.y0} r={2.5} fill={INK} style={settled ? undefined : { opacity: 0, animation: `wl-pop .2s ${delay(l.id, 0.4)} forwards` }} />
+            <path
+              d={l.leader}
+              fill="none"
+              stroke={INK}
+              strokeWidth={1.3}
+              strokeLinecap="round"
+              strokeDasharray="0.5 5"
+              style={settled ? { opacity: 0.75 } : { opacity: 0, animation: `wl-pop .4s ${delay(l.id, 0.4)} forwards` }}
+            />
+            <path d={l.d} pathLength={1} fill="none" stroke={INK} strokeWidth={1.4} strokeLinecap="round" style={stroke(l.id, 0.6)} />
+            <circle cx={l.x2} cy={l.y2} r={3} fill={INK} style={settled ? undefined : { opacity: 0, animation: `wl-pop .2s ${delay(l.id, 1.2)} forwards` }} />
+          </g>
+        ))}
+      </svg>
+
+      {side &&
+        notes.map(({ m, id }) => (
+          <NoteCard
+            key={id}
+            id={id}
+            mark={m}
+            on={active === id}
+            compact
+            onToggle={onToggle}
+            onGoTo={onGoTo}
+            className="absolute z-[2]"
+            style={{ width: NOTE_W, right: 0, top: tops?.[id] ?? 0, visibility: tops ? 'visible' : 'hidden' }}
+          />
+        ))}
+    </>
+  );
+}
+
+/** One margin note. In the margin it shows two lines until tapped (or its phrase is). */
+export function NoteCard({
+  id,
+  mark,
+  on,
+  compact,
+  onToggle,
+  onGoTo,
+  className = '',
+  style,
+}: {
+  id: MarkId;
+  mark: PassageMark;
+  on: boolean;
+  compact?: boolean;
+  onToggle: (id: MarkId) => void;
+  onGoTo: (ref: BibleReference) => void;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
+  return (
+    <div
+      data-note={compact ? id : undefined}
+      onClick={() => onToggle(id)}
+      className={`cursor-pointer rounded-[14px] border px-4 py-3 font-sans transition-[border-color,box-shadow] duration-300 ${className}`}
+      style={{ ...style, background: 'rgba(20,20,22,0.92)', borderColor: on ? INK : 'rgba(255,255,255,0.1)', boxShadow: on ? `0 0 0 3px ${INK_SOFT}` : undefined }}
+    >
+      <p className="mb-1 font-playfair text-[17px] leading-snug text-foreground">{mark.note.title}</p>
+      <p className={`text-[13.5px] leading-relaxed text-foreground/70 ${compact && !on ? 'line-clamp-2' : ''}`}>{mark.note.body}</p>
+      {mark.note.cites && (!compact || on) && (
+        <p className="mt-1.5 flex flex-wrap gap-x-3 text-[12.5px]">
+          {mark.note.cites.map(c => (
+            <Cite key={c.label} cite={c} onGoTo={onGoTo} />
+          ))}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Notes listed after the passage, for narrow screens */
+export function StackedNotes({ discovery, active, onToggle, onGoTo }: { discovery: Discovery; active: MarkId | null; onToggle: (id: MarkId) => void; onGoTo: (ref: BibleReference) => void }) {
+  const notes = discovery.walkthrough.verses.flatMap(v => (v.marks ?? []).map((m, i) => ({ m, id: markId(v.n, i), v: v.n })));
+  return (
+    <div className="my-6 flex flex-col gap-3 border-l-2 pl-4 font-sans not-italic" style={{ borderColor: INK }}>
+      {notes.map(({ m, id, v }) => (
+        <div key={id} className="flex flex-col gap-1">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: INK }}>
+            Verse {v} · “{m.phrase}”
+          </span>
+          <NoteCard id={id} mark={m} on={active === id} onToggle={onToggle} onGoTo={onGoTo} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Cite({ cite, onGoTo }: { cite: CitedRef; onGoTo: (ref: BibleReference) => void }) {
+  return (
+    <button
+      type="button"
+      onClick={e => {
+        e.stopPropagation();
+        onGoTo(cite.ref);
+      }}
+      className="underline decoration-dotted underline-offset-4 hover:decoration-solid"
+      style={{ color: INK }}
+    >
+      {cite.label}
+    </button>
+  );
+}
+
+// ---- Before the passage ----
+
+/** Heading, intro, and the "For context" card, just above the passage */
+export function DiscoveryIntro({ discovery, onGoTo, onExit }: { discovery: Discovery; onGoTo: (ref: BibleReference) => void; onExit: () => void }) {
+  const wt = discovery.walkthrough;
+  return (
+    <div data-discovery-intro className="my-8 flex flex-col gap-6 font-sans not-italic" style={{ marginRight: 'var(--wl-notes-extend, 0px)' }}>
+      <header className="flex flex-col gap-3">
+        <p className="flex flex-wrap items-center gap-x-3 text-sm text-foreground/55">
+          <span className="font-semibold uppercase tracking-[0.14em] text-[11px]" style={{ color: INK }}>
+            Your first discovery
+          </span>
+          <span>
+            {wt.label} · about {wt.minutes} minutes
+          </span>
+          <button type="button" onClick={onExit} className="ml-auto text-xs text-foreground/45 underline-offset-4 hover:text-foreground hover:underline">
+            Clear the drawings
+          </button>
+        </p>
+        <h2 className="font-playfair text-[38px] leading-[1.1] tracking-[-0.5px] text-foreground max-sm:text-[28px]">{wt.heading}</h2>
+        <p className="font-serif text-[19px] italic leading-relaxed text-foreground/65">{wt.intro}</p>
+      </header>
+
+      <section className="rounded-[20px] border border-white/[0.09] bg-white/[0.03] px-6 py-5 sm:px-7" aria-labelledby="wt-context">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: INK }}>
+          For context
+        </p>
+        <h3 id="wt-context" className="mt-1.5 font-playfair text-[22px] leading-snug text-foreground">
+          {wt.context.heading}
+        </h3>
+        <div className="mt-3 flex flex-col gap-3 font-serif text-[17px] leading-relaxed text-foreground/80">
+          {wt.context.paragraphs.map(para => (
+            <p key={para.slice(0, 24)}>{para}</p>
+          ))}
+        </div>
+        <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+          {wt.context.cites.map(c => (
+            <Cite key={c.label} cite={c} onGoTo={onGoTo} />
+          ))}
+        </p>
+      </section>
+      <p className="text-xs text-foreground/40">Tap a marked phrase to see its note.</p>
+    </div>
+  );
+}
+
+// ---- After the passage ----
+
+/** The thread through Scripture, ways deeper, and on to Home */
+export function DiscoveryAfter({ discovery, onGoTo, onAskSophia, width }: { discovery: Discovery; onGoTo: (ref: BibleReference) => void; onAskSophia: (prompt: string) => void; width: number }) {
+  const navigate = useNavigate();
+  const wt = discovery.walkthrough;
+  const across = width >= 860;
+  const teaches = wantsTeaching(getQuizData());
+
+  return (
+    <div data-discovery-after className="my-12 flex flex-col font-sans not-italic" style={{ marginRight: 'var(--wl-notes-extend, 0px)' }}>
+      <section className="flex flex-col gap-3" aria-labelledby="wt-thread">
+        <h2 id="wt-thread" className="font-playfair text-[32px] leading-tight text-foreground">
+          {wt.threadTitle}
+        </h2>
+        <p className="max-w-[66ch] text-[15px] leading-relaxed text-foreground/60">{wt.threadSub}</p>
+        <ol className={`mt-5 ${across ? 'grid grid-cols-6' : 'flex flex-col'}`}>
+          {discovery.thread.rows.map((r, i) => {
+            const lastRow = i === discovery.thread.rows.length - 1;
+            return (
+              <li key={r.to} className={`relative ${across ? 'pr-4' : 'flex gap-4 pb-6'}`}>
+                {/* Dashed line on to the next step */}
+                {!lastRow && (
+                  <span
+                    aria-hidden
+                    className="absolute"
+                    style={across ? { top: 32, left: 64, right: 0, borderTop: `2px dashed ${INK}` } : { top: 64, bottom: 0, left: 31, borderLeft: `2px dashed ${INK}` }}
+                  />
+                )}
+                <span className="relative z-[1] flex size-16 shrink-0 items-center justify-center rounded-full border-2 bg-[#141414]" style={{ borderColor: INK, color: INK }}>
+                  <ThreadIcon name={r.icon} size={34} />
+                </span>
+                <div className={across ? 'mt-3' : ''}>
+                  <h3 className="font-playfair text-[20px] leading-tight text-foreground">{r.to}</h3>
+                  {r.from && <p className="text-xs text-foreground/50">over {r.from}, the expected heir</p>}
+                  <p className="mt-1.5 font-serif text-[16px] leading-snug text-foreground/80">{r.note}</p>
+                  <p className="mt-1 text-xs">
+                    <Cite cite={r.cite} onGoTo={onGoTo} />
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+        <div className="mt-6 flex flex-col gap-2 rounded-[22px] border px-7 py-6" style={{ borderColor: 'rgba(217,174,122,0.45)', background: 'rgba(217,174,122,0.12)' }}>
+          <h3 className="font-playfair text-[28px] leading-tight text-foreground">{discovery.thread.end.title}</h3>
+          <p className="font-serif text-[18px] leading-relaxed text-foreground/85">{wt.finale}</p>
+          <p className="flex flex-wrap gap-x-4 text-sm">
+            {discovery.thread.end.cites.map(c => (
+              <Cite key={c.label} cite={c} onGoTo={onGoTo} />
+            ))}
+          </p>
+        </div>
+      </section>
+
+      <section className="mt-16 flex flex-col gap-3" aria-labelledby="wt-next">
+        <h2 id="wt-next" className="font-playfair text-[32px] leading-tight text-foreground">
+          Where would you like to go from here?
+        </h2>
+        <p className="text-[15px] text-foreground/60">Three ways deeper into what you just read. Pick by the time you have.</p>
+        <div className={`mt-4 grid gap-4 ${across ? 'grid-cols-3' : 'grid-cols-1'}`}>
+          {discovery.steps.map((st, i) => (
+            <div key={st.id} className="flex flex-col gap-2.5 rounded-[22px] border border-white/[0.1] bg-white/[0.03] p-6">
+              <p className="flex justify-between gap-2 text-xs text-foreground/50">
+                <span className="font-semibold uppercase tracking-[0.1em]">{st.tag}</span>
+                <span>{st.time}</span>
+              </p>
+              <h3 className="font-playfair text-[21px] leading-snug text-foreground">{st.label}</h3>
+              <p className="flex-1 font-serif text-[16px] leading-relaxed text-foreground/70">{st.detail}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  if (st.kind === 'visit') {
+                    markVisited(st.path);
+                    navigate(st.path, st.state ? { state: st.state } : undefined);
+                  } else if (st.kind === 'sophia' && st.prompt) onAskSophia(st.prompt);
+                }}
+                className={`mt-1 h-10 self-start rounded-full px-5 text-sm font-medium transition-colors ${i === 0 ? 'bg-white text-black hover:bg-white/90' : 'border border-white/25 text-foreground hover:bg-white/[0.08]'}`}
+              >
+                {st.kind === 'sophia' ? 'Reflect with Sophia' : st.tag === 'TimeWalk' ? 'Enter TimeWalk' : 'Open the word study'}
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-5 border-t border-white/[0.1] pt-8">
+          <p className="max-w-[54ch] font-serif text-[19px] leading-relaxed text-foreground/85">
+            That’s your first discovery. Your home page now has a 30-day journey built from it{teaches ? ', plus a teaching outline for the group you lead' : ''}.
+          </p>
+          <button type="button" onClick={() => navigate('/dashboard')} className="flex h-11 items-center gap-2 rounded-full bg-white px-6 text-sm font-medium text-black transition-colors hover:bg-white/90">
+            Continue to your home <ArrowRight className="size-4" />
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}

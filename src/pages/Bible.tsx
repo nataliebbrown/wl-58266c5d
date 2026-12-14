@@ -16,7 +16,6 @@ import { useDarkMode } from '@/components/layout/DarkModeContext';
 import { useSophiaOrbIntercept } from '@/components/sophia/SophiaOrbInterceptContext';
 import type { BibleReference, BibleVerse } from '@/lib/bibleApi';
 import { buildChapterRevealsGodPrompt } from '@/lib/sophiaHermeneutics';
-import { PassageWalkthrough } from '@/components/discovery/PassageWalkthrough';
 import { discoveryById, type Discovery } from '@/lib/home/discoveries';
 
 const ContextualSophiaPane = lazy(() =>
@@ -260,24 +259,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
             />
           )}
           <div className="flex-1 min-h-0">
-          {walkthrough && !embedded ? (
-            <PassageWalkthrough
-              discovery={walkthrough}
-              onGoTo={ref => {
-                setReturnTo(walkthrough);
-                setWalkthrough(null);
-                setReference(ref);
-              }}
-              onReadChapter={() => {
-                setReturnTo(walkthrough);
-                setWalkthrough(null);
-                setReference({ book: walkthrough.walkthrough.book, chapter: walkthrough.walkthrough.chapter });
-              }}
-              onAskSophia={openSophia}
-              studyPaneOpen={isDesktop ? studyPaneOpen : studySheetOpen}
-              onToggleStudyPane={() => (isDesktop ? setStudyPaneOpen(o => !o) : setStudySheetOpen(true))}
-            />
-          ) : reference ? (
+          {reference ? (
             <div className="flex h-full flex-col">
             {returnTo && !embedded && (
               <button
@@ -294,7 +276,26 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
             )}
             <div className="min-h-0 flex-1">
             <ReadingView
-              reference={reference}
+              // A discovery opens on the whole chapter (it scrolls itself to the passage)
+              reference={walkthrough && !embedded ? { book: walkthrough.walkthrough.book, chapter: walkthrough.walkthrough.chapter } : reference}
+              annotation={
+                walkthrough && !embedded
+                  ? {
+                      discovery: walkthrough,
+                      onGoTo: ref => {
+                        setReturnTo(walkthrough);
+                        setWalkthrough(null);
+                        setReference(ref);
+                      },
+                      onAskSophia: openSophia,
+                      onExit: () => {
+                        setReturnTo(walkthrough);
+                        setWalkthrough(null);
+                        setReference({ book: walkthrough.walkthrough.book, chapter: walkthrough.walkthrough.chapter });
+                      },
+                    }
+                  : undefined
+              }
               onNavigate={setReference}
               onAskSophia={handleAskSophia}
               onReflectOnChapter={embedded ? undefined : handleReflectOnChapter}

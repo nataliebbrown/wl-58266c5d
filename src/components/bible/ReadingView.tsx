@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef, useLayoutEffect } from 'react';
+import { Fragment, useState, useEffect, useCallback, useRef, useLayoutEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, ChevronDown, Type, Sparkles, NotebookText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,7 @@ import {
   type BibleReference,
   type BiblePassage,
   type BibleVerse,
+  type PassageBlock,
   fetchPassage,
   getBook,
   addToReadingHistory,
@@ -19,6 +20,20 @@ import { getHighlightsForChapter, type VerseHighlight } from '@/lib/highlights';
 import { PortraitCaptureForm } from '@/components/portraits/PortraitCaptureForm';
 import { useNavigate } from 'react-router-dom';
 import type { MeditateLocationState } from '@/lib/meditation/storage';
+import type { Discovery } from '@/lib/home/discoveries';
+import {
+  AnnotationOverlay,
+  DiscoveryAfter,
+  DiscoveryIntro,
+  NOTE_GAP,
+  NOTE_W,
+  SIDE_NOTES_MIN,
+  StackedNotes,
+  focusRange,
+  marksFor,
+  type MarkId,
+  type ReaderAnnotation,
+} from '@/components/discovery/Annotations';
 
 // ============ Types ============
 
@@ -38,6 +53,8 @@ interface ReadingViewProps {
   /** Mobile: open the study panel */
   onOpenStudyPanel?: () => void;
   compact?: boolean;
+  /** First discovery: drawn on top of this chapter (read in the BSB) */
+  annotation?: ReaderAnnotation;
 }
 
 export type BibleMode = 'read' | 'study';
@@ -67,6 +84,20 @@ const FONT_SIZE_ORDER: FontSize[] = ['sm', 'base', 'lg', 'xl'];
 
 // ============ Chapter Block ============
 
+/** First discovery on this chapter: which verses stay clear, and what goes around them */
+interface ChapterAnnotation {
+  discovery: Discovery;
+  focus: { start: number; end: number };
+  active: MarkId | null;
+  onToggle: (id: MarkId) => void;
+  /** Heading and "For context", just above the passage */
+  intro: React.ReactNode;
+  /** Notes listed under the passage on narrow screens */
+  stacked: React.ReactNode;
+  /** Thread, ways deeper, and on to Home */
+  after: React.ReactNode;
+}
+
 function ChapterBlock({
   chapter,
   isFirst,
@@ -74,7 +105,12 @@ function ChapterBlock({
   highlightedRange,
   onVerseSelect,
   onReflectOnChapter,
+  annot,
+  dimAll,
 }: {
+  annot?: ChapterAnnotation;
+  /** A discovery is open on another chapter: this one fades entirely */
+  dimAll?: boolean;
   chapter: LoadedChapter;
   isFirst: boolean;
   selectedVerse: SelectedVerse | null;
@@ -121,9 +157,23 @@ function ChapterBlock({
       )}
 
       {hasBlocks ? (
-        passage.blocks!.map((block, blockIndex) => {
+        annotatedBlocks(passage.blocks!, annot?.focus).map((item, blockIndex) => {
+          if (item.kind === 'intro') return <Fragment key="discovery-intro">{annot?.intro}</Fragment>;
+          if (item.kind === 'after')
+            return (
+              <Fragment key="discovery-after">
+                {annot?.stacked}
+                {annot?.after}
+              </Fragment>
+            );
+          const block = item.block;
           if (block.type === 'heading') {
-            return <SectionHeading key={`${chapter.chapter}-h-${blockIndex}`} text={block.text} />;
+            const dim = dimAll || (annot && !item.inFocus);
+            return (
+              <div key={`${chapter.chapter}-h-${blockIndex}`} className={dim ? 'opacity-[0.28] blur-[1.6px]' : undefined}>
+                <SectionHeading text={block.text} />
+              </div>
+            );
           }
 
           return (
@@ -133,6 +183,7 @@ function ChapterBlock({
             >
               {block.verses.map((verse, verseIndex) => {
                 const isDropCap = block.startsChapter && verseIndex === 0;
+                const inFocus = !!annot && verse.number >= annot.focus.start && verse.number <= annot.focus.end;
                 return (
                   <VerseText
                     key={`${chapter.chapter}-${verse.number}`}
@@ -142,6 +193,10 @@ function ChapterBlock({
                     isHighlighted={isInHighlightedRange(verse.number)}
                     onSelect={() => onVerseSelect(chapter.chapter, verse.number)}
                     isDropCap={isDropCap}
+                    marks={inFocus ? marksFor(annot!.discovery, verse.number) : undefined}
+                    activeMark={annot?.active}
+                    onMarkToggle={annot?.onToggle}
+                    dimmed={dimAll || (!!annot && !inFocus)}
                   />
                 );
               })}
@@ -157,11 +212,12 @@ function ChapterBlock({
             isSelected={isSelected(verse.number)}
             isHighlighted={isInHighlightedRange(verse.number)}
             onSelect={() => onVerseSelect(chapter.chapter, verse.number)}
+            dimmed={dimAll}
           />
         ))
       )}
 
-      {onReflectOnChapter && (
+      {onReflectOnChapter && !annot && !dimAll && (
         <RevealsGodCard
           book={chapter.book}
           chapter={chapter.chapter}
@@ -170,6 +226,59 @@ function ChapterBlock({
       )}
     </div>
   );
+}
+
+/**
+ * With a discovery open, paragraphs are split where the passage starts and ends, so the
+ * "For context" card can sit just above it and the thread just after it.
+ */
+type AnnotatedItem = { kind: 'block'; block: PassageBlock; inFocus: boolean } | { kind: 'intro' } | { kind: 'after' };
+
+function annotatedBlocks(blocks: PassageBlock[], focus?: { start: number; end: number }): AnnotatedItem[] {
+  if (!focus) return blocks.map(block => ({ kind: 'block', block, inFocus: false }));
+  const out: AnnotatedItem[] = [];
+  let introDone = false;
+  let afterDone = false;
+  const pushRun = (verses: BibleVerse[], template: Extract<PassageBlock, { type: 'paragraph' }>, startsChapter: boolean) => {
+    if (!verses.length) return;
+    const inFocus = verses[0].number >= focus.start && verses[0].number <= focus.end;
+    if (inFocus && !introDone) {
+      out.push({ kind: 'intro' });
+      introDone = true;
+    }
+    if (!inFocus && introDone && !afterDone && verses[0].number > focus.end) {
+      out.push({ kind: 'after' });
+      afterDone = true;
+    }
+    out.push({ kind: 'block', block: { ...template, verses, startsChapter }, inFocus });
+  };
+  for (const block of blocks) {
+    if (block.type !== 'paragraph') {
+      // A heading inside or just before the passage stays clear
+      const next = blocks[blocks.indexOf(block) + 1];
+      const nextFirst = next && next.type === 'paragraph' ? next.verses[0]?.number : undefined;
+      const inFocus = nextFirst !== undefined && nextFirst >= focus.start && nextFirst <= focus.end;
+      if (inFocus && !introDone) {
+        out.push({ kind: 'intro' });
+        introDone = true;
+      }
+      if (introDone && !afterDone && nextFirst !== undefined && nextFirst > focus.end) {
+        out.push({ kind: 'after' });
+        afterDone = true;
+      }
+      out.push({ kind: 'block', block, inFocus });
+      continue;
+    }
+    // Split into before / inside / after the passage
+    const before = block.verses.filter(v => v.number < focus.start);
+    const inside = block.verses.filter(v => v.number >= focus.start && v.number <= focus.end);
+    const after = block.verses.filter(v => v.number > focus.end);
+    pushRun(before, block, !!block.startsChapter);
+    pushRun(inside, block, !!block.startsChapter && !before.length);
+    pushRun(after, block, false);
+  }
+  if (introDone && !afterDone) out.push({ kind: 'after' });
+  return out;
 }
 
 // ============ "What does this reveal about God?" ============
@@ -358,6 +467,7 @@ export function ReadingView({
   onVisibleChapterChange,
   onOpenStudyPanel,
   compact,
+  annotation,
 }: ReadingViewProps) {
   const [chapters, setChapters] = useState<LoadedChapter[]>([]);
   const [visibleChapter, setVisibleChapter] = useState(reference.chapter);
@@ -388,11 +498,30 @@ export function ReadingView({
 
   // ---- Helpers ----
 
+  // A discovery's marks fit the BSB wording, so the reader uses the BSB while one is open
+  const annotationId = annotation?.discovery.id;
   const loadChapter = useCallback(async (book: string, chapter: number): Promise<LoadedChapter> => {
-    const passage = await fetchPassage({ book, chapter });
+    const passage = await fetchPassage({ book, chapter }, annotationId ? { translation: 'BSB' } : undefined);
     const highlights = getHighlightsForChapter(book, chapter);
     return { book, chapter, passage, highlights };
+  }, [annotationId]);
+
+  // ---- First discovery ----
+  const [activeMark, setActiveMark] = useState<MarkId | null>(null);
+  const toggleMark = useCallback((id: MarkId) => setActiveMark(a => (a === id ? null : id)), []);
+  const [textBox, setTextBox] = useState<HTMLDivElement | null>(null);
+  const [readerWidth, setReaderWidth] = useState(0);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setReaderWidth(el.clientWidth - 48));
+    ro.observe(el);
+    setReaderWidth(el.clientWidth - 48);
+    return () => ro.disconnect();
   }, []);
+  const notesInMargin = !!annotation && readerWidth >= SIDE_NOTES_MIN;
+  const annotFor = (ch: LoadedChapter) =>
+    annotation && ch.book === annotation.discovery.walkthrough.book && ch.chapter === annotation.discovery.walkthrough.chapter ? annotation : undefined;
 
   // ---- Initial load / reference change ----
 
@@ -453,6 +582,20 @@ export function ReadingView({
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reference.book, reference.chapter, reference.verse, reference.endVerse, loadChapter]);
+
+  // Open on the discovery: its heading and context at the top
+  const scrolledToDiscovery = useRef<string | null>(null);
+  useEffect(() => {
+    if (!annotationId) {
+      scrolledToDiscovery.current = null;
+      return;
+    }
+    if (initialLoading || scrolledToDiscovery.current === annotationId) return;
+    const el = scrollRef.current?.querySelector('[data-discovery-intro]');
+    if (!el) return;
+    scrolledToDiscovery.current = annotationId;
+    requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
+  }, [annotationId, initialLoading, chapters.length]);
 
   // ---- Pre-fetch next chapter after initial load ----
 
@@ -888,7 +1031,26 @@ export function ReadingView({
               </Button>
             </div>
           ) : (
-            <div className={`max-w-[680px] mx-auto font-serif ${FONT_SIZES[fontSize]}`}>
+            <div
+              ref={setTextBox}
+              className={`relative mx-auto font-serif ${notesInMargin ? 'max-w-[996px]' : 'max-w-[680px]'} ${FONT_SIZES[fontSize]}`}
+              style={
+                notesInMargin
+                  ? ({ paddingRight: NOTE_W + NOTE_GAP, ['--wl-notes-extend' as string]: `-${NOTE_W + NOTE_GAP}px` } as React.CSSProperties)
+                  : undefined
+              }
+            >
+              {annotation && (
+                <AnnotationOverlay
+                  container={textBox}
+                  discovery={annotation.discovery}
+                  side={notesInMargin}
+                  active={activeMark}
+                  onToggle={toggleMark}
+                  onGoTo={annotation.onGoTo}
+                  layoutKey={`${fontSize}-${chapters.map(c => c.chapter).join(',')}-${notesInMargin}`}
+                />
+              )}
               {/* Top sentinel */}
               <div ref={topSentinelRef} className="h-px" />
 
@@ -901,6 +1063,20 @@ export function ReadingView({
               {chapters.map((ch, idx) => (
                 <ChapterBlock
                   key={`${ch.book}-${ch.chapter}`}
+                  annot={
+                    annotFor(ch)
+                      ? {
+                          discovery: annotation!.discovery,
+                          focus: focusRange(annotation!.discovery),
+                          active: activeMark,
+                          onToggle: toggleMark,
+                          intro: <DiscoveryIntro discovery={annotation!.discovery} onGoTo={annotation!.onGoTo} onExit={annotation!.onExit} />,
+                          stacked: notesInMargin ? null : <StackedNotes discovery={annotation!.discovery} active={activeMark} onToggle={toggleMark} onGoTo={annotation!.onGoTo} />,
+                          after: <DiscoveryAfter discovery={annotation!.discovery} onGoTo={annotation!.onGoTo} onAskSophia={annotation!.onAskSophia} width={notesInMargin ? readerWidth : Math.min(readerWidth, 680)} />,
+                        }
+                      : undefined
+                  }
+                  dimAll={!!annotation && !annotFor(ch)}
                   chapter={ch}
                   isFirst={idx === 0}
                   selectedVerse={selectedVerse}
