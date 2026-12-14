@@ -40,7 +40,7 @@ export function SplitOnboarding({ onComplete }: SplitOnboardingProps) {
           <img
             src={startedText}
             alt="Let's get started!"
-            className="h-auto max-w-full"
+            className="h-auto w-[75%] max-w-full"
           />
         </motion.div>
 
