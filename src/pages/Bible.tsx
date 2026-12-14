@@ -223,7 +223,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
       <div className={`flex-1 flex min-h-0 ${cards ? 'gap-4 px-4 pb-4 pt-3' : ''}`}>
         {/* Navigator sidebar (a card column on desktop) */}
         <motion.div
-          className={`overflow-hidden ${cards ? '' : 'border-r border-border/30 bg-card/30'} ${
+          className={`overflow-hidden ${cards ? 'neutral-card' : 'border-r border-border/30 bg-card/30'} ${
             showNav ? 'w-72' : cards ? 'w-0 -mr-4' : 'w-0'
           } transition-all duration-300 flex-shrink-0`}
           style={cards && showNav ? MODULE_CARD_STYLE : undefined}
@@ -273,7 +273,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
 
         {/* Desktop right column: study panel (study mode) or Sophia pane (read mode) */}
         {!embedded && isDesktop && mode === 'study' && reference && (
-          <div className="w-[420px] flex-shrink-0 overflow-hidden" style={MODULE_CARD_STYLE}>
+          <div className="neutral-card w-[420px] flex-shrink-0 overflow-hidden" style={MODULE_CARD_STYLE}>
             <StudyPanel
               book={reference.book}
               chapter={studyChapter}
@@ -296,7 +296,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
                 animate={{ width: 380, opacity: 1 }}
                 exit={{ width: 0, opacity: 0 }}
                 transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-                className="flex-shrink-0 overflow-hidden"
+                className="neutral-card flex-shrink-0 overflow-hidden"
                 style={MODULE_CARD_STYLE}
               >
                 <div className="w-[380px] h-full [&>*]:!border-l-0">{sophiaPane}</div>

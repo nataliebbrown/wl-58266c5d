@@ -415,3 +415,31 @@
   background: linear-gradient(to top, rgb(var(--module-rgb, 90 90 96) / 0.22), rgb(var(--module-rgb, 90 90 96) / 0) 75%);
   border-radius: 16px;
 }
+
+/* Grayscale card: everything inside uses neutral greys instead of warm or
+   module-tinted colours (used for the Bible page's side columns). */
+.neutral-card {
+  --foreground: 0 0% 93%;
+  --muted-foreground: 0 0% 62%;
+  --card: 0 0% 9%;
+  --card-foreground: 0 0% 93%;
+  --popover: 0 0% 9%;
+  --popover-foreground: 0 0% 93%;
+  --muted: 0 0% 14%;
+  --border: 0 0% 22%;
+  --input: 0 0% 22%;
+  --primary: 0 0% 85%;
+  --primary-foreground: 0 0% 4%;
+  --secondary: 0 0% 22%;
+  --secondary-foreground: 0 0% 93%;
+  --accent: 0 0% 26%;
+  --accent-foreground: 0 0% 93%;
+  --ring: 0 0% 60%;
+  --hl-green-rgb: 205 205 205;
+  --wl-olive-rgb: 160 160 160;
+  --wl-olive-300-rgb: 185 185 185;
+  --wl-olive-200-rgb: 215 215 215;
+  color: hsl(var(--foreground));
+}
+.dark .neutral-card [class*="dark:bg-wl-olive-800"] { background-color: rgba(255, 255, 255, 0.1); }
+.dark .neutral-card [class*="dark:hover:bg-wl-earth-700"]:hover { background-color: rgba(255, 255, 255, 0.14); }
