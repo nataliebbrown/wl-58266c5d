@@ -322,7 +322,7 @@ export const COAST: HomeTheme = {
     backgroundImage: `url("${eveningCoast}")`,
     // The sunset sky behind the header and greeting, the dark shoreline behind the cards
     backgroundSize: 'max(125vw, 177.8vh) auto',
-    backgroundPosition: '50% 70%',
+    backgroundPosition: '50% 95%',
   },
   // A light wash over the bright sky so the greeting and date stay readable
   overlay: 'linear-gradient(180deg, rgba(30,18,32,0.2) 0%, rgba(30,18,32,0.1) 25%, rgba(30,18,32,0) 45%)',
