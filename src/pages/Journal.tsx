@@ -103,7 +103,8 @@ export default function Journal() {
     (location.state as { tab?: Tab } | null)?.tab === 'portraits' ? 'portraits' : 'all'
   );
   const [searchQuery, setSearchQuery] = useState('');
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  // Home's journal card opens an entry here: navigate('/journal', { state: { entryId } })
+  const [expandedId, setExpandedId] = useState<string | null>(() => (location.state as { entryId?: string } | null)?.entryId ?? null);
   const [refreshKey, setRefreshKey] = useState(0);
 
   const curriculum = useMemo(() => getCurriculumForUser(getQuizData()), []);

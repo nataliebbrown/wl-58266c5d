@@ -9,7 +9,6 @@ import { getProgressPercentage } from '@/lib/curriculum/curriculumProgress';
 import { formatDay, getActivePlan, getCurrentDay, getPlanDay, isPlanFinished, type PlanDayState } from '@/lib/readingPlan';
 import { BIBLE_BOOKS, getReadingHistory, type BibleReference } from '@/lib/bibleApi';
 import { getInsightCount, getTopThemes } from '@/lib/insights';
-import { getAttribute, getPortraitEntries } from '@/lib/portraits';
 import { getBookFocus, getDayVerse, parseFocusRef } from '@/lib/home/bookFocus';
 import { beginnerPlanFor, isBeginner, seedStarterRhythm } from '@/lib/home/beginner';
 import { getActivities } from '@/lib/activityLog';
@@ -21,9 +20,10 @@ import { HomeIntention } from './HomeIntention';
 import { HomeBackdrop } from './HomeBackdrop';
 import { HomeWeek } from './HomeWeek';
 import { HomeStartHere } from './HomeStartHere';
+import { HomeJournal } from './HomeJournal';
 import { DiscoveryHero, DiscoveryJourney, DiscoveryTeach, DiscoveryThread } from './HomeDiscovery';
 import { journeyDay, wantsTeaching } from '@/lib/home/discoveries';
-import { Constellation, ContinueReading, CurriculumGauge, GodShowing, TodaysReading, type ContinueInfo, type ShowingEntry, type TodayReading } from './HomeCards';
+import { Constellation, ContinueReading, CurriculumGauge, TodaysReading, type ContinueInfo, type TodayReading } from './HomeCards';
 import { DAWN, DAY, DUSK, HILLS, NIGHT, TYPE, homeTimeFor, type HomeTheme, type HomeTime } from './homeTheme';
 
 /** Figma frame size */
@@ -154,22 +154,13 @@ function useHomeData(night: boolean, beginner: boolean, previewPersona: string |
   const insightCount = getInsightCount();
   const topTheme = getTopThemes(1)[0]?.theme ?? 'Faithfulness';
 
-  // What God has been showing you (the latest three portrait entries, as on Today)
-  const showing: ShowingEntry[] = getPortraitEntries()
-    .slice(0, 3)
-    .map(e => ({
-      id: e.id,
-      text: e.text,
-      meta: [...e.attributeIds.map(id => getAttribute(id)?.name).filter(Boolean), e.reference].filter(Boolean).join(' · '),
-    }));
-
   // What has something in it yet (the beginner view hides the rest)
   const has = {
     history: !!last,
     week: weekDots(getActivities()).some(d => d.active),
   };
 
-  return { quiz, starter, firstReading, discovery, has, curriculum, percent, today, startReading, continueInfo, resume, reflection, insightCount, topTheme, showing };
+  return { quiz, starter, firstReading, discovery, has, curriculum, percent, today, startReading, continueInfo, resume, reflection, insightCount, topTheme };
 }
 
 // ============ Page ============
@@ -269,14 +260,7 @@ export function HomeDashboard() {
         {(!beginner || data.has.history) && <ContinueReading theme={theme} info={data.continueInfo} onResume={data.resume} />}
         {(!beginner || data.insightCount > 0) && <Constellation theme={theme} count={data.insightCount} label={data.topTheme} onExplore={() => navigate('/insights')} />}
         {(!beginner || data.has.week) && <HomeWeek theme={theme} />}
-        {(!beginner || data.showing.length > 0) && (
-          <GodShowing
-            theme={theme}
-            entries={data.showing}
-            onJourney={() => navigate('/journey')}
-            onPortraits={() => navigate('/journal', { state: { tab: 'portraits' } })}
-          />
-        )}
+        {!beginner && <HomeJournal theme={theme} />}
       </div>
     </>
   );
