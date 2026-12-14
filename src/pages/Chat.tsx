@@ -283,7 +283,7 @@ export default function Chat() {
   const showFirstVisitGreeting = messages.length === 0 && isFirstVisit;
 
   return (
-    <div className="h-full flex transition-colors duration-300 gradient-veil">
+    <div className="h-full flex transition-colors duration-300">
       {/* Sidebar */}
       <ChatSidebar
         conversations={conversations}

@@ -15,7 +15,7 @@ export function CurriculumBiblePane({ reference, onDismiss }: CurriculumBiblePan
   addToReadingHistory(reference.book, reference.chapter);
 
   return (
-    <div className="h-full flex flex-col bg-background relative">
+    <div className="h-full flex flex-col relative">
       {/* Dismiss button */}
       <button
         onClick={onDismiss}

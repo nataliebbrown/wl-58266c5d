@@ -90,7 +90,7 @@ export function StudyPanel({
   const tabs = sophia ? TABS : TABS.filter(t => t.id !== 'sophia');
 
   return (
-    <div className="h-full flex flex-col font-sans bg-background">
+    <div className="h-full flex flex-col font-sans">
       {/* Header */}
       <div className="px-4 pt-3 pb-2 border-b border-border/30">
         <div className="flex items-center justify-between gap-2 mb-2">
