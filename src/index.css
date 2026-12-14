@@ -389,3 +389,13 @@
 .home-scroll { scrollbar-width: none; }
 .home-scroll::-webkit-scrollbar { display: none; }
 .home-sophia-input::placeholder { color: var(--ph); opacity: 1; }
+@keyframes home-crossfade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes home-crossfade {
+    from { opacity: 1; }
+    to { opacity: 1; }
+  }
+}

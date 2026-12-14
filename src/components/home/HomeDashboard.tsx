@@ -15,6 +15,7 @@ import { HomeHeader } from './HomeHeader';
 import { HomeSophia, type SophiaReflection } from './HomeSophia';
 import { HomeRhythm } from './HomeRhythm';
 import { HomeIntention } from './HomeIntention';
+import { HomeBackdrop } from './HomeBackdrop';
 import { Constellation, ContinueReading, CurriculumGauge, GodShowing, TodaysReading, type ContinueInfo, type ShowingEntry, type TodayReading } from './HomeCards';
 import { DAWN, DAY, DUSK, HILLS, NIGHT, TYPE, homeTimeFor, type HomeTheme, type HomeTime } from './homeTheme';
 
@@ -216,9 +217,8 @@ export function HomeDashboard() {
 
   return (
     <div className="relative h-screen w-full overflow-hidden bg-[#2b2b2b] font-sans">
-      {/* Landscape */}
-      <div className="absolute inset-0 bg-no-repeat" style={theme.background} aria-hidden />
-      {theme.overlay && <div className="absolute inset-0" style={{ backgroundImage: theme.overlay }} aria-hidden />}
+      {/* Landscape (crossfades when the time of day changes) */}
+      <HomeBackdrop theme={theme} />
 
       <div className="relative h-full overflow-y-auto overflow-x-hidden">
         {desktop ? (
