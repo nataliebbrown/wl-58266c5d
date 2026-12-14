@@ -47,7 +47,7 @@ describe('beginner Home', () => {
 
   it('starts everyone with the four daily practices, and moves the old two-practice starters up to four', () => {
     expect(getRhythm()).toEqual(['scripture', 'pray', 'gratitude', 'examen']);
-    localStorage.setItem('wl-today-rhythm', JSON.stringify(['scripture', 'rest']));
+    localStorage.setItem('wl-today-rhythm', JSON.stringify(['pray', 'scripture']));
     expect(getRhythm()).toEqual(['scripture', 'pray', 'gratitude', 'examen']);
     // A rhythm they chose themselves stays
     saveRhythm(['scripture', 'pray']);

@@ -76,8 +76,9 @@ export function orderForTime(ids: string[], period: TimePeriod): Practice[] {
 const RHYTHM_KEY = 'wl-today-rhythm';
 
 /** The two-practice rhythms new readers used to be given; everyone now starts with all four */
-const OLD_STARTER_RHYTHMS = ['scripture,pray', 'scripture,gratitude', 'scripture,examen', 'scripture,rest'];
-const RHYTHM_V2_KEY = 'wl-today-rhythm-v2';
+const OLD_STARTER_RHYTHMS = ['pray,scripture', 'gratitude,scripture', 'examen,scripture', 'rest,scripture'];
+/** Set once the upgrade has looked at their rhythm (v3: the first pass missed starters saved in another order) */
+const RHYTHM_V2_KEY = 'wl-today-rhythm-v3';
 
 export function getRhythm(): string[] {
   try {
@@ -86,7 +87,7 @@ export function getRhythm(): string[] {
     // Given a two-practice starter (not chosen): move them up to the four, once
     if (Array.isArray(ids) && localStorage.getItem(RHYTHM_V2_KEY) !== '1') {
       localStorage.setItem(RHYTHM_V2_KEY, '1');
-      if (OLD_STARTER_RHYTHMS.includes(ids.join(','))) {
+      if (OLD_STARTER_RHYTHMS.includes([...ids].sort().join(','))) {
         localStorage.removeItem(RHYTHM_KEY);
         return DEFAULT_RHYTHM;
       }

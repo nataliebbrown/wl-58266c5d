@@ -1,5 +1,5 @@
 import { Outlet, useLocation } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { HomeHeader, type HeaderLook } from '@/components/home/HomeHeader';
 import { SearchOverlay } from '@/components/search/SearchOverlay';
 import { moduleBackground, moduleVars } from '@/lib/moduleAmbient';
@@ -53,6 +53,20 @@ export function AppShell() {
   const location = useLocation();
   const [searchOpen, setSearchOpen] = useState(false);
   const headerZoom = useHeaderZoom();
+  // The header's height, so the page under it fills exactly the rest of the screen
+  const headerRef = useRef<HTMLDivElement>(null);
+  const [headerH, setHeaderH] = useState(0);
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const measure = () => setHeaderH(el.getBoundingClientRect().height);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+    // Attach when the module layout (which has the header) mounts
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname === '/dashboard']);
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   // Light or dark on every page except Home (set in Settings)
   const [theme] = useTheme();
@@ -91,22 +105,24 @@ export function AppShell() {
     <SophiaOrbInterceptProvider>
     <DarkModeContext.Provider value={isDark}>
       <div
-        className={`${isDark ? 'dark' : ''} relative flex h-screen flex-col overflow-auto bg-background text-foreground lg:overflow-hidden`}
+        // The page fills the screen under the header; the footer sits just below it, revealed by scrolling past the end
+        className={`${isDark ? 'dark' : ''} relative flex h-screen flex-col overflow-y-auto overflow-x-hidden bg-background text-foreground`}
         style={{ background: moduleBackground(location.pathname, theme), ...moduleVars(location.pathname, theme) }}
       >
         {/* Same size, spacing and placement as Home's header (Home: 24px sides, 16px top, in design pixels) */}
         <div
-          className={`relative z-30 w-full shrink-0 ${headerZoom ? '' : 'px-4 pt-4'}`}
+          ref={headerRef}
+          className={`sticky top-0 z-30 w-full shrink-0 ${headerZoom ? '' : 'px-4 pt-4'}`}
           style={headerZoom ? { zoom: headerZoom, padding: '16px 24.65px 0 24px', ['--home-nav-size' as string]: `${14 / headerZoom}px` } : undefined}
         >
           <HomeHeader look={isDark ? MODULE_HEADER : MODULE_HEADER_LIGHT} onSearch={() => setSearchOpen(true)} />
         </div>
 
-        <div className="relative min-h-0 flex-1 overflow-hidden">
+        <div className="relative shrink-0 overflow-hidden" style={{ height: `calc(100dvh - ${headerH}px)` }}>
           <Outlet />
           <SearchOverlay isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
         </div>
-        {/* The page's fade-out colour: white in light mode, soft black in dark */}
+        {/* Below the page (scroll past the end to see it): white in light mode, black in dark */}
         <SiteFooter tone={isDark ? 'dark' : 'light'} />
       </div>
 
