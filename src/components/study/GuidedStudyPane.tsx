@@ -332,7 +332,7 @@ function MethodList({
                 <button
                   type="button"
                   onClick={() => onResume(open)}
-                  className="shrink-0 rounded-full bg-foreground px-3 py-1.5 text-xs font-medium text-background hover:opacity-90"
+                  className="shrink-0 rounded-full border border-border/70 px-3 py-1.5 text-xs font-medium text-foreground/80 transition-colors hover:border-foreground/30 hover:bg-foreground/[0.04] hover:text-foreground"
                   title="Pick up where you left off (the row starts a new one)"
                 >
                   Continue
