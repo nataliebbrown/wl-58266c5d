@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Highlighter, MessageCircle, Copy, X, Wind } from 'lucide-react';
+import { Highlighter, MessageCircle, Copy, X, Wind, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   type HighlightColor,
@@ -19,6 +19,8 @@ interface HighlightBarProps {
   onAskSophia: (verse: BibleVerse) => void;
   /** When provided, shows a Meditate button that opens this verse in the Meditate tab */
   onMeditate?: (verse: BibleVerse) => void;
+  /** When provided, shows a Discovery button: Sophia's deep dive on the passage around this verse */
+  onDiscover?: (verse: BibleVerse) => void;
   onHighlightChange: () => void;
 }
 
@@ -29,6 +31,7 @@ export function HighlightBar({
   onClose,
   onAskSophia,
   onMeditate,
+  onDiscover,
   onHighlightChange,
 }: HighlightBarProps) {
   const existing = getHighlightForVerse(book, chapter, selectedVerse.number);
@@ -101,6 +104,22 @@ export function HighlightBar({
           <MessageCircle className="w-4 h-4 mr-1" />
           <span className="text-xs">Ask Sophia</span>
         </Button>
+
+        {/* Discovery: the reader turns into a deep dive on this passage */}
+        {onDiscover && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 px-2 text-muted-foreground hover:text-foreground"
+            onClick={() => {
+              onDiscover(selectedVerse);
+              onClose();
+            }}
+          >
+            <Sparkles className="w-4 h-4 mr-1" />
+            <span className="text-xs">Discovery</span>
+          </Button>
+        )}
 
         {/* Meditate */}
         {onMeditate && (

@@ -7,7 +7,7 @@
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import { getQuizData } from '@/lib/onboardingState';
 import { markVisited } from '@/lib/home/beginner';
 import { wantsTeaching, type CitedRef, type Discovery, type MarkStyle, type PassageMark } from '@/lib/home/discoveries';
@@ -44,6 +44,8 @@ export interface ReaderAnnotation {
   onAskSophia: (prompt: string) => void;
   /** Clear the drawings and read normally */
   onExit: () => void;
+  /** "Keep going" to the verses that follow */
+  next?: { label: string; go: () => void } | null;
 }
 
 export type MarkId = string;
@@ -260,7 +262,8 @@ export function AnnotationOverlay({
     const noteEls = Array.from(container.querySelectorAll<HTMLElement>('[data-note]'));
     const stackH = noteEls.reduce((h, n) => h + n.offsetHeight, 0) + NOTE_SPACE * Math.max(0, noteEls.length - 1);
     const passageTop = Math.min(topOf(start), topOf(heading)) - box.top;
-    let y = Math.round((passageTop + focusBottom) / 2 - stackH / 2);
+    // ...but never above the top of the page (a passage at the start of a chapter)
+    let y = Math.max(0, Math.round((passageTop + focusBottom) / 2 - stackH / 2));
     noteEls.forEach(note => {
       tops[note.dataset.note!] = y;
       y += note.offsetHeight + NOTE_SPACE;
@@ -485,31 +488,53 @@ export function DiscoveryGuide({
   onGoTo,
   onAskSophia,
   onExit,
+  next,
 }: {
   discovery: Discovery;
   onGoTo: (ref: BibleReference) => void;
   onAskSophia: (prompt: string) => void;
   onExit: () => void;
+  /** "Keep going": a discovery on the verses that follow */
+  next?: { label: string; go: () => void } | null;
 }) {
   const navigate = useNavigate();
   const wt = discovery.walkthrough;
   const teaches = wantsTeaching(getQuizData());
+  const generated = !!discovery.generated;
+  const [question, setQuestion] = useState('');
+  const ask = () => {
+    const q = question.trim();
+    if (!q) return;
+    onAskSophia(q);
+    setQuestion('');
+  };
 
   return (
     <div className="flex h-full flex-col font-sans not-italic">
       <header className="flex shrink-0 flex-col gap-2.5 pb-4">
         <p className={SECTION_LABEL} style={{ color: INK }}>
-          Your first discovery
+          {generated ? 'Discovery' : 'Your first discovery'}
         </p>
         <p className="text-[13px] text-foreground/55">
           {wt.label} · about {wt.minutes} minutes
         </p>
         <h2 className="font-playfair text-[26px] leading-[1.15] tracking-[-0.3px] text-foreground">{wt.heading}</h2>
         <p className="font-serif text-base italic leading-8 text-foreground/65">{wt.intro}</p>
+        {generated && (
+          // Sophia wrote this one: say so, and how it was checked
+          <p className="flex items-start gap-2 rounded-[12px] border border-foreground/[0.1] bg-foreground/[0.03] px-3 py-2.5 text-[12.5px] leading-relaxed text-foreground/65">
+            <Sparkles className="mt-0.5 size-3.5 shrink-0" style={{ color: INK }} aria-hidden />
+            <span>
+              <span className="font-semibold text-foreground/85">Written by Sophia.</span> Every marked phrase, reference and quotation was checked against the Berean
+              Standard Bible. It's still an AI study aid: weigh it against Scripture, and see the sources below.
+            </span>
+          </p>
+        )}
       </header>
 
       <div className="home-scroll -mx-1 min-h-0 flex-1 overflow-y-auto border-t border-foreground/[0.08] px-1">
-        <Accordion type="single" collapsible defaultValue="context">
+        <Accordion type="single" collapsible defaultValue={wt.context.paragraphs.length ? 'context' : 'thread'}>
+          {wt.context.paragraphs.length > 0 && (
           <Section value="context" label="For context" title={wt.context.heading}>
             <div className="flex flex-col gap-3 font-serif text-base leading-8 text-foreground/80">
               {wt.context.paragraphs.map(para => (
@@ -522,6 +547,7 @@ export function DiscoveryGuide({
               ))}
             </p>
           </Section>
+          )}
 
           <Section value="thread" label="The thread" title={wt.threadTitle} meta={`${discovery.thread.rows.length} steps`}>
             <p className="mb-4 text-[14px] leading-relaxed text-foreground/60">{wt.threadSub}</p>
@@ -548,7 +574,7 @@ export function DiscoveryGuide({
             </ol>
             <div className="flex flex-col gap-1.5 rounded-[16px] border px-5 py-4" style={{ borderColor: 'rgb(var(--wl-ink) / 0.45)', background: 'rgb(var(--wl-ink) / 0.1)' }}>
               <p className="font-playfair text-[19px] leading-snug text-foreground">{discovery.thread.end.title}</p>
-              <p className="font-serif text-base leading-7 text-foreground/85">{wt.finale}</p>
+              {wt.finale && <p className="font-serif text-base leading-7 text-foreground/85">{wt.finale}</p>}
               <p className="flex flex-wrap gap-x-4 text-[13px]">
                 {discovery.thread.end.cites.map(c => (
                   <Cite key={c.label} cite={c} onGoTo={onGoTo} />
@@ -557,9 +583,26 @@ export function DiscoveryGuide({
             </div>
           </Section>
 
-          <Section value="deeper" label="Go deeper" title="Where would you like to go from here?" meta={`${discovery.steps.length} ways`}>
+          <Section value="deeper" label="Go deeper" title="Where would you like to go from here?" meta={`${discovery.steps.length + (next ? 1 : 0)} ways`}>
             <p className="mb-3 text-[14px] text-foreground/60">Pick by the time you have.</p>
             <div className="flex flex-col gap-3">
+              {next && (
+                <div className="flex flex-col gap-1.5 rounded-[16px] border border-foreground/[0.09] bg-foreground/[0.03] px-5 py-4">
+                  <p className="flex justify-between gap-2 text-[11px] text-foreground/50">
+                    <span className="font-semibold uppercase tracking-[0.1em]">Keep going</span>
+                    <span>About 6 min</span>
+                  </p>
+                  <p className="font-playfair text-[17px] leading-snug text-foreground">Continue with {next.label}</p>
+                  <p className="font-serif text-[15px] leading-relaxed text-foreground/70">Sophia writes a discovery on the verses that come next.</p>
+                  <button
+                    type="button"
+                    onClick={next.go}
+                    className="mt-1.5 h-9 self-start rounded-full bg-foreground px-4 text-[13px] font-medium text-background transition-opacity hover:opacity-90"
+                  >
+                    Keep going
+                  </button>
+                </div>
+              )}
               {discovery.steps.map(st => (
                 <div key={st.id} className="flex flex-col gap-1.5 rounded-[16px] border border-foreground/[0.09] bg-foreground/[0.03] px-5 py-4">
                   <p className="flex justify-between gap-2 text-[11px] text-foreground/50">
@@ -584,9 +627,59 @@ export function DiscoveryGuide({
               ))}
             </div>
           </Section>
+
+          {generated && discovery.sources && discovery.sources.length > 0 && (
+            <Section value="sources" label="Sources" title="Where this comes from" meta={`${discovery.sources.length}`}>
+              <ul className="flex flex-col gap-3">
+                {discovery.sources.map(src => (
+                  <li key={src.label} className="flex flex-col gap-0.5 border-l-2 pl-3" style={{ borderColor: 'rgb(var(--wl-ink) / 0.4)' }}>
+                    <span className="text-[13px] font-medium">
+                      <Cite cite={src} onGoTo={onGoTo} />
+                    </span>
+                    <span className="font-serif text-[14px] leading-relaxed text-foreground/70">{src.text}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-[12px] leading-relaxed text-foreground/50">
+                Scripture quotations from the{' '}
+                <a href="https://berean.bible" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">
+                  Berean Standard Bible
+                </a>{' '}
+                (public domain), via{' '}
+                <a href="https://bible.helloao.org" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">
+                  bible.helloao.org
+                </a>
+                . Written by Sophia ({discovery.generated?.model ?? 'AI'}).
+              </p>
+            </Section>
+          )}
         </Accordion>
 
-        {/* After the sections, in the scroll: on to Home */}
+        {/* Ask Sophia about this discovery: she knows the passage, the notes and the thread */}
+        <form
+          className="mt-4 flex items-center gap-2 rounded-full border border-foreground/[0.12] bg-foreground/[0.03] py-1.5 pl-4 pr-1.5"
+          onSubmit={e => {
+            e.preventDefault();
+            ask();
+          }}
+        >
+          <label htmlFor="discovery-ask" className="sr-only">
+            Ask Sophia about this discovery
+          </label>
+          <input
+            id="discovery-ask"
+            value={question}
+            onChange={e => setQuestion(e.target.value)}
+            placeholder="Ask Sophia about this…"
+            className="min-w-0 flex-1 bg-transparent text-[14px] text-foreground outline-none placeholder:text-foreground/45"
+          />
+          <button type="submit" disabled={!question.trim()} aria-label="Ask Sophia" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-opacity disabled:opacity-30">
+            <ArrowRight className="size-4" />
+          </button>
+        </form>
+
+        {/* After the sections, in the scroll: on to Home (first discovery only) */}
+        {!generated && (
         <div className="flex flex-col gap-3 pb-2 pt-5">
           <p className="text-[13px] leading-relaxed text-foreground/60">
             Next: 30 days of deep dives into familiar passages, waiting on your home page{teaches ? ', plus a teaching outline for the group you lead' : ''}.
@@ -595,6 +688,8 @@ export function DiscoveryGuide({
             Continue to your home <ArrowRight className="size-4" />
           </button>
         </div>
+        )}
+        <div className="h-3" />
       </div>
 
       <footer className="shrink-0 border-t border-foreground/[0.08] pt-3">
@@ -605,6 +700,100 @@ export function DiscoveryGuide({
           </button>
         </div>
       </footer>
+    </div>
+  );
+}
+
+// ---- While Sophia writes ----
+
+const WRITING_STEPS: { at: number; text: string }[] = [
+  { at: 0, text: 'Reading the passage and the verses around it' },
+  { at: 5, text: 'Tracing it through the rest of Scripture' },
+  { at: 13, text: 'Writing the notes' },
+  { at: 21, text: 'Checking every phrase and reference against the BSB' },
+  { at: 28, text: 'Drawing it on the page' },
+];
+
+/** The discovery card while Sophia writes one (usually 15–35 seconds), or why she couldn't */
+export function DiscoveryLoading({ label, error, onRetry, onCancel }: { label: string; error?: string | null; onRetry: () => void; onCancel: () => void }) {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    if (error) return;
+    setSeconds(0);
+    const id = window.setInterval(() => setSeconds(s => s + 1), 1000);
+    return () => window.clearInterval(id);
+  }, [error, label]);
+  const current = WRITING_STEPS.filter(s => s.at <= seconds).length - 1;
+
+  return (
+    <div className="flex h-full flex-col gap-5 font-sans not-italic" role="status" aria-live="polite">
+      <style>{`@keyframes wl-shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}`}</style>
+      <header className="flex flex-col gap-2.5">
+        <p className={`flex items-center gap-1.5 ${SECTION_LABEL}`} style={{ color: INK }}>
+          <Sparkles className="size-3.5" aria-hidden /> Discovery
+        </p>
+        <p className="text-[13px] text-foreground/55">{label}</p>
+        <h2 className="font-playfair text-[26px] leading-[1.15] tracking-[-0.3px] text-foreground">
+          {error ? 'Sophia couldn’t finish this one' : 'Sophia is reading with you…'}
+        </h2>
+      </header>
+
+      {error ? (
+        <>
+          <p className="font-serif text-base leading-8 text-foreground/75">{error}</p>
+          <div className="flex gap-2">
+            <button type="button" onClick={onRetry} className="h-10 rounded-full bg-foreground px-5 text-sm font-medium text-background hover:opacity-90">
+              Try again
+            </button>
+            <button type="button" onClick={onCancel} className="h-10 rounded-full border border-foreground/25 px-5 text-sm font-medium text-foreground hover:bg-foreground/[0.06]">
+              Close
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <ol className="flex flex-col gap-3">
+            {WRITING_STEPS.map((s, i) => {
+              const done = i < current;
+              const now = i === current;
+              return (
+                <li key={s.text} className={`flex items-center gap-3 text-[14px] transition-opacity duration-500 ${i > current ? 'opacity-35' : 'opacity-100'}`}>
+                  <span
+                    className="flex size-5 shrink-0 items-center justify-center rounded-full border"
+                    style={{ borderColor: INK, background: done ? INK : 'transparent' }}
+                    aria-hidden
+                  >
+                    {now && <span className="size-2 animate-pulse rounded-full" style={{ background: INK }} />}
+                    {done && <span className="text-[11px] leading-none text-background">✓</span>}
+                  </span>
+                  <span className={now ? 'text-foreground' : 'text-foreground/70'}>{s.text}</span>
+                </li>
+              );
+            })}
+          </ol>
+          {/* A sketch of the notes to come */}
+          <div className="flex flex-col gap-2.5 pt-2" aria-hidden>
+            {[92, 78, 85, 60].map((w, i) => (
+              <span
+                key={i}
+                className="h-3 rounded-full"
+                style={{
+                  width: `${w}%`,
+                  background: 'linear-gradient(90deg, hsl(var(--foreground) / 0.05) 0%, hsl(var(--foreground) / 0.12) 50%, hsl(var(--foreground) / 0.05) 100%)',
+                  backgroundSize: '200% 100%',
+                  animation: `wl-shimmer 1.8s ease-in-out ${i * 0.15}s infinite`,
+                }}
+              />
+            ))}
+          </div>
+          <p className="text-[12.5px] leading-relaxed text-foreground/50">
+            Every discovery is checked against the Bible text before you see it. After the first time, this passage opens instantly for everyone.
+          </p>
+          <button type="button" onClick={onCancel} className="self-start text-xs text-foreground/50 underline-offset-4 hover:text-foreground hover:underline">
+            Cancel
+          </button>
+        </>
+      )}
     </div>
   );
 }

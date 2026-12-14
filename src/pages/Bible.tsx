@@ -17,7 +17,9 @@ import { useSophiaOrbIntercept } from '@/components/sophia/SophiaOrbInterceptCon
 import type { BibleReference, BibleVerse } from '@/lib/bibleApi';
 import { buildChapterRevealsGodPrompt } from '@/lib/sophiaHermeneutics';
 import { discoveryById, type Discovery } from '@/lib/home/discoveries';
-import { DiscoveryGuide } from '@/components/discovery/Annotations';
+import { DiscoveryGuide, DiscoveryLoading } from '@/components/discovery/Annotations';
+import { DiscoveryError, discoveryContext, nextRequest, requestDiscovery, requestRange, starterFor, type DiscoveryRequest } from '@/lib/discovery/generate';
+import { fetchPassage } from '@/lib/bibleApi';
 
 const ContextualSophiaPane = lazy(() =>
   import('@/components/sophia/ContextualSophiaPane').then(m => ({ default: m.ContextualSophiaPane }))
@@ -196,8 +198,68 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
     setWalkthrough(null);
     setReference({ book: walkthrough.walkthrough.book, chapter: walkthrough.walkthrough.chapter });
   }, [walkthrough]);
+  // ---- Discovery on any passage (highlight menu → Discovery) ----
+  /** Sophia is writing one: the passage, and the error if she couldn't */
+  const [pending, setPending] = useState<{ req: DiscoveryRequest; label: string; error?: string } | null>(null);
+  const discoveryAbort = useRef<AbortController | null>(null);
+  const startDiscovery = useCallback(async (req: DiscoveryRequest) => {
+    // A hand-written starter covers this verse: open it straight away
+    if ('verse' in req) {
+      const starter = starterFor(req.book, req.chapter, req.verse);
+      if (starter) {
+        setPending(null);
+        setReturnTo(null);
+        // The notes need the margin: Sophia's pane closes (asking her reopens it)
+        setIsSophiaOpen(false);
+        setWalkthrough(starter);
+        return;
+      }
+    }
+    discoveryAbort.current?.abort();
+    const ctrl = new AbortController();
+    discoveryAbort.current = ctrl;
+    const { start, end } = requestRange(req);
+    const label = `${req.book === 'Psalms' ? 'Psalm' : req.book} ${req.chapter}:${start}–${end}`;
+    setWalkthrough(null);
+    setReturnTo(null);
+    setReference({ book: req.book, chapter: req.chapter });
+    setPending({ req, label });
+    try {
+      const d = await requestDiscovery(req, ctrl.signal);
+      if (ctrl.signal.aborted) return;
+      setPending(null);
+      // The notes need the margin: Sophia's pane closes (asking her reopens it)
+      setIsSophiaOpen(false);
+      setWalkthrough(d);
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return;
+      setPending({ req, label, error: e instanceof DiscoveryError ? e.message : 'Something went wrong writing this discovery. Please try again.' });
+    }
+  }, []);
+  const cancelDiscovery = useCallback(() => {
+    discoveryAbort.current?.abort();
+    setPending(null);
+  }, []);
+
+  // "Keep going": the verses after this discovery, if the chapter has more
+  const [chapterLength, setChapterLength] = useState<number | null>(null);
+  useEffect(() => {
+    if (!walkthrough) return;
+    let live = true;
+    fetchPassage({ book: walkthrough.walkthrough.book, chapter: walkthrough.walkthrough.chapter }, { translation: 'BSB' })
+      .then(p => live && setChapterLength(p.verses.length ? p.verses[p.verses.length - 1].number : null))
+      .catch(() => live && setChapterLength(null));
+    return () => {
+      live = false;
+    };
+  }, [walkthrough]);
+  const nextReq = walkthrough && chapterLength ? nextRequest(walkthrough, chapterLength) : null;
+  const next = nextReq && 'start' in nextReq
+    ? { label: `${nextReq.book === 'Psalms' ? 'Psalm' : nextReq.book} ${nextReq.chapter}:${nextReq.start}–${nextReq.end}`, go: () => startDiscovery(nextReq) }
+    : null;
+
   /** On desktop the discovery's heading and context float over the (blurred) left pane */
-  const introOnPane = !!walkthrough && !embedded && cards && showNav;
+  const introOnPane = (!!walkthrough || !!pending) && !embedded && cards && showNav;
 
   // The card runs from the left edge to just short of the reading column, below the chapter title
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -263,6 +325,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
         bibleReference={reference}
         existingConversationId={resumeConversationId}
         onNavigateToPassage={handlePassageNavigate}
+        extraContext={walkthrough ? discoveryContext(walkthrough) : undefined}
       />
     </Suspense>
   );
@@ -303,7 +366,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
         </motion.div>
 
         {/* The discovery's heading and context: over the blurred pane and across the empty space up to the reading column */}
-        {introOnPane && walkthrough && introBox && (
+        {introOnPane && (walkthrough || pending) && introBox && (
           <div
             className="absolute z-20 flex flex-col overflow-hidden px-6 py-6"
             style={{
@@ -317,12 +380,25 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               WebkitBackdropFilter: 'blur(14px)',
             }}
           >
-            <DiscoveryGuide discovery={walkthrough} onGoTo={leaveDiscoveryTo} onAskSophia={openSophia} onExit={clearDiscovery} />
+            {pending ? (
+              <DiscoveryLoading label={pending.label} error={pending.error} onRetry={() => startDiscovery(pending.req)} onCancel={cancelDiscovery} />
+            ) : (
+              walkthrough && <DiscoveryGuide discovery={walkthrough} onGoTo={leaveDiscoveryTo} onAskSophia={openSophia} onExit={clearDiscovery} next={next} />
+            )}
           </div>
         )}
 
         {/* Reading area */}
-        <div className="flex-1 min-w-0 flex flex-col">
+        <div className="relative flex-1 min-w-0 flex flex-col">
+          {/* Phones (no left pane): the writing-in-progress card floats over the reader */}
+          {pending && !introOnPane && !embedded && (
+            <div
+              className="absolute inset-x-3 bottom-3 z-30 max-h-[72%] overflow-y-auto rounded-[22px] border p-5"
+              style={{ ...MODULE_CARD_STYLE, background: 'hsl(var(--background) / 0.95)' }}
+            >
+              <DiscoveryLoading label={pending.label} error={pending.error} onRetry={() => startDiscovery(pending.req)} onCancel={cancelDiscovery} />
+            </div>
+          )}
           {planDay && !embedded && (
             <PlanDayBar
               planDay={planDay}
@@ -354,7 +430,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               reference={walkthrough && !embedded ? { book: walkthrough.walkthrough.book, chapter: walkthrough.walkthrough.chapter } : reference}
               annotation={
                 walkthrough && !embedded
-                  ? { discovery: walkthrough, introInReader: !introOnPane, onGoTo: leaveDiscoveryTo, onAskSophia: openSophia, onExit: clearDiscovery }
+                  ? { discovery: walkthrough, introInReader: !introOnPane, onGoTo: leaveDiscoveryTo, onAskSophia: openSophia, onExit: clearDiscovery, next }
                   : undefined
               }
               onNavigate={setReference}
@@ -365,6 +441,8 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               onVerseFocus={handleVerseFocus}
               onVisibleChapterChange={handleVisibleChapter}
               onOpenStudyPanel={!isDesktop ? () => setStudySheetOpen(true) : () => setStudyPaneOpen(o => !o)}
+              onDiscover={embedded ? undefined : startDiscovery}
+              pendingFocus={pending ? { chapter: pending.req.chapter, ...requestRange(pending.req) } : null}
             />
             </div>
             </div>

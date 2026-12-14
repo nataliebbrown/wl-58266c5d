@@ -78,3 +78,42 @@ export async function streamChat(messages: ChatMessage[]): Promise<Response> {
       throw new ModelError(500, `Unknown SOPHIA_PROVIDER: ${provider}`);
   }
 }
+
+// ---- Structured answers (not streamed) ----
+
+/**
+ * Ask Sophia's model for a JSON answer that fits `schema`.
+ * Used for generated discoveries; deeper thinking than chat ("medium").
+ */
+export async function generateJson(messages: ChatMessage[], schema: Record<string, unknown>, name = "answer"): Promise<{ data: unknown; model: string }> {
+  const provider = Deno.env.get("SOPHIA_PROVIDER") ?? "gemini";
+  if (provider !== "gemini") throw new ModelError(500, `generateJson: unknown SOPHIA_PROVIDER ${provider}`);
+  const key = Deno.env.get("GEMINI_API_KEY");
+  if (!key) throw new ModelError(500, "GEMINI_API_KEY is not configured");
+  const preferred = Deno.env.get("SOPHIA_MODEL");
+  const models = preferred ? [preferred, ...GEMINI_MODELS.filter(m => m !== preferred)] : GEMINI_MODELS;
+
+  for (const model of models) {
+    const res = await fetch(GEMINI_URL, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model,
+        messages,
+        reasoning_effort: Deno.env.get("SOPHIA_DISCOVERY_REASONING") ?? "medium",
+        response_format: { type: "json_schema", json_schema: { name, schema } },
+      }),
+    });
+    if (res.status === 404) continue;
+    const text = await res.text();
+    if (!res.ok) {
+      console.error("Gemini error:", res.status, text.slice(0, 500));
+      throw new ModelError(res.status, text);
+    }
+    const content = JSON.parse(text)?.choices?.[0]?.message?.content ?? "";
+    // Some models wrap JSON in a code fence
+    const json = content.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+    return { data: JSON.parse(json), model };
+  }
+  throw new ModelError(404, "No configured Gemini model is available to this key");
+}

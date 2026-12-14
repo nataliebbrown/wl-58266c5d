@@ -26,6 +26,8 @@ interface ContextualSophiaPaneProps {
   bibleReference?: BibleReference | null;
   existingConversationId?: string | null;
   onNavigateToPassage?: (ref: BibleReference) => void;
+  /** Extra background for Sophia, e.g. the discovery the user is in */
+  extraContext?: string;
 }
 
 interface StarterCard {
@@ -230,7 +232,7 @@ function PillChatInput({
 
 // ============ Main Component ============
 
-export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleReference, existingConversationId, onNavigateToPassage }: ContextualSophiaPaneProps) {
+export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleReference, existingConversationId, onNavigateToPassage, extraContext }: ContextualSophiaPaneProps) {
   const isDarkMode = useDarkMode();
   const { config } = useTimePeriod();
   const { getPersonaFromOnboarding } = useUserProfile();
@@ -245,7 +247,7 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
   const { createConversation } = useConversations();
 
   // Build system context so Sophia knows what the user is currently viewing
-  const systemContext = (() => {
+  const baseContext = (() => {
     if (context === 'bible' && bibleReference) {
       const passage = `${bibleReference.book} ${bibleReference.chapter}`;
       return `The user is currently reading ${passage} in the Bible reader. When they ask about "this passage", "this chapter", or reference what they're reading, they are referring to ${passage}. Always reference ${passage} specifically in your responses. You can see they have this chapter open right now.\n\n${GOD_CENTERED_LENS}`;
@@ -255,6 +257,7 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
     }
     return undefined;
   })();
+  const systemContext = [baseContext, extraContext].filter(Boolean).join('\n\n') || undefined;
 
   const { messages, isTyping, sendMessage, loadMessages } = useSophiaChat({
     systemContext,

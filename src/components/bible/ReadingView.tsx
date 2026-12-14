@@ -49,6 +49,10 @@ interface ReadingViewProps {
   compact?: boolean;
   /** First discovery: drawn on top of this chapter (read in the BSB) */
   annotation?: ReaderAnnotation;
+  /** Highlight menu's Discovery button */
+  onDiscover?: (ref: { book: string; chapter: number; verse: number }) => void;
+  /** While Sophia writes a discovery: keep these verses clear and blur the rest */
+  pendingFocus?: { chapter: number; start: number; end: number } | null;
 }
 
 export type BibleMode = 'read' | 'study';
@@ -95,8 +99,11 @@ function ChapterBlock({
   onReflectOnChapter,
   annot,
   dimAll,
+  pending,
 }: {
   annot?: ChapterAnnotation;
+  /** Sophia is writing a discovery on these verses: they stay clear, the rest blurs */
+  pending?: { start: number; end: number };
   /** A discovery is open on another chapter: this one fades entirely */
   dimAll?: boolean;
   chapter: LoadedChapter;
@@ -167,6 +174,7 @@ function ChapterBlock({
               {block.verses.map((verse, verseIndex) => {
                 const isDropCap = block.startsChapter && verseIndex === 0;
                 const inFocus = !!annot && verse.number >= annot.focus.start && verse.number <= annot.focus.end;
+                const pendingOut = !!pending && (verse.number < pending.start || verse.number > pending.end);
                 return (
                   <VerseText
                     key={`${chapter.chapter}-${verse.number}`}
@@ -179,7 +187,7 @@ function ChapterBlock({
                     marks={inFocus ? marksFor(annot!.discovery, verse.number) : undefined}
                     activeMark={annot?.active}
                     onMarkToggle={annot?.onToggle}
-                    dimmed={dimAll || (!!annot && !inFocus)}
+                    dimmed={dimAll || (!!annot && !inFocus) || pendingOut}
                   />
                 );
               })}
@@ -398,6 +406,8 @@ export function ReadingView({
   onOpenStudyPanel,
   compact,
   annotation,
+  onDiscover,
+  pendingFocus,
 }: ReadingViewProps) {
   const [chapters, setChapters] = useState<LoadedChapter[]>([]);
   const [visibleChapter, setVisibleChapter] = useState(reference.chapter);
@@ -1018,7 +1028,7 @@ export function ReadingView({
                   layoutKey={`${fontSize}-${chapters.map(c => c.chapter).join(',')}`}
                   intro={
                     annotation.introInReader ? (
-                      <DiscoveryGuide discovery={annotation.discovery} onGoTo={annotation.onGoTo} onAskSophia={annotation.onAskSophia} onExit={annotation.onExit} />
+                      <DiscoveryGuide discovery={annotation.discovery} onGoTo={annotation.onGoTo} onAskSophia={annotation.onAskSophia} onExit={annotation.onExit} next={annotation.next} />
                     ) : undefined
                   }
                 />
@@ -1040,7 +1050,8 @@ export function ReadingView({
                       ? { discovery: annotation!.discovery, focus: focusRange(annotation!.discovery), active: activeMark, onToggle: toggleMark }
                       : undefined
                   }
-                  dimAll={!!annotation && !annotFor(ch)}
+                  dimAll={(!!annotation && !annotFor(ch)) || (!!pendingFocus && pendingFocus.chapter !== ch.chapter)}
+                  pending={pendingFocus && pendingFocus.chapter === ch.chapter ? pendingFocus : undefined}
                   chapter={ch}
                   isFirst={idx === 0}
                   selectedVerse={selectedVerse}
@@ -1083,6 +1094,7 @@ export function ReadingView({
                   onClose={() => setSelectedVerse(null)}
                   onAskSophia={(verse) => onAskSophia(verse, { book: reference.book, chapter: selectedVerse.chapter })}
                   onMeditate={(verse) => handleMeditate(verse, selectedVerse.chapter)}
+                  onDiscover={onDiscover ? verse => onDiscover({ book: reference.book, chapter: selectedVerse.chapter, verse: verse.number }) : undefined}
                   onHighlightChange={() => refreshHighlightsForChapter(selectedVerse.chapter)}
                 />
               </div>

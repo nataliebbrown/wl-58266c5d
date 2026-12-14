@@ -2,3 +2,5 @@ project_id = "dzhbewjkabdjwetimchs"
 
 [functions.chat-sophia]
 verify_jwt = false
+[functions.sophia-discovery]
+verify_jwt = false

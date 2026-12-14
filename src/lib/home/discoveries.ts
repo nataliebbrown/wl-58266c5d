@@ -72,6 +72,10 @@ export interface Discovery {
   /** For people who teach or lead groups */
   teach: { title: string; summary: string; outline: { step: string; minutes: number }[] };
   reviewed: boolean;
+  /** Set when Sophia wrote this discovery (not one of the hand-written starters) */
+  generated?: { model: string; createdAt: string; cached: boolean };
+  /** Generated discoveries: every Scripture reference it draws on, checked, with its BSB text */
+  sources?: { label: string; ref: BibleReference; text: string }[];
 }
 
 const sophiaStep = (question: string, prompt: string): BeginnerStep => ({
