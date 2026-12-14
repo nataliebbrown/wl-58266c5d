@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { INK_LIGHT, MODULE_COLORS, contrastRatio, moduleVars } from './moduleAmbient';
+import { INK_LIGHT, LIGHT_GREYS, MODULE_COLORS, contrastRatio, moduleVars } from './moduleAmbient';
 
 const WHITE: [number, number, number] = [255, 255, 255];
 const rgb = (v: string) => v.split(' ').map(Number) as [number, number, number];
@@ -18,5 +18,16 @@ describe('light mode accents meet WCAG AA on white', () => {
 
   it('discovery ink', () => {
     expect(contrastRatio(INK_LIGHT, WHITE)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('grey text', () => {
+    const grey = (hsl: string) => {
+      const l = parseFloat(hsl.split(' ')[2]) / 100;
+      const v = Math.round(l * 255);
+      return [v, v, v] as [number, number, number];
+    };
+    expect(LIGHT_GREYS['--foreground'].startsWith('0 0%')).toBe(true);
+    expect(contrastRatio(grey(LIGHT_GREYS['--foreground']), WHITE)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(grey(LIGHT_GREYS['--muted-foreground']), WHITE)).toBeGreaterThanOrEqual(4.5);
   });
 });

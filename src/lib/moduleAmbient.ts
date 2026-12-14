@@ -123,6 +123,26 @@ const mix = ([r, g, b]: [number, number, number], white: number) =>
   [r, g, b].map(v => Math.round(v + (255 - v) * white)).join(' ');
 const css = (rgb: RGB) => rgb.join(' ');
 
+/** Light mode's text and surface tokens (HSL): neutral greys, with black as the darkest */
+export const LIGHT_GREYS: Record<string, string> = {
+  '--foreground': '0 0% 0%',
+  '--card-foreground': '0 0% 0%',
+  '--popover-foreground': '0 0% 0%',
+  '--secondary-foreground': '0 0% 0%',
+  '--accent-foreground': '0 0% 0%',
+  '--muted-foreground': '0 0% 36%',
+  '--primary': '0 0% 0%',
+  '--primary-foreground': '0 0% 100%',
+  '--card': '0 0% 100%',
+  '--popover': '0 0% 100%',
+  '--secondary': '0 0% 94%',
+  '--muted': '0 0% 95%',
+  '--accent': '0 0% 93%',
+  '--border': '0 0% 87%',
+  '--input': '0 0% 87%',
+  '--ring': '0 0% 45%',
+};
+
 /** Discovery drawings and their labels: ochre on dark; a deeper ochre that reads on white */
 const INK_DARK: RGB = [217, 174, 122];
 export const INK_LIGHT: RGB = readableOnWhite(INK_DARK, 4.5);
@@ -149,6 +169,9 @@ export function moduleVars(pathname: string, theme: Theme = 'dark'): Record<stri
       '--module-card-bg': 'rgba(255,255,255,0.62)',
       // The page fades to white, so the page colour is white too
       '--background': '0 0% 100%',
+      // Text and the surfaces around it in neutral greys, not the brand's warm browns.
+      // Secondary text (#5C5C5C) still meets 4.5:1 on white.
+      ...LIGHT_GREYS,
     };
   }
   return {

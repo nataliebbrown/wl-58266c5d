@@ -18,7 +18,7 @@ const MORE = navItems.filter(i => i.available && !NAV.some(n => n.path === i.pat
 const iconButtonDark =
   'flex size-12 items-center justify-center rounded-full border border-white/20 bg-white/[0.06] text-white transition-colors hover:bg-white/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50';
 const iconButtonLight =
-  'flex size-12 items-center justify-center rounded-full border border-black/15 bg-black/[0.03] text-[#1c1c1e] transition-colors hover:bg-black/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/40';
+  'flex size-12 items-center justify-center rounded-full border border-black/15 bg-black/[0.03] text-black transition-colors hover:bg-black/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/40';
 
 export interface HeaderLook {
   /** Dark glass with white text (default), or light glass with dark text */
@@ -43,7 +43,7 @@ export function HomeHeader({ look, onSearch, navClassName = 'xl:gap-[76px]' }: {
   const moreActive = MORE.find(i => isActive(pathname, i.path));
   const light = look.tone === 'light';
   const iconButton = light ? iconButtonLight : iconButtonDark;
-  const textColor = light ? 'text-[#1c1c1e]' : 'text-white';
+  const textColor = light ? 'text-black' : 'text-white';
   const menuStyle = { background: look.menuBg, borderColor: look.menuBorder };
   const navText = (active: boolean) => ({ fontSize: 'var(--home-nav-size, 14px)', fontWeight: active ? 500 : 400 });
   const underline = <span className="h-[2px] w-full rounded-[1px] opacity-90" style={{ background: look.underline }} />;
@@ -54,7 +54,7 @@ export function HomeHeader({ look, onSearch, navClassName = 'xl:gap-[76px]' }: {
       style={{ background: look.fill ?? 'rgba(27,27,27,0.3)', borderColor: light ? 'rgba(15,23,42,0.1)' : 'rgba(175,203,231,0.18)', backdropFilter: look.blur, WebkitBackdropFilter: look.blur }}
     >
       <button type="button" onClick={() => navigate('/dashboard')} aria-label="Wholelicity home" className="shrink-0">
-        <Monogram color={light ? '#1c1c1e' : undefined} />
+        <Monogram color={light ? '#000000' : undefined} />
       </button>
 
       {/* Centred like Figma on large screens; in line between the logo and buttons on tablets */}
@@ -117,7 +117,7 @@ export function HomeHeader({ look, onSearch, navClassName = 'xl:gap-[76px]' }: {
                   key={item.path}
                   onSelect={() => navigate(item.path)}
                   className={`gap-2.5 rounded-xl px-3 py-2 text-[14px] ${
-                    light ? 'text-[#1c1c1e] focus:bg-black/[0.06] focus:text-[#1c1c1e]' : 'text-white focus:bg-white/10 focus:text-white'
+                    light ? 'text-black focus:bg-black/[0.06] focus:text-black' : 'text-white focus:bg-white/10 focus:text-white'
                   } ${current ? (light ? 'bg-black/[0.05] font-medium' : 'bg-white/[0.08] font-medium') : ''}`}
                 >
                   <Icon className="size-4 opacity-75" strokeWidth={1.75} />

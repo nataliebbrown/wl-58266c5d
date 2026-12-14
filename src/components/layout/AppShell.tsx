@@ -25,7 +25,7 @@ const MODULE_HEADER: HeaderLook = {
 /** The same header in light mode: frosted white glass, dark text */
 const MODULE_HEADER_LIGHT: HeaderLook = {
   tone: 'light',
-  underline: '#1c1c1e',
+  underline: '#000000',
   blur: 'blur(10px)',
   fill: 'rgba(255,255,255,0.72)',
   menuBg: '#ffffff',
