@@ -55,21 +55,13 @@ export function SplitOnboarding({ onComplete }: SplitOnboardingProps) {
           <div
             className="h-screen md:h-[calc(100vh-4rem)] rounded-none md:rounded-3xl overflow-hidden relative flex flex-col"
             style={{
-              background: 'linear-gradient(135deg, rgba(10, 10, 10, 0.22) 0%, rgba(10, 10, 10, 0.28) 50%, rgba(10, 10, 10, 0.34) 100%)',
+              background: 'rgba(10, 10, 10, 0.15)',
               backdropFilter: 'blur(12px)',
               WebkitBackdropFilter: 'blur(12px)',
-              border: '1px solid rgba(244, 239, 230, 0.3)',
-              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1), inset 0 0 80px rgba(255, 255, 255, 0.04)',
+              border: '1px solid rgba(244, 239, 230, 0.14)',
+              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)',
             }}
           >
-            {/* Subtle inner glow/gradient overlay */}
-            <div
-              className="absolute inset-0 pointer-events-none"
-              style={{
-                background: 'radial-gradient(ellipse at top right, rgba(244, 239, 230, 0.08) 0%, transparent 50%)',
-              }}
-            />
-
             {/* Chat Content */}
             <div className="relative h-full overflow-hidden">
               <ChatOnboardingPanel onComplete={onComplete} />
