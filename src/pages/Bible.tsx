@@ -429,7 +429,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
                 }}
                 className="flex flex-shrink-0 items-center gap-2 border-b border-border/20 px-5 py-2.5 text-left text-sm text-foreground/70 hover:text-foreground"
               >
-                <ArrowLeft className="h-4 w-4" /> Back to your first discovery · {returnTo.walkthrough.label}
+                <ArrowLeft className="h-4 w-4" /> Back to your {returnTo.generated ? "" : "first "}discovery · {returnTo.walkthrough.label}
               </button>
             )}
             <div className="min-h-0 flex-1">

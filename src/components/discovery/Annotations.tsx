@@ -7,7 +7,9 @@
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight, Info, Sparkles, X } from 'lucide-react';
+import { TooltipPortal } from '@radix-ui/react-tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { getQuizData } from '@/lib/onboardingState';
 import { markVisited } from '@/lib/home/beginner';
 import { wantsTeaching, type CitedRef, type Discovery, type MarkStyle, type PassageMark } from '@/lib/home/discoveries';
@@ -512,22 +514,44 @@ export function DiscoveryGuide({
   return (
     <div className="flex h-full flex-col font-sans not-italic">
       <header className="flex shrink-0 flex-col gap-2.5 pb-4">
-        <p className={SECTION_LABEL} style={{ color: INK }}>
-          {generated ? 'Discovery' : 'Your first discovery'}
-        </p>
+        <div className="flex items-center justify-between gap-3">
+          <p className={SECTION_LABEL} style={{ color: INK }}>
+            {generated ? 'Discovery' : 'Your first discovery'}
+          </p>
+          {/* Leave discovery mode: back to the plain chapter */}
+          <button
+            type="button"
+            onClick={onExit}
+            aria-label="Dismiss discovery"
+            title="Dismiss discovery"
+            className="-mr-1.5 -mt-1 flex size-8 items-center justify-center rounded-full text-foreground/50 transition-colors hover:bg-foreground/[0.06] hover:text-foreground"
+          >
+            <X className="size-4" aria-hidden />
+          </button>
+        </div>
         <p className="text-[13px] text-foreground/55">
           {wt.label} · about {wt.minutes} minutes
         </p>
         <h2 className="font-playfair text-[26px] leading-[1.15] tracking-[-0.3px] text-foreground">{wt.heading}</h2>
         <p className="font-serif text-base italic leading-8 text-foreground/65">{wt.intro}</p>
         {generated && (
-          // Sophia wrote this one: say so, and how it was checked
-          <p className="flex items-start gap-2 rounded-[12px] border border-foreground/[0.1] bg-foreground/[0.03] px-3 py-2.5 text-[12.5px] leading-relaxed text-foreground/65">
-            <Sparkles className="mt-0.5 size-3.5 shrink-0" style={{ color: INK }} aria-hidden />
-            <span>
-              <span className="font-semibold text-foreground/85">Written by Sophia.</span> Every marked phrase, reference and quotation was checked against the Berean
-              Standard Bible. It's still an AI study aid: weigh it against Scripture, and see the sources below.
-            </span>
+          // Sophia wrote this one: say so, and (on hover) how it was checked
+          <p className="flex items-center gap-1.5 text-[13px] font-semibold text-foreground/80">
+            Written by Sophia
+            <Tooltip delayDuration={100}>
+              <TooltipTrigger asChild>
+                <button type="button" aria-label="How this discovery was checked" className="rounded-full text-foreground/50 transition-colors hover:text-foreground/85 focus-visible:text-foreground/85">
+                  <Info className="size-4" aria-hidden />
+                </button>
+              </TooltipTrigger>
+              {/* In a portal, so the card's scroll area can't clip it */}
+              <TooltipPortal>
+                <TooltipContent side="bottom" align="start" collisionPadding={16} className="z-[200] max-w-[300px] px-3 py-2.5 text-[12.5px] font-normal leading-relaxed">
+                  Every marked phrase, reference and quotation was checked against the Berean Standard Bible. It's still an AI study aid: weigh it against Scripture, and see
+                  the sources below.
+                </TooltipContent>
+              </TooltipPortal>
+            </Tooltip>
           </p>
         )}
       </header>

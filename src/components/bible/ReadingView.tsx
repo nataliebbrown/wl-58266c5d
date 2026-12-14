@@ -420,7 +420,15 @@ export function ReadingView({
     endVerse: number;
   } | null>(null);
   const [showNavigator, setShowNavigator] = useState(false);
-  const [barTop, setBarTop] = useState<number | null>(null);
+  const [barTop, setBarTopState] = useState<number | null>(null);
+  // Only set the bar's position when it moves. A no-op set inside the layout effect below
+  // still re-renders, and while chapters are reloading (a discovery closing) that loops.
+  const barTopRef = useRef<number | null>(null);
+  const setBarTop = useCallback((v: number | null) => {
+    if (barTopRef.current === v) return;
+    barTopRef.current = v;
+    setBarTopState(v);
+  }, []);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const topSentinelRef = useRef<HTMLDivElement>(null);
