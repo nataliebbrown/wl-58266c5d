@@ -96,6 +96,8 @@ export function StudyPanel({
     <div className="h-full flex flex-col font-sans">
       {/* Header: where you are, and two modes (study it yourself, or talk it over with Sophia) */}
       <div className="px-4 pt-3 pb-3 border-b border-border/30">
+        {/* The phone's study sheet has no toggle, so it names the chapter instead */}
+        {!sophia && (
         <div className="flex items-center justify-between gap-2">
           <p className="min-w-0 truncate font-serif text-base text-foreground/90">
             {chapterName}
@@ -112,8 +114,9 @@ export function StudyPanel({
             </button>
           )}
         </div>
+        )}
         {sophia && (
-          <div className="mt-2.5 grid grid-cols-2 rounded-full bg-foreground/[0.06] p-0.5 text-[13px]" role="tablist">
+          <div className="grid grid-cols-2 rounded-full bg-foreground/[0.06] p-0.5 text-[13px]" role="tablist">
             {(
               [
                 { id: 'study', label: 'Study', icon: BookOpenCheck, on: !inSophia, go: () => onTabChange(tool ? tool.id : 'tools') },
