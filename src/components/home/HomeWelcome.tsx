@@ -39,7 +39,6 @@ export function HomeWelcome({ theme, name, onChoose, onSkip }: { theme: HomeThem
     >
       <div className="mx-auto flex min-h-full w-full max-w-[1060px] flex-col justify-center px-6 py-14 sm:px-10">
         <div className="flex max-w-[860px] flex-col gap-5">
-          <img src={sophiaOrb} alt="" className="size-16 object-contain" />
           <h1 className={TYPE.display}>{`Thank you for being here, ${name}.`}</h1>
           <div className="flex flex-col gap-4 text-[19px] leading-relaxed text-white/90">
             {LETTER.map((para, i) =>
@@ -52,7 +51,9 @@ export function HomeWelcome({ theme, name, onChoose, onSkip }: { theme: HomeThem
               ) : null
             )}
             {shown >= LETTER.length && (
-              <p className="font-spiritual text-[19px] italic text-white/60">
+              // Signed by Sophia: her orb beside her name
+              <p className="flex items-center gap-3 font-spiritual text-[19px] italic text-white/60">
+                <img src={sophiaOrb} alt="" className="size-10 object-contain" />
                 Sophia, your study guide
               </p>
             )}
