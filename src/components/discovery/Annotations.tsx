@@ -5,7 +5,7 @@
 // highlighted, and lines run out to margin notes. Above the passage sits a
 // "For context" card; after it, the thread through Scripture and ways deeper.
 
-import { Fragment, useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Info, Sparkles, X } from 'lucide-react';
 import { TooltipPortal } from '@radix-ui/react-tooltip';
@@ -485,6 +485,15 @@ function Section({ value, label, title, meta, children }: { value: string; label
  * through Scripture, and ways deeper as accordion sections (one open at a time), with
  * "Continue to your home" at the bottom. Body text matches the Bible reader (16px).
  */
+/** Smoothly folds its content to nothing (and back) */
+function Collapsible({ open, children }: { open: boolean; children: React.ReactNode }) {
+  return (
+    <div className="grid transition-[grid-template-rows,opacity] duration-300 ease-out" style={{ gridTemplateRows: open ? '1fr' : '0fr', opacity: open ? 1 : 0 }} {...({ inert: open ? undefined : '' } as object)} aria-hidden={!open || undefined}>
+      <div className="min-h-0 overflow-hidden">{children}</div>
+    </div>
+  );
+}
+
 export function DiscoveryGuide({
   discovery,
   onGoTo,
@@ -510,53 +519,71 @@ export function DiscoveryGuide({
     onAskSophia(q);
     setQuestion('');
   };
+  const headerRef = useRef<HTMLElement>(null);
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => setCollapsed(false), [discovery.id]);
+  const onScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    if (el.scrollTop <= 0) setCollapsed(false);
+    // Only when there's more to scroll than the header would give back (or it would flicker open and shut)
+    else if (el.scrollTop > 16 && el.scrollHeight - el.clientHeight > (headerRef.current?.offsetHeight ?? 0)) setCollapsed(true);
+  };
 
   return (
     <div className="flex h-full flex-col font-sans not-italic">
-      <header className="flex shrink-0 flex-col gap-2.5 pb-4">
-        <div className="flex items-center justify-between gap-3">
-          <p className={SECTION_LABEL} style={{ color: INK }}>
-            {generated ? 'Discovery' : 'Your first discovery'}
-          </p>
+      {/* Scrolling down tucks the header away to its one reference line; back at the top it returns */}
+      <header ref={headerRef} className={`flex shrink-0 flex-col transition-[padding] duration-300 ${collapsed ? 'pb-3' : 'pb-4'}`}>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-col">
+            <Collapsible open={!collapsed}>
+              <p className={`pb-2.5 ${SECTION_LABEL}`} style={{ color: INK }}>
+                {generated ? 'Discovery' : 'Your first discovery'}
+              </p>
+            </Collapsible>
+            <p className="text-[13px] text-foreground/55">
+              {wt.label} · about {wt.minutes} minutes
+            </p>
+          </div>
           {/* Leave discovery mode: back to the plain chapter */}
           <button
             type="button"
             onClick={onExit}
             aria-label="Dismiss discovery"
             title="Dismiss discovery"
-            className="-mr-1.5 -mt-1 flex size-8 items-center justify-center rounded-full text-foreground/50 transition-colors hover:bg-foreground/[0.06] hover:text-foreground"
+            className="-mr-1.5 -mt-1.5 flex size-8 shrink-0 items-center justify-center rounded-full text-foreground/50 transition-colors hover:bg-foreground/[0.06] hover:text-foreground"
           >
             <X className="size-4" aria-hidden />
           </button>
         </div>
-        <p className="text-[13px] text-foreground/55">
-          {wt.label} · about {wt.minutes} minutes
-        </p>
-        <h2 className="font-playfair text-[26px] leading-[1.15] tracking-[-0.3px] text-foreground">{wt.heading}</h2>
-        <p className="font-serif text-base italic leading-8 text-foreground/65">{wt.intro}</p>
-        {generated && (
-          // Sophia wrote this one: say so, and (on hover) how it was checked
-          <p className="flex items-center gap-1.5 text-[13px] font-semibold text-foreground/80">
-            Written by Sophia
-            <Tooltip delayDuration={100}>
-              <TooltipTrigger asChild>
-                <button type="button" aria-label="How this discovery was checked" className="rounded-full text-foreground/50 transition-colors hover:text-foreground/85 focus-visible:text-foreground/85">
-                  <Info className="size-4" aria-hidden />
-                </button>
-              </TooltipTrigger>
-              {/* In a portal, so the card's scroll area can't clip it */}
-              <TooltipPortal>
-                <TooltipContent side="bottom" align="start" collisionPadding={16} className="z-[200] max-w-[300px] px-3 py-2.5 text-[12.5px] font-normal leading-relaxed">
-                  Every marked phrase, reference and quotation was checked against the Berean Standard Bible. It's still an AI study aid: weigh it against Scripture, and see
-                  the sources below.
-                </TooltipContent>
-              </TooltipPortal>
-            </Tooltip>
-          </p>
-        )}
+        <Collapsible open={!collapsed}>
+          <div className="flex flex-col gap-2.5 pt-2.5">
+            <h2 className="font-playfair text-[26px] leading-[1.15] tracking-[-0.3px] text-foreground">{wt.heading}</h2>
+            <p className="font-serif text-base italic leading-8 text-foreground/65">{wt.intro}</p>
+            {generated && (
+              // Sophia wrote this one: say so, and (on hover) how it was checked
+              <p className="flex items-center gap-1.5 text-[13px] font-semibold text-foreground/80">
+                Written by Sophia
+                <Tooltip delayDuration={100}>
+                  <TooltipTrigger asChild>
+                    <button type="button" aria-label="How this discovery was checked" className="rounded-full text-foreground/50 transition-colors hover:text-foreground/85 focus-visible:text-foreground/85">
+                      <Info className="size-4" aria-hidden />
+                    </button>
+                  </TooltipTrigger>
+                  {/* In a portal, so the card's scroll area can't clip it */}
+                  <TooltipPortal>
+                    <TooltipContent side="bottom" align="start" collisionPadding={16} className="z-[200] max-w-[300px] px-3 py-2.5 text-[12.5px] font-normal leading-relaxed">
+                      Every marked phrase, reference and quotation was checked against the Berean Standard Bible. It's still an AI study aid: weigh it against Scripture, and see
+                      the sources below.
+                    </TooltipContent>
+                  </TooltipPortal>
+                </Tooltip>
+              </p>
+            )}
+          </div>
+        </Collapsible>
       </header>
 
-      <div className="home-scroll -mx-1 min-h-0 flex-1 overflow-y-auto border-t border-foreground/[0.08] px-1">
+      <div onScroll={onScroll} className="home-scroll -mx-1 min-h-0 flex-1 overflow-y-auto border-t border-foreground/[0.08] px-1">
         <Accordion type="single" collapsible defaultValue={wt.context.paragraphs.length ? 'context' : 'thread'}>
           {wt.context.paragraphs.length > 0 && (
           <Section value="context" label="For context" title={wt.context.heading}>
