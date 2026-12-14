@@ -22,8 +22,7 @@ import type { MeditateLocationState } from '@/lib/meditation/storage';
 import type { Discovery } from '@/lib/home/discoveries';
 import {
   AnnotationOverlay,
-  DiscoveryAfter,
-  DiscoveryIntro,
+  DiscoveryGuide,
   focusRange,
   marksFor,
   type MarkId,
@@ -1017,8 +1016,11 @@ export function ReadingView({
                   onToggle={toggleMark}
                   onGoTo={annotation.onGoTo}
                   layoutKey={`${fontSize}-${chapters.map(c => c.chapter).join(',')}`}
-                  intro={annotation.introInReader ? <DiscoveryIntro discovery={annotation.discovery} onGoTo={annotation.onGoTo} onExit={annotation.onExit} /> : undefined}
-                  after={(width: number) => <DiscoveryAfter discovery={annotation.discovery} onGoTo={annotation.onGoTo} onAskSophia={annotation.onAskSophia} width={width} />}
+                  intro={
+                    annotation.introInReader ? (
+                      <DiscoveryGuide discovery={annotation.discovery} onGoTo={annotation.onGoTo} onAskSophia={annotation.onAskSophia} onExit={annotation.onExit} />
+                    ) : undefined
+                  }
                 />
               )}
               {/* Top sentinel */}

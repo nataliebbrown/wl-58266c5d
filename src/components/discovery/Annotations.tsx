@@ -13,6 +13,7 @@ import { markVisited } from '@/lib/home/beginner';
 import { wantsTeaching, type CitedRef, type Discovery, type MarkStyle, type PassageMark } from '@/lib/home/discoveries';
 import type { BibleReference } from '@/lib/bibleApi';
 import { ThreadIcon } from './ThreadIcon';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 /** Ink for the drawings: a warm study-Bible ochre */
 export const INK = '#D9AE7A';
@@ -164,7 +165,6 @@ export function AnnotationOverlay({
   onGoTo,
   layoutKey,
   intro,
-  after,
 }: {
   container: HTMLElement | null;
   discovery: Discovery;
@@ -177,22 +177,18 @@ export function AnnotationOverlay({
   layoutKey: string;
   /** Shown over the blurred verses above the passage; left out when it's over the left pane */
   intro?: React.ReactNode;
-  after: (width: number) => React.ReactNode;
 }) {
   const [drawing, setDrawing] = useState<Drawing>({ shapes: [], lines: [] });
-  const [layout, setLayout] = useState<{ tops: Record<MarkId, number>; introTop: number; afterTop: number; float: { top: number; left: number } | null } | null>(null);
+  const [layout, setLayout] = useState<{ tops: Record<MarkId, number>; introTop: number; float: { top: number; left: number } | null } | null>(null);
   const [introEl, setIntroEl] = useState<HTMLDivElement | null>(null);
-  const [afterEl, setAfterEl] = useState<HTMLDivElement | null>(null);
   // The pen draws once; after that, redraws (resize, text size) appear instantly
   const [settled, setSettled] = useState(false);
 
   const colW = container?.clientWidth ?? 680;
   // Notes fit in the margin when there's room for them beside the column
   const side = readerWidth >= colW + 2 * (NOTE_W + NOTE_GAP);
-  // Centred on the column; when the intro card is on the left, the panel keeps clear of it
-  // and runs from the column's left edge across the notes margin instead
-  const panelW = intro ? Math.max(0, Math.min(readerWidth - 16, 1000)) : colW + (side ? NOTE_GAP + NOTE_W : 0);
-  const panelLeft = intro ? (colW - panelW) / 2 : 0;
+  const panelW = Math.max(0, Math.min(readerWidth - 16, 680));
+  const panelLeft = (colW - panelW) / 2;
   const focus = focusRange(discovery);
   const chapter = discovery.walkthrough.chapter;
   const notes = discovery.walkthrough.verses.flatMap(v => (v.marks ?? []).map((m, i) => ({ m, id: markId(v.n, i) })));
@@ -233,7 +229,7 @@ export function AnnotationOverlay({
   }, [container, side]);
 
   const place = useCallback(() => {
-    if (!container || !afterEl || (intro && !introEl)) return;
+    if (!container || (intro && !introEl)) return;
     const ch = container.querySelector<HTMLElement>(`[data-chapter="${chapter}"]`);
     const start = ch?.querySelector<HTMLElement>(`[data-verse="${focus.start}"]`);
     const end = ch?.querySelector<HTMLElement>(`[data-verse="${focus.end}"]`);
@@ -270,12 +266,10 @@ export function AnnotationOverlay({
     });
     const floor = noteEls.length ? y : -Infinity;
 
-    // The thread and next steps start below the passage (and below the notes beside it)
-    const afterTop = Math.max(focusBottom + PANEL_GAP, side && Number.isFinite(floor) ? floor + 12 : 0);
-    // Room below, only if the chapter ends before the panel does
+    // Room below for notes that run past the end of what's loaded
     const padBottom = parseFloat(container.style.paddingBottom || '0') || 0;
     const natural = container.scrollHeight - padBottom;
-    const needBottom = Math.max(0, Math.ceil(afterTop + afterEl.offsetHeight + 48 - natural));
+    const needBottom = side && Number.isFinite(floor) ? Math.max(0, Math.ceil(floor + 48 - natural)) : 0;
     if (Math.abs(needBottom - padBottom) > 1) container.style.paddingBottom = needBottom ? `${needBottom}px` : '';
 
     // Narrow screens: the tapped phrase's note opens just under it
@@ -290,13 +284,12 @@ export function AnnotationOverlay({
       const same =
         prev &&
         prev.introTop === Math.round(introTop) &&
-        prev.afterTop === Math.round(afterTop) &&
         prev.float?.top === float?.top &&
         prev.float?.left === float?.left &&
         Object.keys(tops).every(k => prev.tops[k] === tops[k]);
-      return same ? prev : { tops, introTop: Math.round(introTop), afterTop: Math.round(afterTop), float };
+      return same ? prev : { tops, introTop: Math.round(introTop), float };
     });
-  }, [container, introEl, afterEl, intro, chapter, focus.start, focus.end, side, active, colW]);
+  }, [container, introEl, intro, chapter, focus.start, focus.end, side, active, colW]);
 
   useLayoutEffect(() => {
     if (!container) return;
@@ -308,10 +301,9 @@ export function AnnotationOverlay({
     const ro = new ResizeObserver(run);
     ro.observe(container);
     if (introEl) ro.observe(introEl);
-    if (afterEl) ro.observe(afterEl);
     document.fonts?.ready.then(run);
     return () => ro.disconnect();
-  }, [container, introEl, afterEl, place, draw, layoutKey]);
+  }, [container, introEl, place, draw, layoutKey]);
 
   useLayoutEffect(() => {
     draw();
@@ -373,10 +365,6 @@ export function AnnotationOverlay({
       </div>
       )}
 
-      {/* Over the blurred verses after it */}
-      <div ref={setAfterEl} className="absolute z-[3] rounded-[28px] border px-7 py-8 max-sm:px-5" style={{ ...PANEL_STYLE, left: panelLeft, width: panelW, top: layout?.afterTop ?? 0, visibility: shown }}>
-        {after(panelW - 56)}
-      </div>
 
       {side &&
         notes.map(({ m, id }) => (
@@ -464,16 +452,52 @@ function Cite({ cite, onGoTo }: { cite: CitedRef; onGoTo: (ref: BibleReference) 
   );
 }
 
-// ---- Before the passage ----
+// ---- The discovery card ----
 
-/** Heading, intro, and the "For context" card, just above the passage */
-export function DiscoveryIntro({ discovery, onGoTo, onExit }: { discovery: Discovery; onGoTo: (ref: BibleReference) => void; onExit: () => void }) {
-  const wt = discovery.walkthrough;
-  // Body text matches the Bible reader's (16px, 2rem lines)
+const SECTION_LABEL = 'text-[11px] font-semibold uppercase tracking-[0.14em]';
+
+/** One collapsible section: a small label over its title */
+function Section({ value, label, title, meta, children }: { value: string; label: string; title: string; meta?: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-5 font-sans not-italic">
-      <header className="flex flex-col gap-2.5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: INK }}>
+    <AccordionItem value={value} className="border-white/[0.08]">
+      <AccordionTrigger className="gap-3 py-4 text-left hover:no-underline [&>svg]:text-foreground/50">
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className={SECTION_LABEL} style={{ color: INK }}>
+            {label}
+          </span>
+          <span className="font-playfair text-[19px] font-normal leading-snug text-foreground">{title}</span>
+        </span>
+        {meta && <span className="shrink-0 text-xs font-normal text-foreground/45">{meta}</span>}
+      </AccordionTrigger>
+      <AccordionContent className="pb-5">{children}</AccordionContent>
+    </AccordionItem>
+  );
+}
+
+/**
+ * Everything around the passage in one card: the heading, then "For context", the thread
+ * through Scripture, and ways deeper as accordion sections (one open at a time), with
+ * "Continue to your home" at the bottom. Body text matches the Bible reader (16px).
+ */
+export function DiscoveryGuide({
+  discovery,
+  onGoTo,
+  onAskSophia,
+  onExit,
+}: {
+  discovery: Discovery;
+  onGoTo: (ref: BibleReference) => void;
+  onAskSophia: (prompt: string) => void;
+  onExit: () => void;
+}) {
+  const navigate = useNavigate();
+  const wt = discovery.walkthrough;
+  const teaches = wantsTeaching(getQuizData());
+
+  return (
+    <div className="flex h-full flex-col font-sans not-italic">
+      <header className="flex shrink-0 flex-col gap-2.5 pb-4">
+        <p className={SECTION_LABEL} style={{ color: INK }}>
           Your first discovery
         </p>
         <p className="text-[13px] text-foreground/55">
@@ -483,129 +507,99 @@ export function DiscoveryIntro({ discovery, onGoTo, onExit }: { discovery: Disco
         <p className="font-serif text-base italic leading-8 text-foreground/65">{wt.intro}</p>
       </header>
 
-      <section className="rounded-[18px] border border-white/[0.09] bg-white/[0.03] px-5 py-4" aria-labelledby="wt-context">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: INK }}>
-          For context
-        </p>
-        <h3 id="wt-context" className="mt-1.5 font-playfair text-[19px] leading-snug text-foreground">
-          {wt.context.heading}
-        </h3>
-        <div className="mt-2 flex flex-col gap-3 font-serif text-base leading-8 text-foreground/80">
-          {wt.context.paragraphs.map(para => (
-            <p key={para.slice(0, 24)}>{para}</p>
-          ))}
-        </div>
-        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
-          {wt.context.cites.map(c => (
-            <Cite key={c.label} cite={c} onGoTo={onGoTo} />
-          ))}
-        </p>
-      </section>
-
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <p className="text-foreground/40">Tap a marked phrase to see its note.</p>
-        <button type="button" onClick={onExit} className="text-foreground/45 underline-offset-4 hover:text-foreground hover:underline">
-          Clear the drawings
-        </button>
-      </div>
-    </div>
-  );
-}
-
-// ---- After the passage ----
-
-/** The thread through Scripture, ways deeper, and on to Home */
-export function DiscoveryAfter({ discovery, onGoTo, onAskSophia, width }: { discovery: Discovery; onGoTo: (ref: BibleReference) => void; onAskSophia: (prompt: string) => void; width: number }) {
-  const navigate = useNavigate();
-  const wt = discovery.walkthrough;
-  const across = width >= 780;
-  const teaches = wantsTeaching(getQuizData());
-
-  return (
-    <div className="flex flex-col font-sans not-italic">
-      <section className="flex flex-col gap-3" aria-labelledby="wt-thread">
-        <h2 id="wt-thread" className="font-playfair text-[32px] leading-tight text-foreground">
-          {wt.threadTitle}
-        </h2>
-        <p className="max-w-[66ch] text-[15px] leading-relaxed text-foreground/60">{wt.threadSub}</p>
-        <ol className={`mt-5 ${across ? 'grid grid-cols-6' : 'flex flex-col'}`}>
-          {discovery.thread.rows.map((r, i) => {
-            const lastRow = i === discovery.thread.rows.length - 1;
-            return (
-              <li key={r.to} className={`relative ${across ? 'pr-4' : 'flex gap-4 pb-6'}`}>
-                {/* Dashed line on to the next step */}
-                {!lastRow && (
-                  <span
-                    aria-hidden
-                    className="absolute"
-                    style={across ? { top: 32, left: 64, right: 0, borderTop: `2px dashed ${INK}` } : { top: 64, bottom: 0, left: 31, borderLeft: `2px dashed ${INK}` }}
-                  />
-                )}
-                <span className="relative z-[1] flex size-16 shrink-0 items-center justify-center rounded-full border-2 bg-[#141414]" style={{ borderColor: INK, color: INK }}>
-                  <ThreadIcon name={r.icon} size={34} />
-                </span>
-                <div className={across ? 'mt-3' : ''}>
-                  <h3 className="font-playfair text-[20px] leading-tight text-foreground">{r.to}</h3>
-                  {r.from && <p className="text-xs text-foreground/50">over {r.from}, the expected heir</p>}
-                  <p className="mt-1.5 font-serif text-[16px] leading-snug text-foreground/80">{r.note}</p>
-                  <p className="mt-1 text-xs">
-                    <Cite cite={r.cite} onGoTo={onGoTo} />
-                  </p>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-        <div className="mt-6 flex flex-col gap-2 rounded-[22px] border px-7 py-6" style={{ borderColor: 'rgba(217,174,122,0.45)', background: 'rgba(217,174,122,0.12)' }}>
-          <h3 className="font-playfair text-[28px] leading-tight text-foreground">{discovery.thread.end.title}</h3>
-          <p className="font-serif text-[18px] leading-relaxed text-foreground/85">{wt.finale}</p>
-          <p className="flex flex-wrap gap-x-4 text-sm">
-            {discovery.thread.end.cites.map(c => (
-              <Cite key={c.label} cite={c} onGoTo={onGoTo} />
-            ))}
-          </p>
-        </div>
-      </section>
-
-      <section className="mt-16 flex flex-col gap-3" aria-labelledby="wt-next">
-        <h2 id="wt-next" className="font-playfair text-[32px] leading-tight text-foreground">
-          Where would you like to go from here?
-        </h2>
-        <p className="text-[15px] text-foreground/60">Three ways deeper into what you just read. Pick by the time you have.</p>
-        <div className={`mt-4 grid gap-4 ${across ? 'grid-cols-3' : 'grid-cols-1'}`}>
-          {discovery.steps.map((st, i) => (
-            <div key={st.id} className="flex flex-col gap-2.5 rounded-[22px] border border-white/[0.1] bg-white/[0.03] p-6">
-              <p className="flex justify-between gap-2 text-xs text-foreground/50">
-                <span className="font-semibold uppercase tracking-[0.1em]">{st.tag}</span>
-                <span>{st.time}</span>
-              </p>
-              <h3 className="font-playfair text-[21px] leading-snug text-foreground">{st.label}</h3>
-              <p className="flex-1 font-serif text-[16px] leading-relaxed text-foreground/70">{st.detail}</p>
-              <button
-                type="button"
-                onClick={() => {
-                  if (st.kind === 'visit') {
-                    markVisited(st.path);
-                    navigate(st.path, st.state ? { state: st.state } : undefined);
-                  } else if (st.kind === 'sophia' && st.prompt) onAskSophia(st.prompt);
-                }}
-                className={`mt-1 h-10 self-start rounded-full px-5 text-sm font-medium transition-colors ${i === 0 ? 'bg-white text-black hover:bg-white/90' : 'border border-white/25 text-foreground hover:bg-white/[0.08]'}`}
-              >
-                {st.kind === 'sophia' ? 'Reflect with Sophia' : st.tag === 'TimeWalk' ? 'Enter TimeWalk' : 'Open the word study'}
-              </button>
+      <div className="home-scroll -mx-1 min-h-0 flex-1 overflow-y-auto border-t border-white/[0.08] px-1">
+        <Accordion type="single" collapsible defaultValue="context">
+          <Section value="context" label="For context" title={wt.context.heading}>
+            <div className="flex flex-col gap-3 font-serif text-base leading-8 text-foreground/80">
+              {wt.context.paragraphs.map(para => (
+                <p key={para.slice(0, 24)}>{para}</p>
+              ))}
             </div>
-          ))}
-        </div>
+            <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+              {wt.context.cites.map(c => (
+                <Cite key={c.label} cite={c} onGoTo={onGoTo} />
+              ))}
+            </p>
+          </Section>
 
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-5 border-t border-white/[0.1] pt-8">
-          <p className="max-w-[54ch] font-serif text-[19px] leading-relaxed text-foreground/85">
-            That’s your first discovery. Your home page now has a 30-day journey built from it{teaches ? ', plus a teaching outline for the group you lead' : ''}.
-          </p>
-          <button type="button" onClick={() => navigate('/dashboard')} className="flex h-11 items-center gap-2 rounded-full bg-white px-6 text-sm font-medium text-black transition-colors hover:bg-white/90">
-            Continue to your home <ArrowRight className="size-4" />
+          <Section value="thread" label="The thread" title={wt.threadTitle} meta={`${discovery.thread.rows.length} steps`}>
+            <p className="mb-4 text-[14px] leading-relaxed text-foreground/60">{wt.threadSub}</p>
+            <ol className="flex flex-col">
+              {discovery.thread.rows.map((r, i) => (
+                <li key={r.to} className="relative flex gap-4 pb-5">
+                  {/* Dashed line on to the next step */}
+                  {i < discovery.thread.rows.length - 1 && <span aria-hidden className="absolute bottom-0 left-[19px] top-10" style={{ borderLeft: `1.5px dashed ${INK}` }} />}
+                  <span className="relative z-[1] flex size-10 shrink-0 items-center justify-center rounded-full border-[1.5px] bg-[#141416]" style={{ borderColor: INK, color: INK }}>
+                    <ThreadIcon name={r.icon} size={22} />
+                  </span>
+                  <div className="flex min-w-0 flex-col gap-0.5 pt-1">
+                    <p className="flex flex-wrap items-baseline gap-x-2">
+                      <span className="font-playfair text-[17px] leading-tight text-foreground">{r.to}</span>
+                      {r.from && <span className="text-xs text-foreground/50">over {r.from}, the expected heir</span>}
+                    </p>
+                    <p className="font-serif text-base leading-7 text-foreground/80">{r.note}</p>
+                    <p className="text-xs">
+                      <Cite cite={r.cite} onGoTo={onGoTo} />
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <div className="flex flex-col gap-1.5 rounded-[16px] border px-5 py-4" style={{ borderColor: 'rgba(217,174,122,0.45)', background: 'rgba(217,174,122,0.1)' }}>
+              <p className="font-playfair text-[19px] leading-snug text-foreground">{discovery.thread.end.title}</p>
+              <p className="font-serif text-base leading-7 text-foreground/85">{wt.finale}</p>
+              <p className="flex flex-wrap gap-x-4 text-[13px]">
+                {discovery.thread.end.cites.map(c => (
+                  <Cite key={c.label} cite={c} onGoTo={onGoTo} />
+                ))}
+              </p>
+            </div>
+          </Section>
+
+          <Section value="deeper" label="Go deeper" title="Where would you like to go from here?" meta={`${discovery.steps.length} ways`}>
+            <p className="mb-3 text-[14px] text-foreground/60">Pick by the time you have.</p>
+            <div className="flex flex-col gap-3">
+              {discovery.steps.map(st => (
+                <div key={st.id} className="flex flex-col gap-1.5 rounded-[16px] border border-white/[0.09] bg-white/[0.03] px-5 py-4">
+                  <p className="flex justify-between gap-2 text-[11px] text-foreground/50">
+                    <span className="font-semibold uppercase tracking-[0.1em]">{st.tag}</span>
+                    <span>{st.time}</span>
+                  </p>
+                  <p className="font-playfair text-[17px] leading-snug text-foreground">{st.label}</p>
+                  <p className="font-serif text-[15px] leading-relaxed text-foreground/70">{st.detail}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (st.kind === 'visit') {
+                        markVisited(st.path);
+                        navigate(st.path, st.state ? { state: st.state } : undefined);
+                      } else if (st.kind === 'sophia' && st.prompt) onAskSophia(st.prompt);
+                    }}
+                    className="mt-1.5 h-9 self-start rounded-full border border-white/25 px-4 text-[13px] font-medium text-foreground transition-colors hover:bg-white/[0.08]"
+                  >
+                    {st.kind === 'sophia' ? 'Reflect with Sophia' : st.tag === 'TimeWalk' ? 'Enter TimeWalk' : 'Open the word study'}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </Section>
+        </Accordion>
+      </div>
+
+      <footer className="flex shrink-0 flex-col gap-3 border-t border-white/[0.08] pt-4">
+        <p className="text-[13px] leading-relaxed text-foreground/60">
+          Your home page now has a 30-day journey built from this{teaches ? ', plus a teaching outline for the group you lead' : ''}.
+        </p>
+        <button type="button" onClick={() => navigate('/dashboard')} className="flex h-11 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-medium text-black transition-colors hover:bg-white/90">
+          Continue to your home <ArrowRight className="size-4" />
+        </button>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <p className="text-foreground/40">Tap a marked phrase to see its note.</p>
+          <button type="button" onClick={onExit} className="text-foreground/45 underline-offset-4 hover:text-foreground hover:underline">
+            Clear the drawings
           </button>
         </div>
-      </section>
+      </footer>
     </div>
   );
 }

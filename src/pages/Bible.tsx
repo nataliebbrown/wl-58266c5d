@@ -17,7 +17,7 @@ import { useSophiaOrbIntercept } from '@/components/sophia/SophiaOrbInterceptCon
 import type { BibleReference, BibleVerse } from '@/lib/bibleApi';
 import { buildChapterRevealsGodPrompt } from '@/lib/sophiaHermeneutics';
 import { discoveryById, type Discovery } from '@/lib/home/discoveries';
-import { DiscoveryIntro } from '@/components/discovery/Annotations';
+import { DiscoveryGuide } from '@/components/discovery/Annotations';
 
 const ContextualSophiaPane = lazy(() =>
   import('@/components/sophia/ContextualSophiaPane').then(m => ({ default: m.ContextualSophiaPane }))
@@ -305,7 +305,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
         {/* The discovery's heading and context: over the blurred pane and across the empty space up to the reading column */}
         {introOnPane && walkthrough && introBox && (
           <div
-            className="absolute z-20 overflow-y-auto px-6 py-6"
+            className="absolute z-20 flex flex-col overflow-hidden px-6 py-6"
             style={{
               ...MODULE_CARD_STYLE,
               left: 16,
@@ -317,7 +317,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               WebkitBackdropFilter: 'blur(14px)',
             }}
           >
-            <DiscoveryIntro discovery={walkthrough} onGoTo={leaveDiscoveryTo} onExit={clearDiscovery} />
+            <DiscoveryGuide discovery={walkthrough} onGoTo={leaveDiscoveryTo} onAskSophia={openSophia} onExit={clearDiscovery} />
           </div>
         )}
 
