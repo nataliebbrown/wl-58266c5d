@@ -53,3 +53,12 @@ export function moduleBackground(pathname: string): string {
     MODULE_BASE,
   ].join(', ');
 }
+
+/** Card columns on module pages: Home's corner radius and stroke over a soft translucent fill */
+export const MODULE_CARD_STYLE = {
+  borderRadius: 28,
+  border: '1px solid rgba(175,203,231,0.18)',
+  background: 'rgba(255,255,255,0.045)',
+  backdropFilter: 'blur(8px)',
+  WebkitBackdropFilter: 'blur(8px)',
+} as const;

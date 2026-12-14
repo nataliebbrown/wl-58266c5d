@@ -1,3 +1,4 @@
+import { MODULE_CARD_STYLE } from '@/lib/moduleAmbient';
 import { useState, useCallback, useEffect, lazy, Suspense } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -55,6 +56,8 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   const [focusVerse, setFocusVerse] = useState<{ chapter: number; verse: number } | null>(null);
   const [visibleChapter, setVisibleChapter] = useState<number | null>(reference?.chapter ?? null);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
+  /** On desktop the navigator and right pane are floating card columns */
+  const cards = isDesktop && !embedded;
   const isDarkMode = useDarkMode();
 
   const handleModeChange = useCallback((next: BibleMode) => {
@@ -217,12 +220,13 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
       )}
 
       {/* Body */}
-      <div className="flex-1 flex min-h-0">
-        {/* Navigator sidebar */}
+      <div className={`flex-1 flex min-h-0 ${cards ? 'gap-4 px-4 pb-4 pt-3' : ''}`}>
+        {/* Navigator sidebar (a card column on desktop) */}
         <motion.div
-          className={`border-r border-border/30 bg-card/30 overflow-hidden ${
-            showNav ? 'w-72' : 'w-0'
+          className={`overflow-hidden ${cards ? '' : 'border-r border-border/30 bg-card/30'} ${
+            showNav ? 'w-72' : cards ? 'w-0 -mr-4' : 'w-0'
           } transition-all duration-300 flex-shrink-0`}
+          style={cards && showNav ? MODULE_CARD_STYLE : undefined}
         >
           <div className="w-72 h-full">
             <BibleNavigator onSelect={handleSelect} currentRef={reference} />
@@ -269,7 +273,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
 
         {/* Desktop right column: study panel (study mode) or Sophia pane (read mode) */}
         {!embedded && isDesktop && mode === 'study' && reference && (
-          <div className="w-[420px] flex-shrink-0 border-l border-border/30 overflow-hidden">
+          <div className="w-[420px] flex-shrink-0 overflow-hidden" style={MODULE_CARD_STYLE}>
             <StudyPanel
               book={reference.book}
               chapter={studyChapter}
@@ -292,9 +296,10 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
                 animate={{ width: 380, opacity: 1 }}
                 exit={{ width: 0, opacity: 0 }}
                 transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-                className="flex-shrink-0 border-l border-border/30 overflow-hidden"
+                className="flex-shrink-0 overflow-hidden"
+                style={MODULE_CARD_STYLE}
               >
-                <div className="w-[380px] h-full">{sophiaPane}</div>
+                <div className="w-[380px] h-full [&>*]:!border-l-0">{sophiaPane}</div>
               </motion.div>
             )}
           </AnimatePresence>
