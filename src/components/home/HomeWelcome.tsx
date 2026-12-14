@@ -72,7 +72,7 @@ export function HomeWelcome({ theme, name, onChoose, onSkip }: { theme: HomeThem
                 type="button"
                 tabIndex={done ? 0 : -1}
                 onClick={() => onChoose(d)}
-                className="group flex flex-col gap-2 rounded-[28px] border px-7 py-6 text-left transition-[transform,filter] duration-200 hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                className="group relative flex flex-col gap-2 overflow-hidden rounded-[28px] border px-7 py-6 text-left transition-[transform,filter] duration-200 hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                 style={{ background: theme.constellation.bg, borderColor: theme.card.border }}
               >
                 <span className={TYPE.label} style={{ color: theme.today.soft }}>
@@ -84,12 +84,15 @@ export function HomeWelcome({ theme, name, onChoose, onSkip }: { theme: HomeThem
                 <span className={`italic ${TYPE.bodyL}`} style={{ color: theme.portraits.desc }}>
                   {d.card.quote}
                 </span>
-                {/* Appears on hover (or keyboard focus); its space is kept so the card doesn't jump */}
+                {/* On hover (or keyboard focus) the button sits over the card */}
                 <span
-                  className={`mt-auto flex translate-y-1 items-center gap-1.5 pt-3 font-medium opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 ${TYPE.body}`}
-                  style={{ color: theme.constellation.link }}
+                  aria-hidden
+                  className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+                  style={{ background: 'rgba(8,8,9,0.45)', backdropFilter: 'blur(3px)', WebkitBackdropFilter: 'blur(3px)' }}
                 >
-                  Begin reading <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                  <span className={`flex h-11 translate-y-1 items-center gap-2 rounded-full bg-white px-6 font-medium text-black transition-transform duration-200 group-hover:translate-y-0 group-focus-visible:translate-y-0 ${TYPE.body}`}>
+                    Begin reading <ArrowRight className="size-4" />
+                  </span>
                 </span>
               </button>
             ))}
