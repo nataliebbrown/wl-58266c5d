@@ -151,6 +151,7 @@ The data-driven views (Connections arc web, OT in the NT, the promised line itse
 Shown to first-time "going deeper" readers: Sophia's welcome offers three passages, each opens as an annotated page on the Bible, and Home then follows the one they picked. All Scripture is quoted from the BSB (checked against the BSB text). Marked `reviewed: false` but **visible now**, so please check each of the three (Romans 8:28–30, Psalm 23, John 3:14–16):
 
 - [ ] Welcome letter (`src/components/home/HomeWelcome.tsx`) and card titles
+- [ ] The “For context” card above each passage (what led up to these verses)
 - [ ] The annotated passage: which phrases are marked, and every margin note
 - [ ] The six-step thread and its references
 - [ ] The full discovery sections (Home's "Read the full discovery")

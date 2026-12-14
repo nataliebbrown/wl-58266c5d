@@ -257,6 +257,22 @@ export function PassageWalkthrough({ discovery, onGoTo, onReadChapter, onAskSoph
             <p className="font-sans text-xs text-foreground/40">Tap a marked phrase to see its note.</p>
           </header>
 
+          {/* For context: what was going on before these verses */}
+          <section className="mt-8 rounded-[20px] border border-white/[0.09] bg-white/[0.03] px-6 py-5 sm:px-7" aria-labelledby="wt-context">
+            <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: INK }}>
+              For context
+            </p>
+            <h2 id="wt-context" className="mt-1.5 font-playfair text-[22px] leading-snug text-foreground">
+              {wt.context.heading}
+            </h2>
+            <div className="mt-3 flex flex-col gap-3 font-serif text-[17px] leading-relaxed text-foreground/80">
+              {wt.context.paragraphs.map(para => (
+                <p key={para.slice(0, 24)}>{para}</p>
+              ))}
+            </div>
+            <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-sans text-[13px]">{wt.context.cites.map(cite)}</p>
+          </section>
+
           {/* The page, drawn on */}
           <div ref={pageRef} className="relative mt-8">
             <svg className="pointer-events-none absolute inset-0 z-[1] overflow-visible" width={drawing.w} height={drawing.h} aria-hidden>

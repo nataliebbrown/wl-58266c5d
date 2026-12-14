@@ -42,6 +42,8 @@ export interface Discovery {
     minutes: number;
     heading: string;
     intro: string;
+    /** What was going on before these verses, shown above the passage */
+    context: { heading: string; paragraphs: string[]; cites: CitedRef[] };
     verses: { n: number; text: string; context?: boolean; marks?: PassageMark[] }[];
     threadTitle: string;
     threadSub: string;
@@ -98,6 +100,14 @@ export const FIRSTBORN: Discovery = {
     minutes: 8,
     heading: 'You know verse 28. This time, keep reading.',
     intro: 'Verse 28 is often read on its own. But Paul doesn’t stop there, and the next verse reaches all the way back to Genesis.',
+    context: {
+      heading: 'Where Paul is in his letter',
+      paragraphs: [
+        'Paul is writing to the believers in Rome, a church of Jewish and Gentile Christians he has not yet visited. For seven chapters he has laid out the gospel: everyone has sinned, God justifies the ungodly through faith in Christ, and the law cannot do what only grace can.',
+        'Chapter 8 is where it all lands. It opens with “no condemnation for those who are in Christ Jesus,” then calls believers God’s adopted children and “co-heirs with Christ.” Just before our verses, Paul admits that creation groans, that we groan too, and that when we don’t know how to pray, the Spirit Himself intercedes for us. Verse 28 is spoken into that groaning.',
+      ],
+      cites: [at('Romans 8:1', 'Romans', 8, 1), at('Romans 8:15–17', 'Romans', 8, 15), at('Romans 8:18–27', 'Romans', 8, 18)],
+    },
     verses: [
       { n: 27, context: true, text: 'And He who searches our hearts knows the mind of the Spirit, because the Spirit intercedes for the saints according to the will of God.' },
       {
@@ -304,6 +314,14 @@ export const SHEPHERD: Discovery = {
     minutes: 7,
     heading: 'You know every line. Read it again as a king’s song.',
     intro: 'David wrote this psalm as a king, in a world where kings called themselves the shepherds of their people. So when Israel’s shepherd-king says “The LORD is my shepherd,” he is naming who really rules.',
+    context: {
+      heading: 'Where this psalm sits',
+      paragraphs: [
+        'David knew sheep before he knew thrones. He was the youngest son, out in the fields when Samuel came to anoint him, and for years afterward he lived on the run in the wilderness while King Saul hunted him. We don’t know exactly when he wrote this psalm, but he wrote it as someone who had been both shepherd and hunted.',
+        'In the book of Psalms it comes straight after Psalm 22, which opens with “My God, my God, why have You forsaken me?” and just before Psalm 24, which welcomes “the King of Glory.” The cry of abandonment, then the Shepherd, then the King.',
+      ],
+      cites: [at('1 Samuel 16:11–13', '1 Samuel', 16, 11), at('1 Samuel 23:14', '1 Samuel', 23, 14), at('Psalm 22:1', 'Psalms', 22, 1), at('Psalm 24:7–10', 'Psalms', 24, 7)],
+    },
     verses: [
       {
         n: 1,
@@ -531,6 +549,14 @@ export const LIFTED_UP: Discovery = {
     minutes: 7,
     heading: 'You know verse 16. Start two verses earlier.',
     intro: 'Just before the most famous verse in the Bible, Jesus points Nicodemus to a strange story from Numbers. Verse 16 is explaining it.',
+    context: {
+      heading: 'A conversation at night',
+      paragraphs: [
+        'Nicodemus is a Pharisee and a member of the Jewish ruling council. He comes to Jesus at night and opens with respect: “Rabbi, we know that You are a teacher who has come from God.” Jesus answers that no one can see the kingdom of God unless he is born again, and Nicodemus, one of the most learned men in Israel, can only ask, “How can this be?”',
+        '“You are Israel’s teacher,” Jesus replies, “and you do not understand these things?” So He turns to a story from Israel’s own Scriptures, one Nicodemus would have known well: the bronze snake Moses lifted up in the wilderness.',
+      ],
+      cites: [at('John 3:1–10', 'John', 3, 1), at('Numbers 21:4–9', 'Numbers', 21, 4)],
+    },
     verses: [
       {
         n: 14,

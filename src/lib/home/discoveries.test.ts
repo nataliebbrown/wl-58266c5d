@@ -16,6 +16,7 @@ const allCites = (d: Discovery): CitedRef[] => [
   ...d.sections.flatMap(s => s.cites ?? []),
   ...d.journey.days.map(x => x.cite),
   ...d.walkthrough.verses.flatMap(v => (v.marks ?? []).flatMap(m => m.note.cites ?? [])),
+  ...d.walkthrough.context.cites,
 ];
 
 describe.each(DISCOVERIES.map(d => [d.id, d] as const))('first discovery: %s', (_id, d) => {
