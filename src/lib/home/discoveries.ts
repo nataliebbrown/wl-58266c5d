@@ -71,8 +71,6 @@ export interface Discovery {
   steps: BeginnerStep[];
   /** For people who teach or lead groups */
   teach: { title: string; summary: string; outline: { step: string; minutes: number }[] };
-  /** Thirty days that follow the thread */
-  journey: { title: string; days: { title: string; cite: CitedRef }[] };
   reviewed: boolean;
 }
 
@@ -260,41 +258,6 @@ export const FIRSTBORN: Discovery = {
       { step: 'Trace the six reversals together', minutes: 10 },
       { step: 'Land on Romans 8:29 and Colossians 1:15', minutes: 10 },
       { step: 'Respond: pray for the overlooked', minutes: 5 },
-    ],
-  },
-  journey: {
-    title: 'The firstborn, 30 days',
-    days: [
-      { title: 'The firstborn who wasn’t', cite: at('Romans 8:29', 'Romans', 8, 29) },
-      { title: 'The offering God accepted', cite: at('Genesis 4', 'Genesis', 4) },
-      { title: 'The son of the promise', cite: at('Genesis 21', 'Genesis', 21) },
-      { title: 'The older will serve the younger', cite: at('Genesis 25:19–34', 'Genesis', 25, 19) },
-      { title: 'The blessing Jacob took', cite: at('Genesis 27', 'Genesis', 27) },
-      { title: 'Esau sells his birthright', cite: at('Hebrews 12:14–17', 'Hebrews', 12, 14) },
-      { title: 'Reuben loses his place', cite: at('Genesis 49:1–4', 'Genesis', 49, 1) },
-      { title: 'The birthright goes to Joseph', cite: at('1 Chronicles 5:1–2', '1 Chronicles', 5, 1) },
-      { title: 'Jacob crosses his hands', cite: at('Genesis 48', 'Genesis', 48) },
-      { title: 'Israel, My firstborn son', cite: at('Exodus 4:21–23', 'Exodus', 4, 21) },
-      { title: 'The night of the firstborn', cite: at('Exodus 12:21–32', 'Exodus', 12, 21) },
-      { title: 'The firstborn belong to God', cite: at('Exodus 13:1–16', 'Exodus', 13, 1) },
-      { title: 'The Levites in place of the firstborn', cite: at('Numbers 3:11–13', 'Numbers', 3, 11) },
-      { title: 'The double portion', cite: at('Deuteronomy 21:15–17', 'Deuteronomy', 21, 15) },
-      { title: 'Perez breaks through', cite: at('Genesis 38:27–30', 'Genesis', 38, 27) },
-      { title: 'The youngest son in the field', cite: at('1 Samuel 16', '1 Samuel', 16) },
-      { title: 'I will appoint him as My firstborn', cite: at('Psalm 89:19–37', 'Psalms', 89, 19) },
-      { title: 'Ephraim is My firstborn', cite: at('Jeremiah 31:7–9', 'Jeremiah', 31, 7) },
-      { title: 'Grieving as for a firstborn', cite: at('Zechariah 12:10', 'Zechariah', 12, 10) },
-      { title: 'Her firstborn son', cite: at('Luke 2:1–7', 'Luke', 2, 1) },
-      { title: 'Presented to the Lord', cite: at('Luke 2:21–24', 'Luke', 2, 21) },
-      { title: 'The older brother who stayed home', cite: at('Luke 15:11–32', 'Luke', 15, 11) },
-      { title: 'The last will be first', cite: at('Matthew 20:1–16', 'Matthew', 20, 1) },
-      { title: 'God chose the weak', cite: at('1 Corinthians 1:26–31', '1 Corinthians', 1, 26) },
-      { title: 'Not by works, but by Him who calls', cite: at('Romans 9:6–16', 'Romans', 9, 6) },
-      { title: 'Firstborn over all creation', cite: at('Colossians 1:15–20', 'Colossians', 1, 15) },
-      { title: 'When He brings the firstborn into the world', cite: at('Hebrews 1:1–6', 'Hebrews', 1, 1) },
-      { title: 'The firstborn from the dead', cite: at('Revelation 1:4–8', 'Revelation', 1, 4) },
-      { title: 'The congregation of the firstborn', cite: at('Hebrews 12:18–24', 'Hebrews', 12, 18) },
-      { title: 'Many brothers and sisters', cite: at('Romans 8:28–39', 'Romans', 8, 28) },
     ],
   },
   reviewed: false,
@@ -497,41 +460,6 @@ export const SHEPHERD: Discovery = {
       { step: 'Respond: pray Psalm 23 together', minutes: 5 },
     ],
   },
-  journey: {
-    title: 'The Shepherd, 30 days',
-    days: [
-      { title: 'The LORD is my shepherd', cite: at('Psalm 23', 'Psalms', 23) },
-      { title: 'The God who shepherded Jacob', cite: at('Genesis 48:15–16', 'Genesis', 48, 15) },
-      { title: 'Not like sheep without a shepherd', cite: at('Numbers 27:15–23', 'Numbers', 27, 15) },
-      { title: 'The youngest, tending the sheep', cite: at('1 Samuel 16:1–13', '1 Samuel', 16, 1) },
-      { title: 'The lion and the bear', cite: at('1 Samuel 17:31–37', '1 Samuel', 17, 31) },
-      { title: 'From the sheepfolds', cite: at('Psalm 78:67–72', 'Psalms', 78, 67) },
-      { title: 'O Shepherd of Israel', cite: at('Psalm 80', 'Psalms', 80) },
-      { title: 'The sheep of His pasture', cite: at('Psalm 100', 'Psalms', 100) },
-      { title: 'Scattered on the hills', cite: at('1 Kings 22:13–17', '1 Kings', 22, 13) },
-      { title: 'He tends His flock', cite: at('Isaiah 40:9–11', 'Isaiah', 40, 9) },
-      { title: 'All we like sheep', cite: at('Isaiah 53:4–6', 'Isaiah', 53, 4) },
-      { title: 'Shepherds after My own heart', cite: at('Jeremiah 3:14–15', 'Jeremiah', 3, 14) },
-      { title: 'Woe to the shepherds', cite: at('Jeremiah 23:1–6', 'Jeremiah', 23, 1) },
-      { title: 'Shepherds who feed themselves', cite: at('Ezekiel 34:1–10', 'Ezekiel', 34, 1) },
-      { title: 'I Myself will search', cite: at('Ezekiel 34:11–16', 'Ezekiel', 34, 11) },
-      { title: 'One shepherd, My servant David', cite: at('Ezekiel 34:23–31', 'Ezekiel', 34, 23) },
-      { title: 'Strike the shepherd', cite: at('Zechariah 13:7–9', 'Zechariah', 13, 7) },
-      { title: 'A ruler who will shepherd', cite: at('Micah 5:2–5', 'Micah', 5, 2) },
-      { title: 'Shepherds in the fields', cite: at('Luke 2:8–20', 'Luke', 2, 8) },
-      { title: 'Compassion for the crowds', cite: at('Matthew 9:35–38', 'Matthew', 9, 35) },
-      { title: 'Like sheep without a shepherd', cite: at('Mark 6:30–44', 'Mark', 6, 30) },
-      { title: 'The lost sheep', cite: at('Luke 15:1–7', 'Luke', 15, 1) },
-      { title: 'The good shepherd', cite: at('John 10:1–18', 'John', 10, 1) },
-      { title: 'My sheep hear My voice', cite: at('John 10:22–30', 'John', 10, 22) },
-      { title: 'Feed My sheep', cite: at('John 21:15–19', 'John', 21, 15) },
-      { title: 'Shepherd the church of God', cite: at('Acts 20:28–32', 'Acts', 20, 28) },
-      { title: 'Returned to the Shepherd', cite: at('1 Peter 2:21–25', '1 Peter', 2, 21) },
-      { title: 'The Chief Shepherd', cite: at('1 Peter 5:1–4', '1 Peter', 5, 1) },
-      { title: 'That great Shepherd of the sheep', cite: at('Hebrews 13:20–21', 'Hebrews', 13, 20) },
-      { title: 'The Lamb will be their shepherd', cite: at('Revelation 7:9–17', 'Revelation', 7, 9) },
-    ],
-  },
   reviewed: false,
 };
 
@@ -715,41 +643,6 @@ export const LIFTED_UP: Discovery = {
       { step: 'Respond: look to Christ in prayer', minutes: 5 },
     ],
   },
-  journey: {
-    title: 'Look and live, 30 days',
-    days: [
-      { title: 'Two verses before John 3:16', cite: at('John 3:14–16', 'John', 3, 14) },
-      { title: 'Born from above', cite: at('John 3:1–13', 'John', 3, 1) },
-      { title: 'Snakes in the camp', cite: at('Numbers 21:4–9', 'Numbers', 21, 4) },
-      { title: 'The grumbling begins', cite: at('Exodus 16:1–12', 'Exodus', 16, 1) },
-      { title: 'Water from the rock', cite: at('Exodus 17:1–7', 'Exodus', 17, 1) },
-      { title: 'The serpent in the garden', cite: at('Genesis 3:1–15', 'Genesis', 3, 1) },
-      { title: 'God Himself will provide the lamb', cite: at('Genesis 22:1–14', 'Genesis', 22, 1) },
-      { title: 'When I see the blood', cite: at('Exodus 12:1–13', 'Exodus', 12, 1) },
-      { title: 'The bronze snake broken', cite: at('2 Kings 18:1–7', '2 Kings', 18, 1) },
-      { title: 'Turn to Me and be saved', cite: at('Isaiah 45:18–25', 'Isaiah', 45, 18) },
-      { title: 'Raised and lifted up', cite: at('Isaiah 52:13–15', 'Isaiah', 52, 13) },
-      { title: 'Pierced for our transgressions', cite: at('Isaiah 53:4–12', 'Isaiah', 53, 4) },
-      { title: 'They will look on Me', cite: at('Zechariah 12:10–13:1', 'Zechariah', 12, 10) },
-      { title: 'When you lift up the Son of Man', cite: at('John 8:21–30', 'John', 8, 21) },
-      { title: 'I will draw everyone to Myself', cite: at('John 12:20–36', 'John', 12, 20) },
-      { title: 'Everyone who looks to the Son', cite: at('John 6:35–40', 'John', 6, 35) },
-      { title: 'Light came into the world', cite: at('John 3:17–21', 'John', 3, 17) },
-      { title: 'Whoever believes has life', cite: at('John 3:31–36', 'John', 3, 31) },
-      { title: 'Lifted up', cite: at('John 19:16–30', 'John', 19, 16) },
-      { title: 'The One they have pierced', cite: at('John 19:31–37', 'John', 19, 31) },
-      { title: 'Nicodemus returns', cite: at('John 19:38–42', 'John', 19, 38) },
-      { title: 'Those who look to Him are radiant', cite: at('Psalm 34:1–8', 'Psalms', 34, 1) },
-      { title: 'I lift up my eyes to You', cite: at('Psalm 123', 'Psalms', 123) },
-      { title: 'Christ crucified', cite: at('1 Corinthians 1:18–25', '1 Corinthians', 1, 18) },
-      { title: 'He became a curse for us', cite: at('Galatians 3:10–14', 'Galatians', 3, 10) },
-      { title: 'Made sin for us', cite: at('2 Corinthians 5:17–21', '2 Corinthians', 5, 17) },
-      { title: 'Fix your eyes on Jesus', cite: at('Hebrews 12:1–3', 'Hebrews', 12, 1) },
-      { title: 'We will see Him as He is', cite: at('1 John 3:1–3', '1 John', 3, 1) },
-      { title: 'God’s love made known', cite: at('1 John 4:7–12', '1 John', 4, 7) },
-      { title: 'Every eye will see Him', cite: at('Revelation 1:4–8', 'Revelation', 1, 4) },
-    ],
-  },
   reviewed: false,
 };
 
@@ -781,22 +674,23 @@ export function setFirstPassage(id: string) {
   }
 }
 
-// ---- Journey progress: day 1 is the day they first saw it ----
+// ---- The 30-day plan: day 1 is the day they first saw it ----
 
 const JOURNEY_KEY = 'wl-discovery-journey';
 
-export function journeyDay(discovery: Discovery, now = new Date()): number {
+/** Today's day of the shared 30-day plan (see deepDivePlan.ts) */
+export function journeyDay(totalDays: number, now = new Date()): number {
   try {
     const raw = localStorage.getItem(JOURNEY_KEY);
     const saved: Record<string, string> = raw ? JSON.parse(raw) : {};
-    let start = saved[discovery.id];
+    let start = saved.plan;
     if (!start) {
       start = now.toISOString();
-      localStorage.setItem(JOURNEY_KEY, JSON.stringify({ ...saved, [discovery.id]: start }));
+      localStorage.setItem(JOURNEY_KEY, JSON.stringify({ ...saved, plan: start }));
     }
     const a = new Date(start);
     const days = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86_400_000);
-    return Math.min(discovery.journey.days.length, Math.max(1, days + 1));
+    return Math.min(totalDays, Math.max(1, days + 1));
   } catch {
     return 1;
   }

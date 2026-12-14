@@ -589,7 +589,7 @@ export function DiscoveryGuide({
         {/* After the sections, in the scroll: on to Home */}
         <div className="flex flex-col gap-3 pb-2 pt-5">
           <p className="text-[13px] leading-relaxed text-foreground/60">
-            Your home page now has a 30-day journey built from this{teaches ? ', plus a teaching outline for the group you lead' : ''}.
+            Next: 30 days of deep dives into familiar passages, waiting on your home page{teaches ? ', plus a teaching outline for the group you lead' : ''}.
           </p>
           <button type="button" onClick={() => navigate('/dashboard')} className="flex h-11 items-center justify-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background transition-opacity hover:opacity-90">
             Continue to your home <ArrowRight className="size-4" />

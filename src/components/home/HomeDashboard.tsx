@@ -23,6 +23,7 @@ import { HomeStartHere } from './HomeStartHere';
 import { HomeJournal } from './HomeJournal';
 import { DiscoveryHero, DiscoveryJourney, DiscoveryTeach, DiscoveryThread } from './HomeDiscovery';
 import { discoveryById, getFirstPassage, journeyDay, setFirstPassage, wantsTeaching } from '@/lib/home/discoveries';
+import { DEEP_DIVE_PLAN } from '@/lib/home/deepDivePlan';
 import { HomeWelcome } from './HomeWelcome';
 import { Constellation, ContinueReading, CurriculumGauge, TodaysReading, type ContinueInfo, type TodayReading } from './HomeCards';
 import { DAWN, DAY, DUSK, HILLS, NIGHT, TYPE, homeTimeFor, type HomeTheme, type HomeTime } from './homeTheme';
@@ -243,7 +244,7 @@ export function HomeDashboard() {
   const leftColumn = (
     <>
       {discovery ? (
-        <DiscoveryJourney theme={theme} discovery={discovery} day={journeyDay(discovery)} />
+        <DiscoveryJourney theme={theme} day={journeyDay(DEEP_DIVE_PLAN.days.length)} />
       ) : (
       <CurriculumGauge theme={theme} title={data.curriculum.title} percent={data.percent} onClick={() => navigate('/learn')} />
       )}

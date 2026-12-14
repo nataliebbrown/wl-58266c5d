@@ -8,6 +8,7 @@ import type { CitedRef, Discovery } from '@/lib/home/discoveries';
 import { BookIcon } from './homeIcons';
 import { ThreadIcon } from '@/components/discovery/ThreadIcon';
 import { homeEvent } from './HomeStartHere';
+import { DEEP_DIVE_PLAN } from '@/lib/home/deepDivePlan';
 import { TYPE, type HomeTheme } from './homeTheme';
 
 type T = { theme: HomeTheme; discovery: Discovery };
@@ -246,16 +247,17 @@ export function DiscoveryTeach({ theme, discovery, reason }: T & { reason: strin
   );
 }
 
-// ============ The 30-day journey (left column) ============
+// ============ The 30-day plan of deep dives (left column) ============
 
 /** How many upcoming days to list under today */
 const UPCOMING = 4;
 
-export function DiscoveryJourney({ theme, discovery, day }: T & { day: number }) {
+export function DiscoveryJourney({ theme, day }: { theme: HomeTheme; day: number }) {
+  const plan = DEEP_DIVE_PLAN;
   const openRef = useOpenRef();
   const p = theme.path;
-  const total = discovery.journey.days.length;
-  const shown = discovery.journey.days.slice(day - 1, day - 1 + UPCOMING + 1);
+  const total = plan.days.length;
+  const shown = plan.days.slice(day - 1, day - 1 + UPCOMING + 1);
   const remaining = total - (day - 1) - shown.length;
 
   return (
@@ -270,7 +272,7 @@ export function DiscoveryJourney({ theme, discovery, day }: T & { day: number })
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className={`truncate ${TYPE.lead}`} style={{ color: p.title }}>
-            {discovery.journey.title}
+            {plan.title}
           </span>
           <span className={TYPE.body} style={{ color: p.sub }}>
             Day {day} of {total}

@@ -156,7 +156,7 @@ Shown to first-time "going deeper" readers: Sophia's welcome offers three passag
 - [ ] The six-step thread and its references
 - [ ] The full discovery sections (Home's "Read the full discovery")
 - [ ] The go-deeper options: word study (G4416 prōtotokos, H7291 radaph, G5312 hypsoō), TimeWalk era, Sophia prompt
-- [ ] The 30-day journey titles and passages
+- [ ] The shared 30-day plan of deep dives (`src/lib/home/deepDivePlan.ts`): titles and passages
 - [ ] Teaching outline (shown only to people preparing for ministry or leading a group)
 
 Points worth a theologian's eye:
