@@ -26,8 +26,8 @@ const MODULE_HEADER: HeaderLook = {
 const MODULE_HEADER_LIGHT: HeaderLook = {
   tone: 'light',
   underline: '#000000',
-  blur: 'blur(10px)',
-  fill: 'rgba(255,255,255,0.72)',
+  blur: 'blur(8px)',
+  fill: 'rgba(255,255,255,0.5)',
   menuBg: '#ffffff',
   menuBorder: 'rgba(15,23,42,0.1)',
 };
