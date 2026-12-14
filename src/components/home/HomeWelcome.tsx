@@ -84,7 +84,11 @@ export function HomeWelcome({ theme, name, onChoose, onSkip }: { theme: HomeThem
                 <span className={`italic ${TYPE.bodyL}`} style={{ color: theme.portraits.desc }}>
                   {d.card.quote}
                 </span>
-                <span className={`mt-auto flex items-center gap-1.5 pt-3 font-medium ${TYPE.body}`} style={{ color: theme.constellation.link }}>
+                {/* Appears on hover (or keyboard focus); its space is kept so the card doesn't jump */}
+                <span
+                  className={`mt-auto flex translate-y-1 items-center gap-1.5 pt-3 font-medium opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 ${TYPE.body}`}
+                  style={{ color: theme.constellation.link }}
+                >
                   Begin reading <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                 </span>
               </button>
