@@ -104,8 +104,8 @@ export function HomeStartHere({ theme, plan, onGraduate }: { theme: HomeTheme; p
             graduateHome();
             onGraduate();
           }}
-          className={`h-11 self-start rounded-[22px] px-6 font-medium text-white transition-opacity hover:opacity-90 ${TYPE.body}`}
-          style={{ background: theme.reading.button }}
+          className={`h-11 self-start rounded-[22px] px-6 font-medium transition-opacity hover:opacity-90 ${TYPE.body}`}
+          style={{ background: theme.reading.cta, color: theme.reading.ctaText }}
         >
           Show everything
         </button>

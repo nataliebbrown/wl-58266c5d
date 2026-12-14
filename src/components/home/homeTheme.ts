@@ -76,6 +76,9 @@ export const HILLS = {
     track: 'rgba(255,235,214,0.18)',
     fill: '#f3bd84',
     button: 'rgba(117,71,37,0.94)',
+    /** Primary buttons on the cards */
+    cta: 'rgba(117,71,37,0.94)',
+    ctaText: '#ffffff',
   },
   cardsGap: 24,
 
@@ -151,6 +154,9 @@ export const NIGHT: HomeTheme = {
     track: 'rgba(226,232,255,0.18)',
     fill: '#b0bcff',
     button: 'rgba(52,79,136,0.94)',
+    /** Primary buttons on the cards */
+    cta: 'rgba(52,79,136,0.94)',
+    ctaText: '#ffffff',
   },
   cardsGap: 24,
 
@@ -221,6 +227,9 @@ export const ALPINE: HomeTheme = {
     track: 'rgba(231,243,253,0.18)',
     fill: '#9cd5e6',
     button: 'rgba(49,84,116,0.94)',
+    /** Primary buttons on the cards */
+    cta: 'rgba(49,84,116,0.94)',
+    ctaText: '#ffffff',
   },
   cardsGap: 24,
 
@@ -293,6 +302,9 @@ export const SAGE: HomeTheme = {
     track: 'rgba(240,243,220,0.18)',
     fill: '#e9cf7f',
     button: 'rgba(80,95,54,0.94)',
+    /** Primary buttons on the cards: the day's second accent, gold, with black text */
+    cta: '#e9cf7f',
+    ctaText: '#000000',
   },
   cardsGap: 24,
 
@@ -364,6 +376,9 @@ export const COAST: HomeTheme = {
     track: 'rgba(250,232,238,0.18)',
     fill: '#f4a99a',
     button: 'rgba(104,62,90,0.94)',
+    /** Primary buttons on the cards */
+    cta: 'rgba(104,62,90,0.94)',
+    ctaText: '#ffffff',
   },
   cardsGap: 24,
 

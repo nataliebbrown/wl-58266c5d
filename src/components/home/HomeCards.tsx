@@ -179,7 +179,7 @@ export function TodaysReading({
       {reading.cta && (
         <>
           <span className="h-6" />
-          <button type="button" onClick={onStart} className={`h-11 rounded-[22px] px-7 font-medium text-white transition-opacity hover:opacity-90 ${TYPE.body}`} style={{ background: theme.reading.button }}>
+          <button type="button" onClick={onStart} className={`h-11 rounded-[22px] px-7 font-medium transition-opacity hover:opacity-90 ${TYPE.body}`} style={{ background: theme.reading.cta, color: theme.reading.ctaText }}>
             {reading.cta}
           </button>
         </>
@@ -241,7 +241,7 @@ export function ContinueReading({ theme, info, onResume }: T & { info: ContinueI
           <p className={TYPE.body}>{info.progressCaption}</p>
           {info.next && <p className={`${TYPE.body} opacity-80`}>Suggested next: {info.next}</p>}
         </div>
-        <button type="button" onClick={onResume} className={`flex h-11 w-[177px] shrink-0 items-center justify-center whitespace-nowrap rounded-[22px] px-[26px] font-medium text-white transition-opacity hover:opacity-90 ${TYPE.body}`} style={{ background: r.button }}>
+        <button type="button" onClick={onResume} className={`flex h-11 w-[177px] shrink-0 items-center justify-center whitespace-nowrap rounded-[22px] px-[26px] font-medium transition-opacity hover:opacity-90 ${TYPE.body}`} style={{ background: r.cta, color: r.ctaText }}>
           Resume reading ↗
         </button>
       </div>
@@ -261,7 +261,7 @@ export function ContinueStudy({ theme, title, detail, onOpen }: T & { title: str
           <p className={TYPE.title}>{title}</p>
           <p className={`${TYPE.body} opacity-80`}>{detail}</p>
         </div>
-        <button type="button" onClick={onOpen} className={`flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-[22px] px-[26px] font-medium text-white transition-opacity hover:opacity-90 ${TYPE.body}`} style={{ background: r.button }}>
+        <button type="button" onClick={onOpen} className={`flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-[22px] px-[26px] font-medium transition-opacity hover:opacity-90 ${TYPE.body}`} style={{ background: r.cta, color: r.ctaText }}>
           Pick it up ↗
         </button>
       </div>

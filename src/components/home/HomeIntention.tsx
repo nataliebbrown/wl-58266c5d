@@ -139,8 +139,8 @@ function IntentionEditor({ theme, current, onSave, onCancel }: { theme: HomeThem
         <button
           type="button"
           onClick={() => onSave({ focus, text: text.trim() || example, setAt: new Date().toISOString() })}
-          className={`h-11 rounded-[22px] px-6 font-medium text-white transition-opacity hover:opacity-90 ${TYPE.body}`}
-          style={{ background: theme.reading.button }}
+          className={`h-11 rounded-[22px] px-6 font-medium transition-opacity hover:opacity-90 ${TYPE.body}`}
+          style={{ background: theme.reading.cta, color: theme.reading.ctaText }}
         >
           Save intention
         </button>

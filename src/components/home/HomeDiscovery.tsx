@@ -87,7 +87,7 @@ export function DiscoveryHero({ theme, discovery, name }: T & { name: string }) 
       </div>
       <span className="h-6" />
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <button type="button" onClick={() => setReading(true)} className={`h-11 rounded-[22px] px-7 font-medium text-white transition-opacity hover:opacity-90 ${TYPE.body}`} style={{ background: theme.reading.button }}>
+        <button type="button" onClick={() => setReading(true)} className={`h-11 rounded-[22px] px-7 font-medium transition-opacity hover:opacity-90 ${TYPE.body}`} style={{ background: theme.reading.cta, color: theme.reading.ctaText }}>
           {`Read the full discovery · ${discovery.minutes} min`}
         </button>
         <button
@@ -234,8 +234,8 @@ export function DiscoveryTeach({ theme, discovery, reason }: T & { reason: strin
         <button
           type="button"
           onClick={() => homeEvent('home:ask-sophia', `Build a full small-group leader guide from this outline on "${teach.title}": ${teach.outline.map(o => o.step).join('; ')}. Include discussion questions and the key passages.`)}
-          className={`h-11 rounded-[22px] px-6 font-medium text-white transition-opacity hover:opacity-90 ${TYPE.body}`}
-          style={{ background: theme.reading.button }}
+          className={`h-11 rounded-[22px] px-6 font-medium transition-opacity hover:opacity-90 ${TYPE.body}`}
+          style={{ background: theme.reading.cta, color: theme.reading.ctaText }}
         >
           Build the full leader guide
         </button>
