@@ -116,7 +116,7 @@ export function useSophiaChat({
     }
   }, []);
 
-  const sendMessage = useCallback(async (content: string): Promise<boolean> => {
+  const sendMessage = useCallback(async (content: string, conversationIdOverride?: string | null): Promise<boolean> => {
     if (!content.trim() || isTyping) return false;
     markAskedSophia();
     window.dispatchEvent(new Event('home:progress'));
@@ -140,6 +140,21 @@ export function useSophiaChat({
     // Add user message immediately
     setMessages(prev => [...prev, userMessage]);
     setIsTyping(true);
+
+    // Save their message now, not with the reply: if they leave mid-answer, what they wrote is kept
+    const savingConvId = conversationIdOverride ?? conversationIdRef.current;
+    const saveMessage = async (convId: string, msg: Message) => {
+      const userId = await getAuthUserId();
+      if (userId) {
+        await supabase.from('messages').insert({ id: msg.id, conversation_id: convId, user_id: userId, role: msg.role, content: msg.content });
+      } else {
+        const existing = loadLocalMessages(convId);
+        existing.push({ id: msg.id, role: msg.role, content: msg.content, createdAt: msg.createdAt });
+        saveLocalMessages(convId, existing);
+        updateLocalConversationCount(convId, existing.length);
+      }
+    };
+    if (savingConvId) await saveMessage(savingConvId, userMessage).catch(e => console.error('Failed to save message:', e));
 
     // Cancel any ongoing request
     if (abortControllerRef.current) {
@@ -232,30 +247,12 @@ export function useSophiaChat({
         }
       }
 
-      // Save messages to database if we have a conversation.
-      // Read from ref so lazy-created conversations are picked up.
-      const activeConvId = conversationIdRef.current;
+      // Save the reply (their message was saved when they sent it)
+      const activeConvId = savingConvId ?? conversationIdRef.current;
       if (activeConvId) {
-        const userId = await getAuthUserId();
-
-        if (userId) {
-          // Save to Supabase
-          await supabase.from('messages').insert({
-            id: userMessage.id,
-            conversation_id: activeConvId,
-            user_id: userId,
-            role: 'user',
-            content: userMessage.content
-          });
-
-          await supabase.from('messages').insert({
-            id: assistantMessage.id,
-            conversation_id: activeConvId,
-            user_id: userId,
-            role: 'assistant',
-            content: assistantContent
-          });
-
+        if (!savingConvId) await saveMessage(activeConvId, userMessage);
+        await saveMessage(activeConvId, { ...assistantMessage, content: assistantContent });
+        if (await getAuthUserId()) {
           await supabase
             .from('conversations')
             .update({
@@ -263,15 +260,6 @@ export function useSophiaChat({
               updated_at: new Date().toISOString()
             })
             .eq('id', activeConvId);
-        } else {
-          // Fallback: save to localStorage
-          const existing = loadLocalMessages(activeConvId);
-          existing.push(
-            { id: userMessage.id, role: 'user', content: userMessage.content, createdAt: userMessage.createdAt },
-            { id: assistantMessage.id, role: 'assistant', content: assistantContent, createdAt: assistantMessage.createdAt },
-          );
-          saveLocalMessages(activeConvId, existing);
-          updateLocalConversationCount(activeConvId, existing.length);
         }
       }
 

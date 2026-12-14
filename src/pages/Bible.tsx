@@ -376,7 +376,8 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
         {/* The discovery's heading and context: over the blurred pane and across the empty space up to the reading column */}
         {introOnPane && (walkthrough || pending) && introBox && (
           <div
-            className="absolute z-20 flex flex-col overflow-hidden px-6 py-6"
+            // Lifted above the pane behind it: a soft drop shadow (deeper in dark mode, where it has to read on near-black)
+            className="absolute z-20 flex flex-col overflow-hidden px-6 py-6 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.22),0_6px_16px_-6px_rgba(0,0,0,0.12)] dark:shadow-[0_28px_70px_-6px_rgba(0,0,0,0.95),0_10px_28px_-4px_rgba(0,0,0,0.8),0_0_0_1px_rgba(255,255,255,0.05)]"
             style={{
               ...MODULE_CARD_STYLE,
               left: 16,

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Mic, MicOff, X, BookOpen, Compass, Heart, Sparkles, HelpCircle, BookMarked, GraduationCap, Link2, MessageCircleQuestion } from 'lucide-react';
+import { Send, Mic, MicOff, X, SquarePen, BookOpen, Compass, Heart, Sparkles, HelpCircle, BookMarked, GraduationCap, Link2, MessageCircleQuestion } from 'lucide-react';
 import { useSophiaChat } from '@/hooks/useSophiaChat';
 import { useConversations } from '@/hooks/useConversations';
 import { useUserProfile } from '@/hooks/useUserProfile';
@@ -230,6 +230,25 @@ function PillChatInput({
   );
 }
 
+// ============ The conversation each pane is in ============
+
+function readActive(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeActive(key: string, id: string | null) {
+  try {
+    if (id) localStorage.setItem(key, id);
+    else localStorage.removeItem(key);
+  } catch {
+    /* storage blocked: the pane just starts fresh next time */
+  }
+}
+
 // ============ Main Component ============
 
 export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleReference, existingConversationId, onNavigateToPassage, extraContext }: ContextualSophiaPaneProps) {
@@ -240,8 +259,13 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
   const userName = personaData?.name || null;
   const scrollRef = useRef<HTMLDivElement>(null);
   const initialPromptSentRef = useRef<string | null>(null);
-  const convIdRef = useRef<string | null>(existingConversationId ?? null);
-  const [isLoadingConversation, setIsLoadingConversation] = useState(!!existingConversationId);
+  // The pane keeps its conversation: close it (or leave the page) and come back, and it's still there
+  const activeKey = `wl-sophia-active-${context ?? 'general'}`;
+  const [startId] = useState(() => existingConversationId ?? readActive(activeKey));
+  const convIdRef = useRef<string | null>(startId);
+  /** The conversation whose messages are on screen (so a new id from the page doesn't reload the one in progress) */
+  const loadedIdRef = useRef<string | null>(null);
+  const [isLoadingConversation, setIsLoadingConversation] = useState(!!startId);
 
   const quizData = getQuizData();
   const { createConversation } = useConversations();
@@ -259,7 +283,7 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
   })();
   const systemContext = [baseContext, extraContext].filter(Boolean).join('\n\n') || undefined;
 
-  const { messages, isTyping, sendMessage, loadMessages } = useSophiaChat({
+  const { messages, isTyping, sendMessage, loadMessages, clearMessages } = useSophiaChat({
     systemContext,
     conversationId: convIdRef.current,
   });
@@ -276,10 +300,12 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
       const conv = await createConversation(title, topic, quizData.spiritualBackground || undefined);
       if (conv) {
         convIdRef.current = conv.id;
+        loadedIdRef.current = conv.id;
+        writeActive(activeKey, conv.id);
       }
     }
 
-    await sendMessage(trimmed);
+    await sendMessage(trimmed, convIdRef.current);
   };
 
   // Auto-scroll on new messages
@@ -289,24 +315,37 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
     }
   }, [messages, isTyping]);
 
-  // Load existing conversation on mount (when resuming from another page)
+  // Load the conversation to resume: one handed in by the page, or the one this pane last had
   useEffect(() => {
-    if (existingConversationId) {
-      loadMessages(existingConversationId).then(() => {
-        setIsLoadingConversation(false);
-      });
-    }
+    const id = existingConversationId ?? startId;
+    if (!id || loadedIdRef.current === id) return;
+    loadedIdRef.current = id;
+    convIdRef.current = id;
+    writeActive(activeKey, id);
+    loadMessages(id).then(() => setIsLoadingConversation(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [existingConversationId]);
 
+  /** Start over: a fresh conversation (the old one stays in Chat history) */
+  const startNewChat = () => {
+    if (isTyping) return;
+    convIdRef.current = null;
+    loadedIdRef.current = null;
+    writeActive(activeKey, null);
+    clearMessages();
+    setIsLoadingConversation(false);
+  };
+
   // Auto-send initialPrompt on mount, and any new one sent to the pane while it's open
   useEffect(() => {
+    // After the saved conversation has loaded, so the new message joins it
+    if (isLoadingConversation) return;
     if (initialPrompt && initialPromptSentRef.current !== initialPrompt) {
       initialPromptSentRef.current = initialPrompt;
       handleSend(initialPrompt);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialPrompt]);
+  }, [initialPrompt, isLoadingConversation]);
 
   // Time-based salutation
   const salutation = (() => {
@@ -339,6 +378,18 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
 
   return (
     <div className="h-full flex flex-col relative glass-card !rounded-none !border-0 !shadow-none border-l border-border/30 dark:!bg-transparent dark:![backdrop-filter:none]">
+      {/* New chat (once there's a conversation to leave) */}
+      {messages.length > 0 && (
+        <button
+          onClick={startNewChat}
+          disabled={isTyping}
+          className="absolute top-4 right-[3.25rem] z-10 h-7 rounded-full px-2.5 flex items-center gap-1.5 bg-foreground/10 hover:bg-foreground/20 transition-colors text-[12px] font-medium text-foreground/70 disabled:opacity-40"
+          aria-label="Start a new chat"
+          title="Start a new chat"
+        >
+          <SquarePen className="w-3.5 h-3.5" /> New chat
+        </button>
+      )}
       {/* Dismiss button */}
       <button
         onClick={onDismiss}
@@ -419,6 +470,8 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
       )}
 
       {/* Chat messages (visible once conversation starts or loading existing) */}
+      {/* A strip for New chat and Close, so they don't sit on top of the conversation */}
+      {hasMessages && <div className="h-14 shrink-0 border-b border-foreground/[0.06]" />}
       {hasMessages && (
         <div
           ref={scrollRef}
