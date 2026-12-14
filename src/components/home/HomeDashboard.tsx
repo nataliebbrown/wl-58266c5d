@@ -147,6 +147,7 @@ export function HomeDashboard() {
   const night = time === 'night' || time === 'dusk';
   const theme: HomeTheme = forced === 'hills' ? HILLS : { dawn: DAWN, day: DAY, dusk: DUSK, night: NIGHT }[time];
   const data = useHomeData(night);
+  const headerLook = { underline: theme.navUnderline, blur: theme.headerBlur, menuBg: theme.sophia.composerBg, menuBorder: theme.sophia.border };
 
   const [searchOpen, setSearchOpen] = useState(false);
 
@@ -224,7 +225,7 @@ export function HomeDashboard() {
         {desktop ? (
           <div className="relative mx-auto" style={{ zoom, width: canvasW, height: canvasH, ['--home-nav-size' as string]: `${14 / zoom}px` }}>
             <div className="absolute left-6 right-[24.65px] top-4">
-              <HomeHeader theme={theme} onSearch={() => setSearchOpen(true)} />
+              <HomeHeader look={headerLook} onSearch={() => setSearchOpen(true)} />
             </div>
 
             <div className="absolute inset-x-[58px] top-[147px] mx-auto max-w-[1730px]">
@@ -248,7 +249,7 @@ export function HomeDashboard() {
           </div>
         ) : (
           <div className="flex flex-col gap-6 px-4 pb-28 pt-4">
-            <HomeHeader theme={theme} onSearch={() => setSearchOpen(true)} />
+            <HomeHeader look={headerLook} onSearch={() => setSearchOpen(true)} />
             <div className="flex flex-col gap-4 pt-4">
               <div className="flex flex-col gap-1 [&>p]:text-left">
                 {dateLine}

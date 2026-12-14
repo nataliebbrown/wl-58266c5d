@@ -90,23 +90,23 @@
   }
 
   .dark {
-    /* Carbon Black #262721 based dark theme */
-    --background: 72 10% 14%;
+    /* Deep charcoal #1A1A1C (module glow base); cards a shade lighter */
+    --background: 240 4% 11%;
     --foreground: 39 42% 93%;
 
-    --card: 72 10% 18%;
+    --card: 240 3% 15%;
     --card-foreground: 39 42% 93%;
 
-    --popover: 72 10% 18%;
+    --popover: 240 3% 15%;
     --popover-foreground: 39 42% 93%;
 
     --primary: 34 24% 50%;
-    --primary-foreground: 72 10% 14%;
+    --primary-foreground: 240 4% 11%;
 
     --secondary: 34 18% 39%;
     --secondary-foreground: 39 42% 93%;
 
-    --muted: 72 10% 22%;
+    --muted: 240 3% 19%;
     --muted-foreground: 37 25% 70%;
 
     --accent: 37 27% 50%;
@@ -115,20 +115,21 @@
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 72 10% 28%;
-    --input: 72 10% 28%;
+    --border: 240 3% 24%;
+    --input: 240 3% 24%;
     --ring: 34 24% 50%;
 
-    --sidebar-background: 72 10% 14%;
+    --sidebar-background: 240 4% 11%;
     --sidebar-foreground: 39 42% 93%;
     --sidebar-primary: 34 24% 50%;
-    --sidebar-primary-foreground: 72 10% 14%;
-    --sidebar-accent: 72 10% 22%;
+    --sidebar-primary-foreground: 240 4% 11%;
+    --sidebar-accent: 240 3% 19%;
     --sidebar-accent-foreground: 39 42% 93%;
-    --sidebar-border: 72 10% 28%;
+    --sidebar-border: 240 3% 24%;
     --sidebar-ring: 34 24% 50%;
 
-    --veil-fill: rgba(20, 16, 12, 0.42);
+    /* Translucent so the module glow reads through cards */
+    --veil-fill: rgba(255, 255, 255, 0.04);
   }
 }
 
@@ -208,10 +209,12 @@
 
   /* Glass card - Dark Mode */
   /* wl-olive-800 (#2F2921), wl-earth-800 (#241E17), wl-earth-50 (#F1EDE9) */
+  /* A shade lighter than the charcoal base and slightly translucent, so cards
+     pick up the module's ambient glow. Depth comes from brightness, not shadow. */
   .dark .glass-card {
-    background: linear-gradient(145deg, #2F2921, #241E17);
-    border: 2px solid rgba(241, 237, 233, 0.08);
-    box-shadow: 0 4px 24px rgba(12, 12, 10, 0.35);
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow: none;
   }
 
   /* Translucent veil over a drawer gradient. Paints no image of its own, so the

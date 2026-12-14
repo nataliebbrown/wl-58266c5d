@@ -1,8 +1,9 @@
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Bell, Search, User } from 'lucide-react';
+import { Bell, ChevronDown, Search, User } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { navItems } from '@/components/layout/navItems';
 import { Monogram } from './homeIcons';
-import type { HomeTheme } from './homeTheme';
 
 const NAV = [
   { label: 'Home', path: '/dashboard' },
@@ -11,26 +12,45 @@ const NAV = [
   { label: 'Today', path: '/today' },
 ];
 
+/** Every other module, reached from "More" */
+const MORE = navItems.filter(i => i.available && !NAV.some(n => n.path === i.path));
+
 const iconButton =
   'flex size-12 items-center justify-center rounded-full border border-white/20 bg-white/[0.06] text-white transition-colors hover:bg-white/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50';
 
-/** Floating top navigation for Home (Figma: "Home dashboard / Header") */
-export function HomeHeader({ theme, onSearch }: { theme: HomeTheme; onSearch: () => void }) {
+export interface HeaderLook {
+  /** Active page underline */
+  underline: string;
+  /** Backdrop blur behind the bar */
+  blur?: string;
+  /** Fill and border for the menus that open from the header */
+  menuBg: string;
+  menuBorder: string;
+}
+
+const isActive = (pathname: string, path: string) => pathname === path || pathname.startsWith(path + '/');
+
+/** Floating top navigation, shared by Home and every module (Figma: "Home dashboard / Header") */
+export function HomeHeader({ look, onSearch, navClassName = 'gap-[102px]' }: { look: HeaderLook; onSearch: () => void; navClassName?: string }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const moreActive = MORE.find(i => isActive(pathname, i.path));
+  const menuStyle = { background: look.menuBg, borderColor: look.menuBorder };
+  const navText = (active: boolean) => ({ fontSize: 'var(--home-nav-size, 14px)', fontWeight: active ? 500 : 400 });
+  const underline = <span className="h-[2px] w-full rounded-[1px] opacity-90" style={{ background: look.underline }} />;
 
   return (
     <header
       className="relative flex items-center justify-between rounded-[37px] border py-4 pl-8 pr-4"
-      style={{ background: 'rgba(27,27,27,0.3)', borderColor: 'rgba(175,203,231,0.18)', backdropFilter: theme.headerBlur }}
+      style={{ background: 'rgba(27,27,27,0.3)', borderColor: 'rgba(175,203,231,0.18)', backdropFilter: look.blur, WebkitBackdropFilter: look.blur }}
     >
       <button type="button" onClick={() => navigate('/dashboard')} aria-label="Wholelicity home" className="shrink-0">
         <Monogram />
       </button>
 
-      <nav className="absolute left-[calc(50%+8px)] top-[28px] hidden -translate-x-1/2 items-start gap-[102px] md:flex" aria-label="Main">
+      <nav className={`absolute left-[calc(50%+8px)] top-[28px] hidden -translate-x-1/2 items-start md:flex ${navClassName}`} aria-label="Main">
         {NAV.map(item => {
-          const active = pathname === item.path;
+          const active = isActive(pathname, item.path);
           return (
             <button
               key={item.path}
@@ -38,14 +58,38 @@ export function HomeHeader({ theme, onSearch }: { theme: HomeTheme; onSearch: ()
               onClick={() => navigate(item.path)}
               aria-current={active ? 'page' : undefined}
               className="flex h-11 flex-col items-center gap-[11.685px] px-2 leading-normal text-white"
-              // Same size as the app's other header (14px on screen, whatever the page zoom)
-              style={{ fontSize: 'var(--home-nav-size, 14px)', fontWeight: active ? 500 : 400 }}
+              // Same size as the app's previous header: 14px on screen, whatever the page zoom
+              style={navText(active)}
             >
               <span className="whitespace-nowrap px-px">{item.label}</span>
-              {active && <span className="h-[2px] w-full rounded-[1px] opacity-90" style={{ background: theme.navUnderline }} />}
+              {active && underline}
             </button>
           );
         })}
+
+        {/* The rest of the modules; shows the current one's name when you're in it */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button type="button" aria-current={moreActive ? 'page' : undefined} className="flex h-11 flex-col items-center gap-[11.685px] px-2 leading-normal text-white" style={navText(!!moreActive)}>
+              <span className="flex items-center gap-1 whitespace-nowrap px-px">
+                {moreActive?.label ?? 'More'}
+                <ChevronDown className="size-3.5 opacity-70" />
+              </span>
+              {moreActive && underline}
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="center" className="dark min-w-[200px] rounded-2xl border p-1.5 text-white" style={menuStyle}>
+            {MORE.map(item => {
+              const Icon = item.icon;
+              return (
+                <DropdownMenuItem key={item.path} onSelect={() => navigate(item.path)} className="gap-2.5 rounded-xl px-3 py-2 text-[14px] text-white focus:bg-white/10 focus:text-white">
+                  <Icon className="size-4 opacity-75" strokeWidth={1.75} />
+                  {item.label}
+                </DropdownMenuItem>
+              );
+            })}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </nav>
 
       <div className="flex shrink-0 items-center gap-3">
@@ -58,11 +102,7 @@ export function HomeHeader({ theme, onSearch }: { theme: HomeTheme; onSearch: ()
               <Bell className="size-5" strokeWidth={1.75} />
             </button>
           </PopoverTrigger>
-          <PopoverContent
-            align="end"
-            className="w-64 rounded-2xl border p-4 text-sm text-white"
-            style={{ background: theme.sophia.composerBg, borderColor: theme.sophia.border }}
-          >
+          <PopoverContent align="end" className="w-64 rounded-2xl border p-4 text-sm text-white" style={menuStyle}>
             You’re all caught up. Nothing new right now.
           </PopoverContent>
         </Popover>
