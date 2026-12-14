@@ -33,7 +33,7 @@ export interface HeaderLook {
 const isActive = (pathname: string, path: string) => pathname === path || pathname.startsWith(path + '/');
 
 /** Floating top navigation, shared by Home and every module (Figma: "Home dashboard / Header") */
-export function HomeHeader({ look, onSearch, navClassName = 'gap-[102px]' }: { look: HeaderLook; onSearch: () => void; navClassName?: string }) {
+export function HomeHeader({ look, onSearch, navClassName = 'xl:gap-[102px]' }: { look: HeaderLook; onSearch: () => void; navClassName?: string }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const moreActive = MORE.find(i => isActive(pathname, i.path));
@@ -50,7 +50,8 @@ export function HomeHeader({ look, onSearch, navClassName = 'gap-[102px]' }: { l
         <Monogram />
       </button>
 
-      <nav className={`absolute left-[calc(50%+8px)] top-[28px] hidden -translate-x-1/2 items-start md:flex ${navClassName}`} aria-label="Main">
+      {/* Centred like Figma on large screens; in line between the logo and buttons on tablets */}
+      <nav className={`hidden items-start gap-6 md:flex xl:absolute xl:left-[calc(50%+8px)] xl:top-[28px] xl:-translate-x-1/2 ${navClassName}`} aria-label="Main">
         {NAV.map(item => {
           const active = isActive(pathname, item.path);
           return (
@@ -59,7 +60,7 @@ export function HomeHeader({ look, onSearch, navClassName = 'gap-[102px]' }: { l
               type="button"
               onClick={() => navigate(item.path)}
               aria-current={active ? 'page' : undefined}
-              className="flex h-11 flex-col items-center gap-[11.685px] px-2 leading-normal text-white"
+              className="flex h-11 flex-col items-center gap-[11.685px] px-2 leading-normal text-white max-xl:h-auto max-xl:gap-1.5 max-xl:pt-3"
               // Same size as the app's previous header: 14px on screen, whatever the page zoom
               style={navText(active)}
             >

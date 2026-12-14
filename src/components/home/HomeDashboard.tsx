@@ -24,7 +24,15 @@ import { DAWN, DAY, DUSK, HILLS, NIGHT, TYPE, homeTimeFor, type HomeTheme, type 
 const DESIGN_W = 1846;
 /** Below this the page scrolls; above it the side columns fit the viewport */
 const MIN_DESIGN_H = 780;
-const DESKTOP_MIN = 1024;
+/** Below this the Figma three-column canvas gets too small to read */
+const DESKTOP_MIN = 1280;
+/** Two columns from here up to DESKTOP_MIN; one column below */
+const TABLET_MIN = 1024;
+/** The canvas never shrinks below 80%, so text stays readable on smaller laptops */
+const MIN_ZOOM = 0.8;
+/** Side columns and the gaps beside the reading column, in design pixels */
+const SIDE_W = 400;
+const COLUMN_GAP = 40;
 /** Side columns run to the bottom of the viewport, leaving this much room */
 const SIDE_BOTTOM = 32;
 
@@ -177,8 +185,11 @@ export function HomeDashboard() {
   const date = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 
   const desktop = isDesktop;
-  const zoom = desktop ? Math.min(1, vp.w / DESIGN_W) : 1;
-  const canvasW = desktop ? Math.max(DESIGN_W, vp.w / zoom) : vp.w;
+  const tablet = !desktop && vp.w >= TABLET_MIN;
+  const zoom = desktop ? Math.min(1, Math.max(vp.w / DESIGN_W, MIN_ZOOM)) : 1;
+  const canvasW = desktop ? vp.w / zoom : vp.w;
+  // The reading column narrows (down to about 600) when the canvas is narrower than Figma's
+  const centerW = Math.min(750, canvasW - 116 - 2 * SIDE_W - 2 * COLUMN_GAP);
   const canvasH = desktop ? Math.max(MIN_DESIGN_H, vp.h / zoom) : 0;
 
   // Morning until noon, afternoon until 5pm, evening after (and overnight)
@@ -241,7 +252,7 @@ export function HomeDashboard() {
             <div className="absolute inset-x-[58px] bottom-0 top-[271px] mx-auto max-w-[1730px]">
               <div ref={leftRef} className="absolute left-0 top-0 z-[2] flex w-[400px] flex-col gap-8" style={{ bottom: SIDE_BOTTOM }}>{leftColumn}</div>
 
-              <CenterColumn theme={theme}>
+              <CenterColumn theme={theme} width={centerW}>
                 {readingCards}
               </CenterColumn>
 
@@ -249,8 +260,27 @@ export function HomeDashboard() {
               <HomeSophia theme={theme} reflection={data.reflection} className="absolute right-0 top-0 z-[2] w-[400px]" style={{ maxHeight: `calc(100% - ${SIDE_BOTTOM}px)`, minHeight: leftHeight || undefined }} />
             </div>
           </div>
+        ) : tablet ? (
+          // Small laptops and landscape tablets: reading on the left, your path, rhythm and Sophia on the right
+          <div className="flex flex-col gap-6 px-6 pb-16 pt-4">
+            <HomeHeader look={headerLook} onSearch={() => setSearchOpen(true)} />
+            <div className="flex flex-col gap-4 pt-4">
+              <div className="flex items-center justify-between gap-6">
+                {greeting}
+                {dateLine}
+              </div>
+              <div className="h-px w-full" style={{ background: theme.divider }} />
+            </div>
+            <div className="flex items-start gap-6">
+              <div className="flex min-w-0 flex-1 flex-col gap-8">{readingCards}</div>
+              <div className="flex w-[340px] shrink-0 flex-col gap-6">
+                {leftColumn}
+                <HomeSophia theme={theme} reflection={data.reflection} className="max-h-[680px]" />
+              </div>
+            </div>
+          </div>
         ) : (
-          <div className="flex flex-col gap-6 px-4 pb-28 pt-4">
+          <div className="flex flex-col gap-6 px-4 pb-28 pt-4 md:px-6">
             <HomeHeader look={headerLook} onSearch={() => setSearchOpen(true)} />
             <div className="flex flex-col gap-4 pt-4">
               <div className="flex flex-col gap-1 [&>p]:text-left">
@@ -292,7 +322,7 @@ export function HomeDashboard() {
 const FADE_H = 160;
 
 /** The scrolling reading space in the middle, with the bottom fade and "Scroll for more" cue */
-function CenterColumn({ theme, children }: { theme: HomeTheme; children: React.ReactNode }) {
+function CenterColumn({ theme, width, children }: { theme: HomeTheme; width: number; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(false);
 
@@ -314,7 +344,7 @@ function CenterColumn({ theme, children }: { theme: HomeTheme; children: React.R
   return (
     <>
       {/* Runs to the bottom of the screen so cards fade out instead of being cut off */}
-      <div ref={ref} onScroll={update} className="home-scroll absolute bottom-0 left-1/2 top-0 w-[750px] -translate-x-1/2 overflow-y-auto overflow-x-hidden">
+      <div ref={ref} onScroll={update} className="home-scroll absolute bottom-0 left-1/2 top-0 -translate-x-1/2 overflow-y-auto overflow-x-hidden" style={{ width }}>
         <div className="flex flex-col items-start gap-12" style={{ paddingBottom: FADE_H }}>
           {children}
         </div>

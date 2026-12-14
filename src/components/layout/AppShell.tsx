@@ -21,10 +21,11 @@ const MODULE_HEADER: HeaderLook = {
 
 /** Home's design width; on desktop the header scales with the window exactly as Home's does */
 const DESIGN_W = 1846;
-const DESKTOP_MIN = 1024;
+const DESKTOP_MIN = 1280;
+const MIN_ZOOM = 0.8;
 
 function useHeaderZoom() {
-  const read = () => (window.innerWidth >= DESKTOP_MIN ? Math.min(1, window.innerWidth / DESIGN_W) : null);
+  const read = () => (window.innerWidth >= DESKTOP_MIN ? Math.min(1, Math.max(window.innerWidth / DESIGN_W, MIN_ZOOM)) : null);
   const [zoom, setZoom] = useState(read);
   useEffect(() => {
     const onResize = () => setZoom(read());
