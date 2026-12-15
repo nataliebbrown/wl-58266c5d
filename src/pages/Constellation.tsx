@@ -291,10 +291,10 @@ export default function Constellation() {
 
       {/* Over the sky: title, Sophia's noticings, and views */}
       <div className="pointer-events-none relative z-10 flex h-full flex-col p-6 sm:p-10">
-        <div className="pointer-events-auto max-w-[520px]">
+        <div className="pointer-events-auto max-w-[380px]">
           <p className="text-[11px] uppercase tracking-[0.2em] text-white/55">Your constellation</p>
           <h1 className="mt-1 font-playfair text-[34px] leading-tight">How God has been meeting you</h1>
-          <p className="mt-2 max-w-[400px] text-[14px] leading-relaxed text-white/65">
+          <p className="mt-2 text-[14px] leading-relaxed text-white/65">
             Every star is something true of God. They shine as you meet Him in Scripture, in study, in prayer and in what you write, and the ones that keep appearing together connect.
           </p>
         </div>
@@ -302,9 +302,9 @@ export default function Constellation() {
         <div className="flex-1" />
 
         {/* Bottom left: the open view's card sits above the toggle */}
-        <div className="pointer-events-none flex max-h-[calc(100%-200px)] min-h-0 flex-col items-start gap-3">
+        <div className="pointer-events-none mt-6 flex min-h-0 flex-col items-start gap-3">
         {tab === 'sky' && (
-          <div className="pointer-events-auto flex min-h-0 max-w-[460px] flex-col gap-3 overflow-y-auto">
+          <div className="pointer-events-auto flex min-h-0 max-w-[380px] flex-col gap-3 overflow-y-auto">
             {/* Asked once: may Sophia read what they write, so the sky reflects it too? */}
             {consent === null && (
               <div className="rounded-2xl border border-[#c9b8ff]/30 bg-[#1a1330]/80 px-5 py-4 backdrop-blur-md">
