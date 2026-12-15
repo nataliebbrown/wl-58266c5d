@@ -35,7 +35,8 @@ function useDust(count: number) {
       seed = (seed * 16807) % 2147483647;
       return (seed - 1) / 2147483646;
     };
-    return Array.from({ length: count }, () => ({ x: rand() * 1000, y: rand() * 600, r: rand() < 0.92 ? 0.35 + rand() * 0.5 : 0.9 + rand() * 0.6, o: 0.25 + rand() * 0.6, t: rand() < 0.15 }));
+    // Spread wider than the sky itself, so zooming out shows more of the heavens, never an edge
+    return Array.from({ length: count }, () => ({ x: -700 + rand() * 2400, y: -420 + rand() * 1440, r: rand() < 0.92 ? 0.35 + rand() * 0.5 : 0.9 + rand() * 0.6, o: 0.25 + rand() * 0.6, t: rand() < 0.15 }));
   }, [count]);
 }
 
@@ -53,22 +54,27 @@ export default function Constellation() {
     return () => window.removeEventListener('constellation:light', onLight);
   }, []);
   const s = useMemo(() => sky(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
-  const dust = useDust(900);
+  const dust = useDust(2600);
 
   // ---- Zoom and pan: the scroll wheel (or the buttons) zooms toward the pointer; drag to move ----
   const [view, setView] = useState({ x: 0, y: 0, w: 1000 });
   const svgRef = useRef<SVGSVGElement>(null);
   const k = view.w / 1000;
+  // From 4x in to 2.2x out (zoomed out, the sky sits in a wider field of stars)
+  const MIN_W = 250;
+  const MAX_W = 2200;
   const clampView = (v: { x: number; y: number; w: number }) => {
-    const w = Math.min(1000, Math.max(250, v.w));
+    const w = Math.min(MAX_W, Math.max(MIN_W, v.w));
     const h = w * 0.6;
-    return { w, x: Math.min(1000 - w, Math.max(0, v.x)), y: Math.min(600 - h, Math.max(0, v.y)) };
+    const [x0, x1] = [Math.min(0, 1000 - w), Math.max(0, 1000 - w)];
+    const [y0, y1] = [Math.min(0, 600 - h), Math.max(0, 600 - h)];
+    return { w, x: Math.min(x1, Math.max(x0, v.x)), y: Math.min(y1, Math.max(y0, v.y)) };
   };
   /** Zoom by a factor around a point in sky units (the middle when not given) */
   const zoomBy = (factor: number, at?: { x: number; y: number }) =>
     setView(v => {
       const p = at ?? { x: v.x + v.w / 2, y: v.y + (v.w * 0.6) / 2 };
-      const w = Math.min(1000, Math.max(250, v.w * factor));
+      const w = Math.min(MAX_W, Math.max(MIN_W, v.w * factor));
       return clampView({ w, x: p.x - (p.x - v.x) * (w / v.w), y: p.y - (p.y - v.y) * (w / v.w) });
     });
   const toSky = (clientX: number, clientY: number) => {
@@ -146,7 +152,7 @@ export default function Constellation() {
         ref={svgRef}
         viewBox={`${view.x} ${view.y} ${view.w} ${view.w * 0.6}`}
         preserveAspectRatio="xMidYMid slice"
-        className={`absolute inset-0 h-full w-full touch-none ${view.w < 1000 ? 'cursor-grab active:cursor-grabbing' : ''}`}
+        className={`absolute inset-0 h-full w-full touch-none ${view.w !== 1000 ? 'cursor-grab active:cursor-grabbing' : ''}`}
         role="img"
         aria-label="Your constellation: the ways God has been meeting you"
         onPointerDown={onPointerDown}
@@ -333,10 +339,10 @@ export default function Constellation() {
         <button type="button" onClick={() => zoomBy(1 / 1.6)} aria-label="Zoom in" className="flex size-10 items-center justify-center text-white/80 hover:bg-white/10 hover:text-white">
           <Plus className="size-4" />
         </button>
-        <button type="button" onClick={() => zoomBy(1.6)} disabled={view.w >= 1000} aria-label="Zoom out" className="flex size-10 items-center justify-center border-t border-white/10 text-white/80 hover:bg-white/10 hover:text-white disabled:opacity-30">
+        <button type="button" onClick={() => zoomBy(1.6)} disabled={view.w >= MAX_W} aria-label="Zoom out" className="flex size-10 items-center justify-center border-t border-white/10 text-white/80 hover:bg-white/10 hover:text-white disabled:opacity-30">
           <Minus className="size-4" />
         </button>
-        {view.w < 1000 && (
+        {view.w !== 1000 && (
           <button type="button" onClick={() => setView({ x: 0, y: 0, w: 1000 })} aria-label="See the whole sky" title="See the whole sky" className="flex size-10 items-center justify-center border-t border-white/10 text-white/80 hover:bg-white/10 hover:text-white">
             <Maximize2 className="size-4" />
           </button>
