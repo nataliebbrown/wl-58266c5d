@@ -75,6 +75,14 @@ export function StartChooser({
           <p className="max-w-[640px] text-[17px] leading-relaxed text-white/85">{persona.meaning}</p>
         </div>
 
+        {/* Profile summary: everything they told us, in a few sentences */}
+        <div className="flex max-w-[760px] flex-col gap-2">
+          <span className={TYPE.label} style={{ color: theme.today.soft }}>
+            PROFILE SUMMARY
+          </span>
+          <p className="text-[16px] leading-relaxed text-white/90">{persona.summary}</p>
+        </div>
+
         {/* A verse for the season they're in */}
         <blockquote className="max-w-[680px] border-l-2 pl-5" style={{ borderColor: theme.today.soft }}>
           <p className="font-playfair text-[20px] italic leading-snug text-white/90">“{persona.verse.text}”</p>

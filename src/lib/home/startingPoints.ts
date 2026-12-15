@@ -249,6 +249,43 @@ const BACKGROUND_INSIGHT: Record<SpiritualBackground, [strength: string, invitat
   ],
 };
 
+// ---- The profile summary: their four answers, told as one short paragraph ----
+
+const BACKGROUND_SUMMARY: Record<SpiritualBackground, string> = {
+  new_to_faith: 'You’re new to faith',
+  exploring_faith: 'You’re exploring faith',
+  believer_going_deeper: 'You’ve walked with God for years',
+  pastor_leader: 'You lead others in ministry',
+  seminary_student: 'You’re studying theology',
+};
+
+const LEARNING_FOCUS: Record<LearningStyle, string> = {
+  reading_reflection: 'unhurried reading and reflection',
+  visual_learner: 'maps, timelines and seeing the bigger picture',
+  conversation_discussion: 'conversations with Sophia',
+  hands_on_interactive: 'guided studies and daily practices',
+  connections_patterns: 'tracing themes across Scripture',
+};
+
+const SEASON_FOCUS: Record<CurrentSeason, string> = {
+  deeper_relationship: 'drawing closer to God Himself',
+  questions_doubts: 'finding honest answers',
+  difficult_situation: 'finding comfort and His nearness',
+  ministry_preparation: 'preparing to serve others',
+  understand_bible: 'seeing how the whole Bible fits together',
+  spiritual_growth: 'steady, ongoing growth',
+};
+
+const lower = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
+
+function profileSummary(a: PersonaAnswers) {
+  return [
+    `${BACKGROUND_SUMMARY[a.background]}, and ${lower(LEARNING_TEXT[a.learning])}.`,
+    `${COMMUNITY_TEXT[a.community]}, and right now ${lower(SEASON_TEXT[a.season])}.`,
+    `So your time here leans on ${LEARNING_FOCUS[a.learning]}, with a focus on ${SEASON_FOCUS[a.season]}.`,
+  ].join(' ');
+}
+
 /** A verse for the season they’re in */
 const SEASON_VERSE: Record<CurrentSeason, { text: string; ref: string }> = {
   deeper_relationship: { text: 'Draw near to God, and he will draw near to you.', ref: 'James 4:8' },
@@ -264,6 +301,8 @@ export interface PersonaProfile {
   name: string;
   /** Their four answers, in plain words, and what each one changes here */
   answers: { label: string; text: string; insight: string }[];
+  /** Their four answers as one short paragraph */
+  summary: string;
   /** What people in their place often bring */
   strength: string;
   /** A gentle invitation for where they are */
@@ -285,6 +324,7 @@ export function describePersona(a: PersonaAnswers): PersonaProfile {
       { label: 'This season', text: SEASON_TEXT[a.season], insight: SEASON_INSIGHT[a.season] },
     ],
     meaning,
+    summary: profileSummary(a),
     strength: BACKGROUND_INSIGHT[a.background][0],
     invitation: BACKGROUND_INSIGHT[a.background][1],
     verse: SEASON_VERSE[a.season],
