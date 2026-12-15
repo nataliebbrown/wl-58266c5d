@@ -11,7 +11,7 @@ type T = { theme: HomeTheme };
 
 const ARC = 'M9.89922 115.2C110.099 -21.5996 210.299 -21.5996 310.499 115.2';
 
-export function CurriculumGauge({ theme, title, percent, onClick }: T & { title: string; percent: number; onClick: () => void }) {
+export function CurriculumGauge({ theme, title, percent, onClick, resume, onResume }: T & { title: string; percent: number; onClick: () => void; /** The lesson to pick up (when started) */ resume?: string | null; onResume: () => void }) {
   const pathRef = useRef<SVGPathElement>(null);
   const [dot, setDot] = useState<{ x: number; y: number } | null>(null);
   const fraction = Math.max(0, Math.min(1, percent / 100));
@@ -25,11 +25,15 @@ export function CurriculumGauge({ theme, title, percent, onClick }: T & { title:
 
   const p = theme.path;
   return (
-    <button
-      type="button"
+    <div
+      role="link"
+      tabIndex={0}
       onClick={onClick}
+      onKeyDown={e => {
+        if (e.key === 'Enter') onClick();
+      }}
       data-tour="curriculum-card"
-      className="flex h-[292px] min-h-[250px] w-full shrink flex-col overflow-hidden rounded-[27px] border p-5 text-left"
+      className="flex min-h-[250px] w-full shrink cursor-pointer flex-col overflow-hidden rounded-[27px] border p-5 text-left"
       style={{ background: theme.glass.bg, borderColor: theme.glass.border, color: theme.glass.text }}
       aria-label={percent > 0 ? `${title}, your learning path: ${percent}% complete` : `${title}, your learning path: start your first lesson`}
     >
@@ -49,7 +53,7 @@ export function CurriculumGauge({ theme, title, percent, onClick }: T & { title:
       </span>
 
       {/* Gauge */}
-      <span className="relative flex min-h-0 w-full flex-1 flex-col items-center justify-end gap-1 pb-3">
+      <span className="relative flex h-[200px] w-full shrink-0 flex-col items-center justify-end gap-1 pb-3">
         <svg className="absolute bottom-[78px] left-1/2 -translate-x-1/2" width="240" height="95.7" viewBox="0 0 320.4 127.8" fill="none" aria-hidden>
           <path ref={pathRef} d={ARC} stroke={theme.gauge.track} strokeOpacity="0.38" strokeWidth="1.8" />
           {fraction > 0 && <path d={ARC} pathLength={1} strokeDasharray={`${fraction} 1`} stroke={theme.gauge.fill} strokeWidth="3.6" strokeLinecap="round" />}
@@ -63,14 +67,28 @@ export function CurriculumGauge({ theme, title, percent, onClick }: T & { title:
         ) : (
           // Nothing to measure yet: an invitation, not a zero
           <>
-            <span className={`text-center ${TYPE.title}`}>Start your first lesson</span>
+            <span className={`text-center ${TYPE.title}`}>{resume ? 'Pick up where you left off' : 'Start your first lesson'}</span>
             <span className={`text-center ${TYPE.body}`} style={{ color: p.sub }}>
               About 10 minutes
             </span>
           </>
         )}
       </span>
-    </button>
+
+      {/* Start, or pick up the lesson they were on */}
+      <button
+        type="button"
+        onClick={e => {
+          e.stopPropagation();
+          onResume();
+        }}
+        className={`mt-1 flex h-11 w-full shrink-0 items-center justify-center gap-1.5 rounded-[22px] px-5 font-medium transition-opacity hover:opacity-90 ${TYPE.body}`}
+        style={{ background: theme.reading.cta, color: theme.reading.ctaText }}
+      >
+        <span className="truncate">{resume ? `Continue: ${resume}` : 'Start your curriculum'}</span>
+        <span aria-hidden>↗</span>
+      </button>
+    </div>
   );
 }
 

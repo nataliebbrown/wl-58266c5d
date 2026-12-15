@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { GraduationCap, PlayCircle, Languages, BookOpenCheck, BookOpen, Clock, GitBranch } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { getQuizData } from '@/lib/onboardingState';
 import { getCurriculumForUser } from '@/lib/curriculum/composeCurriculum';
 import {
@@ -31,6 +31,13 @@ export function CurriculumOverview() {
   const curriculum = useMemo(() => getCurriculumForUser(quizData), [quizData]);
   const percentage = getProgressPercentage(curriculum);
   const currentLessonId = getCurrentOrFirstLessonId(curriculum);
+  // Home's "Start your curriculum" / "Continue" opens the lesson right away
+  const location = useLocation();
+  const continueOnOpen = (location.state as { continueLesson?: boolean } | null)?.continueLesson;
+  useEffect(() => {
+    if (continueOnOpen) handleContinue();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [continueOnOpen]);
 
   // Register orb intercept when on overview (not in a lesson)
   const { register, unregister, setHideOrb } = useSophiaOrbIntercept();

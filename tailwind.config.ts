@@ -18,6 +18,8 @@ export default {
         // Every serif on the site is Playfair Display
         serif: ['"Playfair Display"', 'Georgia', 'serif'],
         spiritual: ['"Playfair Display"', 'Georgia', 'serif'],
+        // Bible passages keep the classic reading serif (Tailwind's original serif stack)
+        scripture: ['ui-serif', 'Georgia', 'Cambria', '"Times New Roman"', 'Times', 'serif'],
         lato: ['Lato', 'Inter', 'sans-serif'],
         bodoni: ['"Playfair Display"', 'Georgia', 'serif'],
         playfair: ['"Playfair Display"', 'Georgia', 'serif'],

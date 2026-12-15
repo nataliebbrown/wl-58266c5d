@@ -1078,7 +1078,7 @@ export function ReadingView({
             <div
               ref={setTextBox}
               data-reader-column
-              className={`relative max-w-[680px] mx-auto font-serif ${FONT_SIZES[fontSize]}`}
+              className={`relative max-w-[680px] mx-auto font-scripture ${FONT_SIZES[fontSize]}`}
             >
               {annotation && (
                 <AnnotationOverlay

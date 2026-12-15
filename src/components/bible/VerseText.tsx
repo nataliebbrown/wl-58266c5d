@@ -38,7 +38,7 @@ export function VerseText({ verse, highlight, isSelected, isHighlighted, onSelec
     >
       {isDropCap ? (
         <span
-          className="bible-drop-cap font-serif text-[#3977C4] dark:text-[#79A4D8] select-none"
+          className="bible-drop-cap font-scripture text-[#3977C4] dark:text-[#79A4D8] select-none"
           aria-hidden="true"
         >
           {verse.number}

@@ -5,7 +5,7 @@ import { SearchOverlay } from '@/components/search/SearchOverlay';
 import { DashboardTour } from '@/components/onboarding-tour/DashboardTour';
 import { getQuizData, markFullyOnboarded, shouldShowWelcomeDashboard } from '@/lib/onboardingState';
 import { getCurriculumForUser } from '@/lib/curriculum/composeCurriculum';
-import { getProgressPercentage } from '@/lib/curriculum/curriculumProgress';
+import { findLessonPosition, getCurrentOrFirstLessonId, getCurriculumProgress, getProgressPercentage } from '@/lib/curriculum/curriculumProgress';
 import { formatDay, getActivePlan, getPlanDay, getTodayPlanDay, isPlanFinished, type PlanDayState } from '@/lib/readingPlan';
 import { passageTitle } from '@/lib/home/passageFocus';
 import { getSessions, passageLabel } from '@/lib/studyMethods/sessions';
@@ -92,6 +92,15 @@ function useHomeData(night: boolean, beginner: boolean, previewPersona: string |
   const starter = beginnerPlanFor(quiz.spiritualBackground);
   const curriculum = useMemo(() => getCurriculumForUser(quiz), [quiz]);
   const percent = getProgressPercentage(curriculum);
+  // The lesson they were on (only once they've started), for "Continue: …"
+  const resumeLesson = useMemo(() => {
+    const progress = getCurriculumProgress();
+    if (!progress.currentLessonId && progress.completedLessons.length === 0) return null;
+    const id = getCurrentOrFirstLessonId(curriculum);
+    const pos = id ? findLessonPosition(curriculum, id) : null;
+    if (!pos) return null;
+    return curriculum.phases[pos.phaseIndex].modules[pos.moduleIndex].sections[pos.sectionIndex].lessons[pos.lessonIndex].title ?? null;
+  }, [curriculum]);
 
   // Today's reading
   // ?beginner=1 previews a brand-new reader, so any saved reading plan is ignored
@@ -216,7 +225,7 @@ function useHomeData(night: boolean, beginner: boolean, previewPersona: string |
     week: weekDots(getActivities()).some(d => d.active),
   };
 
-  return { quiz, starter, firstReading, discovery, has, curriculum, percent, today, startReading, continueInfo, resume, reflection, insightCount, topTheme, study, day, studyToday };
+  return { quiz, starter, firstReading, discovery, has, curriculum, percent, resumeLesson, today, startReading, continueInfo, resume, reflection, insightCount, topTheme, study, day, studyToday };
 }
 
 // ============ Page ============
@@ -367,7 +376,7 @@ export function HomeDashboard() {
       {discovery ? (
         <DiscoveryJourney theme={theme} day={journeyDay(DEEP_DIVE_PLAN.days.length)} />
       ) : (
-      <CurriculumGauge theme={theme} title={data.curriculum.title} percent={data.percent} onClick={() => navigate('/learn')} />
+      <CurriculumGauge theme={theme} title={data.curriculum.title} percent={data.percent} onClick={() => navigate('/learn')} resume={data.resumeLesson} onResume={() => navigate('/learn', { state: { continueLesson: true } })} />
       )}
       <HomeRhythm theme={theme} firstReading={data.firstReading} />
     </>
