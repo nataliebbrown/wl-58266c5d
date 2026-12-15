@@ -75,6 +75,12 @@ export function StartChooser({
           <p className="max-w-[640px] text-[17px] leading-relaxed text-white/85">{persona.meaning}</p>
         </div>
 
+        {/* A verse for the season they're in */}
+        <blockquote className="max-w-[680px] border-l-2 pl-5" style={{ borderColor: theme.today.soft }}>
+          <p className="font-playfair text-[20px] italic leading-snug text-white/90">“{persona.verse.text}”</p>
+          <footer className="mt-1.5 text-[13px] text-white/55">{persona.verse.ref}</footer>
+        </blockquote>
+
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {persona.answers.map(a => (
             <div key={a.label} className="flex flex-col gap-1 rounded-[20px] border px-5 py-4" style={cardStyle}>
@@ -82,8 +88,21 @@ export function StartChooser({
                 {a.label.toUpperCase()}
               </span>
               <span className="text-[16px] text-white">{a.text}</span>
+              <span className="text-[14px] leading-relaxed text-white/65">{a.insight}</span>
             </div>
           ))}
+        </div>
+
+        {/* What they bring, and an invitation for where they are */}
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <p className={TYPE.title}>What you bring</p>
+            <p className="text-[15px] leading-relaxed text-white/80">{persona.strength}</p>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <p className={TYPE.title}>An invitation</p>
+            <p className="text-[15px] leading-relaxed text-white/80">{persona.invitation}</p>
+          </div>
         </div>
 
         <div className="flex flex-col gap-3">

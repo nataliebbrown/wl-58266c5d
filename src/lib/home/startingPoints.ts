@@ -195,11 +195,81 @@ const SEASON_TEXT: Record<CurrentSeason, string> = {
   spiritual_growth: 'You want to keep growing',
 };
 
+/** What each answer changes about how the app meets them */
+const LEARNING_INSIGHT: Record<LearningStyle, string> = {
+  reading_reflection: 'Passages come with room to pause: reflection questions, journaling, and a quiet reading view.',
+  visual_learner: 'Maps, timelines and your constellation help you see where a passage sits and what it shows of God.',
+  conversation_discussion: 'Sophia is your study partner. Ask her anything, right in the middle of a passage, and think out loud.',
+  hands_on_interactive: 'Guided studies, practices and a daily rhythm give you something to do with what you read.',
+  connections_patterns: 'Cross-references and themes trace how one passage echoes across the whole of Scripture.',
+};
+
+const COMMUNITY_INSIGHT: Record<CommunityPreference, string> = {
+  individual_study: 'Everything works on your own, at your pace. Nothing here needs a group.',
+  small_group: 'Studies come with discussion questions you can carry into your group.',
+  group_leader: 'Context and ready-made discussion questions help you lead with confidence.',
+  seeking_community: 'As you go, you’ll find ways to share what you’re learning with others reading too.',
+  both_personal_group: 'Time alone with God, plus questions worth bringing to the people you study with.',
+};
+
+const SEASON_INSIGHT: Record<CurrentSeason, string> = {
+  deeper_relationship: 'Your rhythm and your constellation keep your attention on knowing God Himself, not just facts about Him.',
+  questions_doubts: 'Hard questions get honest answers from Scripture, and no one will rush you past them.',
+  difficult_situation: 'Psalms of lament, words of comfort and a gentler pace. Sophia leads with presence, not advice.',
+  ministry_preparation: 'Deeper study tools, original languages and help preparing to teach.',
+  understand_bible: 'Context, the big story and how each book fits, so the Bible starts to make sense as a whole.',
+  spiritual_growth: 'A steady rhythm and fresh passages, so growth keeps happening week by week.',
+};
+
+const BACKGROUND_INSIGHT: Record<SpiritualBackground, [strength: string, invitation: string, insight: string]> = {
+  new_to_faith: [
+    'You come with fresh eyes. Things others skim past can still surprise you.',
+    'Start small and steady. A few verses a day go further than a long read once a week.',
+    'Plain-language explanations, and the big story of the Bible before the details.',
+  ],
+  exploring_faith: [
+    'You ask honest questions, and that’s where real understanding begins.',
+    'Let your questions lead you into the text itself, not just around it. Jesus welcomed honest seekers.',
+    'No assumptions about what you believe. You can look at what Scripture says and decide for yourself.',
+  ],
+  believer_going_deeper: [
+    'You know the story well, so you can see its threads and its depths.',
+    'Familiar passages can go quiet. Slow down and read them as if for the first time.',
+    'Fewer basics, more depth: word studies, context and how a passage points to Christ.',
+  ],
+  pastor_leader: [
+    'You carry Scripture to others and know how much it matters.',
+    'It’s easy to read only to prepare. Keep some time with God that’s just for you.',
+    'Tools for preparing and teaching, alongside space for your own soul.',
+  ],
+  seminary_student: [
+    'You bring tools most readers don’t have: languages, history and theology.',
+    'Let study turn into worship. Knowing about God is meant to lead to knowing Him.',
+    'Original languages, scholarly context and cross-references are close at hand.',
+  ],
+};
+
+/** A verse for the season they’re in */
+const SEASON_VERSE: Record<CurrentSeason, { text: string; ref: string }> = {
+  deeper_relationship: { text: 'Draw near to God, and he will draw near to you.', ref: 'James 4:8' },
+  questions_doubts: { text: 'I believe; help my unbelief!', ref: 'Mark 9:24' },
+  difficult_situation: { text: 'The LORD is near to the brokenhearted and saves the crushed in spirit.', ref: 'Psalm 34:18' },
+  ministry_preparation: { text: 'Do your best to present yourself to God as one approved, a worker who has no need to be ashamed, rightly handling the word of truth.', ref: '2 Timothy 2:15' },
+  understand_bible: { text: 'Your word is a lamp to my feet and a light to my path.', ref: 'Psalm 119:105' },
+  spiritual_growth: { text: 'Grow in the grace and knowledge of our Lord and Savior Jesus Christ.', ref: '2 Peter 3:18' },
+};
+
 export interface PersonaProfile {
   /** "The Holistic Veteran" */
   name: string;
-  /** Their four answers, in plain words */
-  answers: { label: string; text: string }[];
+  /** Their four answers, in plain words, and what each one changes here */
+  answers: { label: string; text: string; insight: string }[];
+  /** What people in their place often bring */
+  strength: string;
+  /** A gentle invitation for where they are */
+  invitation: string;
+  /** A verse for their season */
+  verse: { text: string; ref: string };
   /** What that means for how the app meets them */
   meaning: string;
 }
@@ -209,12 +279,15 @@ export function describePersona(a: PersonaAnswers): PersonaProfile {
   return {
     name: getPersonaName(a.background, a.learning, a.community, a.season),
     answers: [
-      { label: 'Where you are', text: bgText },
-      { label: 'How you learn', text: LEARNING_TEXT[a.learning] },
-      { label: 'Community', text: COMMUNITY_TEXT[a.community] },
-      { label: 'This season', text: SEASON_TEXT[a.season] },
+      { label: 'Where you are', text: bgText, insight: BACKGROUND_INSIGHT[a.background][2] },
+      { label: 'How you learn', text: LEARNING_TEXT[a.learning], insight: LEARNING_INSIGHT[a.learning] },
+      { label: 'Community', text: COMMUNITY_TEXT[a.community], insight: COMMUNITY_INSIGHT[a.community] },
+      { label: 'This season', text: SEASON_TEXT[a.season], insight: SEASON_INSIGHT[a.season] },
     ],
     meaning,
+    strength: BACKGROUND_INSIGHT[a.background][0],
+    invitation: BACKGROUND_INSIGHT[a.background][1],
+    verse: SEASON_VERSE[a.season],
   };
 }
 
