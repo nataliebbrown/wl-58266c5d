@@ -627,7 +627,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
                         <p>Based on your responses, I see you as</p>
                         <p
                           className="text-2xl my-3"
-                          style={{ fontFamily: '"Libre Bodoni", Georgia, serif' }}
+                          style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
                         >
                           {message.personaTitle}
                         </p>

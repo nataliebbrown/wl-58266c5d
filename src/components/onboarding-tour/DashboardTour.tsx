@@ -406,7 +406,7 @@ export function DashboardTour({
             style={WELCOME_BACKDROP}
           >
             {/* Sophia on the left, her welcome beside her */}
-            <div className="mb-8 flex w-full max-w-[860px] items-center gap-10 max-sm:flex-col max-sm:gap-4">
+            <div className="mb-12 flex w-full max-w-[860px] items-center gap-10 max-sm:flex-col max-sm:gap-4">
             {/* Large Orb with glow */}
             <motion.div
               initial={{ opacity: 0, scale: 0.8 }}
@@ -507,7 +507,7 @@ export function DashboardTour({
             </motion.div>
             </div>
             {/* Between her welcome and where to begin */}
-            {chooser && <div aria-hidden className={`mb-8 h-px w-full max-w-[860px] bg-foreground/15 transition-opacity duration-500 ${showWelcomeButtons ? 'opacity-100' : 'opacity-0'}`} />}
+            {chooser && <div aria-hidden className={`mb-12 h-px w-full max-w-[860px] bg-foreground/15 transition-opacity duration-500 ${showWelcomeButtons ? 'opacity-100' : 'opacity-0'}`} />}
             {chooser && (
               <motion.div
                 initial={{ opacity: 0, y: 12 }}

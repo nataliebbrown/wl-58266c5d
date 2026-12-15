@@ -19,7 +19,7 @@ export default function Terms() {
 
           <h2
             className="text-2xl font-semibold text-foreground mb-2"
-            style={{ fontFamily: '"Libre Bodoni", Georgia, serif' }}
+            style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
           >
             Terms of Service
           </h2>

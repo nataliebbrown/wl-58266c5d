@@ -15,9 +15,11 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
-        spiritual: ['Crimson Pro', 'serif'],
+        // Every serif on the site is Playfair Display
+        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+        spiritual: ['"Playfair Display"', 'Georgia', 'serif'],
         lato: ['Lato', 'Inter', 'sans-serif'],
-        bodoni: ['"Libre Bodoni"', 'Georgia', 'serif'],
+        bodoni: ['"Playfair Display"', 'Georgia', 'serif'],
         playfair: ['"Playfair Display"', 'Georgia', 'serif'],
         roboto: ['Roboto', 'Inter', 'sans-serif'],
       },

@@ -19,7 +19,7 @@ export default function Privacy() {
             Back
           </button>
 
-          <h2 className="text-2xl font-semibold text-foreground mb-2" style={{ fontFamily: '"Libre Bodoni", Georgia, serif' }}>
+          <h2 className="text-2xl font-semibold text-foreground mb-2" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
             Privacy Policy
           </h2>
           <p className="text-xs text-foreground/40 mb-8">Last updated: December 14, 2026</p>

@@ -100,7 +100,7 @@ export function SacredTransition({ onComplete, duration = 2500 }: SacredTransiti
             className="mt-8 text-xl md:text-2xl font-light tracking-wide"
             style={{
               color: config.textColor,
-              fontFamily: '"Libre Bodoni", Georgia, serif',
+              fontFamily: '"Playfair Display", Georgia, serif',
             }}
           >
             {phrase}
