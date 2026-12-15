@@ -178,7 +178,8 @@ export function CinematicIntro({ onComplete, onSkip }: CinematicIntroProps) {
       <motion.div 
         className="absolute inset-0"
         style={{
-          background: 'linear-gradient(to bottom, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.55) 50%, rgba(0, 0, 0, 0.75) 100%)',
+          // Fades toward the colour at the very bottom of the clouds image (#040405)
+          background: 'linear-gradient(to bottom, rgba(4, 4, 5, 0.25) 0%, rgba(4, 4, 5, 0.55) 50%, rgba(4, 4, 5, 0.75) 100%)',
         }}
         initial={{ opacity: 0 }}
         animate={{ 
@@ -194,8 +195,8 @@ export function CinematicIntro({ onComplete, onSkip }: CinematicIntroProps) {
       <motion.div
         className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[300vw] h-[80vh] pointer-events-none"
         style={{
-          // Black, like the rest of the fade (it was the old brown)
-          background: 'radial-gradient(ellipse at center bottom, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.36) 20%, rgba(0, 0, 0, 0.16) 40%, transparent 70%)',
+          // The colour at the very bottom of the clouds image (#040405), like the rest of the fade
+          background: 'radial-gradient(ellipse at center bottom, rgba(4, 4, 5, 0.6) 0%, rgba(4, 4, 5, 0.36) 20%, rgba(4, 4, 5, 0.16) 40%, transparent 70%)',
         }}
         initial={{ opacity: 0 }}
         animate={{ 
@@ -290,15 +291,15 @@ export function CinematicIntro({ onComplete, onSkip }: CinematicIntroProps) {
                     animate={{ 
                       boxShadow: showSophiaGlow 
                         ? `
-                          0 0 100px 50px rgba(0, 0, 0, 0.4),
-                          0 0 200px 100px rgba(0, 0, 0, 0.26),
-                          0 0 300px 150px rgba(0, 0, 0, 0.14)
+                          0 0 100px 50px rgba(4, 4, 5, 0.4),
+                          0 0 200px 100px rgba(4, 4, 5, 0.26),
+                          0 0 300px 150px rgba(4, 4, 5, 0.14)
                         `
                         : showButton 
                           ? '0 0 40px rgba(255, 255, 255, 0.3), 0 8px 32px rgba(0, 0, 0, 0.2)'
                           : `
-                            0 0 60px rgba(0, 0, 0, 0.25),
-                            0 0 100px rgba(0, 0, 0, 0.16)
+                            0 0 60px rgba(4, 4, 5, 0.25),
+                            0 0 100px rgba(4, 4, 5, 0.16)
                           `,
                     }}
                     whileHover={showButton ? {
