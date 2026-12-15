@@ -21,7 +21,7 @@ import type { BibleReference, BibleVerse } from '@/lib/bibleApi';
 import { buildChapterRevealsGodPrompt } from '@/lib/sophiaHermeneutics';
 import { discoveryById, type Discovery } from '@/lib/home/discoveries';
 import { DiscoveryGuide, DiscoveryLoading } from '@/components/discovery/Annotations';
-import { DiscoveryError, discoveryContext, nextRequest, requestDiscovery, requestRange, starterFor, type DiscoveryRequest } from '@/lib/discovery/generate';
+import { DiscoveryError, discoveryContext, nextRequest, requestDiscovery, requestRange, starterFor, starterInChapter, type DiscoveryRequest } from '@/lib/discovery/generate';
 import { fetchPassage, getReadingHistory } from '@/lib/bibleApi';
 
 const ContextualSophiaPane = lazy(() =>
@@ -274,7 +274,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
       setWalkthrough(d);
     } catch (e) {
       if ((e as Error).name === 'AbortError') return;
-      setPending({ req, label, error: e instanceof DiscoveryError ? e.message : 'Something went wrong writing this discovery. Please try again.' });
+      setPending({ req, label, error: e instanceof DiscoveryError ? e.message : 'Something went wrong with this walkthrough. Please try again.' });
     }
   }, []);
   // Arriving with a discovery to write (e.g. Home's "Continue in Romans 8")
@@ -289,6 +289,28 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
     discoveryAbort.current?.abort();
     setPending(null);
   }, []);
+
+  // ---- Study: "Let Sophia walk you through it" (from the verse they tapped, else the top of the chapter) ----
+  const walkThrough = useCallback(() => {
+    if (!reference) return;
+    const tapped = focusVerse && focusVerse.chapter === studyChapter ? focusVerse.verse : null;
+    // No verse tapped: a hand-written walkthrough of this chapter if there is one, else from verse 1
+    const starter = !tapped ? starterInChapter(reference.book, studyChapter) : undefined;
+    const first = starter?.walkthrough.verses.find(v => !v.context)?.n;
+    startDiscovery({ book: reference.book, chapter: studyChapter, verse: tapped ?? first ?? 1 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reference, studyChapter, focusVerse, startDiscovery]);
+  /** After a walkthrough: a guided study of the same passage, in the study pane */
+  const studyItYourself = useCallback(() => {
+    const wt = walkthrough?.walkthrough;
+    discoveryAbort.current?.abort();
+    setPending(null);
+    setWalkthrough(null);
+    setReturnTo(null);
+    if (wt) setReference({ book: wt.book, chapter: wt.chapter });
+    setStudyPaneOpen(true);
+    setStudyTab('guided');
+  }, [walkthrough]);
 
   // "Keep going": the verses after this discovery, if the chapter has more
   const [chapterLength, setChapterLength] = useState<number | null>(null);
@@ -596,7 +618,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
             {pending ? (
               <DiscoveryLoading label={pending.label} error={pending.error} onRetry={() => startDiscovery(pending.req)} onCancel={cancelDiscovery} />
             ) : (
-              walkthrough && <DiscoveryGuide discovery={walkthrough} onGoTo={leaveDiscoveryTo} onAskSophia={openSophia} onExit={clearDiscovery} next={next} />
+              walkthrough && <DiscoveryGuide discovery={walkthrough} onGoTo={leaveDiscoveryTo} onAskSophia={openSophia} onExit={clearDiscovery} next={next} onStudyYourself={studyItYourself} />
             )}
           </div>
         )}
@@ -643,7 +665,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               reference={walkthrough && !embedded ? { book: walkthrough.walkthrough.book, chapter: walkthrough.walkthrough.chapter } : reference}
               annotation={
                 walkthrough && !embedded
-                  ? { discovery: walkthrough, introInReader: !introOnPane, onGoTo: leaveDiscoveryTo, onAskSophia: openSophia, onExit: clearDiscovery, next }
+                  ? { discovery: walkthrough, introInReader: !introOnPane, onGoTo: leaveDiscoveryTo, onAskSophia: openSophia, onExit: clearDiscovery, next, onStudyYourself: studyItYourself }
                   : undefined
               }
               onNavigate={setReference}
@@ -691,6 +713,8 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               onTabChange={setStudyTab}
               onGoToReference={handleStudyNavigate}
               guided={guidedPane}
+              onWalkthrough={walkThrough}
+              walkthroughLabel={walkthrough?.walkthrough.label ?? pending?.label ?? null}
               sophia={sophiaPane}
               onAskSophia={openSophia}
               onStudyWord={studyWord}
@@ -747,6 +771,11 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               onTabChange={setStudyTab}
               onGoToReference={handleStudyNavigate}
               guided={guidedPane}
+              onWalkthrough={() => {
+                setStudySheetOpen(false);
+                walkThrough();
+              }}
+              walkthroughLabel={walkthrough?.walkthrough.label ?? pending?.label ?? null}
               onAskSophia={prompt => {
                 setStudySheetOpen(false);
                 openSophia(prompt);

@@ -41,6 +41,11 @@ export function starterFor(book: string, chapter: number, verse: number): Discov
   });
 }
 
+/** The first hand-written walkthrough in this chapter (instant, no AI needed) */
+export function starterInChapter(book: string, chapter: number): Discovery | undefined {
+  return DISCOVERIES.find(d => d.walkthrough.book === book && d.walkthrough.chapter === chapter);
+}
+
 function toDiscovery(p: GeneratedPayload): Discovery {
   const wt = p.walkthrough;
   return {
@@ -108,7 +113,7 @@ export async function requestDiscovery(req: DiscoveryRequest, signal?: AbortSign
     throw new DiscoveryError("Couldn't reach Sophia. Check your connection and try again.");
   }
   const body = await res.json().catch(() => ({}));
-  if (!res.ok || !body.discovery) throw new DiscoveryError(body.error ?? 'Something went wrong writing this discovery. Please try again.');
+  if (!res.ok || !body.discovery) throw new DiscoveryError(body.error ?? 'Something went wrong with this walkthrough. Please try again.');
 
   try {
     // Keep the last 30 on this device

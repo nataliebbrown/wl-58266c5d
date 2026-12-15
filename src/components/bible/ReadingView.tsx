@@ -1091,7 +1091,7 @@ export function ReadingView({
                   layoutKey={`${fontSize}-${chapters.map(c => c.chapter).join(',')}`}
                   intro={
                     annotation.introInReader ? (
-                      <DiscoveryGuide discovery={annotation.discovery} onGoTo={annotation.onGoTo} onAskSophia={annotation.onAskSophia} onExit={annotation.onExit} next={annotation.next} />
+                      <DiscoveryGuide discovery={annotation.discovery} onGoTo={annotation.onGoTo} onAskSophia={annotation.onAskSophia} onExit={annotation.onExit} next={annotation.next} onStudyYourself={annotation.onStudyYourself} />
                     ) : undefined
                   }
                 />

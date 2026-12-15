@@ -37,6 +37,10 @@ interface StudyPanelProps {
   onStartStudy?: () => void;
   /** The guided study, worked through in this pane */
   guided?: ReactNode;
+  /** Let Sophia walk you through this passage (notes alongside the text) */
+  onWalkthrough?: () => void;
+  /** A walkthrough is open now (its passage, e.g. "Romans 8:28–30") */
+  walkthroughLabel?: string | null;
   /** Rendered in the Sophia tab (omit to hide the tab, e.g. on mobile) */
   sophia?: ReactNode;
   /** Ask Sophia a question (e.g. "Why do these translations differ?") */
@@ -85,6 +89,8 @@ export function StudyPanel({
   onGoToReference,
   onStartStudy,
   guided,
+  onWalkthrough,
+  walkthroughLabel,
   sophia,
   onAskSophia,
   onStudyWord,
@@ -171,6 +177,8 @@ export function StudyPanel({
           focusVerse={focusVerse}
           onOpen={onTabChange}
           onStartStudy={guided ? () => onTabChange('guided') : onStartStudy}
+          onWalkthrough={onWalkthrough}
+          walkthroughLabel={walkthroughLabel}
         />
       ) : (
         <div className="flex-1 min-h-0 flex flex-col">
@@ -233,12 +241,16 @@ function ToolList({
   focusVerse,
   onOpen,
   onStartStudy,
+  onWalkthrough,
+  walkthroughLabel,
 }: {
   book: string;
   chapter: number;
   focusVerse: number | null;
   onOpen: (tab: StudyTab) => void;
   onStartStudy?: () => void;
+  onWalkthrough?: () => void;
+  walkthroughLabel?: string | null;
 }) {
   const refs = useAsync<VerseCrossRefs[]>(() => fetchCrossRefs(book, chapter), [book, chapter]);
   const notes = useAsync<Footnote[]>(() => fetchFootnotes(book, chapter), [book, chapter]);
@@ -264,7 +276,58 @@ function ToolList({
 
   return (
     <div className="flex-1 min-h-0 overflow-y-auto px-2 py-2">
-      {!v && <p className="px-3 pt-2 pb-1 text-xs text-foreground/45">Tap a verse in the text to study it here.</p>}
+      {/* Two ways to study the passage: be walked through it, or work through it yourself */}
+      {(onWalkthrough || onStartStudy) && (
+        <div className="px-1 pt-1 pb-3">
+          <p className="px-2 pb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/45">Two ways to study {scope}</p>
+          <div className="flex flex-col gap-2">
+            {onWalkthrough && (
+              <button
+                type="button"
+                data-tour-id="study-walkthrough"
+                onClick={walkthroughLabel ? undefined : onWalkthrough}
+                aria-current={walkthroughLabel ? 'step' : undefined}
+                className={`group flex w-full items-start gap-3 rounded-2xl border px-3.5 py-3.5 text-left transition-colors ${
+                  walkthroughLabel ? 'cursor-default border-[#3977C4]/60 bg-[#3977C4]/[0.08]' : 'border-border/50 bg-foreground/[0.03] hover:bg-foreground/[0.06]'
+                }`}
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-foreground/[0.08] text-foreground/75">
+                  <Sparkles className="w-4 h-4" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium text-foreground/90">Let Sophia walk you through it</span>
+                  {walkthroughLabel ? (
+                    <span className="block text-xs leading-relaxed text-foreground/65">
+                      <span className="font-semibold uppercase tracking-[0.1em] text-[#3977C4] dark:text-[#79A4D8]">In progress</span> · {walkthroughLabel}. Follow the notes beside the text.
+                    </span>
+                  ) : (
+                    <span className="block text-xs leading-relaxed text-foreground/55">Notes alongside the text: the background, the thread through Scripture, and what it shows of God. About 6 minutes.</span>
+                  )}
+                </span>
+                {!walkthroughLabel && <ArrowRight className="mt-2.5 w-4 h-4 shrink-0 text-foreground/40 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground/70" />}
+              </button>
+            )}
+            {onStartStudy && (
+              <button
+                type="button"
+                onClick={onStartStudy}
+                className="group flex w-full items-start gap-3 rounded-2xl border border-border/50 bg-foreground/[0.03] px-3.5 py-3.5 text-left transition-colors hover:bg-foreground/[0.06]"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
+                  <BookOpenCheck className="w-4 h-4" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium text-foreground/90">Study it yourself</span>
+                  <span className="block text-xs leading-relaxed text-foreground/55">Pick a study method and go step by step, in your own words. 10–15 minutes.</span>
+                </span>
+                <ArrowRight className="mt-2.5 w-4 h-4 shrink-0 text-foreground/40 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground/70" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+      <p className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/45">Look closer</p>
+      {!v && <p className="px-3 pb-1 text-xs text-foreground/45">Tap a verse in the text to study it here.</p>}
       <ul className="flex flex-col">
         {TOOLS.map(t => (
           <li key={t.id}>
@@ -286,25 +349,6 @@ function ToolList({
         ))}
       </ul>
 
-      {/* The guided study: the next step after looking around */}
-      {onStartStudy && (
-        <div className="mx-1 mt-2 border-t border-border/30 pt-3">
-          <button
-            type="button"
-            onClick={onStartStudy}
-            className="group flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-foreground/[0.04] transition-colors"
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
-              <BookOpenCheck className="w-4 h-4" aria-hidden />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium text-foreground/90">Guided study of {one(book)} {chapter}</span>
-              <span className="block text-xs text-foreground/50">Pick a study method and go step by step</span>
-            </span>
-            <ArrowRight className="w-4 h-4 shrink-0 text-foreground/40 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground/70" />
-          </button>
-        </div>
-      )}
     </div>
   );
 }
