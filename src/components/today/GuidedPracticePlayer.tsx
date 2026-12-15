@@ -78,11 +78,20 @@ export function GuidedPracticePlayer({ practice, onClose }: GuidedPracticePlayer
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.4 }}
-      className={`fixed inset-0 z-[100] flex flex-col bg-background text-foreground font-sans${isDarkMode ? ' dark' : ''}`}
+      // A large dialog over Home (Home stays visible, dimmed, behind it)
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-8"
+      style={{ background: 'rgba(8,8,9,0.55)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }}
       role="dialog"
       aria-modal="true"
       aria-label={practice.name}
     >
+      <motion.div
+        initial={{ opacity: 0, y: 24, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 16, scale: 0.98 }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        className={`relative flex h-[min(86vh,820px)] w-full max-w-[880px] flex-col overflow-hidden rounded-[28px] border border-border/40 bg-background text-foreground font-sans shadow-2xl${isDarkMode ? ' dark' : ''}`}
+      >
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
@@ -249,6 +258,7 @@ export function GuidedPracticePlayer({ practice, onClose }: GuidedPracticePlayer
           )}
         </div>
       </div>
+      </motion.div>
     </motion.div>
   );
 
