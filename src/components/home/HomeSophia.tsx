@@ -188,7 +188,13 @@ export function HomeSophia({
               </p>
             </div>
           </div>
-          <button type="button" onClick={() => navigate('/chat')} aria-label="Open the full conversation" className="p-0.5">
+          <button
+            type="button"
+            // The conversation so far carries over to the full Chat page
+            onClick={() => navigate('/chat', convIdRef.current ? { state: { conversationId: convIdRef.current } } : undefined)}
+            aria-label="Open the full conversation"
+            className="p-0.5"
+          >
             <Expand color={sp.accent} />
           </button>
         </div>

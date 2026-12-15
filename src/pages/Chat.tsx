@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -195,6 +195,20 @@ export default function Chat() {
       return () => clearTimeout(timer);
     }
   }, []);
+
+  // Expanded from Home's Sophia panel: open that same conversation here
+  const location = useLocation();
+  const carriedId = (location.state as { conversationId?: string } | null)?.conversationId;
+  const carried = useRef(false);
+  useEffect(() => {
+    if (!carriedId || carried.current || conversationsLoading) return;
+    carried.current = true;
+    const found = conversations.find(c => c.id === carriedId);
+    selectConversation(found ?? { id: carriedId, title: 'Conversation with Sophia', createdAt: new Date(), updatedAt: new Date(), messageCount: 0 });
+    // Once: a refresh shouldn't reopen it over a newer choice
+    navigate(location.pathname, { replace: true, state: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [carriedId, conversationsLoading, conversations]);
 
   // Load messages when conversation changes
   useEffect(() => {
