@@ -240,6 +240,8 @@ export function HomeDashboard() {
   const data = useHomeData(night, beginner, params.get('persona'), forcedBeginner === '1');
   const headerLook = { underline: theme.navUnderline, blur: theme.headerBlur, menuBg: theme.sophia.composerBg, menuBorder: theme.sophia.border };
 
+  // The persona view takes over the whole welcome (Sophia's greeting steps aside)
+  const [chooserFull, setChooserFull] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
   const isDesktop = vp.w >= DESKTOP_MIN;
@@ -498,7 +500,8 @@ export function HomeDashboard() {
         <DashboardTour
           userName={data.quiz.name || ''}
           spiritualBackground={data.quiz.spiritualBackground || ''}
-          chooser={<StartChooser theme={theme} answers={answers} onPick={beginAt} onEnter={() => beginAt('persona')} onNotNow={() => finishWelcome()} align="center" />}
+          chooser={<StartChooser theme={theme} answers={answers} onPick={beginAt} onEnter={() => beginAt('persona')} onNotNow={() => finishWelcome()} align="center" onViewChange={v => setChooserFull(v === 'persona')} />}
+          chooserFull={chooserFull}
           onComplete={() => finishWelcome()}
           onSkip={() => finishWelcome()}
         />

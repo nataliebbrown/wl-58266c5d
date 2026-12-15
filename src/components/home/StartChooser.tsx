@@ -5,6 +5,7 @@
 // a tap away. Shown on the welcome backdrop (white text over the blurred scene).
 
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, BookOpen, Compass, MessageCircle, Repeat, Sparkles, UserRound, ListChecks, type LucideIcon } from 'lucide-react';
 import { describePersona, getStartingPoint, suggestedStarts, type PersonaAnswers, type StartId } from '@/lib/home/startingPoints';
 import { TYPE, type HomeTheme } from './homeTheme';
@@ -26,6 +27,7 @@ export function StartChooser({
   onEnter,
   onNotNow,
   align = 'left',
+  onViewChange,
 }: {
   theme: HomeTheme;
   answers: PersonaAnswers;
@@ -34,8 +36,17 @@ export function StartChooser({
   onEnter: () => void;
   onNotNow?: () => void;
   align?: 'left' | 'center';
+  /** Lets the page around it make room (the persona view fills the whole welcome) */
+  onViewChange?: (view: 'choose' | 'persona') => void;
 }) {
-  const [view, setView] = useState<'choose' | 'persona'>('choose');
+  const [view, setViewState] = useState<'choose' | 'persona'>('choose');
+  // Came back from the persona view (animate the cards back in, but not on first show)
+  const [backed, setBacked] = useState(false);
+  const setView = (v: 'choose' | 'persona') => {
+    if (v === 'choose') setBacked(true);
+    setViewState(v);
+    onViewChange?.(v);
+  };
   const suggested = suggestedStarts(answers);
   const persona = describePersona(answers);
   const cardStyle = { background: theme.constellation.bg, borderColor: theme.card.border };
@@ -43,7 +54,14 @@ export function StartChooser({
 
   if (view === 'persona') {
     return (
-      <section className="flex w-full flex-col gap-6 text-left" aria-labelledby="persona-title">
+      <motion.section
+        // Rises into the space the welcome slid out of
+        initial={{ opacity: 0, y: 48 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
+        className="flex w-full flex-col gap-6 text-left"
+        aria-labelledby="persona-title"
+      >
         <button type="button" onClick={() => setView('choose')} className="flex items-center gap-1.5 self-start text-[14px] text-white/60 hover:text-white">
           <ArrowLeft className="size-4" /> Back to where to begin
         </button>
@@ -102,12 +120,19 @@ export function StartChooser({
             These don’t sound like me. Retake the questions
           </button>
         </div>
-      </section>
+      </motion.section>
     );
   }
 
   return (
-    <section className={`flex w-full flex-col gap-2 ${centered ? 'items-center text-center' : 'text-left'}`} aria-labelledby="begin-title">
+    <motion.section
+      // Back from the persona: settles down into place again
+      initial={backed ? { opacity: 0, y: -24 } : false}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      className={`flex w-full flex-col gap-2 ${centered ? 'items-center text-center' : 'text-left'}`}
+      aria-labelledby="begin-title"
+    >
       <h2 id="begin-title" className={TYPE.title}>
         Where would you like to begin?
       </h2>
@@ -169,6 +194,6 @@ export function StartChooser({
           Not now, take me to Home
         </button>
       )}
-    </section>
+    </motion.section>
   );
 }

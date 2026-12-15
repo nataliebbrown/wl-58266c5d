@@ -24,6 +24,8 @@ interface DashboardTourProps {
   skipIntro?: boolean;
   /** After Sophia's intro: where they'd like to begin (in place of "Show me around / I'll explore on my own") */
   chooser?: React.ReactNode;
+  /** The chooser is showing the persona view: it takes the whole screen */
+  chooserFull?: boolean;
 }
 
 // step: -1 = welcome overlay, 0–2 = tour steps, 3 = closing
@@ -198,6 +200,7 @@ export function DashboardTour({
   onClosing,
   skipIntro = false,
   chooser,
+  chooserFull = false,
 }: DashboardTourProps) {
   const [step, setStep] = useState<TourStep>(skipIntro ? 0 : -1);
   const [showActions, setShowActions] = useState(false);
@@ -221,6 +224,7 @@ export function DashboardTour({
   const finale = getFinale(spiritualBackground);
 
   const [showTourPrompt, setShowTourPrompt] = useState(false);
+  const [clipWelcome, setClipWelcome] = useState(false);
 
   // Speak greeting — try auto-play, fall back to first click on overlay
   const hasSpokeRef = useRef(false);
@@ -406,7 +410,18 @@ export function DashboardTour({
             style={WELCOME_BACKDROP}
           >
             {/* Sophia on the left, her welcome beside her */}
-            <div className="mb-12 flex w-full max-w-[860px] items-center gap-10 max-sm:flex-col max-sm:gap-4">
+            {/* Slides up and away when the persona view takes the whole screen */}
+            <motion.div
+              // Clipped only while sliding, so Sophia's glow isn't cut off at rest
+              className={`w-full max-w-[860px] ${clipWelcome || chooserFull ? 'overflow-hidden' : ''}`}
+              onAnimationStart={() => setClipWelcome(true)}
+              onAnimationComplete={() => setClipWelcome(false)}
+              initial={false}
+              animate={chooserFull ? { height: 0, opacity: 0, y: -60 } : { height: 'auto', opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              aria-hidden={chooserFull}
+            >
+            <div className="mb-12 flex w-full items-center gap-10 max-sm:flex-col max-sm:gap-4">
             {/* Large Orb with glow */}
             <motion.div
               initial={{ opacity: 0, scale: 0.8 }}
@@ -507,7 +522,8 @@ export function DashboardTour({
             </motion.div>
             </div>
             {/* Between her welcome and where to begin */}
-            {chooser && <div aria-hidden className={`mb-12 h-px w-full max-w-[860px] bg-foreground/15 transition-opacity duration-500 ${showWelcomeButtons ? 'opacity-100' : 'opacity-0'}`} />}
+            {chooser && <div aria-hidden className={`mb-12 h-px w-full bg-foreground/15 transition-opacity duration-500 ${showWelcomeButtons ? 'opacity-100' : 'opacity-0'}`} />}
+            </motion.div>
             {chooser && (
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
