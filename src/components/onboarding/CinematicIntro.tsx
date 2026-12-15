@@ -194,7 +194,8 @@ export function CinematicIntro({ onComplete, onSkip }: CinematicIntroProps) {
       <motion.div
         className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[300vw] h-[80vh] pointer-events-none"
         style={{
-          background: 'radial-gradient(ellipse at center bottom, rgba(138, 115, 86, 0.5) 0%, rgba(197, 180, 155, 0.3) 20%, rgba(222, 209, 186, 0.15) 40%, transparent 70%)',
+          // Black, like the rest of the fade (it was the old brown)
+          background: 'radial-gradient(ellipse at center bottom, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.36) 20%, rgba(0, 0, 0, 0.16) 40%, transparent 70%)',
         }}
         initial={{ opacity: 0 }}
         animate={{ 
@@ -289,20 +290,20 @@ export function CinematicIntro({ onComplete, onSkip }: CinematicIntroProps) {
                     animate={{ 
                       boxShadow: showSophiaGlow 
                         ? `
-                          0 0 100px 50px rgba(138, 115, 86, 0.4),
-                          0 0 200px 100px rgba(197, 180, 155, 0.3),
-                          0 0 300px 150px rgba(222, 209, 186, 0.2)
+                          0 0 100px 50px rgba(0, 0, 0, 0.4),
+                          0 0 200px 100px rgba(0, 0, 0, 0.26),
+                          0 0 300px 150px rgba(0, 0, 0, 0.14)
                         `
                         : showButton 
                           ? '0 0 40px rgba(255, 255, 255, 0.3), 0 8px 32px rgba(0, 0, 0, 0.2)'
                           : `
-                            0 0 60px rgba(138, 115, 86, 0.25),
-                            0 0 100px rgba(197, 180, 155, 0.2)
+                            0 0 60px rgba(0, 0, 0, 0.25),
+                            0 0 100px rgba(0, 0, 0, 0.16)
                           `,
                     }}
                     whileHover={showButton ? {
                       scale: 1.05,
-                      boxShadow: '0 0 50px rgba(255, 255, 255, 0.5), 0 12px 40px rgba(0, 0, 0, 0.25), inset 0 0 0 3px rgba(90, 76, 58, 0.3)',
+                      boxShadow: '0 0 50px rgba(255, 255, 255, 0.5), 0 12px 40px rgba(0, 0, 0, 0.25), inset 0 0 0 3px rgba(0, 0, 0, 0.3)',
                     } : {}}
                     transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
                     role={showButton ? 'button' : undefined}
@@ -347,7 +348,7 @@ export function CinematicIntro({ onComplete, onSkip }: CinematicIntroProps) {
                       }}
                       transition={{ duration: 0.4, delay: showButton ? 0.2 : 0 }}
                     >
-                      <ArrowRight className="w-12 h-12 md:w-14 md:h-14" style={{ color: '#5A4C3A' }} />
+                      <ArrowRight className="w-12 h-12 md:w-14 md:h-14" style={{ color: '#0A0A0A' }} />
                     </motion.div>
                   </motion.div>
                 </div>
@@ -404,7 +405,7 @@ export function CinematicIntro({ onComplete, onSkip }: CinematicIntroProps) {
               {/* Typing cursor */}
               <motion.span
                 className="inline-block w-0.5 h-8 md:h-9 ml-1"
-                style={{ backgroundColor: '#8A7356' }}
+                style={{ backgroundColor: '#0A0A0A' }}
                 animate={{ opacity: showCursor ? 1 : 0 }}
                 transition={{ duration: 0.1 }}
               />
