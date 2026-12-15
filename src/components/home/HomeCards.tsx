@@ -24,6 +24,21 @@ export function CurriculumGauge({ theme, title, percent, onClick, resume, onResu
   }, [fraction]);
 
   const p = theme.path;
+  // Start, or pick up the lesson they were on
+  const cta = (
+    <button
+      type="button"
+      onClick={e => {
+        e.stopPropagation();
+        onResume();
+      }}
+      className={`flex h-11 w-full shrink-0 items-center justify-center gap-1.5 rounded-[22px] px-5 font-medium transition-opacity hover:opacity-90 ${TYPE.body}`}
+      style={{ background: theme.reading.cta, color: theme.reading.ctaText }}
+    >
+      <span className="truncate">{resume ? `Continue: ${resume}` : 'Start your first lesson'}</span>
+      <span aria-hidden>↗</span>
+    </button>
+  );
   return (
     <div
       role="link"
@@ -65,32 +80,16 @@ export function CurriculumGauge({ theme, title, percent, onClick, resume, onResu
             <span className={`text-center ${TYPE.heading}`}>Your curriculum</span>
           </>
         ) : (
-          // Nothing to measure yet: an invitation, not a zero
-          <>
-            <span className={`text-center ${TYPE.title}`}>{resume ? 'Pick up where you left off' : 'Start your first lesson'}</span>
-            <span className={`text-center ${TYPE.body}`} style={{ color: p.sub }}>
-              About 10 minutes
-            </span>
-          </>
+          // Nothing to measure yet: the way in, right where the number will be
+          cta
         )}
       </span>
 
-      {/* Start, or pick up the lesson they were on */}
-      <button
-        type="button"
-        onClick={e => {
-          e.stopPropagation();
-          onResume();
-        }}
-        className={`mt-1 flex h-11 w-full shrink-0 items-center justify-center gap-1.5 rounded-[22px] px-5 font-medium transition-opacity hover:opacity-90 ${TYPE.body}`}
-        style={{ background: theme.reading.cta, color: theme.reading.ctaText }}
-      >
-        <span className="truncate">{resume ? `Continue: ${resume}` : 'Start your curriculum'}</span>
-        <span aria-hidden>↗</span>
-      </button>
+      {percent > 0 && cta}
     </div>
   );
 }
+
 
 // ============ Today's reading ============
 
