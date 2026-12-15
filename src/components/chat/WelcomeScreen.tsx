@@ -57,7 +57,7 @@ export function WelcomeScreen({ userName, suggestedTopics, onSelectTopic }: Welc
         transition={{ duration: 0.5, delay: 0.2 }}
         className="max-w-md mb-4"
       >
-        <p className="text-[10px] font-medium uppercase tracking-[0.35em] text-foreground/40 dark:text-wl-olive-300 mb-2">
+        <p className="text-[10px] font-medium uppercase tracking-[0.35em] text-foreground/50 dark:text-white mb-2">
           Chat with Sophia
         </p>
         <h1 className="text-2xl leading-snug text-foreground">
@@ -87,22 +87,22 @@ export function WelcomeScreen({ userName, suggestedTopics, onSelectTopic }: Welc
               onClick={() => onSelectTopic(topic)}
               className={cn(
                 "flex items-start gap-3.5 p-4 rounded-xl text-left",
-                "border border-wl-olive/15 dark:border-wl-olive-300/15",
-                "hover:border-wl-olive/35 dark:hover:border-wl-olive-300/35",
-                "hover:bg-wl-olive/5 dark:hover:bg-wl-olive-300/5",
+                "border border-foreground/15 dark:border-white/15",
+                "hover:border-foreground/35 dark:hover:border-white/35",
+                "hover:bg-foreground/5 dark:hover:bg-white/5",
                 "hover:shadow-sm",
-                "focus:outline-none focus:ring-2 focus:ring-wl-olive/40 dark:focus:ring-wl-olive-300/40",
+                "focus:outline-none focus:ring-2 focus:ring-foreground/40 dark:focus:ring-white/40",
                 "transition-all duration-200"
               )}
             >
-              <div className="flex-shrink-0 w-8 h-8 rounded-full border border-wl-olive/20 dark:border-wl-olive-300/20 flex items-center justify-center mt-0.5">
-                <Icon className="h-4 w-4 text-wl-olive/50 dark:text-wl-olive-300/50" />
+              <div className="flex-shrink-0 w-8 h-8 rounded-full border border-foreground/20 dark:border-white/25 flex items-center justify-center mt-0.5">
+                <Icon className="h-4 w-4 text-foreground/55 dark:text-white" />
               </div>
               <div className="flex-1 min-w-0">
-                <span className="block text-[15px] leading-snug font-semibold text-foreground/85 dark:text-wl-olive-200">
+                <span className="block text-[15px] leading-snug font-semibold text-foreground/85 dark:text-white">
                   {topic.title}
                 </span>
-                <span className="block text-[13px] leading-snug mt-0.5 text-foreground/45 dark:text-wl-olive-300/50 line-clamp-2">
+                <span className="block text-[13px] leading-snug mt-0.5 text-foreground/50 dark:text-white/65 line-clamp-2">
                   {topic.prompt}
                 </span>
               </div>
