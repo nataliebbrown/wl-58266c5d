@@ -140,6 +140,7 @@ export function ChatSidebar({
 
       {/* Sidebar — always visible on md+, slide-in on mobile */}
       <aside
+        data-tour-id="chat-sidebar"
         className={cn(
           // Mobile: fixed overlay
           "fixed left-0 top-0 h-full w-80 z-50 md:z-auto",

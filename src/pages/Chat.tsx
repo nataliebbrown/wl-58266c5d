@@ -11,6 +11,7 @@ import { TypingIndicator } from '@/components/chat/TypingIndicator';
 import { WelcomeScreen } from '@/components/chat/WelcomeScreen';
 import { CrisisModal } from '@/components/chat/CrisisModal';
 import { SaveInsightModal } from '@/components/chat/SaveInsightModal';
+import { usePageTour } from '@/components/onboarding-tour/PageTour';
 import { useSophiaChat } from '@/hooks/useSophiaChat';
 import { useConversations } from '@/hooks/useConversations';
 import { useUserProfile } from '@/hooks/useUserProfile';
@@ -282,8 +283,12 @@ export default function Chat() {
   const showWelcome = messages.length === 0 && !isTyping && !isFirstVisit;
   const showFirstVisitGreeting = messages.length === 0 && isFirstVisit;
 
+  // Arrived from "where to begin": Sophia's tour of Chat
+  const pageTour = usePageTour(['chat']);
+
   return (
     <div className="h-full flex transition-colors duration-300">
+      {pageTour}
       {/* Sidebar */}
       <ChatSidebar
         conversations={conversations}
@@ -324,7 +329,7 @@ export default function Chat() {
 
         {/* Chat content */}
         <div className="flex-1 flex flex-col min-h-0">
-          <div className="flex-1 flex flex-col overflow-hidden">
+          <div data-tour-id="chat-main" className="flex-1 flex flex-col overflow-hidden">
             {/* Messages area */}
             <ScrollArea ref={scrollAreaRef} className="flex-1 px-8 md:px-16 pt-10 pb-6">
               <div>
@@ -367,10 +372,12 @@ export default function Chat() {
             </ScrollArea>
 
             {/* Input area */}
+            <div data-tour-id="chat-input">
             <ChatInput
               onSend={handleSendMessage}
               isLoading={isTyping}
             />
+            </div>
           </div>
         </div>
       </div>

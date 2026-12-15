@@ -540,6 +540,7 @@ export function DiscoveryGuide({
           {/* Leave discovery mode: back to the plain chapter */}
           <button
             type="button"
+            data-tour-id="discovery-dismiss"
             onClick={onExit}
             aria-label="Dismiss discovery"
             title="Dismiss discovery"
@@ -703,6 +704,7 @@ export function DiscoveryGuide({
             (she already knows the passage, the notes and the thread) */}
         <button
           type="button"
+          data-tour-id="discovery-ask"
           onClick={() =>
             onAskSophia(
               `Let's talk about ${wt.label}. What does it show us about God? Then ask me a question to reflect on.`

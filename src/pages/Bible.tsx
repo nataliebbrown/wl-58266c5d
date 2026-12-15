@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { BibleNavigator } from '@/components/bible/BibleNavigator';
 import { ReadingView, type BibleMode } from '@/components/bible/ReadingView';
 import { StudyPanel, type StudyTab } from '@/components/bible/StudyPanel';
+import { usePageTour } from '@/components/onboarding-tour/PageTour';
 import { GuidedStudyPane, activeGuidedStudyContext, activeGuidedStudyVerse, type GuidedLaunch, type StudyVerseRef } from '@/components/study/GuidedStudyPane';
 import { PlanDayBar } from '@/components/bible/PlanDayBar';
 import type { PlanDayState } from '@/lib/readingPlan';
@@ -385,6 +386,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   const resizeHandle = (
     <div
       role="separator"
+      data-tour-id="bible-resize"
       aria-orientation="vertical"
       aria-label="Resize the side pane"
       aria-valuemin={rightMin}
@@ -487,6 +489,9 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
     />
   ) : null;
 
+  // A tour queued by "where to begin" (a guided study, or a first discovery): once the page has settled
+  const pageTour = usePageTour(['guided-study', 'deep-dive'], 1600);
+
   const sophiaPane = (
     <Suspense fallback={<div className="flex items-center justify-center h-full text-foreground/40 text-sm">Loading...</div>}>
       <ContextualSophiaPane
@@ -509,6 +514,8 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
 
   return (
     <div className="h-full flex flex-col relative overflow-hidden">
+      {/* Arrived from "where to begin": Sophia's tour of the page */}
+      {pageTour}
       {/* Mobile navigator toggle (hidden when embedded) */}
       {!embedded && (
         <div className="flex items-center gap-2 px-4 py-2 md:hidden flex-shrink-0">
@@ -532,6 +539,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
         {/* Navigator sidebar (a card column on desktop) */}
         {/* During a first discovery this pane fades and blurs; the discovery's card sits over it (below) */}
         <motion.div
+          data-tour-id="bible-books"
           className={`overflow-hidden ${cards ? 'neutral-card' : 'border-r border-border/30 bg-card/30'} ${
             showNav ? 'w-72' : cards ? 'w-14' : 'w-0'
           } transition-all duration-300 flex-shrink-0 relative`}
@@ -564,6 +572,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
         {/* The discovery's heading and context: over the blurred pane and across the empty space up to the reading column */}
         {introOnPane && (walkthrough || pending) && introBox && (
           <div
+            data-tour-id="discovery-card"
             // Lifted above the pane behind it: a soft drop shadow (deeper in dark mode, where it has to read on near-black)
             className="absolute z-20 flex flex-col overflow-hidden px-6 py-6 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.22),0_6px_16px_-6px_rgba(0,0,0,0.12)] dark:shadow-[0_28px_70px_-6px_rgba(0,0,0,0.95),0_10px_28px_-4px_rgba(0,0,0,0.8),0_0_0_1px_rgba(255,255,255,0.05)]"
             style={{

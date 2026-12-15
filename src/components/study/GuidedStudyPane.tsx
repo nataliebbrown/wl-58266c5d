@@ -440,7 +440,7 @@ function MethodList({
 
   return (
     <div className="flex-1 min-h-0 overflow-y-auto px-2 py-3">
-      <div className="px-3 pb-3">
+      <div data-tour-id="guided-methods" className="px-3 pb-3">
         <p className="font-serif text-xl text-foreground/90">Study {label}</p>
         <p className="mt-1 text-[13px] leading-relaxed text-foreground/55">Choose a way in. Each one goes step by step, and always asks what the passage shows about God.</p>
       </div>
@@ -529,7 +529,7 @@ function MethodList({
         </AlertDialogContent>
       </AlertDialog>
 
-      <button type="button" onClick={onAllStudies} className="mx-3 mt-3 text-xs text-foreground/50 underline-offset-4 hover:text-foreground hover:underline">
+      <button type="button" data-tour-id="all-studies" onClick={onAllStudies} className="mx-3 mt-3 text-xs text-foreground/50 underline-offset-4 hover:text-foreground hover:underline">
         All your studies
       </button>
     </div>

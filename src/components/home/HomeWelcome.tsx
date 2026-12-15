@@ -18,7 +18,7 @@ const LETTER = [
  * Sophia's welcome for long-time readers, in place of her usual intro:
  * a short letter, then where they'd like to begin.
  */
-export function HomeWelcome({ theme, name, answers, onPick, onSkip }: { theme: HomeTheme; name: string; answers: PersonaAnswers; onPick: (id: StartId) => void; onSkip: () => void }) {
+export function HomeWelcome({ theme, name, answers, onPick, onEnter, onSkip }: { theme: HomeTheme; name: string; answers: PersonaAnswers; onPick: (id: StartId) => void; onEnter: () => void; onSkip: () => void }) {
   // The letter appears a paragraph at a time, then the passages
   const [shown, setShown] = useState(0);
   const done = shown > LETTER.length;
@@ -65,7 +65,7 @@ export function HomeWelcome({ theme, name, answers, onPick, onSkip }: { theme: H
 
         {/* Then: where would you like to begin? (three suggested for their persona, and their persona explained) */}
         <div className={`mt-12 transition-[opacity,transform] duration-700 ${done ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'}`} aria-hidden={!done}>
-          <StartChooser theme={theme} answers={answers} onPick={onPick} onNotNow={onSkip} />
+          <StartChooser theme={theme} answers={answers} onPick={onPick} onEnter={onEnter} onNotNow={onSkip} />
         </div>
       </div>
     </div>,

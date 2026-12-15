@@ -6,8 +6,9 @@
 
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Compass, MessageCircle, Repeat, Sparkles, UserRound, ListChecks, type LucideIcon } from 'lucide-react';
-import { STARTING_POINTS, describePersona, getStartingPoint, suggestedStarts, type PersonaAnswers, type StartId } from '@/lib/home/startingPoints';
+import { describePersona, getStartingPoint, suggestedStarts, type PersonaAnswers, type StartId } from '@/lib/home/startingPoints';
 import { TYPE, type HomeTheme } from './homeTheme';
+import { resetOnboarding } from '@/lib/onboardingState';
 
 const ICONS: Record<StartId, LucideIcon> = {
   'deep-dive': Sparkles,
@@ -22,18 +23,20 @@ export function StartChooser({
   theme,
   answers,
   onPick,
+  onEnter,
   onNotNow,
   align = 'left',
 }: {
   theme: HomeTheme;
   answers: PersonaAnswers;
   onPick: (id: StartId) => void;
+  /** From their persona: into Home, with a tour of it */
+  onEnter: () => void;
   onNotNow?: () => void;
   align?: 'left' | 'center';
 }) {
   const [view, setView] = useState<'choose' | 'persona'>('choose');
   const suggested = suggestedStarts(answers);
-  const others = STARTING_POINTS.filter(p => !suggested.some(s => s.id === p.id));
   const persona = describePersona(answers);
   const cardStyle = { background: theme.constellation.bg, borderColor: theme.card.border };
   const centered = align === 'center';
@@ -82,6 +85,23 @@ export function StartChooser({
           </ul>
           <p className="text-[13px] text-white/50">Your persona comes from your four answers in the welcome questions. It shapes suggestions, never what you’re allowed to do.</p>
         </div>
+
+        <div className="flex flex-wrap items-center gap-4">
+          <button type="button" onClick={onEnter} className={`flex h-11 items-center gap-2 rounded-full bg-white px-6 font-medium text-black transition-opacity hover:opacity-90 ${TYPE.body}`}>
+            Take me in <ArrowRight className="size-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              // Answer the welcome questions again (a fresh start from the intro)
+              resetOnboarding();
+              window.location.href = '/';
+            }}
+            className="text-[14px] text-white/60 underline-offset-4 hover:text-white hover:underline"
+          >
+            These don’t sound like me. Retake the questions
+          </button>
+        </div>
       </section>
     );
   }
@@ -91,7 +111,7 @@ export function StartChooser({
       <h2 id="begin-title" className={TYPE.title}>
         Where would you like to begin?
       </h2>
-      <p className="text-[15px] text-white/60">Three places we think fit you best. The others are always here too.</p>
+      <p className="text-[15px] text-white/60">Three places we think fit you best for where you are.</p>
 
       <div className="mt-4 grid w-full grid-cols-1 gap-4 text-left sm:grid-cols-2">
         {suggested.map(s => {
@@ -143,19 +163,6 @@ export function StartChooser({
         </button>
       </div>
 
-      <div className={`mt-6 flex flex-wrap items-center gap-2 ${centered ? 'justify-center' : ''}`}>
-        <span className="mr-1 text-[14px] text-white/55">Or begin another way:</span>
-        {others.map(p => (
-          <button
-            key={p.id}
-            type="button"
-            onClick={() => onPick(p.id)}
-            className="rounded-full border border-white/20 bg-white/[0.06] px-3.5 py-1.5 text-[14px] text-white/85 transition-colors hover:bg-white/[0.12] hover:text-white"
-          >
-            {p.title}
-          </button>
-        ))}
-      </div>
 
       {onNotNow && (
         <button type="button" onClick={onNotNow} className={`mt-5 text-[14px] text-white/55 underline-offset-4 hover:text-white hover:underline ${centered ? '' : 'self-start'}`}>

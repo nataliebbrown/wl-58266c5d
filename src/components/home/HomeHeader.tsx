@@ -98,7 +98,7 @@ export function HomeHeader({ look, onSearch, navClassName = 'xl:gap-[28px]' }: {
       </button>
 
       {/* Centred like Figma on large screens; in line between the logo and buttons on tablets */}
-      <nav className={`hidden items-start gap-6 md:flex xl:absolute xl:left-[calc(50%+8px)] xl:top-[28px] xl:-translate-x-1/2 ${navClassName}`} aria-label="Main">
+      <nav data-tour-id="nav-tabs" className={`hidden items-start gap-6 md:flex xl:absolute xl:left-[calc(50%+8px)] xl:top-[28px] xl:-translate-x-1/2 ${navClassName}`} aria-label="Main">
         {NAV.map(item => navLink(item))}
         {NAV_AFTER.map(item => navLink(item))}
 
@@ -106,6 +106,7 @@ export function HomeHeader({ look, onSearch, navClassName = 'xl:gap-[28px]' }: {
           <DropdownMenuTrigger asChild>
             <button
               type="button"
+              data-tour-id="nav-more"
               onMouseEnter={hoverOpen}
               onMouseLeave={hoverClose}
               aria-current={moreActive ? 'page' : undefined}
@@ -149,7 +150,7 @@ export function HomeHeader({ look, onSearch, navClassName = 'xl:gap-[28px]' }: {
       </nav>
 
       <div className="flex shrink-0 items-center gap-3">
-        <button type="button" className={iconButton} aria-label="Search Scripture, insights, and more" onClick={onSearch}>
+        <button type="button" data-tour-id="nav-search" className={iconButton} aria-label="Search Scripture, insights, and more" onClick={onSearch}>
           <Search className="size-5" strokeWidth={1.75} />
         </button>
         <Popover>
@@ -162,7 +163,7 @@ export function HomeHeader({ look, onSearch, navClassName = 'xl:gap-[28px]' }: {
             You’re all caught up. Nothing new right now.
           </PopoverContent>
         </Popover>
-        <button type="button" className={iconButton} aria-label="Your profile and settings" onClick={() => navigate('/settings')}>
+        <button type="button" data-tour-id="nav-profile" className={iconButton} aria-label="Your profile and settings" onClick={() => navigate('/settings')}>
           <User className="size-5" strokeWidth={1.75} />
         </button>
 

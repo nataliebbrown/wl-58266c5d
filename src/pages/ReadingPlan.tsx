@@ -18,8 +18,11 @@ import {
   getTodayPlanDay,
 } from '@/lib/readingPlan';
 import { passageLabel } from '@/lib/studyMethods/sessions';
+import { usePageTour } from '@/components/onboarding-tour/PageTour';
 
 export default function ReadingPlan() {
+  // Arrived from "where to begin": Sophia's tour of the plans
+  const pageTour = usePageTour(['plan']);
   const navigate = useNavigate();
   const [progress, setProgress] = useState<PlanProgress | null>(() => getActivePlan());
   const [changing, setChanging] = useState(false);
@@ -40,12 +43,13 @@ export default function ReadingPlan() {
   if (!progress || changing) {
     return (
       <div className="h-full overflow-auto">
+        {pageTour}
         <div className="max-w-3xl mx-auto px-4 sm:px-8 py-8 sm:py-12 font-sans">
           <h2 className="text-2xl font-semibold text-foreground mb-2">Read through the Bible</h2>
           <p className="text-foreground/55 leading-relaxed max-w-xl mb-8">
             At your own pace. There are no dates and no deadlines — each time you sit down, you simply pick up with the next day’s reading.
           </p>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div data-tour-id="plan-choices" className="grid gap-3 sm:grid-cols-2">
             {READING_PLANS.map(plan => {
               const isCurrent = progress?.planId === plan.id;
               return (

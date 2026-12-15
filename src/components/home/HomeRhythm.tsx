@@ -109,7 +109,7 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
             </span>
           )}
         </p>
-        <button type="button" onClick={() => setEditing(e => !e)} className={`font-medium text-white/75 hover:text-white ${TYPE.body}`}>
+        <button type="button" data-tour-id="rhythm-edit" onClick={() => setEditing(e => !e)} className={`font-medium text-white/75 hover:text-white ${TYPE.body}`}>
           {editing ? 'Done' : 'Edit'}
         </button>
       </div>

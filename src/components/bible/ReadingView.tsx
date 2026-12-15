@@ -989,7 +989,7 @@ export function ReadingView({
 
           <div className="flex items-center gap-1">
             {mode && onModeChange && (
-              <div className="inline-flex rounded-full border border-border/50 p-0.5 text-xs mr-1" role="group" aria-label="Reading mode">
+              <div data-tour-id="bible-mode" className="inline-flex rounded-full border border-border/50 p-0.5 text-xs mr-1" role="group" aria-label="Reading mode">
                 {(['read', 'study'] as BibleMode[]).map(m => (
                   <button
                     key={m}

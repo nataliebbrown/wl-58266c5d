@@ -33,6 +33,8 @@ import { HomeWelcome } from './HomeWelcome';
 import { StartChooser } from './StartChooser';
 import { TourBanner, readTourOffer, writeTourOffer } from './TourBanner';
 import { answersFrom, type StartId } from '@/lib/home/startingPoints';
+import { PageTour } from '@/components/onboarding-tour/PageTour';
+import { TOURS, queueTour } from '@/lib/tours';
 import { Constellation, ContinueReading, ContinueStudy, CurriculumGauge, TodaysReading, type ContinueInfo, type TodayReading } from './HomeCards';
 import { getGeneralJournalEntry, saveGeneralJournalEntry } from '@/lib/journalStorage';
 import { DAWN, DAY, DUSK, HILLS, NIGHT, TYPE, homeTimeFor, type HomeTheme, type HomeTime } from './homeTheme';
@@ -286,7 +288,10 @@ export function HomeDashboard() {
     if (tourOffer !== 'done') setTourOffer('pending');
     if (params.get('welcome') === '1') navigate('/dashboard', { replace: true });
   };
-  const beginAt = (id: StartId) => {
+  // Tours that play right here on Home ("start wherever", your persona, your rhythm)
+  const [homeTour, setHomeTour] = useState<'home' | 'rhythm' | null>(null);
+  /** Begin where they chose, with Sophia's tour of the page they land on */
+  const beginAt = (id: StartId | 'persona') => {
     finishWelcome();
     switch (id) {
       case 'deep-dive': {
@@ -294,20 +299,27 @@ export function HomeDashboard() {
         const d = data.starter.discovery ?? DISCOVERIES[0];
         setFirstPassage(d.id);
         setFirstPassageState(d.id);
+        queueTour('deep-dive');
         const first = d.walkthrough.verses.find(v => !v.context) ?? d.walkthrough.verses[0];
         return navigate('/bible', { state: { initialReference: { book: d.walkthrough.book, chapter: d.walkthrough.chapter, verse: first.n }, walkthrough: d.id } });
       }
       case 'plan':
+        queueTour('plan');
         return navigate('/reading');
-      case 'anywhere':
-        return navigate('/bible');
       case 'guided-study':
+        queueTour('guided-study');
         return navigate('/bible', { state: { guided: {} } });
-      // These two stay on Home: once the welcome has closed, bring the card forward
-      case 'rhythm':
-        return window.setTimeout(() => window.dispatchEvent(new Event('home:build-rhythm')), 450);
       case 'sophia':
-        return window.setTimeout(() => window.dispatchEvent(new Event('home:focus-sophia')), 450);
+        queueTour('chat');
+        return navigate('/chat');
+      // These stay on Home and tour it (in place of the tour banner)
+      case 'anywhere':
+      case 'persona':
+        setTourOffer('done');
+        return window.setTimeout(() => setHomeTour('home'), 600);
+      case 'rhythm':
+        setTourOffer('done');
+        return window.setTimeout(() => setHomeTour('rhythm'), 600);
     }
   };
 
@@ -474,7 +486,7 @@ export function HomeDashboard() {
       <SearchOverlay isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
 
       {showWelcome && (
-        <HomeWelcome theme={theme} name={name} answers={answers} onPick={beginAt} onSkip={() => finishWelcome()} />
+        <HomeWelcome theme={theme} name={name} answers={answers} onPick={beginAt} onEnter={() => beginAt('persona')} onSkip={() => finishWelcome()} />
       )}
 
       {/* Everyone else: Sophia's welcome, ending with where they'd like to begin */}
@@ -482,7 +494,7 @@ export function HomeDashboard() {
         <DashboardTour
           userName={data.quiz.name || ''}
           spiritualBackground={data.quiz.spiritualBackground || ''}
-          chooser={<StartChooser theme={theme} answers={answers} onPick={beginAt} onNotNow={() => finishWelcome()} align="center" />}
+          chooser={<StartChooser theme={theme} answers={answers} onPick={beginAt} onEnter={() => beginAt('persona')} onNotNow={() => finishWelcome()} align="center" />}
           onComplete={() => finishWelcome()}
           onSkip={() => finishWelcome()}
         />
@@ -499,6 +511,7 @@ export function HomeDashboard() {
           onDismiss={() => setTourOffer('done')}
         />
       )}
+      {homeTour && <PageTour steps={TOURS[homeTour]} onDone={() => setHomeTour(null)} />}
       {tourRunning && (
         <DashboardTour
           skipIntro

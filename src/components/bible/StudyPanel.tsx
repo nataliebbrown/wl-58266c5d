@@ -122,7 +122,7 @@ export function StudyPanel({
         </div>
         )}
         {sophia && (
-          <div className="grid grid-cols-2 rounded-full bg-foreground/[0.06] p-0.5 text-[13px]" role="tablist">
+          <div data-tour-id="study-toggle" className="grid grid-cols-2 rounded-full bg-foreground/[0.06] p-0.5 text-[13px]" role="tablist">
             {(
               [
                 { id: 'study', label: 'Study', icon: BookOpenCheck, on: !inSophia, go: () => onTabChange(lastStudy.current) },
@@ -155,6 +155,7 @@ export function StudyPanel({
           <div className="flex items-center px-2 py-1.5 border-b border-border/20">
             <button
               type="button"
+              data-tour-id="study-tools-back"
               onClick={() => onTabChange('tools')}
               className="flex items-center gap-1 rounded-full px-2 h-8 text-[13px] text-foreground/60 hover:text-foreground hover:bg-foreground/[0.05]"
             >
