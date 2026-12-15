@@ -242,23 +242,14 @@ export default function Constellation() {
           <p className="mt-2 text-[14px] leading-relaxed text-white/65">
             Every star is something true of God. They shine as you meet Him in Scripture, in study, in prayer and in what you write, and the ones that keep appearing together connect.
           </p>
-          <div className="mt-4 inline-flex rounded-full border border-white/15 bg-white/[0.06] p-0.5 text-[13px] backdrop-blur" role="tablist">
-            {(
-              [
-                ['sky', 'Sky'],
-                ['journey', 'How it’s changed'],
-                ['insights', 'Saved insights'],
-              ] as const
-            ).map(([id, label]) => (
-              <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`rounded-full px-3.5 py-1.5 transition-colors ${tab === id ? 'bg-white text-black' : 'text-white/75 hover:text-white'}`}>
-                {label}
-              </button>
-            ))}
-          </div>
         </div>
 
+        <div className="flex-1" />
+
+        {/* Bottom left: the open view's card sits above the toggle */}
+        <div className="pointer-events-none flex max-h-[calc(100%-200px)] min-h-0 flex-col items-start gap-3">
         {tab === 'sky' && (
-          <div className="pointer-events-auto mt-6 flex max-w-[460px] flex-col gap-3">
+          <div className="pointer-events-auto flex min-h-0 max-w-[460px] flex-col gap-3 overflow-y-auto">
             {/* Asked once: may Sophia read what they write, so the sky reflects it too? */}
             {consent === null && (
               <div className="rounded-2xl border border-[#c9b8ff]/30 bg-[#1a1330]/80 px-5 py-4 backdrop-blur-md">
@@ -323,7 +314,7 @@ export default function Constellation() {
         )}
 
         {tab === 'journey' && (
-          <div className="pointer-events-auto mt-6 max-w-[560px] overflow-y-auto rounded-2xl border border-white/15 bg-[#140f24]/75 px-6 py-5 backdrop-blur-md">
+          <div className="pointer-events-auto min-h-0 max-w-[560px] overflow-y-auto rounded-2xl border border-white/15 bg-[#140f24]/75 px-6 py-5 backdrop-blur-md">
             <p className="text-[15px] leading-relaxed text-white/85">How God has met you, month by month. Watch what changes, and what stays.</p>
             {s.journey.length === 0 ? (
               <p className="mt-4 text-[14px] text-white/60">As you spend time with God here, each month will show the ways He met you.</p>
@@ -351,6 +342,20 @@ export default function Constellation() {
         )}
 
         {tab === 'insights' && <SavedInsights />}
+          <div className="pointer-events-auto inline-flex shrink-0 rounded-full border border-white/15 bg-[#140f24]/70 p-0.5 text-[13px] backdrop-blur" role="tablist">
+            {(
+              [
+                ['sky', 'Sky'],
+                ['journey', 'How it’s changed'],
+                ['insights', 'Saved insights'],
+              ] as const
+            ).map(([id, label]) => (
+              <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`rounded-full px-3.5 py-1.5 transition-colors ${tab === id ? 'bg-white text-black' : 'text-white/75 hover:text-white'}`}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* Zoom controls */}
@@ -437,7 +442,7 @@ function StarPanel({ star, glowLevel, met, onClose, onGoTo }: { star: Star; glow
 function SavedInsights() {
   const insights = getAllInsights();
   return (
-    <div className="pointer-events-auto mt-6 max-h-[60vh] max-w-[560px] overflow-y-auto rounded-2xl border border-white/15 bg-[#140f24]/75 px-6 py-5 backdrop-blur-md">
+    <div className="pointer-events-auto min-h-0 max-w-[560px] overflow-y-auto rounded-2xl border border-white/15 bg-[#140f24]/75 px-6 py-5 backdrop-blur-md">
       {insights.length === 0 ? (
         <p className="text-[14px] text-white/65">Nothing saved yet. When something Sophia says helps, or a reflection on Home speaks to you, save it as an insight and it lands here (and lights its star).</p>
       ) : (
