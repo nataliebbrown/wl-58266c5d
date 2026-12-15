@@ -67,6 +67,16 @@ function saveMoments(all: LightMoment[]) {
   }
 }
 
+/** Replace the whole record (after merging with the copy saved to their account) */
+export function replaceMoments(all: LightMoment[]) {
+  saveMoments([...all].sort((a, b) => b.at.localeCompare(a.at)));
+  try {
+    window.dispatchEvent(new Event('constellation:light'));
+  } catch {
+    /* not in a browser */
+  }
+}
+
 /** Add light to these stars (skipped when the same refId was already counted) */
 export function addLight(m: { stars: string[]; source: LightSource; label: string; ref?: string; refId?: string; at?: string; weight?: number; tender?: boolean; replace?: boolean }): LightMoment | null {
   const stars = [...new Set(m.stars.filter(s => STAR_IDS.has(s)))].slice(0, 5);

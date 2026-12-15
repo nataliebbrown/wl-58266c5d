@@ -11,6 +11,7 @@ import { isFirstTimeUser } from '@/lib/onboardingState';
 import { DarkModeContext } from './DarkModeContext';
 import { useTheme } from '@/lib/theme';
 import { useAuth } from '@/contexts/AuthContext';
+import { useConstellationSync } from '@/lib/constellation/sync';
 import { AuthGateModal } from '@/components/auth/AuthGateModal';
 
 /** The sign-up prompt on every page except Home and Terms. Off for now. */
@@ -67,7 +68,9 @@ export function AppShell() {
     // Attach when the module layout (which has the header) mounts
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname === '/dashboard']);
-  const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const { isAuthenticated, isLoading: authLoading, user } = useAuth();
+  // Signed in: the constellation follows them to every device
+  useConstellationSync(user?.id ?? null);
   // Light or dark on every page except Home (set in Settings)
   const [theme] = useTheme();
   // The constellation is a night sky, whatever the theme

@@ -55,7 +55,9 @@ export default function Privacy() {
               <p>
                 Your constellation is built on this device from what you read, study and save. If you turn on “Let Sophia notice
                 what you write”, your journal entries, reflections and chats are also sent to the same AI service to find the ways of
-                God they reach toward. Only that result is kept, on this device. You can turn it off any time in Settings.
+                God they reach toward. Only that result is kept, not what you wrote. You can turn it off any time in Settings. If
+                you're signed in, your constellation (which stars lit up, when, and from where) is also saved to your account so it
+                follows you to other devices. Only you can see it.
               </p>
             </section>
 

@@ -408,7 +408,7 @@ export function HomeDashboard() {
         <HomeIntention theme={theme} hideWhenEmpty={beginner} />
         {data.study && <ContinueStudy theme={theme} title={data.study.title} detail={data.study.detail} onOpen={data.study.open} />}
         {(!beginner || data.has.history) && <ContinueReading theme={theme} info={data.continueInfo} onResume={data.resume} />}
-        {(!beginner || data.insightCount > 0 || hasLight) && <Constellation theme={theme} onExplore={() => navigate('/constellation')} />}
+        {(!beginner || data.insightCount > 0 || hasLight) && <Constellation theme={theme} onExplore={state => navigate('/constellation', state ? { state } : undefined)} />}
         {(!beginner || data.has.week) && <HomeWeek theme={theme} />}
         {!beginner && <HomeJournal theme={theme} />}
       </div>

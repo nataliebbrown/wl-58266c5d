@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { markRecapSeen, recapToOffer } from '@/lib/constellation/story';
 import { STARS } from '@/lib/constellation/stars';
 import { connections, firstMet, getMoments, glow, noticings } from '@/lib/constellation/light';
 import { BookIcon, ConstellationArt, Sparkle } from './homeIcons';
@@ -273,7 +274,7 @@ export function ContinueStudy({ theme, title, detail, onOpen }: T & { title: str
 
 // ============ Constellation ============
 
-export function Constellation({ theme, onExplore }: T & { onExplore: () => void }) {
+export function Constellation({ theme, onExplore }: T & { onExplore: (state?: { tab: 'journey'; month: string }) => void }) {
   const c = theme.constellation;
   // Their sky: the stars God has lit for them, the connections, and what Sophia notices
   const [state, setState] = useState(() => readSky());
@@ -286,7 +287,7 @@ export function Constellation({ theme, onExplore }: T & { onExplore: () => void 
       window.removeEventListener('focus', refresh);
     };
   }, []);
-  const { glow, links, notice, met } = state;
+  const { glow, links, notice, met, recap } = state;
   const litStars = STARS.filter(st => (glow[st.id] ?? 0) > 0.02);
   return (
     <section className="flex w-full flex-col gap-2.5 overflow-hidden rounded-[28px] border px-[30px] pb-5 pt-7 max-sm:px-5" style={{ background: c.bg, borderColor: theme.card.border }}>
@@ -299,7 +300,34 @@ export function Constellation({ theme, onExplore }: T & { onExplore: () => void 
           <p className={TYPE.small} style={{ color: theme.portraits.desc }}>
             {met === 0 ? 'Every star is something true of God. They shine as you meet Him in Scripture, study and prayer.' : 'Every star is something true of God, shining as you meet Him.'}
           </p>
-          <button type="button" onClick={onExplore} className={`self-start whitespace-nowrap font-medium hover:underline ${TYPE.body}`} style={{ color: c.link }}>
+          {/* First week of the month: last month's recap, until they open or dismiss it */}
+          {recap && (
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  markRecapSeen(recap.month);
+                  onExplore({ tab: 'journey', month: recap.month });
+                }}
+                className={`whitespace-nowrap font-medium hover:underline ${TYPE.body}`}
+                style={{ color: c.link }}
+              >
+                What God showed you in {recap.name} ↗
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  markRecapSeen(recap.month);
+                  setState(readSky());
+                }}
+                className={`${TYPE.small} hover:underline`}
+                style={{ color: theme.portraits.desc }}
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+          <button type="button" onClick={() => onExplore()} className={`self-start whitespace-nowrap font-medium hover:underline ${TYPE.body}`} style={{ color: c.link }}>
             Open your constellation ↗
           </button>
         </div>
@@ -331,5 +359,5 @@ export function Constellation({ theme, onExplore }: T & { onExplore: () => void 
 function readSky() {
   const moments = getMoments();
   const n = noticings(moments)[0];
-  return { glow: glow(moments), links: connections(moments, Date.now(), 10), notice: n?.text ?? null, met: Object.keys(firstMet(moments)).length };
+  return { glow: glow(moments), links: connections(moments, Date.now(), 10), notice: n?.text ?? null, met: Object.keys(firstMet(moments)).length, recap: recapToOffer(new Date(), moments) };
 }

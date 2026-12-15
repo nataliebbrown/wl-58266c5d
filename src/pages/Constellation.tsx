@@ -7,7 +7,8 @@
 // changed month by month, and a star opens to every moment it was lit.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { markRecapSeen, monthRecap, namedConstellations, seasonsTimeline, spanLabel, type MonthRecap } from '@/lib/constellation/story';
 import { Maximize2, Minus, Plus, X } from 'lucide-react';
 import { GROUP_LABEL, getStar, type Star } from '@/lib/constellation/stars';
 import { momentsFor, setNotResonating, sky, type LightMoment } from '@/lib/constellation/light';
@@ -55,6 +56,13 @@ export default function Constellation() {
     return () => window.removeEventListener('constellation:light', onLight);
   }, []);
   const s = useMemo(() => sky(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Groups of stars that keep lighting up together, and the seasons the months fold into
+  const named = useMemo(() => namedConstellations(s.moments), [s]);
+  const seasons = useMemo(() => seasonsTimeline(s.moments), [s]);
+  // Hovering (or tapping) a named constellation lights it up on the sky
+  const [focus, setFocus] = useState<{ id: string; sticky: boolean } | null>(null);
+  const focused = named.find(c => c.id === focus?.id) ?? null;
+  const focusSet = new Set(focused?.stars ?? []);
   const dust = useDust(2600);
 
   // ---- Zoom and pan: the scroll wheel (or the buttons) zooms toward the pointer; drag to move ----
@@ -78,6 +86,37 @@ export default function Constellation() {
       const w = Math.min(MAX_W, Math.max(MIN_W, v.w * factor));
       return clampView({ w, x: p.x - (p.x - v.x) * (w / v.w), y: p.y - (p.y - v.y) * (w / v.w) });
     });
+  // Glide the sky to a view (for finding a named constellation)
+  const glide = useRef(0);
+  const glideTo = (to: { x: number; y: number; w: number }) => {
+    cancelAnimationFrame(glide.current);
+    const from = { ...viewRef.current };
+    const t0 = performance.now();
+    const step = (t: number) => {
+      const p = Math.min(1, (t - t0) / 600);
+      const e = 1 - (1 - p) ** 3;
+      setView({ x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, w: from.w + (to.w - from.w) * e });
+      if (p < 1) glide.current = requestAnimationFrame(step);
+    };
+    glide.current = requestAnimationFrame(step);
+  };
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const before = useRef<{ x: number; y: number; w: number } | null>(null);
+  /** Fit these stars into the open sky to the right of the cards */
+  const findStars = (ids: string[]) => {
+    const pts = ids.map(getStar).filter((x): x is Star => !!x);
+    if (!pts.length) return;
+    const [minX, maxX] = [Math.min(...pts.map(p => p.x)), Math.max(...pts.map(p => p.x))];
+    const [minY, maxY] = [Math.min(...pts.map(p => p.y)), Math.max(...pts.map(p => p.y))];
+    const w = Math.min(MAX_W, Math.max(MIN_W, (maxX - minX + 80) / 0.48, (maxY - minY + 80) / (0.66 * 0.6)));
+    if (!before.current) before.current = { ...viewRef.current };
+    glideTo({ w, x: (minX + maxX) / 2 - 0.68 * w, y: (minY + maxY) / 2 - 0.5 * w * 0.6 });
+  };
+  const goBack = () => {
+    if (before.current) glideTo(before.current);
+    before.current = null;
+  };
   const toSky = (clientX: number, clientY: number) => {
     const svg = svgRef.current;
     const m = svg?.getScreenCTM();
@@ -130,7 +169,14 @@ export default function Constellation() {
     const r = el.getBoundingClientRect();
     setHoverTip({ id, x: r.left + r.width / 2, y: r.top });
   };
-  const [tab, setTab] = useState<'sky' | 'journey' | 'insights'>('sky');
+  // Opened on a month's recap (from Home's "What God showed you in November")
+  const location = useLocation();
+  const opened = location.state as { tab?: 'journey'; month?: string } | null;
+  const [tab, setTab] = useState<'sky' | 'journey' | 'insights'>(() => opened?.tab ?? 'sky');
+  const [openMonth, setOpenMonth] = useState<string | null>(() => opened?.month ?? null);
+  useEffect(() => {
+    if (opened?.month) markRecapSeen(opened.month);
+  }, [opened?.month]);
   const [answered, setAnswered] = useState<Record<string, 'yes' | 'no'>>({});
   const [consent, setConsent] = useState(() => readingConsent());
   const lit = (id: string) => s.glow[id] ?? 0;
@@ -177,17 +223,26 @@ export default function Constellation() {
             const b = getStar(c.b);
             if (!a || !b) return null;
             const active = selected && (selected.id === c.a || selected.id === c.b);
-            return <line key={`${c.a}-${c.b}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#fff" strokeWidth={(0.5 + c.strength * 0.9) * k ** 0.6} opacity={active ? 0.85 : 0.18 + c.strength * 0.45} />;
+            return <line key={`${c.a}-${c.b}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#fff" strokeWidth={(0.5 + c.strength * 0.9) * k ** 0.6} opacity={focused ? 0.06 : active ? 0.85 : 0.18 + c.strength * 0.45} />;
+          })}
+        {tab === 'sky' &&
+          focused?.edges.map(([x, y]) => {
+            const a = getStar(x);
+            const b = getStar(y);
+            return a && b ? <line key={`f-${x}-${y}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#e9dcff" strokeWidth={1.4 * k ** 0.6} opacity={0.9} /> : null;
           })}
         {/* The stars */}
         {s.stars.map(star => {
           const g = lit(star.id);
           const on = g > 0.02;
           // Zoomed in, stars grow a little (not as much as the sky), so the space between them opens up
-          const r = (on ? 1.8 + g * 3.4 : 1.55) * k ** 0.55;
+          const inFocus = focusSet.has(star.id);
+          const r = (inFocus ? Math.max(3.6, 1.8 + g * 3.4) : on ? 1.8 + g * 3.4 : 1.55) * k ** 0.55;
+          const dim = focused && !inFocus ? 0.35 : 1;
           return (
             <g
               key={star.id}
+              opacity={dim}
               className="cursor-pointer"
               onMouseEnter={e => showTip(star.id, e.currentTarget)}
               onMouseLeave={() => setHoverTip(t => (t?.id === star.id ? null : t))}
@@ -199,7 +254,7 @@ export default function Constellation() {
               aria-label={`${star.name}${on ? '' : ' (not yet met)'}`}
             >
               <circle cx={star.x} cy={star.y} r={14 * k ** 0.7} fill="transparent" />
-              {on && <circle cx={star.x} cy={star.y} r={r * 2.6} fill="#e9dcff" opacity={0.25 + g * 0.45} filter="url(#star-glow)" className={seasonSet.has(star.id) ? 'constellation-pulse' : undefined} />}
+              {(on || inFocus) && <circle cx={star.x} cy={star.y} r={r * 2.6} fill="#e9dcff" opacity={0.25 + g * 0.45} filter="url(#star-glow)" className={seasonSet.has(star.id) ? 'constellation-pulse' : undefined} />}
               <circle cx={star.x} cy={star.y} r={r} fill={on ? '#ffffff' : '#c9c2e6'} opacity={on ? 0.75 + g * 0.25 : hover === star.id ? 0.95 : 0.55} />
             </g>
           );
@@ -310,12 +365,68 @@ export default function Constellation() {
                 </div>
               );
             })}
+            {named.length > 0 && (
+              <div className="rounded-2xl border border-white/15 bg-[#140f24]/70 px-5 py-4 backdrop-blur-md">
+                <p className="text-[11px] uppercase tracking-[0.16em] text-white/50">Your constellations</p>
+                <p className="mt-1 text-[13px] leading-relaxed text-white/65">Stars that keep lighting up together. Hover one to light it up, or tap to find it in your sky.</p>
+                <ul className="mt-2 flex flex-col">
+                  {named.map(c => (
+                    <li key={c.id}>
+                      <button
+                        type="button"
+                        onMouseEnter={() => setFocus(f => (f?.sticky ? f : { id: c.id, sticky: false }))}
+                        onMouseLeave={() => setFocus(f => (f?.sticky ? f : null))}
+                        onFocus={() => setFocus(f => (f?.sticky ? f : { id: c.id, sticky: false }))}
+                        onBlur={() => setFocus(f => (f?.sticky ? f : null))}
+                        onClick={() => {
+                          if (focus?.id === c.id && focus.sticky) {
+                            setFocus(null);
+                            goBack();
+                          } else {
+                            setFocus({ id: c.id, sticky: true });
+                            findStars(c.stars);
+                          }
+                        }}
+                        aria-pressed={focus?.id === c.id && focus.sticky}
+                        className={`-mx-2 w-[calc(100%+16px)] rounded-xl px-2 py-2 text-left transition-colors ${focus?.id === c.id ? 'bg-white/[0.08]' : 'hover:bg-white/[0.05]'}`}
+                      >
+                        <span className="flex items-baseline justify-between gap-3">
+                          <span className="font-playfair text-[17px] text-white">{c.name}</span>
+                          <span className="shrink-0 text-[12px] text-[#c9b8ff]">{c.verse}</span>
+                        </span>
+                        <span className="mt-0.5 block text-[13px] leading-relaxed text-white/70">{c.line}</span>
+                        <span className="mt-1 block text-[12px] text-white/45">
+                          {c.stars.map(id => getStar(id)?.label).filter(Boolean).join(' · ')} · since {shortDate(c.since)}
+                          {c.active ? '' : ' · quieter lately'}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         )}
 
         {tab === 'journey' && (
           <div className="pointer-events-auto min-h-0 max-w-[560px] overflow-y-auto rounded-2xl border border-white/15 bg-[#140f24]/75 px-6 py-5 backdrop-blur-md">
             <p className="text-[15px] leading-relaxed text-white/85">How God has met you, month by month. Watch what changes, and what stays.</p>
+            {/* The longer view: months led by the same star fold into one season */}
+            {seasons.length > 1 && (
+              <div className="mt-4">
+                <p className="text-[11px] uppercase tracking-[0.16em] text-white/50">Your seasons</p>
+                <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-white">
+                  {seasons.map((sp, i) => (
+                    <span key={sp.from} className="flex items-center gap-2">
+                      {i > 0 && <span className="text-white/35" aria-hidden>→</span>}
+                      <span>
+                        {getStar(sp.star)?.label} <span className="text-white/50">({spanLabel(sp)})</span>
+                      </span>
+                    </span>
+                  ))}
+                </p>
+              </div>
+            )}
             {s.journey.length === 0 ? (
               <p className="mt-4 text-[14px] text-white/60">As you spend time with God here, each month will show the ways He met you.</p>
             ) : (
@@ -323,7 +434,15 @@ export default function Constellation() {
                 {[...s.journey].reverse().map(m => (
                   <li key={m.month} className="relative">
                     <span className="absolute -left-[25px] top-1.5 size-2 rounded-full bg-white" />
-                    <p className="text-[12px] uppercase tracking-[0.14em] text-white/50">{monthName(m.month)}</p>
+                    <button
+                      type="button"
+                      onClick={() => setOpenMonth(o => (o === m.month ? null : m.month))}
+                      aria-expanded={openMonth === m.month}
+                      className="flex w-full items-baseline justify-between gap-3 text-left"
+                    >
+                      <span className="text-[12px] uppercase tracking-[0.14em] text-white/50">{monthName(m.month)}</span>
+                      <span className="text-[12px] text-white/55 hover:text-white">{openMonth === m.month ? 'Close' : 'What God showed you'}</span>
+                    </button>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {m.stars.map(id => {
                         const st = getStar(id);
@@ -334,6 +453,10 @@ export default function Constellation() {
                         ) : null;
                       })}
                     </div>
+                    {openMonth === m.month && (() => {
+                      const r = monthRecap(m.month, s.moments);
+                      return r ? <Recap recap={r} onStar={setSelected} onGo={ref => { const p = parseRef(ref); if (p) navigate('/bible', { state: { initialReference: p } }); }} /> : null;
+                    })()}
                   </li>
                 ))}
               </ol>
@@ -459,3 +582,54 @@ function SavedInsights() {
     </div>
   );
 }
+
+/** "What God showed you in November": the stars that led, what was new, the moment that stood out */
+function Recap({ recap, onStar, onGo }: { recap: MonthRecap; onStar: (s: Star) => void; onGo: (ref: string) => void }) {
+  const chip = (id: string) => {
+    const st = getStar(id);
+    return st ? (
+      <button key={id} type="button" onClick={() => onStar(st)} className="rounded-full border border-white/20 px-2.5 py-0.5 text-[12px] text-white/85 hover:bg-white/[0.1]">
+        {st.label}
+      </button>
+    ) : null;
+  };
+  const h = recap.highlight;
+  return (
+    <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3.5">
+      <p className="font-playfair text-[17px] text-white">What God showed you in {recap.name}</p>
+      <p className="mt-1 text-[13px] leading-relaxed text-white/70">
+        {recap.days} {recap.days === 1 ? 'day' : 'days'} with Him here, most often as {names(recap.topStars)}.
+      </p>
+      {recap.newStars.length > 0 && (
+        <>
+          <p className="mt-3 text-[11px] uppercase tracking-[0.14em] text-white/45">New stars</p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">{recap.newStars.slice(0, 8).map(chip)}</div>
+        </>
+      )}
+      {recap.pairs.length > 0 && (
+        <>
+          <p className="mt-3 text-[11px] uppercase tracking-[0.14em] text-white/45">Came together</p>
+          <p className="mt-1 text-[13px] text-white/80">{recap.pairs.map(([a, b]) => `${getStar(a)?.label} and ${getStar(b)?.label}`).join(' · ')}</p>
+        </>
+      )}
+      {h && (
+        <>
+          <p className="mt-3 text-[11px] uppercase tracking-[0.14em] text-white/45">A moment that stood out</p>
+          <p className="mt-1 text-[13px] text-white/80">
+            {h.ref && parseRef(h.ref) ? (
+              <button type="button" onClick={() => onGo(h.ref!)} className="underline-offset-4 hover:underline">{h.label}</button>
+            ) : (
+              h.label
+            )}{' '}
+            <span className="text-white/45">· {shortDate(h.at)} · {h.stars.map(id => getStar(id)?.label).filter(Boolean).join(', ')}</span>
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
+
+const names = (ids: string[]) => {
+  const n = ids.map(id => getStar(id)?.name.replace(/^The /, 'the ') ?? id);
+  return n.length < 3 ? n.join(' and ') : `${n.slice(0, -1).join(', ')}, and ${n[n.length - 1]}`;
+};
