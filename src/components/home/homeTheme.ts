@@ -4,14 +4,14 @@
 //   ALPINE  "Alpine Twilight"  dawn (5–7am)
 //   SAGE    "Sunrise Sage"     daytime (7am–5pm); built from the photo, using the
 //                              Figma components' "Meadow" colors where they exist
-//   COAST   "Dusk Coast"       dusk (5–7pm); built from the photo
+//   COAST   "Rose Tide"        dusk (5–7pm); built from the photo
 //   HILLS   "Morning Hills"    alternate morning design (?home=hills)
 //   NIGHT   "Evening Valley"   evening and night (7pm–5am)
 
 import morningHills from '@/assets/landscape imagery/Morning-Hills-3840x2160.png';
 import morningAlpine from '@/assets/landscape imagery/Morning-Alpine-3840x2160.png';
 import sunriseSage from '@/assets/landscape imagery/Sunrise-Sage-3840x2160.png';
-import eveningCoast from '@/assets/landscape imagery/Evening-Coast-3840x2160.png';
+import roseTide from '@/assets/landscape imagery/Rose-Tide-3840x2160.png';
 import eveningValley from '@/assets/landscape imagery/Evening-Valley-3840x2160.png';
 
 /** Radial glow used on the Daily rhythms and Continue reading cards (alpha already × 0.49) */
@@ -331,75 +331,77 @@ export const SAGE: HomeTheme = {
 export const COAST: HomeTheme = {
   name: 'coast',
   background: {
-    backgroundImage: `url("${eveningCoast}")`,
-    // The sunset sky behind the header and greeting, the dark shoreline behind the cards
+    backgroundImage: `url("${roseTide}")`,
+    // Rose Tide: the lavender sky and coral horizon behind the header and greeting,
+    // the dark plum shore (fading to near-black) behind the cards
     backgroundSize: 'max(125vw, 177.8vh) auto',
-    backgroundPosition: '50% 95%',
+    backgroundPosition: '50% 40%',
   },
   // A light wash over the bright sky so the greeting and date stay readable
-  overlay: 'linear-gradient(180deg, rgba(30,18,32,0.2) 0%, rgba(30,18,32,0.1) 25%, rgba(30,18,32,0) 45%)',
+  overlay: 'linear-gradient(180deg, rgba(28,20,34,0.22) 0%, rgba(28,20,34,0.1) 25%, rgba(28,20,34,0) 45%)',
   headerBlur: 'blur(5px)',
 
-  divider: 'rgba(236,206,214,0.21)',
-  greeting: '#fdf3f4',
-  date: '#fdf3f4',
-  navUnderline: '#f6b3a4',
+  divider: 'rgba(240,214,222,0.21)',
+  greeting: '#fdf4f2',
+  date: '#fdf4f2',
+  navUnderline: '#f6ad9f',
 
-  path: { bg: 'rgba(40,28,44,0.21)', border: 'rgba(226,196,212,0.19)', blur: 'blur(2px)', badge: 'rgba(236,206,222,0.16)', title: '#fdf3f4', sub: '#e6cfd8', icon: '#F3C4C0', chevron: '#E8D0D8' },
+  path: { bg: 'rgba(34,26,40,0.21)', border: 'rgba(230,204,214,0.19)', blur: 'blur(2px)', badge: 'rgba(240,212,222,0.16)', title: '#fdf4f2', sub: '#e8d3da', icon: '#F5BDB2', chevron: '#E8D2DA' },
 
-  glass: { bg: 'rgba(42,28,46,0.36)', border: 'rgba(236,204,218,0.23)', text: '#fdf3f4' },
-  gauge: { track: '#C9A0B4', fill: '#F6B3A4' },
+  glass: { bg: 'rgba(32,24,38,0.36)', border: 'rgba(236,208,220,0.23)', text: '#fdf4f2' },
+  gauge: { track: '#B79AB0', fill: '#F6AE9F' },
 
   rhythms: {
-    bg: glow(RHYTHM_SHAPE, 'rgba(120,78,110,0.206)', 'rgba(40,26,44,0.449)'),
-    border: 'rgba(226,196,212,0.18)',
-    heading: '#fdf3f4',
-    boxOn: 'rgba(236,196,214,0.16)',
-    boxOff: 'rgba(236,196,214,0.06)',
-    boxBorder: 'rgba(226,196,212,0.2)',
+    bg: glow(RHYTHM_SHAPE, 'rgba(122,82,104,0.206)', 'rgba(30,22,34,0.449)'),
+    border: 'rgba(230,204,214,0.18)',
+    heading: '#fdf4f2',
+    boxOn: 'rgba(240,200,206,0.16)',
+    boxOff: 'rgba(240,200,206,0.06)',
+    boxBorder: 'rgba(230,204,214,0.2)',
   },
 
   today: {
-    pillBg: 'rgba(92,56,82,0.87)',
-    pillBorder: 'rgba(226,196,212,0.2)',
-    text: '#fdf3f4',
-    soft: '#ecd9df',
+    pillBg: 'rgba(86,54,74,0.87)',
+    pillBorder: 'rgba(230,204,214,0.2)',
+    text: '#fdf4f2',
+    soft: '#ecdade',
   },
 
-  card: { border: 'rgba(226,196,212,0.18)', divider: 'rgba(236,210,222,0.26)', title: '#fdf3f4' },
+  card: { border: 'rgba(230,204,214,0.18)', divider: 'rgba(240,214,224,0.26)', title: '#fdf4f2' },
 
   reading: {
-    bg: glow(READING_SHAPE, 'rgba(132,84,112,0.225)', 'rgba(46,30,50,0.73)'),
-    icon: '#F3C4C0',
-    pillBg: 'rgba(96,58,86,0.94)',
-    pillText: '#f6d3d6',
-    track: 'rgba(250,232,238,0.18)',
-    fill: '#f4a99a',
-    button: 'rgba(104,62,90,0.94)',
+    bg: glow(READING_SHAPE, 'rgba(128,84,104,0.225)', 'rgba(32,24,36,0.73)'),
+    icon: '#F5BDB2',
+    pillBg: 'rgba(90,56,78,0.94)',
+    pillText: '#f7d4d0',
+    track: 'rgba(250,234,236,0.18)',
+    fill: '#f3a397',
+    button: 'rgba(98,60,82,0.94)',
     /** Primary buttons on the cards: this scene's second accent (its progress colour), with black text */
-    cta: '#f4a99a',
+    cta: '#f3a397',
     ctaText: '#000000',
   },
   cardsGap: 24,
 
-  constellation: { bg: 'rgba(38,25,42,0.7)', icon: '#F6D3D6', link: '#f6d3d6', label: '#f0c2c4', line: '#D7A6BC', glow: '#B97A9C', distant: '#C7A3B8' },
+  constellation: { bg: 'rgba(30,22,34,0.7)', icon: '#F7D4D0', link: '#f7d4d0', label: '#f2c0bb', line: '#D3A4B6', glow: '#B8788F', distant: '#C3A3B6' },
 
-  portraits: { bg: 'rgba(60,38,62,0.83)', desc: '#eedde3' },
+  portraits: { bg: 'rgba(54,36,56,0.83)', desc: '#efdee3' },
 
   sophia: {
-    soft: '#ecd9df',
-    accent: '#F3BFC0',
-    reflectionBg: 'rgba(40,26,44,0.35)',
-    border: 'rgba(226,196,212,0.2)',
-    chipBg: 'rgba(250,232,238,0.1)',
-    composerBg: '#2f2034',
-    send: '#9a5a78',
+    soft: '#ecdade',
+    accent: '#F5B9AE',
+    reflectionBg: 'rgba(32,24,38,0.35)',
+    border: 'rgba(230,204,214,0.2)',
+    chipBg: 'rgba(250,234,236,0.1)',
+    composerBg: '#271c2b',
+    send: '#a2606f',
     gap: 20,
-    panelBg: 'rgba(42,28,46,0.36)',
+    panelBg: 'rgba(32,24,38,0.36)',
   },
 
-  fade: 'linear-gradient(to bottom, rgba(18,10,18,0) 0%, #120a12 100%)',
-  cue: { bg: 'rgba(18,10,18,0.88)', border: 'rgba(240,220,228,0.27)', text: '#ecd9df' },
+  // The image's bottom edge (#070609), so the scene runs into the footer
+  fade: 'linear-gradient(to bottom, rgba(7,6,9,0) 0%, #070609 100%)',
+  cue: { bg: 'rgba(7,6,9,0.88)', border: 'rgba(240,222,228,0.27)', text: '#ecdade' },
 };
 
 /** Which design shows at each time of day */
