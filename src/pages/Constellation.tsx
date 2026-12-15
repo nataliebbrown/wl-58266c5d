@@ -12,6 +12,7 @@ import { Maximize2, Minus, Plus, X } from 'lucide-react';
 import { GROUP_LABEL, getStar, type Star } from '@/lib/constellation/stars';
 import { momentsFor, setNotResonating, sky, type LightMoment } from '@/lib/constellation/light';
 import { backfillConstellation } from '@/lib/constellation/backfill';
+import { readingConsent, setReadingConsent } from '@/lib/constellation/notice';
 import { getAllInsights } from '@/lib/insights';
 
 const SOURCE_LABEL: Record<LightMoment['source'], string> = {
@@ -131,6 +132,7 @@ export default function Constellation() {
   };
   const [tab, setTab] = useState<'sky' | 'journey' | 'insights'>('sky');
   const [answered, setAnswered] = useState<Record<string, 'yes' | 'no'>>({});
+  const [consent, setConsent] = useState(() => readingConsent());
   const lit = (id: string) => s.glow[id] ?? 0;
   const seasonSet = new Set(s.season);
   const empty = s.moments.length === 0;
@@ -257,6 +259,23 @@ export default function Constellation() {
 
         {tab === 'sky' && (
           <div className="pointer-events-auto mt-6 flex max-w-[460px] flex-col gap-3">
+            {/* Asked once: may Sophia read what they write, so the sky reflects it too? */}
+            {consent === null && (
+              <div className="rounded-2xl border border-[#c9b8ff]/30 bg-[#1a1330]/80 px-5 py-4 backdrop-blur-md">
+                <p className="text-[11px] uppercase tracking-[0.16em] text-[#c9b8ff]">Let your sky reflect what you write?</p>
+                <p className="mt-1 text-[14px] leading-relaxed text-white/85">
+                  With your permission, Sophia reads what you write here (your journal, reflections and chats with her) for the ways of God it reaches toward, and those stars shine too. You can turn this off any time in Settings.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button type="button" onClick={() => { setReadingConsent('on'); setConsent('on'); }} className="rounded-full bg-white px-3.5 py-1.5 text-[13px] font-medium text-black">
+                    Yes, let Sophia notice
+                  </button>
+                  <button type="button" onClick={() => { setReadingConsent('off'); setConsent('off'); }} className="rounded-full border border-white/25 px-3.5 py-1.5 text-[13px] text-white/80">
+                    Not now
+                  </button>
+                </div>
+              </div>
+            )}
             {empty && (
               <div className="rounded-2xl border border-white/15 bg-[#140f24]/70 px-5 py-4 text-[14px] leading-relaxed text-white/80 backdrop-blur-md">
                 Your sky fills as you meet God: read a chapter, study a passage, save what you notice, or write in your journal. Every one of these {s.stars.length} stars is waiting.

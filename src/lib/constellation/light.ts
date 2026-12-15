@@ -23,6 +23,8 @@ export interface LightMoment {
   /** For not counting the same thing twice */
   refId?: string;
   weight: number;
+  /** What they wrote sounded heavy (grief, crisis, fear): Sophia leads with comfort */
+  tender?: boolean;
 }
 
 /** How much each kind of moment adds (writing in their own words counts most) */
@@ -66,11 +68,15 @@ function saveMoments(all: LightMoment[]) {
 }
 
 /** Add light to these stars (skipped when the same refId was already counted) */
-export function addLight(m: { stars: string[]; source: LightSource; label: string; ref?: string; refId?: string; at?: string; weight?: number }): LightMoment | null {
+export function addLight(m: { stars: string[]; source: LightSource; label: string; ref?: string; refId?: string; at?: string; weight?: number; tender?: boolean; replace?: boolean }): LightMoment | null {
   const stars = [...new Set(m.stars.filter(s => STAR_IDS.has(s)))].slice(0, 5);
   if (!stars.length) return null;
-  const all = getMoments();
-  if (m.refId && all.some(x => x.refId === m.refId)) return null;
+  let all = getMoments();
+  if (m.refId && all.some(x => x.refId === m.refId)) {
+    // The same thing again: skipped, unless it's a newer reading of it (an edited journal entry)
+    if (!m.replace) return null;
+    all = all.filter(x => x.refId !== m.refId);
+  }
   const moment: LightMoment = {
     id: `l-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     at: m.at ?? new Date().toISOString(),
@@ -80,6 +86,7 @@ export function addLight(m: { stars: string[]; source: LightSource; label: strin
     ref: m.ref,
     refId: m.refId,
     weight: m.weight ?? WEIGHT[m.source],
+    ...(m.tender ? { tender: true } : {}),
   };
   saveMoments([moment, ...all].sort((a, b) => b.at.localeCompare(a.at)));
   try {
@@ -296,12 +303,17 @@ export function noticings(moments = getMoments(), now = Date.now()): Noticing[] 
 export function constellationContext(moments = getMoments(), now = Date.now()): string {
   if (!moments.length) return '';
   const n = noticings(moments, now);
-  if (!n.length) return '';
+  // Something they wrote this week sounded heavy
+  const tender = moments.some(m => m.tender && now - new Date(m.at).getTime() < 7 * DAY);
+  if (!n.length && !tender) return '';
   return [
     'What the reader’s time in the app suggests (from what they read, study and write; treat as a gentle hunch, never a diagnosis):',
     ...n.map(x => `- ${x.text}`),
+    tender ? '- Something they wrote this week sounded heavy (grief, fear or pain). Lead with comfort and presence; don’t analyze, and don’t mention what they wrote unless they bring it up.' : '',
     'If it fits the conversation, lean into this: speak to how God meets people this way in Scripture, and invite rather than assume (you might ask whether it resonates). Don’t mention “the constellation” unless they do.',
-  ].join('\n');
+  ]
+    .filter(Boolean)
+    .join('\n');
 }
 
 /** The whole sky, for the page */

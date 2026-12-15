@@ -85,7 +85,7 @@ export async function streamChat(messages: ChatMessage[]): Promise<Response> {
  * Ask Sophia's model for a JSON answer that fits `schema`.
  * Used for generated discoveries; deeper thinking than chat ("medium").
  */
-export async function generateJson(messages: ChatMessage[], schema: Record<string, unknown>, name = "answer"): Promise<{ data: unknown; model: string }> {
+export async function generateJson(messages: ChatMessage[], schema: Record<string, unknown>, name = "answer", opts: { reasoning?: string } = {}): Promise<{ data: unknown; model: string }> {
   const provider = Deno.env.get("SOPHIA_PROVIDER") ?? "gemini";
   if (provider !== "gemini") throw new ModelError(500, `generateJson: unknown SOPHIA_PROVIDER ${provider}`);
   const key = Deno.env.get("GEMINI_API_KEY");
@@ -100,7 +100,7 @@ export async function generateJson(messages: ChatMessage[], schema: Record<strin
       body: JSON.stringify({
         model,
         messages,
-        reasoning_effort: Deno.env.get("SOPHIA_DISCOVERY_REASONING") ?? "medium",
+        reasoning_effort: opts.reasoning ?? Deno.env.get("SOPHIA_DISCOVERY_REASONING") ?? "medium",
         response_format: { type: "json_schema", json_schema: { name, schema } },
       }),
     });

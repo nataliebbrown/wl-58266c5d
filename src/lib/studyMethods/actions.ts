@@ -1,3 +1,4 @@
+import { noticeWriting } from '@/lib/constellation/notice';
 // ============ What happens around a study session ============
 //
 // Shared by the Study page and the guided study in the Bible's study pane,
@@ -29,6 +30,9 @@ export function finishSession(session: StudySession): StudySession {
   saveSession(finished);
   // A finished study lights its passage's stars (the God answer's attributes light through Portraits of God)
   lightPassage(session.passage.book, session.passage.chapter, 'study', { refId: `study:${session.id}`, label: `${getMethod(session.methodId)?.name ?? 'Study'} · ${passageLabel(session.passage)}` });
+  // What they wrote in the study, read for what it reaches toward (with their permission)
+  const written = Object.values(session.answers).filter(a => a?.trim()).join('\n\n');
+  if (written) noticeWriting(written, { source: 'study', label: `${getMethod(session.methodId)?.name ?? 'Study'} · ${passageLabel(session.passage)} (what you wrote)`, refId: `study-writing:${session.id}` });
   logActivity({
     type: 'study',
     label: `${getMethod(session.methodId)?.name ?? 'Study'} · ${session.person ? `${session.person} · ` : ''}${passageLabel(session.passage)}`,

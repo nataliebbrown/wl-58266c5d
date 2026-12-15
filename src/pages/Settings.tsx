@@ -1,3 +1,4 @@
+import { readingConsent, setReadingConsent } from '@/lib/constellation/notice';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { User, Moon, Sun, RotateCcw, ChevronRight, BookOpen, Heart, GraduationCap, Users, Compass, FileText } from 'lucide-react';
@@ -178,6 +179,12 @@ export default function Settings() {
             <ThemeRow />
           </div>
 
+          {/* Your constellation */}
+          <SectionHeader label="Your constellation" />
+          <div className="rounded-2xl border border-foreground/[0.06] dark:border-wl-olive-300/10 mb-8 overflow-hidden">
+            <NoticingRow />
+          </div>
+
           {/* Activity */}
           <SectionHeader label="Activity" />
           <div className="rounded-2xl border border-foreground/[0.06] dark:border-wl-olive-300/10 mb-8 overflow-hidden">
@@ -249,6 +256,36 @@ export default function Settings() {
 }
 
 /** Light / dark switch. Applies to every page except Home, which keeps its own photography. */
+/** Whether Sophia may read what they write, so their constellation reflects it */
+function NoticingRow() {
+  const [on, setOn] = useState(() => readingConsent() === 'on');
+  return (
+    <div className="flex items-center gap-3 px-4 py-3.5">
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-medium text-foreground">Let Sophia notice what you write</p>
+        <p className="text-xs text-muted-foreground">She reads your journal, reflections and chats for the ways of God they reach toward, so your sky reflects them.</p>
+      </div>
+      <div role="radiogroup" aria-label="Let Sophia notice what you write" className="inline-flex shrink-0 rounded-full border border-foreground/10 p-0.5">
+        {([true, false] as const).map(v => (
+          <button
+            key={String(v)}
+            type="button"
+            role="radio"
+            aria-checked={on === v}
+            onClick={() => {
+              setOn(v);
+              setReadingConsent(v ? 'on' : 'off');
+            }}
+            className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${on === v ? 'bg-foreground text-background' : 'text-foreground/60 hover:text-foreground'}`}
+          >
+            {v ? 'On' : 'Off'}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function ThemeRow() {
   const [theme, setTheme] = useTheme();
   const options: { id: Theme; label: string; icon: typeof Sun }[] = [

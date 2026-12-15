@@ -1,3 +1,4 @@
+import { noticeWriting } from '@/lib/constellation/notice';
 import { useState, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Message, UserPersona } from '@/types/chat';
@@ -140,6 +141,8 @@ export function useSophiaChat({
     // Add user message immediately
     setMessages(prev => [...prev, userMessage]);
     setIsTyping(true);
+    // With their permission, Sophia notices what their words reach toward (a conversation, per day)
+    noticeWriting(userMessage.content, { source: 'chat', label: 'Talking with Sophia', refId: `chat:${conversationIdOverride ?? conversationIdRef.current ?? 'new'}:${new Date().toISOString().slice(0, 10)}`, gather: true });
 
     // Save their message now, not with the reply: if they leave mid-answer, what they wrote is kept
     const savingConvId = conversationIdOverride ?? conversationIdRef.current;

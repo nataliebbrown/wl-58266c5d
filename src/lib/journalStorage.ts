@@ -1,3 +1,4 @@
+import { noticeWriting } from '@/lib/constellation/notice';
 const STORAGE_KEY = 'wholelicity-journal';
 const REFLECTION_KEY = 'wholelicity-reflections';
 
@@ -42,6 +43,8 @@ export function saveJournalEntry(lessonId: string, text: string): void {
     store[lessonId] = { text, updatedAt: new Date().toISOString() };
   }
   saveStore(store);
+  // With their permission, Sophia notices what this reaches toward (once they pause)
+  noticeWriting(text, { source: 'journal', label: 'Lesson journal', refId: `lesson-journal:${lessonId}` });
 }
 
 // ============ Reflection Answers ============
@@ -80,6 +83,7 @@ export function saveReflectionAnswer(lessonId: string, questionIndex: number, an
     if (Object.keys(store[lessonId]).length === 0) delete store[lessonId];
   } else {
     store[lessonId][questionIndex] = answer;
+    noticeWriting(answer, { source: 'journal', label: 'Lesson reflection', refId: `reflection:${lessonId}:${questionIndex}` });
   }
   saveReflectionStore(store);
 }
@@ -129,6 +133,7 @@ export function saveGeneralJournalEntry(entry: GeneralJournalEntry): void {
     store.push(entry);
   }
   saveGeneralStore(store);
+  noticeWriting(entry.text, { source: 'journal', label: `Journal · ${entry.title}`, refId: `journal:${entry.id}` });
 }
 
 export function deleteGeneralJournalEntry(id: string): void {

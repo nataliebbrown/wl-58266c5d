@@ -51,7 +51,16 @@ export default function Privacy() {
             </section>
 
             <section>
-              <h3 className="text-base font-medium text-foreground/90 mb-2">4. Discoveries</h3>
+              <h3 className="text-base font-medium text-foreground/90 mb-2">4. Your constellation</h3>
+              <p>
+                Your constellation is built on this device from what you read, study and save. If you turn on “Let Sophia notice
+                what you write”, your journal entries, reflections and chats are also sent to the same AI service to find the ways of
+                God they reach toward. Only that result is kept, on this device. You can turn it off any time in Settings.
+              </p>
+            </section>
+
+            <section>
+              <h3 className="text-base font-medium text-foreground/90 mb-2">5. Discoveries</h3>
               <p>
                 Discoveries Sophia writes about a passage are saved and shared with everyone who opens that passage. They
                 contain the passage notes only, never anything about you.
@@ -59,7 +68,7 @@ export default function Privacy() {
             </section>
 
             <section>
-              <h3 className="text-base font-medium text-foreground/90 mb-2">5. Changes and questions</h3>
+              <h3 className="text-base font-medium text-foreground/90 mb-2">6. Changes and questions</h3>
               <p>
                 We'll update this page when how we handle your information changes. If you have questions, reach out to us
                 through the app.
