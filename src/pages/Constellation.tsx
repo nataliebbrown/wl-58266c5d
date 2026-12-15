@@ -294,7 +294,7 @@ export default function Constellation() {
         <div className="pointer-events-auto max-w-[520px]">
           <p className="text-[11px] uppercase tracking-[0.2em] text-white/55">Your constellation</p>
           <h1 className="mt-1 font-playfair text-[34px] leading-tight">How God has been meeting you</h1>
-          <p className="mt-2 text-[14px] leading-relaxed text-white/65">
+          <p className="mt-2 max-w-[400px] text-[14px] leading-relaxed text-white/65">
             Every star is something true of God. They shine as you meet Him in Scripture, in study, in prayer and in what you write, and the ones that keep appearing together connect.
           </p>
         </div>
