@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { DISCOVERIES, type Discovery } from '@/lib/home/discoveries';
 import { TypewriterText } from '@/components/onboarding-tour/TypewriterText';
 import sophiaOrb from '@/assets/home/sophia-orb.png';
-import { TYPE, type HomeTheme } from './homeTheme';
+import { TYPE, type HomeTheme, WELCOME_BACKDROP } from './homeTheme';
 
 const LETTER = [
   'After years of walking with God, you’re still choosing to go deeper, and that matters.',
@@ -30,7 +30,8 @@ export function HomeWelcome({ theme, name, onChoose, onSkip }: { theme: HomeThem
   return createPortal(
     <div
       className="fixed inset-0 z-50 overflow-y-auto font-sans text-white"
-      style={{ background: 'rgba(8,8,9,0.62)', backdropFilter: 'blur(28px)', WebkitBackdropFilter: 'blur(28px)' }}
+      // The same backdrop as Sophia's tour welcome
+      style={WELCOME_BACKDROP}
       role="dialog"
       aria-modal="true"
       aria-label="Welcome"

@@ -8,6 +8,7 @@ import { getGreeting, getStepMessage, getFinale, TOUR_STEP_ORDER } from './tourC
 import type { TourStepId } from './tourContent';
 import { useVoiceOutput } from '@/hooks/useVoiceOutput';
 import { useDarkMode } from '@/components/layout/DarkModeContext';
+import { WELCOME_BACKDROP } from '@/components/home/homeTheme';
 
 const NoiseOrb = lazy(() => import('@/components/NoiseOrb'));
 
@@ -397,11 +398,8 @@ export function DashboardTour({
             transition={{ duration: 0.4 }}
             onClick={triggerSpeech}
             className="fixed inset-0 z-50 flex flex-col items-center justify-center px-6"
-            style={{
-              background: 'color-mix(in srgb, var(--background) 92%, transparent)',
-              backdropFilter: 'blur(40px)',
-              WebkitBackdropFilter: 'blur(40px)',
-            }}
+            // Shared with the veteran's welcome letter, so the two match at every time of day
+            style={WELCOME_BACKDROP}
           >
             {/* Large Orb with glow */}
             <motion.div

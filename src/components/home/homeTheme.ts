@@ -447,3 +447,13 @@ export const TYPE = {
   small: 'text-[13px] leading-[1.45]',
   label: 'text-[11px] font-semibold uppercase leading-[1.45] tracking-[0.1em]',
 };
+
+/**
+ * Behind the first-visit welcome screens (Sophia's tour welcome, the veteran's letter):
+ * the Home scene, blurred, under a soft black tint, so both look the same at every time of day.
+ */
+export const WELCOME_BACKDROP: React.CSSProperties = {
+  background: 'rgba(8,8,9,0.45)',
+  backdropFilter: 'blur(28px)',
+  WebkitBackdropFilter: 'blur(28px)',
+};
