@@ -1,4 +1,6 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { STARS } from '@/lib/constellation/stars';
+import { connections, firstMet, getMoments, glow, noticings } from '@/lib/constellation/light';
 import { BookIcon, ConstellationArt, Sparkle } from './homeIcons';
 import { TYPE, type HomeTheme } from './homeTheme';
 
@@ -271,24 +273,63 @@ export function ContinueStudy({ theme, title, detail, onOpen }: T & { title: str
 
 // ============ Constellation ============
 
-export function Constellation({ theme, count, label, onExplore }: T & { count: number; label: string; onExplore: () => void }) {
+export function Constellation({ theme, onExplore }: T & { onExplore: () => void }) {
   const c = theme.constellation;
+  // Their sky: the stars God has lit for them, the connections, and what Sophia notices
+  const [state, setState] = useState(() => readSky());
+  useEffect(() => {
+    const refresh = () => setState(readSky());
+    window.addEventListener('constellation:light', refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      window.removeEventListener('constellation:light', refresh);
+      window.removeEventListener('focus', refresh);
+    };
+  }, []);
+  const { glow, links, notice, met } = state;
+  const litStars = STARS.filter(st => (glow[st.id] ?? 0) > 0.02);
   return (
     <section className="flex w-full flex-col gap-2.5 overflow-hidden rounded-[28px] border px-[30px] pb-5 pt-7 max-sm:px-5" style={{ background: c.bg, borderColor: theme.card.border }}>
       <CardHeading theme={theme} gap={16} icon={<Sparkle color={c.icon} />} title="Your Constellation" />
       <div className="flex w-full items-start gap-5">
-        <div className="flex min-w-0 flex-1 flex-col gap-5 pt-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-4 pt-3">
           <p className={TYPE.lead} style={{ color: theme.card.title }}>
-            {count === 0 ? 'Your first insight is waiting' : `${count} saved insight${count === 1 ? '' : 's'}`}
+            {notice ?? (met === 0 ? 'Your sky is waiting' : `You’ve met God ${met} way${met === 1 ? '' : 's'} so far`)}
+          </p>
+          <p className={TYPE.small} style={{ color: theme.portraits.desc }}>
+            {met === 0 ? 'Every star is something true of God. They shine as you meet Him in Scripture, study and prayer.' : 'Every star is something true of God, shining as you meet Him.'}
           </p>
           <button type="button" onClick={onExplore} className={`self-start whitespace-nowrap font-medium hover:underline ${TYPE.body}`} style={{ color: c.link }}>
-            Explore your insights ↗
+            Open your constellation ↗
           </button>
         </div>
-        <div className="max-sm:hidden">
-          <ConstellationArt line={c.line} glow={c.glow} distant={c.distant} label={label} labelColor={c.label} />
-        </div>
+        {/* A small window onto their sky */}
+        <svg viewBox="0 0 1000 600" className="h-[150px] w-[250px] shrink-0 overflow-visible max-sm:hidden" aria-hidden>
+          {STARS.map(st => (
+            <circle key={st.id} cx={st.x} cy={st.y} r={5} fill={c.distant} opacity={0.35} />
+          ))}
+          {links.map(l => {
+            const a = STARS.find(x => x.id === l.a);
+            const b = STARS.find(x => x.id === l.b);
+            return a && b ? <line key={`${l.a}-${l.b}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={c.line} strokeWidth={4} opacity={0.35 + l.strength * 0.5} /> : null;
+          })}
+          {litStars.map(st => {
+            const g = glow[st.id] ?? 0;
+            return (
+              <g key={st.id}>
+                <circle cx={st.x} cy={st.y} r={18 + g * 30} fill={c.glow} opacity={0.18 + g * 0.3} />
+                <circle cx={st.x} cy={st.y} r={7 + g * 9} fill="#fff" />
+              </g>
+            );
+          })}
+        </svg>
       </div>
     </section>
   );
+}
+
+function readSky() {
+  const moments = getMoments();
+  const n = noticings(moments)[0];
+  return { glow: glow(moments), links: connections(moments, Date.now(), 10), notice: n?.text ?? null, met: Object.keys(firstMet(moments)).length };
 }

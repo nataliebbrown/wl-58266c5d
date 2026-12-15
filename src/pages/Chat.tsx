@@ -12,6 +12,7 @@ import { WelcomeScreen } from '@/components/chat/WelcomeScreen';
 import { CrisisModal } from '@/components/chat/CrisisModal';
 import { SaveInsightModal } from '@/components/chat/SaveInsightModal';
 import { usePageTour } from '@/components/onboarding-tour/PageTour';
+import { constellationContext } from '@/lib/constellation/light';
 import { useSophiaChat } from '@/hooks/useSophiaChat';
 import { useConversations } from '@/hooks/useConversations';
 import { useUserProfile } from '@/hooks/useUserProfile';
@@ -162,6 +163,8 @@ export default function Chat() {
   } = useSophiaChat({
     userPersona,
     conversationId: currentConversation?.id,
+    // What their constellation suggests, so Sophia can lean in (gently)
+    systemContext: constellationContext() || undefined,
     onCrisisDetected: (level) => {
       setCrisisModal({ open: true, level });
     }

@@ -34,6 +34,7 @@ import { StartChooser } from './StartChooser';
 import { TourBanner, readTourOffer, writeTourOffer } from './TourBanner';
 import { answersFrom, type StartId } from '@/lib/home/startingPoints';
 import { PageTour } from '@/components/onboarding-tour/PageTour';
+import { getMoments } from '@/lib/constellation/light';
 import { TOURS, queueTour } from '@/lib/tours';
 import { Constellation, ContinueReading, ContinueStudy, CurriculumGauge, TodaysReading, type ContinueInfo, type TodayReading } from './HomeCards';
 import { getGeneralJournalEntry, saveGeneralJournalEntry } from '@/lib/journalStorage';
@@ -379,6 +380,9 @@ export function HomeDashboard() {
       ]
     : undefined;
 
+  // Their sky has some light (shown to new readers once it does)
+  const hasLight = getMoments().length > 0;
+
   const sophiaQuestions = beginner ? (data.discovery?.questions ?? data.starter.questions) : undefined;
   const startHerePlan = data.discovery ? { ...data.starter, steps: data.discovery.steps } : data.starter;
   const readingCards = (
@@ -404,7 +408,7 @@ export function HomeDashboard() {
         <HomeIntention theme={theme} hideWhenEmpty={beginner} />
         {data.study && <ContinueStudy theme={theme} title={data.study.title} detail={data.study.detail} onOpen={data.study.open} />}
         {(!beginner || data.has.history) && <ContinueReading theme={theme} info={data.continueInfo} onResume={data.resume} />}
-        {(!beginner || data.insightCount > 0) && <Constellation theme={theme} count={data.insightCount} label={data.topTheme} onExplore={() => navigate('/insights')} />}
+        {(!beginner || data.insightCount > 0 || hasLight) && <Constellation theme={theme} onExplore={() => navigate('/constellation')} />}
         {(!beginner || data.has.week) && <HomeWeek theme={theme} />}
         {!beginner && <HomeJournal theme={theme} />}
       </div>

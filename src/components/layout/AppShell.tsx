@@ -70,7 +70,8 @@ export function AppShell() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   // Light or dark on every page except Home (set in Settings)
   const [theme] = useTheme();
-  const isDark = theme === 'dark';
+  // The constellation is a night sky, whatever the theme
+  const isDark = theme === 'dark' || location.pathname.startsWith('/constellation');
 
   // Show auth gate on all routes except dashboard and terms when not authenticated.
   // Turned off for now (AUTH_GATE_ON): set it back to true to ask signed-out visitors to sign up again.

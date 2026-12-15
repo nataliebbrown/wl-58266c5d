@@ -107,7 +107,7 @@ export function searchInsights(query: string): SearchResult[] {
         insight.content.slice(0, 80) +
         (insight.content.length > 80 ? '...' : ''),
       id: insight.id,
-      navigateTo: '/insights',
+      navigateTo: '/constellation',
     }));
 }
 

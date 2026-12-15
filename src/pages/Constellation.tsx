@@ -1,0 +1,346 @@
+// ============ Your constellation ============
+//
+// A night sky where every star is something true of God. Stars shine as the
+// reader meets Him in the app (reading, studies, discoveries, what they write);
+// stars lit together are joined by fine lines. Sophia's noticings sit on top
+// ("lately you keep meeting the God of hope"), the journey shows how it has
+// changed month by month, and a star opens to every moment it was lit.
+
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { X } from 'lucide-react';
+import { GROUP_LABEL, getStar, type Star } from '@/lib/constellation/stars';
+import { momentsFor, setNotResonating, sky, type LightMoment } from '@/lib/constellation/light';
+import { backfillConstellation } from '@/lib/constellation/backfill';
+import { getAllInsights } from '@/lib/insights';
+
+const SOURCE_LABEL: Record<LightMoment['source'], string> = {
+  reading: 'Read',
+  plan: 'Reading plan',
+  discovery: 'Discovery',
+  study: 'Guided study',
+  highlight: 'Highlighted',
+  insight: 'Saved insight',
+  portrait: 'Portraits of God',
+  journal: 'Journal',
+  chat: 'With Sophia',
+  practice: 'Practice',
+};
+
+/** A field of tiny background stars (seeded, so it never jumps) */
+function useDust(count: number) {
+  return useMemo(() => {
+    let seed = 91;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    return Array.from({ length: count }, () => ({ x: rand() * 1000, y: rand() * 600, r: rand() < 0.92 ? 0.35 + rand() * 0.5 : 0.9 + rand() * 0.6, o: 0.25 + rand() * 0.6, t: rand() < 0.15 }));
+  }, [count]);
+}
+
+const monthName = (ym: string) => new Date(`${ym}-15T12:00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+export default function Constellation() {
+  const navigate = useNavigate();
+  const [version, setVersion] = useState(0);
+  // The record so far (reading history, studies, insights…) counts from the start
+  useEffect(() => {
+    if (backfillConstellation()) setVersion(v => v + 1);
+    const onLight = () => setVersion(v => v + 1);
+    window.addEventListener('constellation:light', onLight);
+    return () => window.removeEventListener('constellation:light', onLight);
+  }, []);
+  const s = useMemo(() => sky(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
+  const dust = useDust(900);
+  const [selected, setSelected] = useState<Star | null>(null);
+  // The star under the pointer, and where its tooltip goes (in page pixels)
+  const [hoverTip, setHoverTip] = useState<{ id: string; x: number; y: number } | null>(null);
+  const hover = hoverTip?.id ?? null;
+  const showTip = (id: string, el: Element) => {
+    const r = el.getBoundingClientRect();
+    setHoverTip({ id, x: r.left + r.width / 2, y: r.top });
+  };
+  const [tab, setTab] = useState<'sky' | 'journey' | 'insights'>('sky');
+  const [answered, setAnswered] = useState<Record<string, 'yes' | 'no'>>({});
+  const lit = (id: string) => s.glow[id] ?? 0;
+  const seasonSet = new Set(s.season);
+  const empty = s.moments.length === 0;
+
+  return (
+    <div className="relative h-full overflow-hidden font-sans text-white">
+      {/* The sky fills the whole screen, behind the header too */}
+      <div className="fixed inset-0" style={{ background: '#0b0816' }}>
+      {/* Nebula: soft violet clouds drifting behind the stars */}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="absolute -left-[10%] top-[5%] h-[55%] w-[55%] rounded-full opacity-60 blur-[90px]" style={{ background: 'radial-gradient(closest-side, #3a1d6e, transparent)' }} />
+        <div className="absolute right-[-5%] top-[30%] h-[60%] w-[50%] rounded-full opacity-50 blur-[100px]" style={{ background: 'radial-gradient(closest-side, #4b2580, transparent)' }} />
+        <div className="absolute bottom-[-10%] left-[25%] h-[50%] w-[60%] rounded-full opacity-45 blur-[110px]" style={{ background: 'radial-gradient(closest-side, #2b1a5c, transparent)' }} />
+        <div className="absolute left-[40%] top-[10%] h-[30%] w-[30%] rounded-full opacity-30 blur-[80px]" style={{ background: 'radial-gradient(closest-side, #6a3a8f, transparent)' }} />
+      </div>
+
+      {/* The sky */}
+      <svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" role="img" aria-label="Your constellation: the ways God has been meeting you">
+        <defs>
+          <filter id="star-glow" x="-200%" y="-200%" width="500%" height="500%">
+            <feGaussianBlur stdDeviation="3.2" />
+          </filter>
+        </defs>
+        {dust.map((d, i) => (
+          <circle key={i} cx={d.x} cy={d.y} r={d.r} fill="#fff" opacity={d.o} className={d.t ? 'constellation-twinkle' : undefined} style={d.t ? { animationDelay: `${(i % 9) * 0.7}s` } : undefined} />
+        ))}
+        {/* Lines between stars that lit up together */}
+        {tab === 'sky' &&
+          s.connections.map(c => {
+            const a = getStar(c.a);
+            const b = getStar(c.b);
+            if (!a || !b) return null;
+            const active = selected && (selected.id === c.a || selected.id === c.b);
+            return <line key={`${c.a}-${c.b}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#fff" strokeWidth={0.5 + c.strength * 0.9} opacity={active ? 0.85 : 0.18 + c.strength * 0.45} />;
+          })}
+        {/* The stars */}
+        {s.stars.map(star => {
+          const g = lit(star.id);
+          const on = g > 0.02;
+          const r = on ? 1.8 + g * 3.4 : 1.55;
+          return (
+            <g
+              key={star.id}
+              className="cursor-pointer"
+              onMouseEnter={e => showTip(star.id, e.currentTarget)}
+              onMouseLeave={() => setHoverTip(t => (t?.id === star.id ? null : t))}
+              onFocus={e => showTip(star.id, e.currentTarget)}
+              onBlur={() => setHoverTip(null)}
+              tabIndex={0}
+              onClick={() => setSelected(star)}
+              role="button"
+              aria-label={`${star.name}${on ? '' : ' (not yet met)'}`}
+            >
+              <circle cx={star.x} cy={star.y} r={14} fill="transparent" />
+              {on && <circle cx={star.x} cy={star.y} r={r * 2.6} fill="#e9dcff" opacity={0.25 + g * 0.45} filter="url(#star-glow)" className={seasonSet.has(star.id) ? 'constellation-pulse' : undefined} />}
+              <circle cx={star.x} cy={star.y} r={r} fill={on ? '#ffffff' : '#c9c2e6'} opacity={on ? 0.75 + g * 0.25 : hover === star.id ? 0.95 : 0.55} />
+              {on && g > 0.4 && (
+                <path d={`M${star.x - r * 2.4} ${star.y}H${star.x + r * 2.4}M${star.x} ${star.y - r * 2.4}V${star.y + r * 2.4}`} stroke="#fff" strokeWidth={0.5} opacity={0.55} />
+              )}
+            </g>
+          );
+        })}
+      </svg>
+      </div>
+
+      {/* Hover a star: its name and what it means (no labels on the sky itself) */}
+      {hoverTip && (() => {
+        const st = getStar(hoverTip.id);
+        if (!st) return null;
+        const g = lit(st.id);
+        const metOn = s.met[st.id];
+        const below = hoverTip.y < 190;
+        return (
+          <div
+            role="tooltip"
+            className="pointer-events-none fixed z-40 w-[260px] rounded-2xl border border-white/15 px-4 py-3 shadow-2xl"
+            style={{ left: Math.min(Math.max(hoverTip.x, 140), window.innerWidth - 140), top: below ? hoverTip.y + 22 : hoverTip.y - 12, transform: `translate(-50%, ${below ? '0' : '-100%'})`, background: 'rgba(20,15,36,0.94)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' }}
+          >
+            <p className="text-[11px] uppercase tracking-[0.16em] text-white/45">{GROUP_LABEL[st.group]}</p>
+            <p className="mt-0.5 font-playfair text-[18px] leading-snug text-white">{st.name}</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-white/75">{st.summary}</p>
+            <p className="mt-1.5 text-[12px] text-[#c9b8ff]">{st.anchor}</p>
+            <p className="mt-2 text-[12px] text-white/50">
+              {metOn ? (g > 0.6 ? 'Shining brightly in your sky' : g > 0.15 ? 'Lit in your sky' : 'Met before, fading now') : 'Not met here yet'} · tap to open
+            </p>
+          </div>
+        );
+      })()}
+
+      {/* A soft dark fade behind the words, so stars don't run into them */}
+      <div aria-hidden className="pointer-events-none fixed inset-y-0 left-0 w-[min(640px,90%)]" style={{ background: 'linear-gradient(90deg, rgba(11,8,22,0.92) 0%, rgba(11,8,22,0.75) 55%, rgba(11,8,22,0) 100%)' }} />
+
+      {/* Over the sky: title, Sophia's noticings, and views */}
+      <div className="pointer-events-none relative z-10 flex h-full flex-col p-6 sm:p-10">
+        <div className="pointer-events-auto max-w-[520px]">
+          <p className="text-[11px] uppercase tracking-[0.2em] text-white/55">Your constellation</p>
+          <h1 className="mt-1 font-playfair text-[34px] leading-tight">How God has been meeting you</h1>
+          <p className="mt-2 text-[14px] leading-relaxed text-white/65">
+            Every star is something true of God. They shine as you meet Him in Scripture, in study, in prayer and in what you write, and the ones that keep appearing together connect.
+          </p>
+          <div className="mt-4 inline-flex rounded-full border border-white/15 bg-white/[0.06] p-0.5 text-[13px] backdrop-blur" role="tablist">
+            {(
+              [
+                ['sky', 'Sky'],
+                ['journey', 'How it’s changed'],
+                ['insights', 'Saved insights'],
+              ] as const
+            ).map(([id, label]) => (
+              <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`rounded-full px-3.5 py-1.5 transition-colors ${tab === id ? 'bg-white text-black' : 'text-white/75 hover:text-white'}`}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {tab === 'sky' && (
+          <div className="pointer-events-auto mt-6 flex max-w-[460px] flex-col gap-3">
+            {empty && (
+              <div className="rounded-2xl border border-white/15 bg-[#140f24]/70 px-5 py-4 text-[14px] leading-relaxed text-white/80 backdrop-blur-md">
+                Your sky fills as you meet God: read a chapter, study a passage, save what you notice, or write in your journal. Every one of these {s.stars.length} stars is waiting.
+              </div>
+            )}
+            {s.noticings.map(n => {
+              const key = `${n.kind}:${n.stars.join(',')}`;
+              return (
+                <div key={key} className="rounded-2xl border border-white/15 bg-[#140f24]/70 px-5 py-4 backdrop-blur-md">
+                  <p className="text-[11px] uppercase tracking-[0.16em] text-white/50">{n.kind === 'season' ? 'This season' : n.kind === 'shift' ? 'A shift' : 'A new star'}</p>
+                  <p className="mt-1 text-[15px] leading-relaxed text-white">{n.text}</p>
+                  {n.question && !answered[key] && (
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <span className="mr-1 text-[13px] text-white/65">{n.question}</span>
+                      <button type="button" onClick={() => setAnswered(a => ({ ...a, [key]: 'yes' }))} className="rounded-full bg-white px-3 py-1 text-[12px] font-medium text-black">
+                        Yes, it is
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNotResonating(n.stars);
+                          setAnswered(a => ({ ...a, [key]: 'no' }));
+                          setVersion(v => v + 1);
+                        }}
+                        className="rounded-full border border-white/25 px-3 py-1 text-[12px] text-white/80"
+                      >
+                        Not really
+                      </button>
+                    </div>
+                  )}
+                  {answered[key] === 'yes' && (
+                    <button
+                      type="button"
+                      onClick={() => navigate('/chat')}
+                      className="mt-3 text-[13px] text-white/80 underline-offset-4 hover:text-white hover:underline"
+                    >
+                      Talk it over with Sophia →
+                    </button>
+                  )}
+                  {answered[key] === 'no' && <p className="mt-2 text-[13px] text-white/55">Thanks. I’ll hold that more loosely.</p>}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {tab === 'journey' && (
+          <div className="pointer-events-auto mt-6 max-w-[560px] overflow-y-auto rounded-2xl border border-white/15 bg-[#140f24]/75 px-6 py-5 backdrop-blur-md">
+            <p className="text-[15px] leading-relaxed text-white/85">How God has met you, month by month. Watch what changes, and what stays.</p>
+            {s.journey.length === 0 ? (
+              <p className="mt-4 text-[14px] text-white/60">As you spend time with God here, each month will show the ways He met you.</p>
+            ) : (
+              <ol className="mt-4 flex flex-col gap-4 border-l border-white/15 pl-5">
+                {[...s.journey].reverse().map(m => (
+                  <li key={m.month} className="relative">
+                    <span className="absolute -left-[25px] top-1.5 size-2 rounded-full bg-white" />
+                    <p className="text-[12px] uppercase tracking-[0.14em] text-white/50">{monthName(m.month)}</p>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {m.stars.map(id => {
+                        const st = getStar(id);
+                        return st ? (
+                          <button key={id} type="button" onClick={() => setSelected(st)} className="rounded-full border border-white/20 bg-white/[0.06] px-3 py-1 text-[13px] text-white hover:bg-white/[0.12]">
+                            {st.name}
+                          </button>
+                        ) : null;
+                      })}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        )}
+
+        {tab === 'insights' && <SavedInsights />}
+      </div>
+
+      {/* A star, opened */}
+      {selected && <StarPanel star={selected} glowLevel={lit(selected.id)} met={s.met[selected.id]} onClose={() => setSelected(null)} onGoTo={ref => navigate('/bible', { state: { initialReference: ref } })} />}
+
+      <style>{`
+        @keyframes constellation-twinkle { 0%, 100% { opacity: .15 } 50% { opacity: .9 } }
+        .constellation-twinkle { animation: constellation-twinkle 4.5s ease-in-out infinite; }
+        @keyframes constellation-pulse { 0%, 100% { opacity: .45 } 50% { opacity: .95 } }
+        .constellation-pulse { animation: constellation-pulse 3.2s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) { .constellation-twinkle, .constellation-pulse { animation: none } }
+      `}</style>
+    </div>
+  );
+}
+
+function parseRef(text: string) {
+  const m = text.match(/^(.+?)\s+(\d+)(?::(\d+))?/);
+  if (!m) return null;
+  return { book: m[1] === 'Psalm' ? 'Psalms' : m[1], chapter: Number(m[2]), verse: m[3] ? Number(m[3]) : undefined };
+}
+
+function StarPanel({ star, glowLevel, met, onClose, onGoTo }: { star: Star; glowLevel: number; met?: string; onClose: () => void; onGoTo: (ref: { book: string; chapter: number; verse?: number }) => void }) {
+  const moments = momentsFor(star.id).slice(0, 40);
+  const anchor = parseRef(star.anchor);
+  return (
+    <aside className="absolute inset-y-0 right-0 z-20 flex w-full max-w-[400px] flex-col border-l border-white/10 bg-[#120d22]/90 backdrop-blur-xl" aria-label={star.name}>
+      <div className="flex items-start justify-between gap-3 px-6 pt-6">
+        <div>
+          <p className="text-[11px] uppercase tracking-[0.18em] text-white/50">{GROUP_LABEL[star.group]}</p>
+          <h2 className="mt-1 font-playfair text-[26px] leading-tight">{star.name}</h2>
+        </div>
+        <button type="button" onClick={onClose} aria-label="Close" className="flex size-8 shrink-0 items-center justify-center rounded-full text-white/60 hover:bg-white/10 hover:text-white">
+          <X className="size-4" />
+        </button>
+      </div>
+      <div className="flex-1 overflow-y-auto px-6 pb-6">
+        <p className="mt-3 text-[15px] leading-relaxed text-white/85">{star.summary}</p>
+        {anchor && (
+          <button type="button" onClick={() => onGoTo(anchor)} className="mt-2 text-[13px] text-[#c9b8ff] underline-offset-4 hover:underline">
+            {star.anchor} ↗
+          </button>
+        )}
+        <p className="mt-5 text-[13px] text-white/55">
+          {met ? `You first met Him this way on ${new Date(met).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}.` : 'You haven’t met Him this way here yet.'}
+          {glowLevel > 0.6 ? ' This is one of the brightest stars in your sky right now.' : ''}
+        </p>
+        {moments.length > 0 && (
+          <>
+            <p className="mt-6 text-[11px] uppercase tracking-[0.16em] text-white/50">Where you’ve met Him</p>
+            <ul className="mt-2 flex flex-col">
+              {moments.map(m => (
+                <li key={m.id} className="flex items-baseline justify-between gap-3 border-b border-white/[0.07] py-2.5 text-[14px]">
+                  <span className="min-w-0">
+                    <span className="text-white/90">{m.label}</span>
+                    <span className="block text-[12px] text-white/45">{SOURCE_LABEL[m.source]}</span>
+                  </span>
+                  <span className="shrink-0 text-[12px] text-white/45">{shortDate(m.at)}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+    </aside>
+  );
+}
+
+function SavedInsights() {
+  const insights = getAllInsights();
+  return (
+    <div className="pointer-events-auto mt-6 max-h-[60vh] max-w-[560px] overflow-y-auto rounded-2xl border border-white/15 bg-[#140f24]/75 px-6 py-5 backdrop-blur-md">
+      {insights.length === 0 ? (
+        <p className="text-[14px] text-white/65">Nothing saved yet. When something Sophia says helps, or a reflection on Home speaks to you, save it as an insight and it lands here (and lights its star).</p>
+      ) : (
+        <ul className="flex flex-col">
+          {insights.map(i => (
+            <li key={i.id} className="border-b border-white/[0.07] py-3 last:border-0">
+              <p className="text-[15px] text-white">{i.title}</p>
+              {i.content && <p className="mt-0.5 line-clamp-2 text-[13px] leading-relaxed text-white/60">{i.content}</p>}
+              <p className="mt-1 text-[12px] text-white/40">{new Date(i.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}{i.source?.reference ? ` · ${i.source.reference}` : ''}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

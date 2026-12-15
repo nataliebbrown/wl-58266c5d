@@ -5,6 +5,7 @@
 
 import { addPortraitEntry } from '@/lib/portraits';
 import { logActivity } from '@/lib/activityLog';
+import { lightPassage } from '@/lib/constellation/light';
 import { fillTemplate, getMethod, type StudyStep } from './methods';
 import { passageLabel, saveSession, saveSessionToJournal, type StudySession } from './sessions';
 
@@ -26,6 +27,8 @@ export function finishSession(session: StudySession): StudySession {
     });
   }
   saveSession(finished);
+  // A finished study lights its passage's stars (the God answer's attributes light through Portraits of God)
+  lightPassage(session.passage.book, session.passage.chapter, 'study', { refId: `study:${session.id}`, label: `${getMethod(session.methodId)?.name ?? 'Study'} · ${passageLabel(session.passage)}` });
   logActivity({
     type: 'study',
     label: `${getMethod(session.methodId)?.name ?? 'Study'} · ${session.person ? `${session.person} · ` : ''}${passageLabel(session.passage)}`,

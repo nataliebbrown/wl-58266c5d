@@ -4,6 +4,7 @@
 // reflections, and meditation — grouped by attribute into a growing portrait.
 
 import { logActivity } from './activityLog';
+import { addLight } from './constellation/light';
 
 export interface GodAttribute {
   id: string;
@@ -77,6 +78,8 @@ export function addPortraitEntry(entry: Omit<PortraitEntry, 'id' | 'createdAt'>)
   saveAll([full, ...getPortraitEntries()]);
   const names = full.attributeIds.map(id => GOD_ATTRIBUTES.find(a => a.id === id)?.name).filter(Boolean).join(', ');
   logActivity({ type: 'portrait', label: `Saw God as ${names.toLowerCase()}${full.reference ? ` · ${full.reference}` : ''}`, refId: `portrait:${full.id}` });
+  // What they saw of God, in their own words: the brightest light of all
+  addLight({ stars: full.attributeIds, source: 'portrait', label: full.reference ? `Portraits of God · ${full.reference}` : 'Portraits of God', refId: `portrait:${full.id}` });
   return full;
 }
 

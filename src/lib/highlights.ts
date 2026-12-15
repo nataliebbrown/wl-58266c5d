@@ -1,3 +1,5 @@
+import { lightPassage } from '@/lib/constellation/light';
+
 // ============ Types ============
 
 export type HighlightColor = 'gold' | 'sage' | 'sky' | 'rose';
@@ -73,6 +75,8 @@ export function saveHighlight(
 
   filtered.unshift(highlight);
   saveAll(filtered);
+  // A highlighted verse lights its passage's stars (a little)
+  lightPassage(book, chapter, 'highlight', { refId: `hl:${book}:${chapter}:${verse}`, label: `${book === 'Psalms' ? 'Psalm' : book} ${chapter}:${verse}` });
   return highlight;
 }
 

@@ -5,6 +5,7 @@
 
 import { BIBLE_BOOKS } from './bibleApi';
 import { dateKey, logActivity, removeActivity } from './activityLog';
+import { lightPassage } from './constellation/light';
 
 export type ReadingPlanId = 'canonical' | 'chronological';
 
@@ -256,7 +257,13 @@ export function setDayComplete(planId: ReadingPlanId, day: number, complete: boo
   store({ activePlanId: data.activePlanId ?? planId, plans: { ...data.plans, [planId]: progress } });
   const refId = `reading:${planId}:${day}`;
   const readingDay = getPlanDay(planId, day);
-  if (complete && readingDay) logActivity({ type: 'reading', label: `Day ${day} · ${formatDay(readingDay)}`, refId });
+  if (complete && readingDay) {
+    logActivity({ type: 'reading', label: `Day ${day} · ${formatDay(readingDay)}`, refId });
+    // The day's chapters light their stars
+    const first = readingDay.chapters[0];
+    const last = readingDay.chapters[readingDay.chapters.length - 1];
+    if (first) lightPassage(first.book, first.chapter, 'plan', { endChapter: last.book === first.book ? last.chapter : undefined, refId, label: `Day ${day} · ${formatDay(readingDay)}` });
+  }
   else if (!complete) removeActivity(refId);
   return progress;
 }

@@ -24,7 +24,7 @@ export const MODULE_COLORS: Record<string, [number, number, number]> = {
   '/learn': [108, 90, 30], // Formation Path: golden ochre
   '/journey': [104, 56, 52], // Formation Terraces: clay rose
   '/horizon': [96, 56, 96], // dusk mauve
-  '/insights': [84, 46, 110], // Evening Coast: plum violet
+  '/constellation': [58, 32, 110], // the night sky: violet
   '/journal': [110, 44, 72], // Rest Dawn: deep rose
   '/patterns': [118, 66, 38], // Pattern Dunes: rust
   '/timewalk': [96, 74, 56], // Judean Wilderness: warm taupe

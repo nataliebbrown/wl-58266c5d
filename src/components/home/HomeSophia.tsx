@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTimePeriod } from '@/lib/timeAwareness';
 import { GOD_CENTERED_LENS } from '@/lib/sophiaHermeneutics';
+import { constellationContext } from '@/lib/constellation/light';
 import { useNavigate } from 'react-router-dom';
 import { useSophiaChat } from '@/hooks/useSophiaChat';
 import { useConversations } from '@/hooks/useConversations';
@@ -71,6 +72,7 @@ export function HomeSophia({
     `The user is on their Home page. It's ${period === 'dawn' || period === 'morning' ? 'morning' : period === 'midday' ? 'the afternoon' : 'evening'} for them.`,
     day?.place ? `Today's reading: ${day.place}${day.title ? ` ("${day.title}")` : ''}.` : '',
     day?.readToday ? 'They have already read Scripture today.' : day?.place ? "They haven't read today's passage yet." : '',
+    constellationContext(),
     GOD_CENTERED_LENS,
   ]
     .filter(Boolean)

@@ -14,7 +14,7 @@ import OrbTest from "./pages/OrbTest";
 import Learn from "./pages/Learn";
 import Journey from "./pages/Journey";
 import Horizon from "./pages/Horizon";
-import Insights from "./pages/Insights";
+import Constellation from "./pages/Constellation";
 import Search from "./pages/Search";
 import Settings from "./pages/Settings";
 import Journal from "./pages/Journal";
@@ -75,7 +75,9 @@ function AppContent() {
         <Route path="/learn" element={<Learn />} />
         <Route path="/journey" element={<Journey />} />
         <Route path="/horizon" element={<Horizon />} />
-        <Route path="/insights" element={<Insights />} />
+        <Route path="/constellation" element={<Constellation />} />
+        {/* Saved insights live in the constellation now */}
+        <Route path="/insights" element={<Navigate to="/constellation" replace />} />
         <Route path="/journal" element={<Journal />} />
         <Route path="/meditate" element={<Meditate />} />
         {/* Guided study lives in the Bible's study pane now */}

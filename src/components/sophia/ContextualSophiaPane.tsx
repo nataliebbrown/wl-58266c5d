@@ -14,6 +14,7 @@ import { useVoiceInput } from '@/hooks/useVoiceInput';
 import { renderSophiaMarkdown } from '@/lib/sophiaMarkdown';
 import { parseReference } from '@/lib/bibleApi';
 import { GOD_CENTERED_LENS } from '@/lib/sophiaHermeneutics';
+import { constellationContext } from '@/lib/constellation/light';
 
 const NoiseOrb = lazy(() => import('@/components/NoiseOrb'));
 
@@ -304,7 +305,7 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
   const systemContext =
     focusLabel && !grounded
       ? `The user has chosen not to tie this question to the passage they're reading. Answer it on its own terms.\n\n${GOD_CENTERED_LENS}`
-      : [baseContext, focusLine, extraContext].filter(Boolean).join('\n\n') || undefined;
+      : [baseContext, focusLine, extraContext, constellationContext()].filter(Boolean).join('\n\n') || undefined;
 
   const { messages, isTyping, sendMessage, loadMessages, clearMessages } = useSophiaChat({
     systemContext,

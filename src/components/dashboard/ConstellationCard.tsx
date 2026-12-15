@@ -72,7 +72,7 @@ export function ConstellationCard() {
               </span>
             )}
           </div>
-          <ExpandButton onClick={() => navigate('/insights')} />
+          <ExpandButton onClick={() => navigate('/constellation')} />
         </div>
 
         {/* Title */}
@@ -124,7 +124,7 @@ export function ConstellationCard() {
           {/* CTA */}
           <div className="mt-auto px-5 pb-5 pt-3">
             <button
-              onClick={() => navigate('/insights')}
+              onClick={() => navigate('/constellation')}
               className="w-full py-2.5 rounded-xl text-sm font-medium text-wl-olive dark:text-wl-olive-300 border border-wl-olive/25 dark:border-wl-olive-300/25 hover:bg-wl-olive/10 dark:hover:bg-wl-olive-300/10 hover:border-wl-olive/40 dark:hover:border-wl-olive-300/40 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-wl-olive/40 dark:focus:ring-wl-olive-300/40 transition-all duration-200"
             >
               {patternNotice ? 'Explore This Connection' : 'View All Insights'}

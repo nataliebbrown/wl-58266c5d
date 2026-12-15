@@ -21,6 +21,7 @@ import { useNavigate } from 'react-router-dom';
 import type { MeditateLocationState } from '@/lib/meditation/storage';
 import type { Discovery } from '@/lib/home/discoveries';
 import { dateKey, getActivities, logActivity } from '@/lib/activityLog';
+import { lightPassage } from '@/lib/constellation/light';
 import {
   AnnotationOverlay,
   DiscoveryGuide,
@@ -793,6 +794,7 @@ export function ReadingView({
       const refId = `read:${book}:${chapter}:${dateKey(new Date())}`;
       if (getActivities().some(e => e.refId === refId)) return;
       logActivity({ type: 'reading', label: `${book === 'Psalms' ? 'Psalm' : book} ${chapter}`, refId });
+      lightPassage(book, chapter, 'reading', { refId });
       window.dispatchEvent(new Event('home:progress'));
     }, READ_COUNTS_AFTER_MS);
     return () => window.clearTimeout(timer);

@@ -8,6 +8,7 @@ import { BibleNavigator } from '@/components/bible/BibleNavigator';
 import { ReadingView, type BibleMode } from '@/components/bible/ReadingView';
 import { StudyPanel, type StudyTab } from '@/components/bible/StudyPanel';
 import { usePageTour } from '@/components/onboarding-tour/PageTour';
+import { lightPassage } from '@/lib/constellation/light';
 import { GuidedStudyPane, activeGuidedStudyContext, activeGuidedStudyVerse, type GuidedLaunch, type StudyVerseRef } from '@/components/study/GuidedStudyPane';
 import { PlanDayBar } from '@/components/bible/PlanDayBar';
 import type { PlanDayState } from '@/lib/readingPlan';
@@ -76,6 +77,12 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   // The pane steps aside for a discovery and comes back when it ends
   useEffect(() => {
     if (!walkthrough) setStudyPaneOpen(true);
+  }, [walkthrough]);
+  // A discovery lights its passage's stars (once a day each)
+  useEffect(() => {
+    if (!walkthrough) return;
+    const wt = walkthrough.walkthrough;
+    lightPassage(wt.book, wt.chapter, 'discovery', { refId: `discovery:${walkthrough.id}:${new Date().toISOString().slice(0, 10)}`, label: `Discovery · ${wt.label}` });
   }, [walkthrough]);
 
   // ---- Read / study mode ----

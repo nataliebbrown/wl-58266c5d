@@ -1,3 +1,4 @@
+import { lightReference } from '@/lib/constellation/light';
 // ============ Types ============
 
 export interface Insight {
@@ -45,6 +46,9 @@ export function saveInsight(insight: Omit<Insight, 'id' | 'createdAt'>): Insight
   };
   all.unshift(newInsight); // newest first
   localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+  // A saved insight lights the stars of its passage
+  const ref = (newInsight.source as { reference?: string } | undefined)?.reference;
+  if (ref) lightReference(ref, 'insight', { refId: `insight:${newInsight.id}`, label: newInsight.title });
   return newInsight;
 }
 

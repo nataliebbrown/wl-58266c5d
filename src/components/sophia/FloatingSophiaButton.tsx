@@ -55,7 +55,7 @@ const pageBubbles: Record<string, ActionBubble[]> = {
     { id: 'explore', label: 'Help me explore a topic', icon: <Lightbulb className="w-4 h-4" />, action: 'prompt', prompt: "I'd like to explore one of these emerging topics more deeply." },
     { id: 'scripture', label: 'Connect this to Scripture', icon: <BookOpen className="w-4 h-4" />, action: 'prompt', prompt: 'Can you connect these themes to relevant Scripture passages?' },
   ],
-  '/insights': [
+  '/constellation': [
     { id: 'patterns', label: 'Help me see patterns', icon: <Sparkles className="w-4 h-4" />, action: 'prompt', prompt: 'Can you help me see patterns and connections across my saved insights?' },
     { id: 'deepen', label: 'Deepen an insight', icon: <Lightbulb className="w-4 h-4" />, action: 'prompt', prompt: "I'd like to go deeper on one of my saved insights. Can you help?" },
     { id: 'apply', label: 'How do I apply these?', icon: <Heart className="w-4 h-4" />, action: 'prompt', prompt: 'How can I practically apply these insights to my life?' },
