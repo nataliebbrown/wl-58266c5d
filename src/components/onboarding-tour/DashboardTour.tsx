@@ -405,6 +405,8 @@ export function DashboardTour({
             // Shared with the veteran's welcome letter, so the two match at every time of day
             style={WELCOME_BACKDROP}
           >
+            {/* Sophia on the left, her welcome beside her */}
+            <div className="mb-8 flex w-full max-w-[860px] items-center gap-10 max-sm:flex-col max-sm:gap-4">
             {/* Large Orb with glow */}
             <motion.div
               initial={{ opacity: 0, scale: 0.8 }}
@@ -416,7 +418,7 @@ export function DashboardTour({
                 ? { scale: { duration: 0.8, repeat: Infinity, ease: 'easeInOut' }, opacity: { delay: 0.2, type: 'spring', stiffness: 180, damping: 20 } }
                 : { delay: 0.2, type: 'spring', stiffness: 180, damping: 20 }
               }
-              className="-mb-6 relative"
+              className="relative shrink-0"
             >
               {/* Ambient glow behind orb */}
               <motion.div
@@ -456,9 +458,9 @@ export function DashboardTour({
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.35, duration: 0.4 }}
-              className="text-center max-w-lg"
+              className="min-w-0 flex-1 text-left max-sm:text-center"
             >
-              <h2 className="text-4xl leading-relaxed text-foreground mb-3 font-spiritual">
+              <h2 className="text-4xl leading-relaxed text-foreground mb-3 font-playfair">
                 Welcome{userName ? `, ${userName}` : ''}.
               </h2>
               <p className="text-base leading-relaxed text-foreground/60 dark:text-foreground/80 mb-4">
@@ -469,7 +471,7 @@ export function DashboardTour({
                 />
               </p>
               {showTourPrompt && (
-                <p className="text-base leading-relaxed text-foreground/60 dark:text-foreground/80 mb-8">
+                <p className="text-base leading-relaxed text-foreground/60 dark:text-foreground/80">
                   <TypewriterText
                     text={tourPromptText}
                     speed={16}
@@ -485,7 +487,7 @@ export function DashboardTour({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.4 }}
-                    className="flex flex-col items-center gap-3"
+                    className="flex flex-col items-start gap-3 max-sm:items-center"
                   >
                     <button
                       onClick={handleStartTour}
@@ -503,6 +505,9 @@ export function DashboardTour({
                 )}
               </AnimatePresence>
             </motion.div>
+            </div>
+            {/* Between her welcome and where to begin */}
+            {chooser && <div aria-hidden className={`mb-8 h-px w-full max-w-[860px] bg-foreground/15 transition-opacity duration-500 ${showWelcomeButtons ? 'opacity-100' : 'opacity-0'}`} />}
             {chooser && (
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
