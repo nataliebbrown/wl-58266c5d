@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { markRecapSeen, recapToOffer } from '@/lib/constellation/story';
-import { STARS } from '@/lib/constellation/stars';
-import { connections, firstMet, getMoments, glow, noticings } from '@/lib/constellation/light';
+import { getStar } from '@/lib/constellation/stars';
+import { firstMet, getMoments, noticings } from '@/lib/constellation/light';
 import { BookIcon, ConstellationArt, Sparkle } from './homeIcons';
 import { TYPE, type HomeTheme } from './homeTheme';
 
@@ -287,8 +287,7 @@ export function Constellation({ theme, onExplore }: T & { onExplore: (state?: { 
       window.removeEventListener('focus', refresh);
     };
   }, []);
-  const { glow, links, notice, met, recap } = state;
-  const litStars = STARS.filter(st => (glow[st.id] ?? 0) > 0.02);
+  const { notice, met, recap, latest } = state;
   return (
     <section className="flex w-full flex-col gap-2.5 overflow-hidden rounded-[28px] border px-[30px] pb-5 pt-7 max-sm:px-5" style={{ background: c.bg, borderColor: theme.card.border }}>
       <CardHeading theme={theme} gap={16} icon={<Sparkle color={c.icon} />} title="Your Constellation" />
@@ -331,26 +330,23 @@ export function Constellation({ theme, onExplore }: T & { onExplore: (state?: { 
             Open your constellation ↗
           </button>
         </div>
-        {/* A small window onto their sky */}
-        <svg viewBox="0 0 1000 600" className="h-[150px] w-[250px] shrink-0 overflow-visible max-sm:hidden" aria-hidden>
-          {STARS.map(st => (
-            <circle key={st.id} cx={st.x} cy={st.y} r={5} fill={c.distant} opacity={0.35} />
-          ))}
-          {links.map(l => {
-            const a = STARS.find(x => x.id === l.a);
-            const b = STARS.find(x => x.id === l.b);
-            return a && b ? <line key={`${l.a}-${l.b}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={c.line} strokeWidth={4} opacity={0.35 + l.strength * 0.5} /> : null;
-          })}
-          {litStars.map(st => {
-            const g = glow[st.id] ?? 0;
-            return (
-              <g key={st.id}>
-                <circle cx={st.x} cy={st.y} r={18 + g * 30} fill={c.glow} opacity={0.18 + g * 0.3} />
-                <circle cx={st.x} cy={st.y} r={7 + g * 9} fill="#fff" />
-              </g>
-            );
-          })}
-        </svg>
+        {/* The star they met most recently: its name and where Scripture shows Him this way */}
+        {latest && (
+          <div className="flex w-[220px] shrink-0 flex-col items-start gap-1.5 pt-3 max-sm:hidden">
+            <span className={`${TYPE.small} uppercase tracking-[0.14em]`} style={{ color: theme.portraits.desc }}>
+              Latest star
+            </span>
+            <span className="flex items-center gap-2.5">
+              <span className="size-2.5 shrink-0 rounded-full bg-white" style={{ boxShadow: `0 0 10px 3px ${c.glow}` }} aria-hidden />
+              <span className="font-playfair text-[20px] leading-snug" style={{ color: theme.card.title }}>
+                {latest.name}
+              </span>
+            </span>
+            <span className={TYPE.small} style={{ color: theme.portraits.desc }}>
+              {latest.summary} {latest.anchor}
+            </span>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -359,5 +355,7 @@ export function Constellation({ theme, onExplore }: T & { onExplore: (state?: { 
 function readSky() {
   const moments = getMoments();
   const n = noticings(moments)[0];
-  return { glow: glow(moments), links: connections(moments, Date.now(), 10), notice: n?.text ?? null, met: Object.keys(firstMet(moments)).length, recap: recapToOffer(new Date(), moments) };
+  // Moments are kept newest first
+  const latest = moments[0] ? getStar(moments[0].stars[0]) ?? null : null;
+  return { notice: n?.text ?? null, met: Object.keys(firstMet(moments)).length, recap: recapToOffer(new Date(), moments), latest };
 }
