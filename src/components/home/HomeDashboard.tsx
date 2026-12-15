@@ -26,10 +26,13 @@ import { HomeWeek } from './HomeWeek';
 import { HomeStartHere } from './HomeStartHere';
 import { HomeJournal } from './HomeJournal';
 import { DiscoveryHero, DiscoveryJourney, DiscoveryTeach, DiscoveryThread } from './HomeDiscovery';
-import { discoveryById, getFirstPassage, journeyDay, pickedFirstPassageToday, setFirstPassage, wantsTeaching } from '@/lib/home/discoveries';
+import { DISCOVERIES, discoveryById, getFirstPassage, journeyDay, pickedFirstPassageToday, setFirstPassage, wantsTeaching } from '@/lib/home/discoveries';
 import { HomeNextSteps } from './HomeNextSteps';
 import { DEEP_DIVE_PLAN } from '@/lib/home/deepDivePlan';
 import { HomeWelcome } from './HomeWelcome';
+import { StartChooser } from './StartChooser';
+import { TourBanner, readTourOffer, writeTourOffer } from './TourBanner';
+import { answersFrom, type StartId } from '@/lib/home/startingPoints';
 import { Constellation, ContinueReading, ContinueStudy, CurriculumGauge, TodaysReading, type ContinueInfo, type TodayReading } from './HomeCards';
 import { getGeneralJournalEntry, saveGeneralJournalEntry } from '@/lib/journalStorage';
 import { DAWN, DAY, DUSK, HILLS, NIGHT, TYPE, homeTimeFor, type HomeTheme, type HomeTime } from './homeTheme';
@@ -263,6 +266,51 @@ export function HomeDashboard() {
   const [firstPassage, setFirstPassageState] = useState(() => getFirstPassage());
   const showWelcome = params.get('welcome') === '1' || (tourActive && veteran && !firstPassage);
 
+  // ---- Where they'd like to begin (the end of the welcome) ----
+  const answers = answersFrom(data.quiz);
+  // The tour is offered with a banner once the welcome is done, never started for them
+  const [tourOffer, setTourOfferState] = useState<'pending' | 'done' | null>(() => readTourOffer());
+  const setTourOffer = (v: 'pending' | 'done') => {
+    setTourOfferState(v);
+    writeTourOffer(v);
+  };
+  const [tourRunning, setTourRunning] = useState(false);
+  /** The welcome is over: Home from here on, with the tour offered */
+  const finishWelcome = () => {
+    markFullyOnboarded();
+    setTourActive(false);
+    if (veteran && !firstPassage) {
+      setFirstPassage('skipped');
+      setFirstPassageState('skipped');
+    }
+    if (tourOffer !== 'done') setTourOffer('pending');
+    if (params.get('welcome') === '1') navigate('/dashboard', { replace: true });
+  };
+  const beginAt = (id: StartId) => {
+    finishWelcome();
+    switch (id) {
+      case 'deep-dive': {
+        // Their first discovery: the hand-written one for their profile (Romans 8 for most)
+        const d = data.starter.discovery ?? DISCOVERIES[0];
+        setFirstPassage(d.id);
+        setFirstPassageState(d.id);
+        const first = d.walkthrough.verses.find(v => !v.context) ?? d.walkthrough.verses[0];
+        return navigate('/bible', { state: { initialReference: { book: d.walkthrough.book, chapter: d.walkthrough.chapter, verse: first.n }, walkthrough: d.id } });
+      }
+      case 'plan':
+        return navigate('/reading');
+      case 'anywhere':
+        return navigate('/bible');
+      case 'guided-study':
+        return navigate('/bible', { state: { guided: {} } });
+      // These two stay on Home: once the welcome has closed, bring the card forward
+      case 'rhythm':
+        return window.setTimeout(() => window.dispatchEvent(new Event('home:build-rhythm')), 450);
+      case 'sophia':
+        return window.setTimeout(() => window.dispatchEvent(new Event('home:focus-sophia')), 450);
+    }
+  };
+
   // Placeholder until every profile has a name
   const name = data.quiz.name?.trim() || 'Nia';
   const date = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
@@ -426,37 +474,42 @@ export function HomeDashboard() {
       <SearchOverlay isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
 
       {showWelcome && (
-        <HomeWelcome
-          theme={theme}
-          name={name}
-          onChoose={d => {
-            setFirstPassage(d.id);
-            const first = d.walkthrough.verses.find(v => !v.context) ?? d.walkthrough.verses[0];
-            navigate('/bible', { state: { initialReference: { book: d.walkthrough.book, chapter: d.walkthrough.chapter, verse: first.n }, walkthrough: d.id } });
-          }}
-          onSkip={() => {
-            setFirstPassage('skipped');
-            setFirstPassageState('skipped');
-            if (params.get('welcome') === '1') navigate('/dashboard', { replace: true });
-          }}
+        <HomeWelcome theme={theme} name={name} answers={answers} onPick={beginAt} onSkip={() => finishWelcome()} />
+      )}
+
+      {/* Everyone else: Sophia's welcome, ending with where they'd like to begin */}
+      {tourActive && !showWelcome && (
+        <DashboardTour
+          userName={data.quiz.name || ''}
+          spiritualBackground={data.quiz.spiritualBackground || ''}
+          chooser={<StartChooser theme={theme} answers={answers} onPick={beginAt} onNotNow={() => finishWelcome()} align="center" />}
+          onComplete={() => finishWelcome()}
+          onSkip={() => finishWelcome()}
         />
       )}
 
-      {tourActive && !showWelcome && (
+      {/* The tour, offered on Home (not pushed): a banner under the header */}
+      {tourOffer === 'pending' && !tourActive && !showWelcome && !tourRunning && (
+        <TourBanner
+          top={desktop ? (16 + 80 + 14) * zoom : 92}
+          onAccept={() => {
+            setTourRunning(true);
+            setTourOffer('done');
+          }}
+          onDismiss={() => setTourOffer('done')}
+        />
+      )}
+      {tourRunning && (
         <DashboardTour
-          skipIntro={veteran}
+          skipIntro
           userName={data.quiz.name || ''}
           spiritualBackground={data.quiz.spiritualBackground || ''}
           onComplete={action => {
-            markFullyOnboarded();
-            setTourActive(false);
+            setTourRunning(false);
             const routes: Record<string, string> = { sophia: '/chat', scripture: '/bible', curriculum: '/learn' };
             if (routes[action]) navigate(routes[action]);
           }}
-          onSkip={() => {
-            markFullyOnboarded();
-            setTourActive(false);
-          }}
+          onSkip={() => setTourRunning(false)}
         />
       )}
     </div>

@@ -22,6 +22,8 @@ interface DashboardTourProps {
   onClosing?: () => void;
   /** Start at the first card, without Sophia's intro (the first-discovery welcome replaced it) */
   skipIntro?: boolean;
+  /** After Sophia's intro: where they'd like to begin (in place of "Show me around / I'll explore on my own") */
+  chooser?: React.ReactNode;
 }
 
 // step: -1 = welcome overlay, 0–2 = tour steps, 3 = closing
@@ -195,6 +197,7 @@ export function DashboardTour({
   onSkip,
   onClosing,
   skipIntro = false,
+  chooser,
 }: DashboardTourProps) {
   const [step, setStep] = useState<TourStep>(skipIntro ? 0 : -1);
   const [showActions, setShowActions] = useState(false);
@@ -212,7 +215,8 @@ export function DashboardTour({
 
   const greeting = getGreeting(spiritualBackground);
   const introText = `I'm Sophia. ${greeting.intro}`;
-  const tourPromptText = greeting.tourPrompt;
+  // With a chooser, Sophia invites them to pick where to begin (the tour is offered on Home instead)
+  const tourPromptText = chooser ? 'I’ve picked a few places to begin that I think will fit you.' : greeting.tourPrompt;
   const fullGreeting = `${introText} ${tourPromptText}`;
   const finale = getFinale(spiritualBackground);
 
@@ -397,7 +401,7 @@ export function DashboardTour({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4 }}
             onClick={triggerSpeech}
-            className="fixed inset-0 z-50 flex flex-col items-center justify-center px-6"
+            className={`fixed inset-0 z-50 flex flex-col items-center px-6 ${chooser ? 'overflow-y-auto py-14' : 'justify-center'}`}
             // Shared with the veteran's welcome letter, so the two match at every time of day
             style={WELCOME_BACKDROP}
           >
@@ -475,7 +479,7 @@ export function DashboardTour({
               )}
 
               <AnimatePresence>
-                {showWelcomeButtons && (
+                {showWelcomeButtons && !chooser && (
                   <motion.div
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -499,6 +503,18 @@ export function DashboardTour({
                 )}
               </AnimatePresence>
             </motion.div>
+            {chooser && (
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: showWelcomeButtons ? 1 : 0, y: showWelcomeButtons ? 0 : 12 }}
+                transition={{ duration: 0.5 }}
+                className={`w-full max-w-[860px] ${showWelcomeButtons ? '' : 'pointer-events-none'}`}
+                aria-hidden={!showWelcomeButtons}
+                onClick={e => e.stopPropagation()}
+              >
+                {chooser}
+              </motion.div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

@@ -40,7 +40,18 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
       if (g) setGuided(g);
     };
     window.addEventListener('home:start-practice', onStart);
-    return () => window.removeEventListener('home:start-practice', onStart);
+    // "Build a daily rhythm" (where to begin): bring the card forward, open for choosing
+    const onBuild = () => {
+      const el = document.querySelector<HTMLElement>('[data-tour="rhythm-card"]');
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el?.animate([{ boxShadow: '0 0 0 0 rgba(255,255,255,0)' }, { boxShadow: '0 0 0 3px rgba(255,255,255,0.4)' }, { boxShadow: '0 0 0 0 rgba(255,255,255,0)' }], { duration: 1400 });
+      setEditing(true);
+    };
+    window.addEventListener('home:build-rhythm', onBuild);
+    return () => {
+      window.removeEventListener('home:start-practice', onStart);
+      window.removeEventListener('home:build-rhythm', onBuild);
+    };
   }, []);
 
   const events = useMemo(() => getActivities(), [version]); // eslint-disable-line react-hooks/exhaustive-deps

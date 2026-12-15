@@ -5,6 +5,8 @@ import { DISCOVERIES, type Discovery } from '@/lib/home/discoveries';
 import { TypewriterText } from '@/components/onboarding-tour/TypewriterText';
 import sophiaOrb from '@/assets/home/sophia-orb.png';
 import { TYPE, type HomeTheme, WELCOME_BACKDROP } from './homeTheme';
+import { StartChooser } from './StartChooser';
+import type { PersonaAnswers, StartId } from '@/lib/home/startingPoints';
 
 const LETTER = [
   'After years of walking with God, you’re still choosing to go deeper, and that matters.',
@@ -14,9 +16,9 @@ const LETTER = [
 
 /**
  * Sophia's welcome for long-time readers, in place of her usual intro:
- * a short letter, then three familiar passages to begin with.
+ * a short letter, then where they'd like to begin.
  */
-export function HomeWelcome({ theme, name, onChoose, onSkip }: { theme: HomeTheme; name: string; onChoose: (d: Discovery) => void; onSkip: () => void }) {
+export function HomeWelcome({ theme, name, answers, onPick, onSkip }: { theme: HomeTheme; name: string; answers: PersonaAnswers; onPick: (id: StartId) => void; onSkip: () => void }) {
   // The letter appears a paragraph at a time, then the passages
   const [shown, setShown] = useState(0);
   const done = shown > LETTER.length;
@@ -61,49 +63,62 @@ export function HomeWelcome({ theme, name, onChoose, onSkip }: { theme: HomeThem
           </div>
         </div>
 
-        <section className={`mt-12 flex flex-col gap-2 transition-[opacity,transform] duration-700 ${done ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'}`} aria-labelledby="welcome-start" aria-hidden={!done}>
-          <h2 id="welcome-start" className={TYPE.title}>
-            Let’s start with a passage you probably know well
-          </h2>
-          <p className="text-[15px] text-white/60">Pick one. We’ll read it slowly, and show you what’s been there all along.</p>
-          <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-3">
-            {DISCOVERIES.map(d => (
-              <button
-                key={d.id}
-                type="button"
-                tabIndex={done ? 0 : -1}
-                onClick={() => onChoose(d)}
-                className="group relative flex flex-col gap-2 overflow-hidden rounded-[28px] border px-7 py-6 text-left transition-[transform,filter] duration-200 hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
-                style={{ background: theme.constellation.bg, borderColor: theme.card.border }}
-              >
-                <span className={TYPE.label} style={{ color: theme.today.soft }}>
-                  {d.card.ref}
-                </span>
-                <span className={TYPE.heading} style={{ color: theme.card.title }}>
-                  {d.card.title}
-                </span>
-                <span className={`italic ${TYPE.bodyL}`} style={{ color: theme.portraits.desc }}>
-                  {d.card.quote}
-                </span>
-                {/* On hover (or keyboard focus) the button sits over the card */}
-                <span
-                  aria-hidden
-                  className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
-                  style={{ background: 'rgba(8,8,9,0.45)', backdropFilter: 'blur(3px)', WebkitBackdropFilter: 'blur(3px)' }}
-                >
-                  <span className={`flex h-11 translate-y-1 items-center gap-2 rounded-full bg-white px-6 font-medium text-black transition-transform duration-200 group-hover:translate-y-0 group-focus-visible:translate-y-0 ${TYPE.body}`}>
-                    Begin reading <ArrowRight className="size-4" />
-                  </span>
-                </span>
-              </button>
-            ))}
-          </div>
-          <button type="button" tabIndex={done ? 0 : -1} onClick={onSkip} className="mt-6 self-start text-[14px] text-white/55 underline-offset-4 hover:text-white hover:underline">
-            Not now, take me to Home
-          </button>
-        </section>
+        {/* Then: where would you like to begin? (three suggested for their persona, and their persona explained) */}
+        <div className={`mt-12 transition-[opacity,transform] duration-700 ${done ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'}`} aria-hidden={!done}>
+          <StartChooser theme={theme} answers={answers} onPick={onPick} onNotNow={onSkip} />
+        </div>
       </div>
     </div>,
     document.body
+  );
+}
+
+/**
+ * Three familiar passages to begin with (the long-time reader's original first step).
+ * Not shown right now (the welcome offers where to begin instead), kept to bring back.
+ */
+export function StarterPassages({ theme, onChoose, onSkip }: { theme: HomeTheme; onChoose: (d: Discovery) => void; onSkip: () => void }) {
+  return (
+          <section className="flex flex-col gap-2" aria-labelledby="welcome-start" >
+            <h2 id="welcome-start" className={TYPE.title}>
+              Let’s start with a passage you probably know well
+            </h2>
+            <p className="text-[15px] text-white/60">Pick one. We’ll read it slowly, and show you what’s been there all along.</p>
+            <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-3">
+              {DISCOVERIES.map(d => (
+                <button
+                  key={d.id}
+                  type="button"
+                
+                  onClick={() => onChoose(d)}
+                  className="group relative flex flex-col gap-2 overflow-hidden rounded-[28px] border px-7 py-6 text-left transition-[transform,filter] duration-200 hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                  style={{ background: theme.constellation.bg, borderColor: theme.card.border }}
+                >
+                  <span className={TYPE.label} style={{ color: theme.today.soft }}>
+                    {d.card.ref}
+                  </span>
+                  <span className={TYPE.heading} style={{ color: theme.card.title }}>
+                    {d.card.title}
+                  </span>
+                  <span className={`italic ${TYPE.bodyL}`} style={{ color: theme.portraits.desc }}>
+                    {d.card.quote}
+                  </span>
+                  {/* On hover (or keyboard focus) the button sits over the card */}
+                  <span
+                    aria-hidden
+                    className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+                    style={{ background: 'rgba(8,8,9,0.45)', backdropFilter: 'blur(3px)', WebkitBackdropFilter: 'blur(3px)' }}
+                  >
+                    <span className={`flex h-11 translate-y-1 items-center gap-2 rounded-full bg-white px-6 font-medium text-black transition-transform duration-200 group-hover:translate-y-0 group-focus-visible:translate-y-0 ${TYPE.body}`}>
+                      Begin reading <ArrowRight className="size-4" />
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+            <button type="button"  onClick={onSkip} className="mt-6 self-start text-[14px] text-white/55 underline-offset-4 hover:text-white hover:underline">
+              Not now, take me to Home
+            </button>
+          </section>
   );
 }
