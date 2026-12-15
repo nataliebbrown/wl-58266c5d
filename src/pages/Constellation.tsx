@@ -6,9 +6,9 @@
 // ("lately you keep meeting the God of hope"), the journey shows how it has
 // changed month by month, and a star opens to every moment it was lit.
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X } from 'lucide-react';
+import { Maximize2, Minus, Plus, X } from 'lucide-react';
 import { GROUP_LABEL, getStar, type Star } from '@/lib/constellation/stars';
 import { momentsFor, setNotResonating, sky, type LightMoment } from '@/lib/constellation/light';
 import { backfillConstellation } from '@/lib/constellation/backfill';
@@ -54,6 +54,67 @@ export default function Constellation() {
   }, []);
   const s = useMemo(() => sky(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
   const dust = useDust(900);
+
+  // ---- Zoom and pan: the scroll wheel (or the buttons) zooms toward the pointer; drag to move ----
+  const [view, setView] = useState({ x: 0, y: 0, w: 1000 });
+  const svgRef = useRef<SVGSVGElement>(null);
+  const k = view.w / 1000;
+  const clampView = (v: { x: number; y: number; w: number }) => {
+    const w = Math.min(1000, Math.max(250, v.w));
+    const h = w * 0.6;
+    return { w, x: Math.min(1000 - w, Math.max(0, v.x)), y: Math.min(600 - h, Math.max(0, v.y)) };
+  };
+  /** Zoom by a factor around a point in sky units (the middle when not given) */
+  const zoomBy = (factor: number, at?: { x: number; y: number }) =>
+    setView(v => {
+      const p = at ?? { x: v.x + v.w / 2, y: v.y + (v.w * 0.6) / 2 };
+      const w = Math.min(1000, Math.max(250, v.w * factor));
+      return clampView({ w, x: p.x - (p.x - v.x) * (w / v.w), y: p.y - (p.y - v.y) * (w / v.w) });
+    });
+  const toSky = (clientX: number, clientY: number) => {
+    const svg = svgRef.current;
+    const m = svg?.getScreenCTM();
+    if (!svg || !m) return null;
+    const pt = new DOMPoint(clientX, clientY).matrixTransform(m.inverse());
+    return { x: pt.x, y: pt.y };
+  };
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      setHoverTip(null);
+      const at = toSky(e.clientX, e.clientY);
+      zoomBy(Math.exp(e.deltaY * 0.0015), at ?? undefined);
+    };
+    svg.addEventListener('wheel', onWheel, { passive: false });
+    return () => svg.removeEventListener('wheel', onWheel);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const onPointerDown = (e: React.PointerEvent) => {
+    drag.current = { x: e.clientX, y: e.clientY, moved: false };
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    const dx = e.clientX - d.x;
+    const dy = e.clientY - d.y;
+    if (!d.moved && Math.hypot(dx, dy) < 4) return;
+    d.moved = true;
+    setHoverTip(null);
+    const scale = svgRef.current?.getScreenCTM()?.a ?? 1;
+    drag.current = { x: e.clientX, y: e.clientY, moved: true };
+    setView(v => clampView({ ...v, x: v.x - dx / scale, y: v.y - dy / scale }));
+  };
+  const onPointerUp = () => {
+    // Let a drag's release not count as a tap on a star
+    window.setTimeout(() => (drag.current = null), 0);
+  };
+  const tapStar = (star: Star) => {
+    if (drag.current?.moved) return;
+    setSelected(star);
+  };
   const [selected, setSelected] = useState<Star | null>(null);
   // The star under the pointer, and where its tooltip goes (in page pixels)
   const [hoverTip, setHoverTip] = useState<{ id: string; x: number; y: number } | null>(null);
@@ -81,14 +142,25 @@ export default function Constellation() {
       </div>
 
       {/* The sky */}
-      <svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" role="img" aria-label="Your constellation: the ways God has been meeting you">
+      <svg
+        ref={svgRef}
+        viewBox={`${view.x} ${view.y} ${view.w} ${view.w * 0.6}`}
+        preserveAspectRatio="xMidYMid slice"
+        className={`absolute inset-0 h-full w-full touch-none ${view.w < 1000 ? 'cursor-grab active:cursor-grabbing' : ''}`}
+        role="img"
+        aria-label="Your constellation: the ways God has been meeting you"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerLeave={onPointerUp}
+      >
         <defs>
           <filter id="star-glow" x="-200%" y="-200%" width="500%" height="500%">
-            <feGaussianBlur stdDeviation="3.2" />
+            <feGaussianBlur stdDeviation={3.2 * k ** 0.55} />
           </filter>
         </defs>
         {dust.map((d, i) => (
-          <circle key={i} cx={d.x} cy={d.y} r={d.r} fill="#fff" opacity={d.o} className={d.t ? 'constellation-twinkle' : undefined} style={d.t ? { animationDelay: `${(i % 9) * 0.7}s` } : undefined} />
+          <circle key={i} cx={d.x} cy={d.y} r={d.r * k ** 0.7} fill="#fff" opacity={d.o} className={d.t ? 'constellation-twinkle' : undefined} style={d.t ? { animationDelay: `${(i % 9) * 0.7}s` } : undefined} />
         ))}
         {/* Lines between stars that lit up together */}
         {tab === 'sky' &&
@@ -97,13 +169,14 @@ export default function Constellation() {
             const b = getStar(c.b);
             if (!a || !b) return null;
             const active = selected && (selected.id === c.a || selected.id === c.b);
-            return <line key={`${c.a}-${c.b}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#fff" strokeWidth={0.5 + c.strength * 0.9} opacity={active ? 0.85 : 0.18 + c.strength * 0.45} />;
+            return <line key={`${c.a}-${c.b}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#fff" strokeWidth={(0.5 + c.strength * 0.9) * k ** 0.6} opacity={active ? 0.85 : 0.18 + c.strength * 0.45} />;
           })}
         {/* The stars */}
         {s.stars.map(star => {
           const g = lit(star.id);
           const on = g > 0.02;
-          const r = on ? 1.8 + g * 3.4 : 1.55;
+          // Zoomed in, stars grow a little (not as much as the sky), so the space between them opens up
+          const r = (on ? 1.8 + g * 3.4 : 1.55) * k ** 0.55;
           return (
             <g
               key={star.id}
@@ -113,16 +186,13 @@ export default function Constellation() {
               onFocus={e => showTip(star.id, e.currentTarget)}
               onBlur={() => setHoverTip(null)}
               tabIndex={0}
-              onClick={() => setSelected(star)}
+              onClick={() => tapStar(star)}
               role="button"
               aria-label={`${star.name}${on ? '' : ' (not yet met)'}`}
             >
-              <circle cx={star.x} cy={star.y} r={14} fill="transparent" />
+              <circle cx={star.x} cy={star.y} r={14 * k ** 0.7} fill="transparent" />
               {on && <circle cx={star.x} cy={star.y} r={r * 2.6} fill="#e9dcff" opacity={0.25 + g * 0.45} filter="url(#star-glow)" className={seasonSet.has(star.id) ? 'constellation-pulse' : undefined} />}
               <circle cx={star.x} cy={star.y} r={r} fill={on ? '#ffffff' : '#c9c2e6'} opacity={on ? 0.75 + g * 0.25 : hover === star.id ? 0.95 : 0.55} />
-              {on && g > 0.4 && (
-                <path d={`M${star.x - r * 2.4} ${star.y}H${star.x + r * 2.4}M${star.x} ${star.y - r * 2.4}V${star.y + r * 2.4}`} stroke="#fff" strokeWidth={0.5} opacity={0.55} />
-              )}
             </g>
           );
         })}
@@ -256,6 +326,21 @@ export default function Constellation() {
         )}
 
         {tab === 'insights' && <SavedInsights />}
+      </div>
+
+      {/* Zoom controls */}
+      <div className="fixed bottom-28 right-6 z-30 flex flex-col overflow-hidden rounded-full border border-white/15 bg-[#140f24]/80 backdrop-blur-md">
+        <button type="button" onClick={() => zoomBy(1 / 1.6)} aria-label="Zoom in" className="flex size-10 items-center justify-center text-white/80 hover:bg-white/10 hover:text-white">
+          <Plus className="size-4" />
+        </button>
+        <button type="button" onClick={() => zoomBy(1.6)} disabled={view.w >= 1000} aria-label="Zoom out" className="flex size-10 items-center justify-center border-t border-white/10 text-white/80 hover:bg-white/10 hover:text-white disabled:opacity-30">
+          <Minus className="size-4" />
+        </button>
+        {view.w < 1000 && (
+          <button type="button" onClick={() => setView({ x: 0, y: 0, w: 1000 })} aria-label="See the whole sky" title="See the whole sky" className="flex size-10 items-center justify-center border-t border-white/10 text-white/80 hover:bg-white/10 hover:text-white">
+            <Maximize2 className="size-4" />
+          </button>
+        )}
       </div>
 
       {/* A star, opened */}
