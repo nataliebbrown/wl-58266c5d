@@ -239,16 +239,23 @@ export function AnnotationOverlay({
         const nt = n.top - box.top;
         const nb = n.bottom - box.top;
         const first = rel[0];
-        const lastR = rel[rel.length - 1];
         const below = nt > first.y;
         // The card's side: left-hand cards are reached by the left margin, right-hand ones by the right
         const leftSide = nl + (nr - nl) / 2 < box.width / 2;
         const edge = leftSide ? -10 : box.width + 10;
-        // The gap between lines of text, just under (or over) the phrase; nudged if another line already runs there
-        let yGap = below ? lastR.y + lastR.h + 3 : first.y - 3;
+        // Leave from the part of the phrase nearest its card's side (a phrase can wrap across lines)
+        const from = leftSide ? rel.reduce((a, b) => (b.x < a.x ? b : a)) : rel.reduce((a, b) => (b.x + b.w > a.x + a.w ? b : a));
+        // Start just past the phrase, in the gap under (or over) its line, so the drawing itself stays clean
+        let yGap = below ? from.y + from.h + 5 : from.y - 5;
+        const x0 = leftSide ? from.x - 5 : from.x + from.w + 5;
+        // The chapter's large first number sits in the left margin: go out above it instead of through it
+        const cap = leftSide ? container.querySelector<HTMLElement>('.bible-drop-cap')?.getBoundingClientRect() : undefined;
+        if (cap) {
+          const c = { top: cap.top - box.top, bottom: cap.bottom - box.top, right: cap.right - box.left };
+          if (yGap > c.top - 2 && yGap < c.bottom + 2 && from.x >= c.right - 8) yGap = Math.min(c.top, from.y) - 5;
+        }
         while (used.some(u => Math.abs(u - yGap) < 4)) yGap += below ? 3 : -3;
         used.push(yGap);
-        const x0 = leftSide ? (below ? lastR.x : first.x) + 2 : (below ? lastR.x + lastR.w : first.x + first.w) - 2;
         const y0 = yGap;
         const yCard = Math.min(nb - 16, Math.max(nt + 16, below ? nt + 22 : nb - 22));
         const xCard = leftSide ? nl - 1 : nr + 1;
