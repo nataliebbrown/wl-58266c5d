@@ -4,6 +4,7 @@ import { HomeHeader, type HeaderLook } from '@/components/home/HomeHeader';
 import { SearchOverlay } from '@/components/search/SearchOverlay';
 import { moduleBackground, moduleVars } from '@/lib/moduleAmbient';
 import { SiteFooter } from './SiteFooter';
+import { useFooterReveal } from './useFooterReveal';
 import { BottomTabBar } from '@/components/navigation/BottomTabBar';
 import { GlobalSophia } from '@/components/sophia/GlobalSophia';
 import { SophiaOrbInterceptProvider } from '@/components/sophia/SophiaOrbInterceptContext';
@@ -68,6 +69,9 @@ export function AppShell() {
     // Attach when the module layout (which has the header) mounts
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname === '/dashboard']);
+  // The footer slides in as the page area shrinks (nothing is covered, nothing moves)
+  const { rootRef: footerRoot, shown: footerShown } = useFooterReveal(location.pathname);
+  const FOOTER_H = 38;
   const { isAuthenticated, isLoading: authLoading, user } = useAuth();
   // Signed in: the constellation follows them to every device
   useConstellationSync(user?.id ?? null);
@@ -109,8 +113,9 @@ export function AppShell() {
     <SophiaOrbInterceptProvider>
     <DarkModeContext.Provider value={isDark}>
       <div
-        // The page fills the screen under the header; the footer sits just below it, revealed by scrolling past the end
-        className={`${isDark ? 'dark' : ''} relative flex h-screen flex-col overflow-y-auto overflow-x-hidden bg-background text-foreground`}
+        ref={footerRoot}
+        // The page fills the screen under the header; scrolling down at the bottom slides the footer in, and the page area shrinks to make room
+        className={`${isDark ? 'dark' : ''} relative flex h-[100dvh] flex-col overflow-hidden bg-background text-foreground`}
         style={{ background: moduleBackground(location.pathname, theme), ...moduleVars(location.pathname, theme) }}
       >
         {/* Same size, spacing and placement as Home's header (Home: 24px sides, 16px top, in design pixels) */}
@@ -122,12 +127,21 @@ export function AppShell() {
           <HomeHeader look={isDark ? MODULE_HEADER : MODULE_HEADER_LIGHT} onSearch={() => setSearchOpen(true)} />
         </div>
 
-        <div className="relative shrink-0 overflow-hidden" style={{ height: `calc(100dvh - ${headerH}px)` }}>
+        <div
+          className="relative shrink-0 overflow-hidden transition-[height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style={{ height: `calc(100dvh - ${headerH + (footerShown ? FOOTER_H : 0)}px)` }}
+        >
           <Outlet />
           <SearchOverlay isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
         </div>
-        {/* Below the page (scroll past the end to see it): white in light mode, black in dark */}
-        <SiteFooter tone={isDark ? 'dark' : 'light'} />
+        {/* Slides in below the page: white in light mode, black in dark */}
+        <div
+          className="shrink-0 overflow-hidden transition-[height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style={{ height: footerShown ? FOOTER_H : 0 }}
+          aria-hidden={!footerShown}
+        >
+          <SiteFooter tone={isDark ? 'dark' : 'light'} />
+        </div>
       </div>
 
       {showGlobalSophia && <GlobalSophia />}
