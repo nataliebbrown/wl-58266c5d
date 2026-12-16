@@ -313,11 +313,25 @@ function Teacher({
               <div className="mt-1 flex flex-col gap-2 border-t border-foreground/[0.08] pt-4">
                 <p className={LABEL}>For context</p>
                 <p className="font-playfair text-[19px] leading-snug text-foreground">{t.context.heading}</p>
-                {t.context.paragraphs.map((p, i) => (
-                  <p key={i} className={`font-scripture text-[16px] leading-7 text-foreground/80 transition-opacity ${current === -1 || current === i + 2 ? '' : 'opacity-55'}`}>
-                    {p}
-                  </p>
-                ))}
+                {t.context.parts?.length ? (
+                  <dl className="flex flex-col gap-3">
+                    {t.context.parts.map((part, i) => (
+                      <div key={part.label} className={`transition-opacity ${current === -1 || current === i + 2 ? '' : 'opacity-55'}`}>
+                        <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/50">{part.label}</dt>
+                        <dd className="mt-0.5 font-scripture text-[16px] leading-7 text-foreground/85">{part.text}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : (
+                  t.context.paragraphs.map((p, i) => (
+                    <p key={i} className={`font-scripture text-[16px] leading-7 text-foreground/80 transition-opacity ${current === -1 || current === i + 2 ? '' : 'opacity-55'}`}>
+                      {p}
+                    </p>
+                  ))
+                )}
+                <button type="button" onClick={() => onOpenTool('setting')} className={`self-start text-[13px] ${ACCENT} underline-offset-2 hover:underline`}>
+                  More on the setting of {t.book === 'Psalms' ? 'the Psalms' : t.book} →
+                </button>
                 {t.context.cites.length > 0 && (
                   <p className="flex flex-wrap gap-x-3 gap-y-1 text-[13px]">
                     {t.context.cites.map(c => (

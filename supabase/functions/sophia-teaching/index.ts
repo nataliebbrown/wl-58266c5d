@@ -27,7 +27,7 @@ const corsHeaders = {
 };
 
 /** Bump when the prompt or checks change, so old teachings are rewritten */
-const VERSION = "t3";
+const VERSION = "t6";
 const MAX_SPAN = 10;
 const API = "https://bible.helloao.org/api";
 
@@ -96,13 +96,17 @@ const SCHEMA = {
     },
     context: {
       type: "object",
-      description: "For context: where the reader is in the book, and what happened just before these verses",
+      description: "For context: a real setup for the passage, in short labeled parts (one or two sentences each), drawn from THE SETTING and the notes",
       properties: {
         heading: { type: "string", description: "e.g. 'Where Paul is in his letter'" },
-        paragraphs: { type: "array", items: { type: "string" }, description: "One or two short paragraphs" },
+        who: { type: "string", description: "Who wrote it and to whom (the first readers or hearers). Where authorship is traditional or debated, say so plainly, e.g. 'Traditionally attributed to Moses'" },
+        when: { type: "string", description: "When and where: the historical moment and place. Give dates as approximate, and note when scholars differ" },
+        storySoFar: { type: "string", description: "What has happened in the book up to these verses" },
+        background: { type: "string", description: "Culture or history the first readers took for granted that helps here, or empty" },
+        why: { type: "string", description: "Why this passage matters: what is at stake in these verses" },
         cites: { type: "array", items: REF },
       },
-      required: ["heading", "paragraphs", "cites"],
+      required: ["heading", "who", "when", "storySoFar", "background", "why", "cites"],
     },
     thread: {
       type: "object",
@@ -182,7 +186,7 @@ HOW TO TEACH:
 - Walk through the passage in order, a few verses per stop. Each stop explains what is happening and why it matters.
 - Draw on the study material you are given, only where it adds something real: the setting (book introduction), original words, cross-references, study notes, classic commentary, footnotes, places (where something happens, and how certain the location is). Name the place in a place source's label. Name the source of each point in that stop's sources.
 - At each stop, choose 1 to 3 phrases to draw on the page (highlight, underline or circle), copied exactly from the verse, each with a short note.
-- Open with context: where the reader is in the book and what happened just before. Then, after the stops, follow the thread of the passage's main theme through Scripture to Christ.
+- Open with real context, in short labeled parts: who wrote it and to whom, when and where, the story so far, any background the first readers took for granted, and why these verses matter. Base it on THE SETTING and the notes. Then, after the stops, follow the thread of the passage's main theme through Scripture to Christ.
 - Ask the reader questions at some stops, to answer in their own words. Good questions are open and observational ("What do you notice about…?"), never quizzes.
 - Write to be heard: short sentences, warm and plain. No filler, no hype.
 
@@ -190,7 +194,8 @@ ACCURACY RULES (your work is checked automatically; anything that fails is remov
 - Cite real references only: correct book names, chapters and verses.
 - Do not quote Scripture except the passage or a verse you cite in that same stop. Never invent quotations.
 - Original words: use only words listed in THE ORIGINAL WORDS, with their transliteration exactly as given, and meanings in line with their gloss.
-- Historical and theological claims: only what the study material supports or what is broadly agreed. If something is debated, say so briefly.`;
+- Historical and theological claims: only what the study material supports or what is broadly agreed. If something is debated, say so briefly.
+- Authorship and dates of biblical books are often debated: present a traditional view as traditional ("traditionally attributed to…"), and when giving a date, say when scholars hold different dates (e.g. "traditionally dated around…, though many scholars date it later").`;
 
 // ---- Study material (fetched here, so it can be trusted) ----
 
@@ -341,7 +346,18 @@ async function checkTeaching(raw, book: string, chapter: number, passage: Verse[
       sourcesOut.set(c.label, c);
     }
   }
-  const ctxParas = (raw.context?.paragraphs ?? []).map(String).filter(p => p.trim() && quotesOk(p, [...passageText, ...ctxCites.map(x => x.text)])).slice(0, 2);
+  const ctxAllowed = [...passageText, ...ctxCites.map(x => x.text)];
+  const ctxPart = (label: string, v) => {
+    const text = String(v ?? "").trim();
+    return text && quotesOk(text, ctxAllowed) ? { label, text } : null;
+  };
+  const ctxParts = [
+    ctxPart("Who and to whom", raw.context?.who),
+    ctxPart("When and where", raw.context?.when),
+    ctxPart("The story so far", raw.context?.storySoFar),
+    ctxPart("Background", raw.context?.background),
+    ctxPart("Why it matters here", raw.context?.why),
+  ].filter(Boolean);
 
   // Follow the thread: real references, in the order given
   const rows = [];
@@ -383,7 +399,7 @@ async function checkTeaching(raw, book: string, chapter: number, passage: Verse[
       title: String(raw.title ?? label).slice(0, 90),
       intro: String(raw.intro ?? ""),
       verses: passage.map(v => ({ n: v.n, text: v.text })),
-      context: ctxParas.length ? { heading: String(raw.context?.heading ?? "For context").slice(0, 80), paragraphs: ctxParas, cites: ctxCites.map(({ label, ref }) => ({ label, ref })) } : null,
+      context: ctxParts.length ? { heading: String(raw.context?.heading ?? "For context").slice(0, 80), paragraphs: ctxParts.map(p => p.text), parts: ctxParts, cites: ctxCites.map(({ label, ref }) => ({ label, ref })) } : null,
       thread,
       stops,
       god: { title: String(raw.god?.title ?? "What this shows you about God"), paragraphs: godParas, question: String(raw.god?.question ?? "").trim() || undefined },

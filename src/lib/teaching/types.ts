@@ -55,7 +55,7 @@ export interface Teaching {
   /** The passage (BSB), for drawing on it */
   verses?: { n: number; text: string }[];
   /** For context: where you are in the book, and what came just before */
-  context?: { heading: string; paragraphs: string[]; cites: Cite[] } | null;
+  context?: { heading: string; paragraphs: string[]; parts?: { label: string; text: string }[]; cites: Cite[] } | null;
   /** Follow the thread: the theme through Scripture to Christ */
   thread?: { title: string; sub: string; rows: { icon: ThreadIconName; to: string; note: string; cite: Cite }[]; end: { title: string; finale: string } } | null;
   stops: TeachingStop[];

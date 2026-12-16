@@ -83,7 +83,7 @@ async function grounding(req: TeachingRequest) {
 export async function requestTeaching(req: TeachingRequest, signal?: AbortSignal): Promise<Teaching> {
   // Saved here before drawings were added: fetch the newer version (journal pages keep working either way)
   const local = getLocalTeaching(teachingId(req));
-  if (local?.verses) return local;
+  if (local?.verses && (local.context === null || local.context?.parts)) return local;
   const g = await grounding(req);
   let res: Response;
   try {
