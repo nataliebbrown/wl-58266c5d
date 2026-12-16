@@ -1101,6 +1101,7 @@ export function ReadingView({
                   onToggle={toggleMark}
                   onGoTo={annotation.onGoTo}
                   layoutKey={`${fontSize}-${chapters.map(c => c.chapter).join(',')}`}
+                  expanded={!!annotation.notesExpanded}
                   intro={
                     annotation.introInReader ? (
                       <DiscoveryGuide discovery={annotation.discovery} onGoTo={annotation.onGoTo} onAskSophia={annotation.onAskSophia} onExit={annotation.onExit} next={annotation.next} onGoDeeper={annotation.onGoDeeper} />

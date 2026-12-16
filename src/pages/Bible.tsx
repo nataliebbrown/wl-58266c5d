@@ -321,6 +321,24 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   const [teaching, setTeaching] = useState<Teaching | null>(null);
   const [teachPending, setTeachPending] = useState<{ req: TeachingRequest; label: string; error?: string } | null>(null);
   const [teachFocus, setTeachFocus] = useState<ReaderFocus>(null);
+  /** Behind the Text's notes: laid out open around the passage, or one at a time on tap (remembered) */
+  const [notesOpen, setNotesOpen] = useState(() => {
+    try {
+      return localStorage.getItem('wl-btt-notes') !== 'collapsed';
+    } catch {
+      return true;
+    }
+  });
+  const toggleNotes = useCallback(() => {
+    setNotesOpen(o => {
+      try {
+        localStorage.setItem('wl-btt-notes', o ? 'collapsed' : 'open');
+      } catch {
+        /* ignore */
+      }
+      return !o;
+    });
+  }, []);
   /** Behind the Text opens wide (book list folded, pane at its widest); set up once the widths exist below */
   const widenForTeaching = useRef<() => void>(() => {});
   const restoreAfterTeaching = useRef<() => void>(() => {});
@@ -684,6 +702,8 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
       chapterComplete={teachChapterComplete}
       onOpenJournal={id => navigate('/journal', { state: { entryId: `teaching-${id}` } })}
       onProgress={() => setTeachVersion(v => v + 1)}
+      notesOpen={notesOpen}
+      onToggleNotes={toggleNotes}
     />
   ) : null;
 
@@ -833,7 +853,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
                 shownWalk && !embedded
                   ? { discovery: shownWalk, introInReader: !introOnPane, onGoTo: leaveDiscoveryTo, onAskSophia: openSophia, onExit: clearDiscovery, next, onGoDeeper: goDeeper }
                   : teachAnnotation
-                    ? { discovery: teachAnnotation, introInReader: false, onGoTo: setReference, onAskSophia: openSophia, onExit: endTeaching, next: null }
+                    ? { discovery: teachAnnotation, introInReader: false, onGoTo: setReference, onAskSophia: openSophia, onExit: endTeaching, next: null, notesExpanded: notesOpen }
                     : undefined
               }
               onNavigate={setReference}

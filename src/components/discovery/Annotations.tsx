@@ -50,6 +50,8 @@ export interface ReaderAnnotation {
   next?: { label: string; go: () => void } | null;
   /** Go deeper with Sophia: Behind the Text on this passage */
   onGoDeeper?: () => void;
+  /** Lay every note out, open, over the blurred verses around the passage (when there's no margin for them) */
+  notesExpanded?: boolean;
 }
 
 export type MarkId = string;
@@ -172,6 +174,7 @@ export function AnnotationOverlay({
   onGoTo,
   layoutKey,
   intro,
+  expanded = false,
 }: {
   container: HTMLElement | null;
   discovery: Discovery;
@@ -184,9 +187,17 @@ export function AnnotationOverlay({
   layoutKey: string;
   /** Shown over the blurred verses above the passage; left out when it's over the left pane */
   intro?: React.ReactNode;
+  /** No margin: lay the notes out open, above and below the passage, over the blurred verses */
+  expanded?: boolean;
 }) {
   const [drawing, setDrawing] = useState<Drawing>({ shapes: [], lines: [] });
-  const [layout, setLayout] = useState<{ tops: Record<MarkId, number>; introTop: number; float: { top: number; left: number } | null } | null>(null);
+  const [layout, setLayout] = useState<{
+    tops: Record<MarkId, number>;
+    /** Open notes around the passage: where each sits and how wide */
+    boxes?: Record<MarkId, { left: number; width: number }>;
+    introTop: number;
+    float: { top: number; left: number } | null;
+  } | null>(null);
   const [introEl, setIntroEl] = useState<HTMLDivElement | null>(null);
   // The pen draws once; after that, redraws (resize, text size) appear instantly
   const [settled, setSettled] = useState(false);
@@ -194,6 +205,8 @@ export function AnnotationOverlay({
   const colW = container?.clientWidth ?? 680;
   // Notes fit in the margin when there's room for them beside the column
   const side = readerWidth >= colW + 2 * (NOTE_W + NOTE_GAP);
+  /** Notes laid out open around the passage (no margin for them) */
+  const inline = expanded && !side;
   const panelW = Math.max(0, Math.min(readerWidth - 16, 680));
   const panelLeft = (colW - panelW) / 2;
   const focus = focusRange(discovery);
@@ -215,6 +228,34 @@ export function AnnotationOverlay({
       const rel = rects.map(r => ({ x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height }));
       if (style === 'circle') rel.forEach(r => shapes.push({ id, d: roughEllipse(r.x, r.y + r.h * 0.08, r.w, r.h * 0.84) }));
       else if (style === 'underline') rel.forEach(r => shapes.push({ id, d: roughUnderline(r.x, r.x + r.w, r.y + r.h * 0.95) }));
+      if (inline) {
+        // From the phrase into the clear strip between the verses and the cards, along it, then into its own card:
+        // the line never runs behind another card
+        const note = container.querySelector<HTMLElement>(`[data-note="${id}"]`);
+        if (!note) return;
+        const n = note.getBoundingClientRect();
+        const first = rel[0];
+        const x0 = first.x + Math.min(first.w, 60) / 2;
+        const below = n.top - box.top > first.y;
+        const y0 = below ? rel[rel.length - 1].y + rel[rel.length - 1].h + 4 : first.y - 2;
+        const x2 = Math.max(n.left - box.left + 22, Math.min(x0, n.right - box.left - 22));
+        const y2 = below ? n.top - box.top - 2 : n.bottom - box.top + 2;
+        // The strip: midway between the text and the nearest edge of this side's cards
+        const sideCards = Array.from(container.querySelectorAll<HTMLElement>('[data-note]'))
+          .map(el => el.getBoundingClientRect())
+          .filter(r => (below ? r.top - box.top > y0 : r.bottom - box.top < y0));
+        const edge = below ? Math.min(...sideCards.map(r => r.top - box.top)) : Math.max(...sideCards.map(r => r.bottom - box.top));
+        const yg = (y0 + edge) / 2;
+        const r = Math.min(8, Math.abs(x2 - x0) / 2, Math.abs(yg - y0), Math.abs(y2 - yg));
+        const dir = below ? 1 : -1;
+        const sx = x2 > x0 ? 1 : -1;
+        const d =
+          Math.abs(x2 - x0) < 2
+            ? `M${x0},${y0} L${x0},${y2}`
+            : `M${x0},${y0} L${x0},${yg - dir * r} Q${x0},${yg} ${x0 + sx * r},${yg} L${x2 - sx * r},${yg} Q${x2},${yg} ${x2},${yg + dir * r} L${x2},${y2}`;
+        lines.push({ id, x0, y0, x2, y2, leader: '', d });
+        return;
+      }
       if (!side) return;
       const note = container.querySelector<HTMLElement>(`[data-note="${id}"]`);
       if (!note) return;
@@ -233,7 +274,7 @@ export function AnnotationOverlay({
       lines.push({ id, x0, y0, x2, y2, leader: `M${x0},${y0} L${x1},${y0}`, d: `M${x1},${y0} C${cx},${y0} ${cx},${y2} ${x2},${y2}` });
     });
     setDrawing({ shapes, lines });
-  }, [container, side]);
+  }, [container, side, inline]);
 
   const place = useCallback(() => {
     if (!container || (intro && !introEl)) return;
@@ -272,17 +313,70 @@ export function AnnotationOverlay({
       tops[note.dataset.note!] = y;
       y += note.offsetHeight + NOTE_SPACE;
     });
-    const floor = noteEls.length ? y : -Infinity;
+    let floor = noteEls.length ? y : -Infinity;
+    let boxes: Record<MarkId, { left: number; width: number }> | undefined;
+    let remeasure = false;
+    if (inline && noteEls.length) {
+      // Open notes over the blurred verses, each a card of its own width set to the side under (or over)
+      // its phrase. Two in a spot sit side by side, a little staggered; a third goes to the other side.
+      // Each line runs to its own card in the gap above (or below) the cards, so no card covers a line.
+      boxes = {};
+      const W = Math.floor(Math.min(250, (colW - NOTE_SPACE * 2) / 2));
+      const mid = (focus.start + focus.end) / 2;
+      const verseOf = (id: string) => Number(id.split('-')[0]);
+      const markX = (id: string) => {
+        const r = container.querySelector<HTMLElement>(`[data-mark="${id}"]`)?.getClientRects()[0];
+        return r ? r.left - box.left + Math.min(r.width, 60) / 2 : 0;
+      };
+      const byX = (list: HTMLElement[]) => [...list].sort((a, b) => markX(a.dataset.note!) - markX(b.dataset.note!));
+      let above = noteEls.filter(n => verseOf(n.dataset.note!) <= mid);
+      let below = noteEls.filter(n => verseOf(n.dataset.note!) > mid);
+      // At most two to a side
+      while (above.length > 2) below = [above.pop()!, ...below];
+      while (below.length > 2) above = [...above, below.shift()!];
+      const heightOf = (list: HTMLElement[]) => (list.length ? Math.max(...list.map((n, i) => n.offsetHeight + i * 16)) : 0);
+      // Above only with comfortable room (not crowding a chapter's title)
+      if (above.length && passageTop - 24 - heightOf(above) < 48) {
+        below = [...above, ...below];
+        above = [];
+        // More than two below: the extra sits a row lower, at the far side
+      }
+      const lay = (list: HTMLElement[], top: number, up: boolean) => {
+        const sorted = byX(list);
+        let right = -Infinity;
+        // Room for a pair: if the second wouldn't fit after the first, slide the first left
+        const firstMax = sorted.length > 1 ? colW - 2 * W - NOTE_SPACE : colW - W;
+        sorted.forEach((n, i) => {
+          const id = n.dataset.note!;
+          // Under its phrase, kept inside the column and clear of the card before it
+          let left = Math.max(0, Math.min(i === 0 ? firstMax : colW - W, markX(id) - 28 + (i % 2 ? 10 : -6)));
+          if (left < right + NOTE_SPACE) left = Math.min(colW - W, right + NOTE_SPACE);
+          const row = i > 1 ? 1 : 0;
+          if (row) left = i % 2 ? colW - W : 0;
+          right = left + W;
+          const stagger = i % 2 ? 16 : 0;
+          const rowOffset = row ? Math.max(...sorted.slice(0, 2).map(x => x.offsetHeight)) + NOTE_SPACE + 16 : 0;
+          tops[id] = up ? top - n.offsetHeight - stagger - rowOffset : top + stagger + rowOffset;
+          boxes![id] = { left, width: W };
+        });
+      };
+      lay(above, passageTop - 24, true);
+      lay(below, focusBottom + 28, false);
+      const bottoms = below.map(n => (tops[n.dataset.note!] ?? 0) + n.offsetHeight);
+      if (bottoms.length) floor = Math.max(...bottoms) + NOTE_SPACE;
+      // A note at a new width has a new height: measure again once it's drawn at that width
+      remeasure = noteEls.some(n => Math.abs(n.offsetWidth - (boxes![n.dataset.note!]?.width ?? n.offsetWidth)) > 1);
+    }
 
     // Room below for notes that run past the end of what's loaded
     const padBottom = parseFloat(container.style.paddingBottom || '0') || 0;
     const natural = container.scrollHeight - padBottom;
-    const needBottom = side && Number.isFinite(floor) ? Math.max(0, Math.ceil(floor + 48 - natural)) : 0;
+    const needBottom = (side || inline) && Number.isFinite(floor) ? Math.max(0, Math.ceil(floor + 48 - natural)) : 0;
     if (Math.abs(needBottom - padBottom) > 1) container.style.paddingBottom = needBottom ? `${needBottom}px` : '';
 
     // Narrow screens: the tapped phrase's note opens just under it
     let float: { top: number; left: number } | null = null;
-    if (!side && active) {
+    if (!side && !inline && active) {
       const rects = container.querySelector<HTMLElement>(`[data-mark="${active}"]`)?.getClientRects();
       const last = rects?.[rects.length - 1];
       if (last) float = { top: Math.round(last.bottom - box.top + 10), left: Math.round(Math.max(0, Math.min(last.left - box.left, colW - Math.min(320, colW)))) };
@@ -295,9 +389,11 @@ export function AnnotationOverlay({
         prev.float?.top === float?.top &&
         prev.float?.left === float?.left &&
         Object.keys(tops).every(k => prev.tops[k] === tops[k]);
-      return same ? prev : { tops, introTop: Math.round(introTop), float };
+      const sameBoxes = !boxes || (prev?.boxes && Object.keys(boxes).every(k => prev.boxes![k]?.left === boxes![k].left && prev.boxes![k]?.width === boxes![k].width));
+      return same && sameBoxes ? prev : { tops, boxes, introTop: Math.round(introTop), float };
     });
-  }, [container, introEl, intro, chapter, focus.start, focus.end, side, active, colW]);
+    if (remeasure) requestAnimationFrame(() => place());
+  }, [container, introEl, intro, chapter, focus.start, focus.end, side, inline, active, colW]);
 
   useLayoutEffect(() => {
     if (!container) return;
@@ -389,7 +485,27 @@ export function AnnotationOverlay({
           />
         ))}
 
-      {!side && activeNote && layout?.float && (
+      {inline &&
+        notes.map(({ m, id }) => (
+          <NoteCard
+            key={id}
+            id={id}
+            mark={m}
+            on={active === id}
+            anchor
+            onToggle={onToggle}
+            onGoTo={onGoTo}
+            className="absolute z-[2] shadow-xl"
+            style={{
+              width: layout?.boxes?.[id]?.width ?? Math.min(560, colW),
+              left: layout?.boxes?.[id]?.left ?? Math.max(0, (colW - Math.min(560, colW)) / 2),
+              top: layout?.tops[id] ?? 0,
+              visibility: shown,
+            }}
+          />
+        ))}
+
+      {!side && !inline && activeNote && layout?.float && (
         <NoteCard
           id={activeNote.id}
           mark={activeNote.m}
@@ -410,6 +526,7 @@ export function NoteCard({
   mark,
   on,
   compact,
+  anchor,
   onToggle,
   onGoTo,
   className = '',
@@ -419,6 +536,8 @@ export function NoteCard({
   mark: PassageMark;
   on: boolean;
   compact?: boolean;
+  /** Placed by the overlay (open, with a line to its phrase) */
+  anchor?: boolean;
   onToggle: (id: MarkId) => void;
   onGoTo: (ref: BibleReference) => void;
   className?: string;
@@ -426,7 +545,7 @@ export function NoteCard({
 }) {
   return (
     <div
-      data-note={compact ? id : undefined}
+      data-note={compact || anchor ? id : undefined}
       onClick={() => onToggle(id)}
       className={`cursor-pointer rounded-[14px] border px-4 py-3 font-sans transition-[border-color,box-shadow] duration-300 ${className}`}
       style={{ ...style, background: 'hsl(var(--card) / 0.96)', borderColor: on ? INK : 'hsl(var(--foreground) / 0.12)', boxShadow: on ? `0 0 0 3px ${INK_SOFT}` : undefined }}

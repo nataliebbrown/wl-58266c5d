@@ -23,6 +23,8 @@ import {
   Link2,
   Loader2,
   Map as MapIcon,
+  MessageSquareOff,
+  MessageSquareText,
   NotebookPen,
   NotebookText,
   Pause,
@@ -87,6 +89,8 @@ export function BehindTheText({
   teaching,
   pending,
   onProgress,
+  notesOpen,
+  onToggleNotes,
   onRetry,
   onClose,
   onFocus,
@@ -114,6 +118,9 @@ export function BehindTheText({
   onOpenJournal: (sessionId: string) => void;
   /** Something was finished (so the page can check the chapter recap) */
   onProgress?: () => void;
+  /** Sophia's notes laid out open around the passage, or collapsed to tap-to-open */
+  notesOpen?: boolean;
+  onToggleNotes?: () => void;
 }) {
   if (!teaching) {
     return (
@@ -138,7 +145,7 @@ export function BehindTheText({
       </div>
     );
   }
-  return <Teacher key={teaching.id} {...{ teaching, onClose, onFocus, onGoTo, onOpenTool, next, chapterLastVerse, chapterComplete, onOpenJournal, onProgress }} />;
+  return <Teacher key={teaching.id} {...{ teaching, onClose, onFocus, onGoTo, onOpenTool, next, chapterLastVerse, chapterComplete, onOpenJournal, onProgress, notesOpen, onToggleNotes }} />;
 }
 
 /** The first time a passage is taught, Sophia writes it (usually 10–30 seconds) */
@@ -160,7 +167,18 @@ function Preparing() {
   );
 }
 
-function Header({ label, onClose, progress }: { label: string; onClose: () => void; progress?: { at: number; of: number } }) {
+function Header({
+  label,
+  onClose,
+  progress,
+  notes,
+}: {
+  label: string;
+  onClose: () => void;
+  progress?: { at: number; of: number };
+  /** The notes-on-the-page toggle */
+  notes?: { open: boolean; onToggle: () => void };
+}) {
   return (
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
@@ -176,15 +194,29 @@ function Header({ label, onClose, progress }: { label: string; onClose: () => vo
           </div>
         )}
       </div>
+      <div className="-mr-1.5 -mt-1 flex shrink-0 items-center gap-0.5">
+      {notes && (
+        <button
+          type="button"
+          onClick={notes.onToggle}
+          aria-pressed={notes.open}
+          title={notes.open ? 'Collapse the notes (tap a marked phrase to open one)' : 'Show all the notes on the page'}
+          className="flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[12px] text-foreground/60 hover:bg-foreground/[0.06] hover:text-foreground"
+        >
+          {notes.open ? <MessageSquareOff className="size-4" /> : <MessageSquareText className="size-4" />}
+          {notes.open ? 'Collapse notes' : 'Show notes'}
+        </button>
+      )}
       <button
         type="button"
         onClick={onClose}
         aria-label="End Behind the Text"
         title="End Behind the Text"
-        className="-mr-1.5 -mt-1 flex size-8 shrink-0 items-center justify-center rounded-full text-foreground/50 hover:bg-foreground/[0.06] hover:text-foreground"
+        className="flex size-8 shrink-0 items-center justify-center rounded-full text-foreground/50 hover:bg-foreground/[0.06] hover:text-foreground"
       >
         <X className="size-4" />
       </button>
+      </div>
     </div>
   );
 }
@@ -200,6 +232,8 @@ function Teacher({
   chapterComplete,
   onOpenJournal,
   onProgress,
+  notesOpen,
+  onToggleNotes,
 }: {
   teaching: Teaching;
   onClose: () => void;
@@ -211,6 +245,8 @@ function Teacher({
   chapterComplete: boolean;
   onOpenJournal: (sessionId: string) => void;
   onProgress?: () => void;
+  notesOpen?: boolean;
+  onToggleNotes?: () => void;
 }) {
   // Opening it starts its journal page
   const [session, setSession] = useState<TeachingSession>(() => openSession(t));
@@ -301,7 +337,12 @@ function Teacher({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="shrink-0 px-5 pt-4 pb-3">
-        <Header label={`${t.label} · about ${Math.max(4, Math.round(steps.slice(0, teachSteps).length * 1.5))} minutes`} onClose={onClose} progress={{ at: Math.min(at, steps.length - 1), of: steps.length }} />
+        <Header
+          label={`${t.label} · about ${Math.max(4, Math.round(steps.slice(0, teachSteps).length * 1.5))} minutes`}
+          onClose={onClose}
+          progress={{ at: Math.min(at, steps.length - 1), of: steps.length }}
+          notes={onToggleNotes && t.stops.some(x => x.marks?.length) ? { open: !!notesOpen, onToggle: onToggleNotes } : undefined}
+        />
       </div>
 
       <div className="home-scroll min-h-0 flex-1 overflow-y-auto border-t border-foreground/[0.08] px-5 py-5">
@@ -524,7 +565,7 @@ function StopView({
         </p>
       ))}
       {(stop.marks?.length ?? 0) > 0 && (
-        <p className="text-[12px] text-foreground/50">Sophia marked {stop.marks!.length === 1 ? 'a phrase' : `${stop.marks!.length} phrases`} in the text. Tap one to read its note.</p>
+        <p className="text-[12px] text-foreground/50">Sophia marked {stop.marks!.length === 1 ? 'a phrase' : `${stop.marks!.length} phrases`} in the text, with a note for each.</p>
       )}
       {stop.sources.length > 0 && (
         <div className="mt-1 flex flex-col gap-2">
