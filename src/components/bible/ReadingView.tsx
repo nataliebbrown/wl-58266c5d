@@ -571,6 +571,13 @@ export function ReadingView({
     const last = ch?.querySelector<HTMLElement>(`[data-verse="${end}"]`);
     if (!first || !last) return false;
     const view = box.getBoundingClientRect();
+    // Near the top of a chapter (the heading and the passage fit on screen together), show it from its heading:
+    // centring would bring the end of the previous chapter into view
+    const chTop = (ch as HTMLElement | null)?.getBoundingClientRect().top;
+    if (chTop !== undefined && last.getBoundingClientRect().bottom - chTop < view.height * 0.85) {
+      box.scrollTop += chTop - view.top - 8;
+      return true;
+    }
     const mid = (first.getBoundingClientRect().top + last.getBoundingClientRect().bottom) / 2;
     box.scrollTop += mid - (view.top + view.height / 2);
     return true;

@@ -47,7 +47,8 @@ import {
   savePosition,
   type TeachingSession,
 } from '@/lib/teaching/session';
-import type { SourceKind, Teaching, TeachingSource } from '@/lib/teaching/types';
+import type { SourceKind, Teaching, TeachingMark, TeachingSource } from '@/lib/teaching/types';
+import { ThreadIcon } from '@/components/discovery/ThreadIcon';
 
 export type StudyToolId = 'crossrefs' | 'original' | 'notes' | 'footnotes' | 'setting' | 'places';
 
@@ -73,7 +74,10 @@ const SOURCE_TOOL: Record<SourceKind, StudyToolId | null> = {
   place: 'places',
 };
 
-type Step = { kind: 'intro' } | { kind: 'stop'; index: number } | { kind: 'god' } | { kind: 'debrief' } | { kind: 'done' };
+type Step = { kind: 'intro' } | { kind: 'stop'; index: number } | { kind: 'thread' } | { kind: 'god' } | { kind: 'debrief' } | { kind: 'done' };
+
+/** What the reader shows: these verses in focus, with this stop's drawings */
+export type ReaderFocus = { verses: [number, number]; marks: TeachingMark[] } | null;
 
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 /** About 150 words a minute, the pace of a calm narrator */
@@ -98,8 +102,8 @@ export function BehindTheText({
   pending: { label: string; error?: string } | null;
   onRetry: () => void;
   onClose: () => void;
-  /** Light up these verses in the reader */
-  onFocus: (verses: [number, number] | null) => void;
+  /** Light up these verses in the reader, with their drawings */
+  onFocus: (focus: ReaderFocus) => void;
   onGoTo: (ref: BibleReference) => void;
   onOpenTool: (tool: StudyToolId, verse?: number) => void;
   /** The next block of the chapter */
@@ -199,7 +203,7 @@ function Teacher({
 }: {
   teaching: Teaching;
   onClose: () => void;
-  onFocus: (verses: [number, number] | null) => void;
+  onFocus: (focus: ReaderFocus) => void;
   onGoTo: (ref: BibleReference) => void;
   onOpenTool: (tool: StudyToolId, verse?: number) => void;
   next: { label: string; go: () => void } | null;
@@ -211,7 +215,14 @@ function Teacher({
   // Opening it starts its journal page
   const [session, setSession] = useState<TeachingSession>(() => openSession(t));
   const steps: Step[] = useMemo(
-    () => [{ kind: 'intro' }, ...t.stops.map((_, index) => ({ kind: 'stop' as const, index })), { kind: 'god' }, { kind: 'debrief' }, { kind: 'done' }],
+    () => [
+      { kind: 'intro' },
+      ...t.stops.map((_, index) => ({ kind: 'stop' as const, index })),
+      ...(t.thread ? [{ kind: 'thread' as const }] : []),
+      { kind: 'god' },
+      { kind: 'debrief' },
+      { kind: 'done' },
+    ],
     [t]
   );
   // Picks up where they were (after switching to Read, opening a tool, or coming back from the journal)
@@ -223,8 +234,9 @@ function Teacher({
 
   // The reader follows along
   useEffect(() => {
-    if (step.kind === 'stop') onFocus(t.stops[step.index].verses);
-    else onFocus([t.start, t.end]);
+    // At a stop, its verses and its drawings; otherwise the whole passage, plain
+    if (step.kind === 'stop') onFocus({ verses: t.stops[step.index].verses, marks: t.stops[step.index].marks ?? [] });
+    else onFocus({ verses: [t.start, t.end], marks: [] });
   }, [at]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => onFocus(null), []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -237,7 +249,16 @@ function Teacher({
     }
   }, [step.kind]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const narrated = step.kind === 'intro' ? [t.title, t.intro] : step.kind === 'stop' ? t.stops[step.index].paragraphs : step.kind === 'god' ? t.god.paragraphs : [];
+  const narrated =
+    step.kind === 'intro'
+      ? [t.title, t.intro, ...(t.context?.paragraphs ?? [])]
+      : step.kind === 'stop'
+        ? t.stops[step.index].paragraphs
+        : step.kind === 'thread' && t.thread
+          ? [t.thread.sub, ...t.thread.rows.map(r => r.note), t.thread.end.finale].filter(Boolean)
+          : step.kind === 'god'
+            ? t.god.paragraphs
+            : [];
   const question = step.kind === 'stop' ? t.stops[step.index].question : step.kind === 'god' ? t.god.question : undefined;
   const answerKey = step.kind === 'stop' ? t.stops[step.index].id : 'god';
 
@@ -288,9 +309,59 @@ function Teacher({
           <div className="flex flex-col gap-3">
             <h2 className={`font-playfair text-[26px] leading-[1.15] text-foreground transition-opacity ${current === 0 || current === -1 ? '' : 'opacity-60'}`}>{t.title}</h2>
             <p className={`font-scripture text-[17px] italic leading-8 text-foreground/75 transition-opacity ${current === 1 || current === -1 ? '' : 'opacity-60'}`}>{t.intro}</p>
+            {t.context && (
+              <div className="mt-1 flex flex-col gap-2 border-t border-foreground/[0.08] pt-4">
+                <p className={LABEL}>For context</p>
+                <p className="font-playfair text-[19px] leading-snug text-foreground">{t.context.heading}</p>
+                {t.context.paragraphs.map((p, i) => (
+                  <p key={i} className={`font-scripture text-[16px] leading-7 text-foreground/80 transition-opacity ${current === -1 || current === i + 2 ? '' : 'opacity-55'}`}>
+                    {p}
+                  </p>
+                ))}
+                {t.context.cites.length > 0 && (
+                  <p className="flex flex-wrap gap-x-3 gap-y-1 text-[13px]">
+                    {t.context.cites.map(c => (
+                      <button key={c.label} type="button" onClick={() => onGoTo(c.ref)} className={`${ACCENT} underline-offset-2 hover:underline`}>
+                        {c.label}
+                      </button>
+                    ))}
+                  </p>
+                )}
+              </div>
+            )}
             <p className="text-[13px] text-foreground/50">
-              {t.stops.length} stops through {t.label}, then what it shows you about God and a short debrief. Read along, or press play.
+              {t.stops.length} stops through {t.label}
+              {t.thread ? ', the thread through Scripture,' : ','} then what it shows you about God and a short debrief. Read along, or press play.
             </p>
+          </div>
+        )}
+
+        {step.kind === 'thread' && t.thread && (
+          <div className="flex flex-col gap-3">
+            <p className={LABEL}>Follow the thread</p>
+            <h2 className="font-playfair text-[24px] leading-snug text-foreground">{t.thread.title}</h2>
+            {t.thread.sub && <p className="text-[15px] leading-relaxed text-foreground/70">{t.thread.sub}</p>}
+            <ol className="mt-1 flex flex-col">
+              {t.thread.rows.map((r, i) => (
+                <li key={`${r.to}-${i}`} className={`relative flex gap-3.5 pb-5 transition-opacity ${current === -1 || current === i + 1 ? '' : 'opacity-55'}`}>
+                  {i < t.thread!.rows.length - 1 && <span aria-hidden className="absolute bottom-0 left-[17px] top-9 border-l-[1.5px] border-dashed border-[#3977C4]/60 dark:border-[#79A4D8]/60" />}
+                  <span className={`relative z-[1] flex size-9 shrink-0 items-center justify-center rounded-full border-[1.5px] border-current bg-background ${ACCENT}`}>
+                    <ThreadIcon name={r.icon} size={20} />
+                  </span>
+                  <div className="flex min-w-0 flex-col gap-0.5 pt-0.5">
+                    <span className="font-playfair text-[17px] leading-tight text-foreground">{r.to}</span>
+                    <span className="font-scripture text-[15px] leading-7 text-foreground/80">{r.note}</span>
+                    <button type="button" onClick={() => onGoTo(r.cite.ref)} className={`self-start text-[12px] ${ACCENT} underline-offset-2 hover:underline`}>
+                      {r.cite.label}
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <div className="rounded-2xl border border-[#3977C4]/40 bg-[#3977C4]/[0.08] px-4 py-3.5">
+              <p className="font-playfair text-[18px] leading-snug text-foreground">{t.thread.end.title}</p>
+              {t.thread.end.finale && <p className="mt-1 font-scripture text-[15px] leading-7 text-foreground/80">{t.thread.end.finale}</p>}
+            </div>
           </div>
         )}
 
@@ -438,6 +509,9 @@ function StopView({
           {p}
         </p>
       ))}
+      {(stop.marks?.length ?? 0) > 0 && (
+        <p className="text-[12px] text-foreground/50">Sophia marked {stop.marks!.length === 1 ? 'a phrase' : `${stop.marks!.length} phrases`} in the text. Tap one to read its note.</p>
+      )}
       {stop.sources.length > 0 && (
         <div className="mt-1 flex flex-col gap-2">
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/45">Behind this stop</p>

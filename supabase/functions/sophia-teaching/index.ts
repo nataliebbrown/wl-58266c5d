@@ -27,11 +27,12 @@ const corsHeaders = {
 };
 
 /** Bump when the prompt or checks change, so old teachings are rewritten */
-const VERSION = "t1";
+const VERSION = "t2";
 const MAX_SPAN = 10;
 const API = "https://bible.helloao.org/api";
 
 const SOURCE_KINDS = ["setting", "original", "crossref", "notes", "commentary", "footnote", "place"];
+const ICONS = ["altar", "star", "bowl", "sheaf", "hands", "crook", "crown", "broken", "search", "cross", "water", "pole", "globe", "eye", "sun"];
 
 // ---- Shape the model writes ----
 
@@ -74,9 +75,59 @@ const SCHEMA = {
           paragraphs: { type: "array", items: { type: "string" }, description: "2 or 3 short paragraphs written to be read aloud" },
           sources: { type: "array", items: SOURCE, description: "1 to 3 sources this stop actually draws on" },
           question: { type: "string", description: "A question for the reader to answer in their own words at this stop, or empty. At least two stops should have one." },
+          marks: {
+            type: "array",
+            description: "1 to 3 phrases in this stop's verses worth drawing on the page, each copied exactly from one verse",
+            items: {
+              type: "object",
+              properties: {
+                verse: { type: "integer" },
+                phrase: { type: "string", description: "Exact words copied from that verse, 1 to 8 words" },
+                style: { type: "string", enum: ["highlight", "underline", "circle"], description: "circle for a single key word" },
+                title: { type: "string", description: "Short note title" },
+                body: { type: "string", description: "1 or 2 sentences: what this shows about God; original-language or historical insight where helpful" },
+              },
+              required: ["verse", "phrase", "style", "title", "body"],
+            },
+          },
         },
-        required: ["verseStart", "verseEnd", "title", "paragraphs", "sources", "question"],
+        required: ["verseStart", "verseEnd", "title", "paragraphs", "sources", "question", "marks"],
       },
+    },
+    context: {
+      type: "object",
+      description: "For context: where the reader is in the book, and what happened just before these verses",
+      properties: {
+        heading: { type: "string", description: "e.g. 'Where Paul is in his letter'" },
+        paragraphs: { type: "array", items: { type: "string" }, description: "One or two short paragraphs" },
+        cites: { type: "array", items: REF },
+      },
+      required: ["heading", "paragraphs", "cites"],
+    },
+    thread: {
+      type: "object",
+      description: "Follow the thread: where this passage's main theme comes from in Scripture and where it leads, ending in Christ",
+      properties: {
+        title: { type: "string" },
+        sub: { type: "string", description: "One sentence introducing the thread" },
+        rows: {
+          type: "array",
+          description: "4 to 6 steps in canonical order",
+          items: {
+            type: "object",
+            properties: {
+              icon: { type: "string", enum: ICONS },
+              to: { type: "string", description: "Short name: a person, place or book" },
+              note: { type: "string", description: "One sentence" },
+              cite: REF,
+            },
+            required: ["icon", "to", "note", "cite"],
+          },
+        },
+        endTitle: { type: "string", description: "Where the thread ends, e.g. 'Christ, the Good Shepherd'" },
+        finale: { type: "string", description: "One or two sentences" },
+      },
+      required: ["title", "sub", "rows", "endTitle", "finale"],
     },
     god: {
       type: "object",
@@ -117,7 +168,7 @@ const SCHEMA = {
       required: ["remember", "word", "connect", "respond"],
     },
   },
-  required: ["title", "intro", "stops", "god", "debrief"],
+  required: ["title", "intro", "context", "stops", "thread", "god", "debrief"],
 };
 
 const SYSTEM = `You are Sophia, the teacher in the wholelicity Bible app. You write "Behind the Text with Sophia": a short spoken-style teaching through a passage, like a thoughtful podcast host who has done the homework.
@@ -130,6 +181,8 @@ GOD-CENTERED READING — WL's core principle for Scripture:
 HOW TO TEACH:
 - Walk through the passage in order, a few verses per stop. Each stop explains what is happening and why it matters.
 - Draw on the study material you are given, only where it adds something real: the setting (book introduction), original words, cross-references, study notes, classic commentary, footnotes, places. Name the source of each point in that stop's sources.
+- At each stop, choose 1 to 3 phrases to draw on the page (highlight, underline or circle), copied exactly from the verse, each with a short note.
+- Open with context: where the reader is in the book and what happened just before. Then, after the stops, follow the thread of the passage's main theme through Scripture to Christ.
 - Ask the reader questions at some stops, to answer in their own words. Good questions are open and observational ("What do you notice about…?"), never quizzes.
 - Write to be heard: short sentences, warm and plain. No filler, no hype.
 
@@ -252,6 +305,16 @@ async function checkTeaching(raw, book: string, chapter: number, passage: Verse[
     }
     const paragraphs = (s.paragraphs ?? []).map(String).filter(p => p.trim() && quotesOk(p, allowed)).slice(0, 3);
     if (!paragraphs.length) continue;
+    // Drawings: exact words in a verse of this stop
+    const marks = [];
+    for (const m of (s.marks ?? []).slice(0, 4)) {
+      const verse = passage.find(v => v.n === Number(m.verse) && v.n >= vs && v.n <= ve);
+      const phrase = String(m.phrase ?? "").trim();
+      if (!verse || phrase.length < 2 || !verse.text.includes(phrase)) continue;
+      if (marks.some(x => x.verse === verse.n && x.phrase === phrase)) continue;
+      if (!quotesOk(`${m.title} ${m.body}`, allowed)) continue;
+      marks.push({ verse: verse.n, phrase, style: ["highlight", "underline", "circle"].includes(m.style) ? m.style : "underline", note: { title: String(m.title ?? "").slice(0, 80), body: String(m.body ?? "") } });
+    }
     stops.push({
       id: `s${stops.length + 1}`,
       verses: [vs, ve],
@@ -259,8 +322,32 @@ async function checkTeaching(raw, book: string, chapter: number, passage: Verse[
       paragraphs,
       sources: srcs,
       question: String(s.question ?? "").trim() || undefined,
+      marks,
     });
   }
+
+  // For context
+  const ctxCites = [];
+  for (const r of (raw.context?.cites ?? []).slice(0, 3)) {
+    const c = await checkRef(r);
+    if (c && !ctxCites.some(x => x.label === c.label)) {
+      ctxCites.push(c);
+      sourcesOut.set(c.label, c);
+    }
+  }
+  const ctxParas = (raw.context?.paragraphs ?? []).map(String).filter(p => p.trim() && quotesOk(p, [...passageText, ...ctxCites.map(x => x.text)])).slice(0, 2);
+
+  // Follow the thread: real references, in the order given
+  const rows = [];
+  for (const r of (raw.thread?.rows ?? []).slice(0, 7)) {
+    const c = await checkRef(r.cite);
+    if (!c || !quotesOk(r.note, [c.text, ...passageText])) continue;
+    sourcesOut.set(c.label, c);
+    rows.push({ icon: ICONS.includes(r.icon) ? r.icon : "star", to: String(r.to).slice(0, 40), note: String(r.note), cite: { label: c.label, ref: c.ref } });
+  }
+  const thread = rows.length >= 3
+    ? { title: String(raw.thread?.title ?? "Follow the thread"), sub: String(raw.thread?.sub ?? ""), rows, end: { title: String(raw.thread?.endTitle ?? "Christ"), finale: quotesOk(String(raw.thread?.finale ?? ""), passageText) ? String(raw.thread?.finale ?? "") : "" } }
+    : null;
 
   const godParas = (raw.god?.paragraphs ?? []).map(String).filter(p => p.trim() && quotesOk(p, passageText)).slice(0, 2);
 
@@ -289,6 +376,9 @@ async function checkTeaching(raw, book: string, chapter: number, passage: Verse[
       label,
       title: String(raw.title ?? label).slice(0, 90),
       intro: String(raw.intro ?? ""),
+      verses: passage.map(v => ({ n: v.n, text: v.text })),
+      context: ctxParas.length ? { heading: String(raw.context?.heading ?? "For context").slice(0, 80), paragraphs: ctxParas, cites: ctxCites.map(({ label, ref }) => ({ label, ref })) } : null,
+      thread,
       stops,
       god: { title: String(raw.god?.title ?? "What this shows you about God"), paragraphs: godParas, question: String(raw.god?.question ?? "").trim() || undefined },
       debrief: { remember, word, connect, respond: String(raw.debrief?.respond ?? "").trim() || "Take a moment to respond to God in prayer." },
@@ -412,7 +502,7 @@ ${crossrefs.join("; ") || "(none)"}`;
       const out = await generateJson(
         [
           { role: "system", content: SYSTEM },
-          { role: "user", content: attempt ? `${user}\n\nYour last draft didn't pass the checks: cite only real verses, quote only the passage or cited verses, and use original words exactly as listed.` : user },
+          { role: "user", content: attempt ? `${user}\n\nYour last draft didn't pass the checks: copy drawn phrases exactly from the verse text, cite only real verses, quote only the passage or cited verses, and use original words exactly as listed.` : user },
         ],
         SCHEMA,
         "teaching",

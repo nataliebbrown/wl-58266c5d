@@ -9,7 +9,8 @@ import { ReadingView, type BibleMode } from '@/components/bible/ReadingView';
 import { StudyPanel, type StudyTab } from '@/components/bible/StudyPanel';
 import { usePageTour } from '@/components/onboarding-tour/PageTour';
 import { lightPassage } from '@/lib/constellation/light';
-import { BehindTheText, type StudyToolId } from '@/components/teaching/BehindTheText';
+import { BehindTheText, type ReaderFocus, type StudyToolId } from '@/components/teaching/BehindTheText';
+import { WideTip } from '@/components/teaching/WideTip';
 import { TeachingError, blockFor, requestTeaching, teachingId } from '@/lib/teaching/generate';
 import { chapterProgress } from '@/lib/teaching/session';
 import type { Teaching, TeachingRequest } from '@/lib/teaching/types';
@@ -319,7 +320,10 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   // ---- Behind the Text with Sophia ----
   const [teaching, setTeaching] = useState<Teaching | null>(null);
   const [teachPending, setTeachPending] = useState<{ req: TeachingRequest; label: string; error?: string } | null>(null);
-  const [teachFocus, setTeachFocus] = useState<[number, number] | null>(null);
+  const [teachFocus, setTeachFocus] = useState<ReaderFocus>(null);
+  /** Behind the Text opens wide (book list folded, pane at its widest); set up once the widths exist below */
+  const widenForTeaching = useRef<() => void>(() => {});
+  const restoreAfterTeaching = useRef<() => void>(() => {});
   /** Last verse of each chapter taught (for blocks, "keep going" and the chapter recap) */
   const [lastVerses, setLastVerses] = useState<Record<string, number>>({});
   const [teachVersion, setTeachVersion] = useState(0);
@@ -342,6 +346,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
     setStudyPaneOpen(true);
     setStudyTab('teaching');
     setStudySheetOpen(true);
+    widenForTeaching.current();
     setReference(r => (r && r.book === req.book && r.chapter === req.chapter ? r : { book: req.book, chapter: req.chapter }));
     teachAbort.current?.abort();
     const ctrl = new AbortController();
@@ -370,6 +375,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
     setTeachPending(null);
     setTeachFocus(null);
     setStudyTab('tools');
+    restoreAfterTeaching.current();
   }, []);
   const teachLast = teaching ? lastVerses[`${teaching.book}:${teaching.chapter}`] ?? null : null;
   const teachNext =
@@ -476,7 +482,33 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
       /* fine: the width just isn't remembered */
     }
   };
+  // ---- Behind the Text: room to study (desktop) ----
+  /** What the layout was before it widened, to put back when it ends (unless they resized it themselves) */
+  const beforeWide = useRef<number | null>(null);
+  const [wideTip, setWideTip] = useState(false);
+  widenForTeaching.current = () => {
+    if (!cards) return;
+    if (beforeWide.current === null) beforeWide.current = rightWanted;
+    // The width animates (and the book list folds itself away once the pane is this wide)
+    setRightWanted(RIGHT_MAX);
+    try {
+      if (!localStorage.getItem('wl-btt-wide-tip')) {
+        localStorage.setItem('wl-btt-wide-tip', '1');
+        window.setTimeout(() => setWideTip(true), 450);
+      }
+    } catch {
+      /* ignore */
+    }
+  };
+  restoreAfterTeaching.current = () => {
+    if (beforeWide.current !== null) setRightWanted(beforeWide.current);
+    beforeWide.current = null;
+    setWideTip(false);
+  };
   const startResize = (e: React.PointerEvent) => {
+    // They're choosing the width themselves now: keep it when the teaching ends
+    beforeWide.current = null;
+    setWideTip(false);
     e.preventDefault();
     const startX = e.clientX;
     const startW = rightWidth;
@@ -517,9 +549,10 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
     >
       <span
         className={`absolute left-1/2 top-1/2 h-12 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full transition-colors ${
-          dragging ? 'bg-foreground/50' : 'bg-foreground/0 group-hover:bg-foreground/30 group-focus-visible:bg-foreground/40'
+          dragging ? 'bg-foreground/50' : wideTip ? 'bg-foreground/45' : 'bg-foreground/0 group-hover:bg-foreground/30 group-focus-visible:bg-foreground/40'
         }`}
       />
+      {wideTip && <WideTip onDone={() => setWideTip(false)} />}
     </div>
   );
   const [introBox, setIntroBox] = useState<{ top: number; width: number } | null>(null);
@@ -604,6 +637,35 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
 
   // A tour queued by "where to begin" (a guided study, or a first discovery): once the page has settled
   const pageTour = usePageTour(['guided-study', 'deep-dive'], 1600);
+
+  // Behind the Text draws on the page like a Discovery: this stop's verses in focus, its phrases marked
+  const teachAnnotation = useMemo<Discovery | null>(() => {
+    if (mode !== 'study' || !teaching?.verses || !teachFocus || reference?.book !== teaching.book || reference?.chapter !== teaching.chapter) return null;
+    const [a, b] = teachFocus.verses;
+    return {
+      id: `${teaching.id}:${a}-${b}:${teachFocus.marks.length}`,
+      walkthrough: {
+        book: teaching.book,
+        chapter: teaching.chapter,
+        label: teaching.label,
+        minutes: 8,
+        heading: teaching.title,
+        intro: teaching.intro,
+        context: { heading: '', paragraphs: [], cites: [] },
+        verses: teaching.verses.map(v => ({
+          n: v.n,
+          text: v.text,
+          context: v.n < a || v.n > b,
+          marks: teachFocus.marks.filter(m => m.verse === v.n).map(m => ({ phrase: m.phrase, style: m.style, note: m.note })),
+        })),
+        threadTitle: '',
+        threadSub: '',
+        finale: '',
+      },
+      thread: { title: '', sub: '', rows: [], end: { title: '', cites: [] } },
+      generated: { model: '', createdAt: '', cached: true },
+    } as unknown as Discovery;
+  }, [mode, teaching, teachFocus, reference?.book, reference?.chapter]);
 
   const teachingPane = teaching || teachPending ? (
     <BehindTheText
@@ -773,7 +835,9 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               annotation={
                 shownWalk && !embedded
                   ? { discovery: shownWalk, introInReader: !introOnPane, onGoTo: leaveDiscoveryTo, onAskSophia: openSophia, onExit: clearDiscovery, next, onStudyYourself: studyItYourself }
-                  : undefined
+                  : teachAnnotation
+                    ? { discovery: teachAnnotation, introInReader: false, onGoTo: setReference, onAskSophia: openSophia, onExit: endTeaching, next: null }
+                    : undefined
               }
               onNavigate={setReference}
               onAskSophia={handleAskSophia}
@@ -790,8 +854,8 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               pendingFocus={
                 shownPending
                   ? { chapter: shownPending.req.chapter, ...requestRange(shownPending.req) }
-                  : mode === 'study' && teaching && teachFocus && reference?.book === teaching.book && reference?.chapter === teaching.chapter
-                    ? { chapter: teaching.chapter, start: teachFocus[0], end: teachFocus[1] }
+                  : !teachAnnotation && mode === 'study' && teaching && teachFocus && reference?.book === teaching.book && reference?.chapter === teaching.chapter
+                    ? { chapter: teaching.chapter, start: teachFocus.verses[0], end: teachFocus.verses[1] }
                     : null
               }
             />
