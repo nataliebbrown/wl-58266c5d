@@ -21,9 +21,83 @@ const corsHeaders = {
 const VOICE = "sage";
 const MODEL = "gpt-4o-mini-tts";
 /** Bump when the voice or its style changes, so steps are recorded again */
-const VOICE_VERSION = "v1";
+const VOICE_VERSION = "v2";
 const STYLE =
-  "You are Sophia, a warm, thoughtful Bible teacher. Speak calmly and unhurriedly, like a gentle podcast host sitting with a friend. Let the meaning land: brief natural pauses between thoughts, a little warmth on what it shows about God. Pronounce Hebrew and Greek words carefully.";
+  "You are Sophia, a warm, thoughtful Bible teacher. Speak calmly and unhurriedly, like a gentle podcast host sitting with a friend. Let the meaning land, with a little warmth on what it shows about God. Pronounce Hebrew and Greek words carefully.";
+
+// Real pauses: each sentence is recorded on its own and joined with silence
+const RATE = 24000; // OpenAI's PCM: 24 kHz, 16-bit, mono
+const PAUSE_SENTENCE = 0.5;
+const PAUSE_PARAGRAPH = 0.95;
+
+/** A step's words as paragraphs of sentences */
+function sentences(text: string): string[][] {
+  return text
+    .split(/\n{2,}/)
+    .map(p => p.trim())
+    .filter(Boolean)
+    .map(p => p.split(/(?<=[.!?…][”"’']?)\s+(?=[“"‘']?[A-Z0-9])/).map(x => x.trim()).filter(Boolean));
+}
+
+async function speak(key: string, input: string): Promise<Uint8Array> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const res = await fetch("https://api.openai.com/v1/audio/speech", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: MODEL, voice: VOICE, input, instructions: STYLE, response_format: "pcm" }),
+    });
+    if (res.ok) return new Uint8Array(await res.arrayBuffer());
+    const detail = await res.text();
+    console.error("OpenAI TTS error:", res.status, detail.slice(0, 300));
+    if (res.status !== 429 && res.status < 500) throw Object.assign(new Error("tts"), { status: res.status });
+    await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
+  }
+  throw Object.assign(new Error("tts"), { status: 429 });
+}
+
+/** Run jobs a few at a time */
+async function pool<T>(jobs: (() => Promise<T>)[], size = 4): Promise<T[]> {
+  const out: T[] = new Array(jobs.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(size, jobs.length) }, async () => {
+      while (next < jobs.length) {
+        const i = next++;
+        out[i] = await jobs[i]();
+      }
+    })
+  );
+  return out;
+}
+
+const silence = (seconds: number) => new Uint8Array(Math.round(seconds * RATE) * 2);
+
+/** PCM pieces joined into one WAV file */
+function wav(pieces: Uint8Array[]): Uint8Array {
+  const dataLen = pieces.reduce((n, p) => n + p.length, 0);
+  const out = new Uint8Array(44 + dataLen);
+  const v = new DataView(out.buffer);
+  const str = (o: number, s: string) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  str(0, "RIFF");
+  v.setUint32(4, 36 + dataLen, true);
+  str(8, "WAVE");
+  str(12, "fmt ");
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); // PCM
+  v.setUint16(22, 1, true); // mono
+  v.setUint32(24, RATE, true);
+  v.setUint32(28, RATE * 2, true);
+  v.setUint16(32, 2, true);
+  v.setUint16(34, 16, true);
+  str(36, "data");
+  v.setUint32(40, dataLen, true);
+  let o = 44;
+  for (const p of pieces) {
+    out.set(p, o);
+    o += p.length;
+  }
+  return out;
+}
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 const base = () => Deno.env.get("SUPABASE_URL");
@@ -71,28 +145,28 @@ serve(async req => {
     if (!text) return json({ error: "That step wasn't found." }, 404);
 
     // Already recorded (same words, same voice): serve the saved recording
-    const path = `${VOICE_VERSION}/${book.replace(/\s+/g, "_")}/${chapter}/${start}-${end}/${step}-${await sha(text)}.mp3`;
+    const path = `${VOICE_VERSION}/${book.replace(/\s+/g, "_")}/${chapter}/${start}-${end}/${step}-${await sha(text)}.wav`;
     const publicUrl = `${base()}/storage/v1/object/public/narration/${path}`;
     const head = await fetch(publicUrl, { method: "HEAD" });
     if (head.ok) return json({ url: publicUrl, text, cached: true });
 
     const key = Deno.env.get("OPENAI_API_KEY");
     if (!key) return json({ error: "Narration isn't set up yet." }, 500);
-    const tts = await fetch("https://api.openai.com/v1/audio/speech", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: MODEL, voice: VOICE, input: text.slice(0, 4000), instructions: STYLE, response_format: "mp3" }),
-    });
-    if (!tts.ok) {
-      const detail = await tts.text();
-      console.error("OpenAI TTS error:", tts.status, detail.slice(0, 400));
-      return json({ error: tts.status === 429 ? "Sophia’s voice is busy right now. Please try again in a moment." : "Couldn’t record this step. Please try again." }, tts.status === 429 ? 429 : 502);
+    // Each sentence recorded on its own (a few at a time), then joined with real pauses
+    const paras = sentences(text.slice(0, 6000));
+    const flat = paras.flatMap((sents, pi) => sents.map((sent, si) => ({ sent, pause: si === sents.length - 1 ? (pi === paras.length - 1 ? 0.3 : PAUSE_PARAGRAPH) : PAUSE_SENTENCE })));
+    let clips: Uint8Array[];
+    try {
+      clips = await pool(flat.map(x => () => speak(key, x.sent)));
+    } catch (e) {
+      const status = (e as { status?: number }).status;
+      return json({ error: status === 429 ? "Sophia’s voice is busy right now. Please try again in a moment." : "Couldn’t record this step. Please try again." }, status === 429 ? 429 : 502);
     }
-    const audio = new Uint8Array(await tts.arrayBuffer());
+    const audio = wav(clips.flatMap((c, i) => [c, silence(flat[i].pause)]));
 
     const up = await fetch(`${base()}/storage/v1/object/narration/${path}`, {
       method: "POST",
-      headers: { ...admin(), "Content-Type": "audio/mpeg", "x-upsert": "true", "Cache-Control": "max-age=31536000" },
+      headers: { ...admin(), "Content-Type": "audio/wav", "x-upsert": "true", "Cache-Control": "max-age=31536000" },
       body: audio,
     });
     if (!up.ok) console.error("Couldn't save narration:", up.status, (await up.text()).slice(0, 300));

@@ -315,6 +315,8 @@ function Teacher({
   const [speed, setSpeed] = useState(1);
   /** Keep playing into the next step (set when a step ends while playing) */
   const autoplay = useRef(false);
+  /** The step the player is on now (a late load for an earlier step is ignored) */
+  const stepMark = useRef('');
   const duration = audioDuration || secondsFor(narrated);
   if (!audioRef.current && typeof Audio !== 'undefined') audioRef.current = new Audio();
 
@@ -344,9 +346,29 @@ function Teacher({
     setPlaying(false);
   };
 
+  // Record ahead: as soon as the teaching opens, its steps are recorded in the background,
+  // one at a time (the step they're on first), so pressing play starts right away
+  useEffect(() => {
+    let cancelled = false;
+    const order: NarrationStep[] = ['intro', ...t.stops.map(x => x.id as NarrationStep), ...(t.thread ? (['thread'] as NarrationStep[]) : []), 'god'];
+    const startAt = narrationStep ? Math.max(0, order.indexOf(narrationStep)) : 0;
+    const queue = [...order.slice(startAt), ...order.slice(0, startAt)];
+    (async () => {
+      for (const st of queue) {
+        if (cancelled) return;
+        await getNarration(t, st).catch(() => null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [t.id]);
+
   // New step: stop the old recording; carry on playing if it was already
   useEffect(() => {
     const audio = audioRef.current;
+    stepMark.current = narrationStep ? `${t.id}:${narrationStep}` : '';
     setElapsed(0);
     setAudioDuration(0);
     if (audio) {
@@ -357,7 +379,22 @@ function Teacher({
     if (autoplay.current && narrationStep) {
       autoplay.current = false;
       playStep();
-    } else setPlaying(false);
+    } else {
+      setPlaying(false);
+      // Have it loaded and ready for when they press play
+      if (audio && narrationStep) {
+        const mark = `${t.id}:${narrationStep}`;
+        getNarration(t, narrationStep)
+          .then(({ url }) => {
+            if (audio.dataset.step || stepMark.current !== mark) return;
+            audio.preload = 'auto';
+            audio.src = url;
+            audio.dataset.step = mark;
+            audio.load();
+          })
+          .catch(() => null);
+      }
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [at]);
 
