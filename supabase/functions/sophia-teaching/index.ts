@@ -27,7 +27,7 @@ const corsHeaders = {
 };
 
 /** Bump when the prompt or checks change, so old teachings are rewritten */
-const VERSION = "t2";
+const VERSION = "t3";
 const MAX_SPAN = 10;
 const API = "https://bible.helloao.org/api";
 
@@ -180,7 +180,7 @@ GOD-CENTERED READING — WL's core principle for Scripture:
 
 HOW TO TEACH:
 - Walk through the passage in order, a few verses per stop. Each stop explains what is happening and why it matters.
-- Draw on the study material you are given, only where it adds something real: the setting (book introduction), original words, cross-references, study notes, classic commentary, footnotes, places. Name the source of each point in that stop's sources.
+- Draw on the study material you are given, only where it adds something real: the setting (book introduction), original words, cross-references, study notes, classic commentary, footnotes, places (where something happens, and how certain the location is). Name the place in a place source's label. Name the source of each point in that stop's sources.
 - At each stop, choose 1 to 3 phrases to draw on the page (highlight, underline or circle), copied exactly from the verse, each with a short note.
 - Open with context: where the reader is in the book and what happened just before. Then, after the stops, follow the thread of the passage's main theme through Scripture to Christ.
 - Ask the reader questions at some stops, to answer in their own words. Good questions are open and observational ("What do you notice about…?"), never quizzes.
@@ -269,7 +269,7 @@ function quotesOk(text: string, allowed: string[]) {
   return quotes.every(q => pool.some(a => a.includes(q)));
 }
 
-async function checkTeaching(raw, book: string, chapter: number, passage: Verse[], words) {
+async function checkTeaching(raw, book: string, chapter: number, passage: Verse[], words, places = []) {
   const passageText = passage.map(v => v.text);
   const first = passage[0].n;
   const last = passage[passage.length - 1].n;
@@ -299,6 +299,12 @@ async function checkTeaching(raw, book: string, chapter: number, passage: Verse[
         const w = findWord(src.word);
         if (!w) continue;
         srcs.push({ kind, label: `${w.lang === "G" ? "Greek" : "Hebrew"}: ${w.translit}`, word: { original: w.original, translit: w.translit, gloss: w.gloss, strong: w.strong, verse: w.verse } });
+      } else if (kind === "place") {
+        // Only a place that's really in the passage
+        const label = String(src.label ?? "");
+        const pl = places.find(p => label.toLowerCase().includes(p.name.toLowerCase()));
+        if (!pl) continue;
+        srcs.push({ kind, label: `On the map: ${pl.name}` });
       } else {
         srcs.push({ kind, label: String(src.label ?? "").slice(0, 60) || kind });
       }
@@ -453,6 +459,14 @@ serve(async req => {
       }))
       .filter(w => w.verse >= start && w.verse <= end && w.translit && /^[HG]\d/.test(w.strong));
     const crossrefs = (Array.isArray(body.crossrefs) ? body.crossrefs : []).slice(0, 40).map(s => String(s).slice(0, 40));
+    // Places in the passage (OpenBible.info geodata, from the app)
+    const places = (Array.isArray(body.places) ? body.places : []).slice(0, 12).map(p => ({
+      name: String(p.name ?? "").slice(0, 60),
+      type: String(p.type ?? "").slice(0, 30),
+      verses: (Array.isArray(p.verses) ? p.verses : []).map(Number).filter(Number.isInteger).slice(0, 10),
+      confidence: Number(p.confidence) || 0,
+      description: String(p.description ?? "").slice(0, 200),
+    })).filter(p => p.name);
 
     const [intro, notes, henry, jfb, clarke, feet] = await Promise.all([
       bookIntro(info.usfm),
@@ -494,7 +508,10 @@ THE ORIGINAL WORDS (verse · transliteration · original · gloss · Strong's):
 ${words.map(w => `${w.verse} · ${w.translit} · ${w.original} · ${w.gloss} · ${w.strong}`).join("\n") || "(none)"}
 
 CROSS-REFERENCES (Treasury of Scripture Knowledge):
-${crossrefs.join("; ") || "(none)"}`;
+${crossrefs.join("; ") || "(none)"}
+
+PLACES IN THE PASSAGE (OpenBible.info; confidence 0–1000 in the location):
+${places.map(p => `${p.name} (${p.type}) · v${p.verses.join(",")} · confidence ${p.confidence}${p.description ? ` · ${p.description}` : ""}`).join("\n") || "(none)"}`;
 
     let best = null;
     let model = "";
@@ -510,7 +527,7 @@ ${crossrefs.join("; ") || "(none)"}`;
         { reasoning: "low" }
       );
       model = out.model;
-      const checked = await checkTeaching(out.data, info.name, chapter, passage, words);
+      const checked = await checkTeaching(out.data, info.name, chapter, passage, words, places);
       if (!best || checked.enough) best = checked;
     }
 

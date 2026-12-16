@@ -7,8 +7,7 @@
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, BookOpenCheck, Check, Info, Sparkles, X } from 'lucide-react';
-import { saveInsight } from '@/lib/insights';
+import { ArrowRight, Info, Sparkles, X } from 'lucide-react';
 import { TooltipPortal } from '@radix-ui/react-tooltip';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { getQuizData } from '@/lib/onboardingState';
@@ -49,8 +48,8 @@ export interface ReaderAnnotation {
   onExit: () => void;
   /** "Keep going" to the verses that follow */
   next?: { label: string; go: () => void } | null;
-  /** After the walkthrough: a guided study of the same passage, done yourself */
-  onStudyYourself?: () => void;
+  /** Go deeper with Sophia: Behind the Text on this passage */
+  onGoDeeper?: () => void;
 }
 
 export type MarkId = string;
@@ -503,7 +502,7 @@ export function DiscoveryGuide({
   onAskSophia,
   onExit,
   next,
-  onStudyYourself,
+  onGoDeeper,
 }: {
   discovery: Discovery;
   onGoTo: (ref: BibleReference) => void;
@@ -511,8 +510,8 @@ export function DiscoveryGuide({
   onExit: () => void;
   /** "Keep going": a discovery on the verses that follow */
   next?: { label: string; go: () => void } | null;
-  /** "Now study it yourself": a guided study of the same passage */
-  onStudyYourself?: () => void;
+  /** "Go deeper with Sophia": Behind the Text on this passage */
+  onGoDeeper?: () => void;
 }) {
   const navigate = useNavigate();
   const wt = discovery.walkthrough;
@@ -536,7 +535,7 @@ export function DiscoveryGuide({
           <div className="flex min-w-0 flex-col">
             <Collapsible open={!collapsed}>
               <p className={`pb-2.5 ${SECTION_LABEL}`} style={{ color: INK }}>
-                Sophia’s walkthrough
+                {generated ? 'Discovery' : 'Your first discovery'}
               </p>
             </Collapsible>
             <p className="text-[13px] text-foreground/55">
@@ -548,8 +547,8 @@ export function DiscoveryGuide({
             type="button"
             data-tour-id="discovery-dismiss"
             onClick={onExit}
-            aria-label="End the walkthrough"
-            title="End the walkthrough"
+            aria-label="Dismiss discovery"
+            title="Dismiss discovery"
             className="-mr-1.5 -mt-1.5 flex size-8 shrink-0 items-center justify-center rounded-full text-foreground/50 transition-colors hover:bg-foreground/[0.06] hover:text-foreground"
           >
             <X className="size-4" aria-hidden />
@@ -637,8 +636,8 @@ export function DiscoveryGuide({
           <Section value="deeper" label="Go deeper" title="Where would you like to go from here?" meta={`${discovery.steps.length + (next ? 1 : 0)} ways`}>
             <p className="mb-3 text-[14px] text-foreground/60">Pick by the time you have.</p>
             <div className="flex flex-col gap-3">
-              {/* The next step: from being shown, to seeing it yourself, to keeping what stood out */}
-              <NextSteps label={wt.label} onStudyYourself={onStudyYourself} />
+              {/* The next step: a full teaching on this passage */}
+              {onGoDeeper && <GoDeeper label={wt.label} onGo={onGoDeeper} />}
               {next && (
                 <div className="flex flex-col gap-1.5 rounded-[16px] border border-foreground/[0.09] bg-foreground/[0.03] px-5 py-4">
                   <p className="flex justify-between gap-2 text-[11px] text-foreground/50">
@@ -646,7 +645,7 @@ export function DiscoveryGuide({
                     <span>About 6 min</span>
                   </p>
                   <p className="font-playfair text-[17px] leading-snug text-foreground">Continue with {next.label}</p>
-                  <p className="font-serif text-[15px] leading-relaxed text-foreground/70">Sophia walks you through the verses that come next.</p>
+                  <p className="font-serif text-[15px] leading-relaxed text-foreground/70">Sophia writes a discovery on the verses that come next.</p>
                   <button
                     type="button"
                     onClick={next.go}
@@ -778,7 +777,7 @@ export function DiscoveryLoading({ label, error, onRetry, onCancel }: { label: s
       <style>{`@keyframes wl-shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}`}</style>
       <header className="flex flex-col gap-2.5">
         <p className={`flex items-center gap-1.5 ${SECTION_LABEL}`} style={{ color: INK }}>
-          <Sparkles className="size-3.5" aria-hidden /> Sophia’s walkthrough
+          <Sparkles className="size-3.5" aria-hidden /> Discovery
         </p>
         <p className="text-[13px] text-foreground/55">{label}</p>
         <h2 className="font-playfair text-[26px] leading-[1.15] tracking-[-0.3px] text-foreground">
@@ -846,62 +845,25 @@ export function DiscoveryLoading({ label, error, onRetry, onCancel }: { label: s
   );
 }
 
-/** After Sophia's walkthrough: study the passage yourself, and keep what stood out */
-function NextSteps({ label, onStudyYourself }: { label: string; onStudyYourself?: () => void }) {
-  const [text, setText] = useState('');
-  const [saved, setSaved] = useState(false);
+/** Discovery's next step: Sophia teaches the whole passage (Behind the Text) */
+function GoDeeper({ label, onGo }: { label: string; onGo: () => void }) {
   return (
-    <>
-      {onStudyYourself && (
-        <div className="flex flex-col gap-1.5 rounded-[16px] border px-5 py-4" style={{ borderColor: 'rgb(var(--wl-ink) / 0.45)', background: 'rgb(var(--wl-ink) / 0.08)' }}>
-          <p className="flex justify-between gap-2 text-[11px] text-foreground/50">
-            <span className="font-semibold uppercase tracking-[0.1em]">Your turn</span>
-            <span>10–15 min</span>
-          </p>
-          <p className="font-playfair text-[17px] leading-snug text-foreground">Now study it yourself</p>
-          <p className="font-serif text-[15px] leading-relaxed text-foreground/70">Pick a study method and go through {label} step by step, in your own words.</p>
-          <button
-            type="button"
-            onClick={onStudyYourself}
-            className="mt-1.5 flex h-9 items-center gap-1.5 self-start rounded-full bg-foreground px-4 text-[13px] font-medium text-background transition-opacity hover:opacity-90"
-          >
-            <BookOpenCheck className="size-3.5" aria-hidden /> Study it yourself
-          </button>
-        </div>
-      )}
-      <div className="flex flex-col gap-1.5 rounded-[16px] border border-foreground/[0.09] bg-foreground/[0.03] px-5 py-4">
-        <p className="flex justify-between gap-2 text-[11px] text-foreground/50">
-          <span className="font-semibold uppercase tracking-[0.1em]">Keep it</span>
-          <span>1 min</span>
-        </p>
-        <p className="font-playfair text-[17px] leading-snug text-foreground">Save what stood out</p>
-        {saved ? (
-          <p className="flex items-center gap-1.5 text-[14px] text-foreground/70">
-            <Check className="size-4" aria-hidden /> Saved to your insights
-          </p>
-        ) : (
-          <>
-            <textarea
-              value={text}
-              onChange={e => setText(e.target.value)}
-              rows={3}
-              placeholder="What did you see of God here?"
-              className="mt-1 w-full resize-none rounded-xl border border-foreground/15 bg-transparent px-3 py-2 font-serif text-[15px] leading-relaxed text-foreground outline-none placeholder:text-foreground/35 focus:border-foreground/35"
-            />
-            <button
-              type="button"
-              disabled={!text.trim()}
-              onClick={() => {
-                saveInsight({ title: `From ${label}`, content: text.trim(), theme: 'Walkthrough', tags: ['walkthrough'], source: { type: 'bible', reference: label } });
-                setSaved(true);
-              }}
-              className="mt-1.5 h-9 self-start rounded-full border border-foreground/25 px-4 text-[13px] font-medium text-foreground transition-colors hover:bg-foreground/[0.06] disabled:opacity-40"
-            >
-              Save insight
-            </button>
-          </>
-        )}
-      </div>
-    </>
+    <div className="flex flex-col gap-1.5 rounded-[16px] border px-5 py-4" style={{ borderColor: 'rgb(var(--wl-ink) / 0.45)', background: 'rgb(var(--wl-ink) / 0.08)' }}>
+      <p className="flex justify-between gap-2 text-[11px] text-foreground/50">
+        <span className="font-semibold uppercase tracking-[0.1em]">Go deeper</span>
+        <span>About 8 min</span>
+      </p>
+      <p className="font-playfair text-[17px] leading-snug text-foreground">Behind the Text with Sophia</p>
+      <p className="font-serif text-[15px] leading-relaxed text-foreground/70">
+        Sophia teaches you through {label}: the setting, the original words, the cross-references and the notes, with the same drawings on the page. Read or listen.
+      </p>
+      <button
+        type="button"
+        onClick={onGo}
+        className="mt-1.5 flex h-9 items-center gap-1.5 self-start rounded-full bg-foreground px-4 text-[13px] font-medium text-background transition-opacity hover:opacity-90"
+      >
+        <Sparkles className="size-3.5" aria-hidden /> Go deeper with Sophia
+      </button>
+    </div>
   );
 }

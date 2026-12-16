@@ -7,6 +7,7 @@
 
 import { getChapterWords } from '@/lib/originalLanguage';
 import { fetchCrossRefs } from '@/lib/studyResources';
+import { getChapterPlaces } from '@/lib/bibleGeo';
 import type { Teaching, TeachingRequest } from './types';
 
 const FUNCTION_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/sophia-teaching`;
@@ -54,7 +55,11 @@ function keepLocal(t: Teaching) {
 
 /** The block's original words and cross-references, to ground the teaching */
 async function grounding(req: TeachingRequest) {
-  const [words, refs] = await Promise.all([getChapterWords(req.book, req.chapter).catch(() => ({})), fetchCrossRefs(req.book, req.chapter).catch(() => [])]);
+  const [words, refs, places] = await Promise.all([
+    getChapterWords(req.book, req.chapter).catch(() => ({})),
+    fetchCrossRefs(req.book, req.chapter).catch(() => []),
+    getChapterPlaces(req.book, req.chapter).catch(() => []),
+  ]);
   const w: { verse: number; original: string; translit: string; gloss: string; strong: string }[] = [];
   for (let v = req.start; v <= req.end; v++) {
     for (const x of (words as Record<number, { original: string; translit: string; gloss: string; strong: string }[]>)[v] ?? []) {
@@ -66,7 +71,12 @@ async function grounding(req: TeachingRequest) {
     .filter(r => r.verse >= req.start && r.verse <= req.end)
     .flatMap(r => r.groups.flatMap(g => g.refs.slice(0, 3).map(x => x.label)))
     .slice(0, 40);
-  return { words: w.slice(0, 80), crossrefs };
+  // Places mentioned in the block (OpenBible.info geodata), with how sure scholars are of each location
+  const placesOut = places
+    .filter(p => p.verses.some(v => v >= req.start && v <= req.end))
+    .slice(0, 12)
+    .map(p => ({ name: p.name, type: p.type, verses: p.verses.filter(v => v >= req.start && v <= req.end), confidence: p.confidence, description: (p.description ?? '').slice(0, 200) }));
+  return { words: w.slice(0, 80), crossrefs, places: placesOut };
 }
 
 /** A teaching for this block (instant if this device or the server already has it) */

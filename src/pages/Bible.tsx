@@ -299,7 +299,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
     startedFromLink.current = true;
     // Behind the Text with Sophia: a journal page's teaching, or the passage a link asked for
     if (tch) startTeaching(tch);
-    else if (d) startTeachingAt(d.book, d.chapter, 'verse' in d ? d.verse : d.start);
+    else if (d) startDiscovery(d);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [locationState?.discover, locationState?.teach, embedded]);
 
@@ -390,16 +390,13 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [teaching, teachLast, teachFocus, teachVersion]
   );
-  /** After a walkthrough: a guided study of the same passage, in the study pane */
-  const studyItYourself = useCallback(() => {
+  /** From a Discovery: Behind the Text with Sophia on that passage */
+  const goDeeper = useCallback(() => {
     const wt = walkthrough?.walkthrough;
-    discoveryAbort.current?.abort();
-    setPending(null);
-    setWalkthrough(null);
-    setReturnTo(null);
-    if (wt) setReference({ book: wt.book, chapter: wt.chapter });
-    setStudyPaneOpen(true);
-    setStudyTab('guided');
+    if (!wt) return;
+    const first = wt.verses.find(v => !v.context)?.n ?? wt.verses[0]?.n ?? 1;
+    startTeachingAt(wt.book, wt.chapter, first);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [walkthrough]);
 
   // "Keep going": the verses after this discovery, if the chapter has more
@@ -787,7 +784,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
             {shownPending ? (
               <DiscoveryLoading label={shownPending.label} error={shownPending.error} onRetry={() => startDiscovery(shownPending.req)} onCancel={cancelDiscovery} />
             ) : (
-              shownWalk && <DiscoveryGuide discovery={shownWalk} onGoTo={leaveDiscoveryTo} onAskSophia={openSophia} onExit={clearDiscovery} next={next} onStudyYourself={studyItYourself} />
+              shownWalk && <DiscoveryGuide discovery={shownWalk} onGoTo={leaveDiscoveryTo} onAskSophia={openSophia} onExit={clearDiscovery} next={next} onGoDeeper={goDeeper} />
             )}
           </div>
         )}
@@ -825,7 +822,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
                 }}
                 className="flex flex-shrink-0 items-center gap-2 border-b border-border/20 px-5 py-2.5 text-left text-sm text-foreground/70 hover:text-foreground"
               >
-                <ArrowLeft className="h-4 w-4" /> Back to Sophia’s walkthrough · {returnTo.walkthrough.label}
+                <ArrowLeft className="h-4 w-4" /> Back to your discovery · {returnTo.walkthrough.label}
               </button>
             )}
             <div className="min-h-0 flex-1">
@@ -834,7 +831,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               reference={shownWalk && !embedded ? { book: shownWalk.walkthrough.book, chapter: shownWalk.walkthrough.chapter } : reference}
               annotation={
                 shownWalk && !embedded
-                  ? { discovery: shownWalk, introInReader: !introOnPane, onGoTo: leaveDiscoveryTo, onAskSophia: openSophia, onExit: clearDiscovery, next, onStudyYourself: studyItYourself }
+                  ? { discovery: shownWalk, introInReader: !introOnPane, onGoTo: leaveDiscoveryTo, onAskSophia: openSophia, onExit: clearDiscovery, next, onGoDeeper: goDeeper }
                   : teachAnnotation
                     ? { discovery: teachAnnotation, introInReader: false, onGoTo: setReference, onAskSophia: openSophia, onExit: endTeaching, next: null }
                     : undefined
@@ -850,7 +847,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               onVisibleChapterChange={handleVisibleChapter}
               // Phones only: the study sheet's way in (on desktop the pane is always there in study mode)
               onOpenStudyPanel={!isDesktop ? () => setStudySheetOpen(true) : undefined}
-              onDiscover={embedded ? undefined : (d: DiscoveryRequest) => startTeachingAt(d.book, d.chapter, 'verse' in d ? d.verse : d.start)}
+              onDiscover={embedded ? undefined : startDiscovery}
               pendingFocus={
                 shownPending
                   ? { chapter: shownPending.req.chapter, ...requestRange(shownPending.req) }
