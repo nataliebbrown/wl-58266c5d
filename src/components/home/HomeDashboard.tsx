@@ -348,7 +348,8 @@ export function HomeDashboard() {
   const canvasW = desktop ? vp.w / zoom : vp.w;
   // The reading column narrows (down to about 600) when the canvas is narrower than Figma's
   const centerW = Math.min(750, canvasW - 116 - 2 * SIDE_W - 2 * COLUMN_GAP);
-  const canvasH = desktop ? Math.max(MIN_DESIGN_H, vp.h / zoom) : 0;
+  // Desktop Home fits the screen: when the footer slides in, the canvas (and every column in it) gets that much shorter
+  const canvasH = desktop ? Math.max(MIN_DESIGN_H, (vp.h - (footerShown ? 38 : 0)) / zoom) : 0;
 
   // Morning until noon, afternoon until 5pm, evening after (and overnight)
   const salutation = hour >= 5 && hour < 12 ? 'Good morning' : hour >= 12 && hour < 17 ? 'Good afternoon' : 'Good evening';
@@ -437,7 +438,7 @@ export function HomeDashboard() {
       {/* The page; scrolling down at its end slides the footer in, and this area shrinks to make room */}
       <div className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
         {desktop ? (
-          <div className="relative mx-auto" style={{ zoom, width: canvasW, height: canvasH, ['--home-nav-size' as string]: `${14 / zoom}px` }}>
+          <div className="relative mx-auto transition-[height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]" style={{ zoom, width: canvasW, height: canvasH, ['--home-nav-size' as string]: `${14 / zoom}px` }}>
             <div className="absolute left-6 right-[24.65px] top-4">
               <HomeHeader look={headerLook} onSearch={() => setSearchOpen(true)} />
             </div>
