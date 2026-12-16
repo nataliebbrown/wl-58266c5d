@@ -13,6 +13,8 @@ import {
   CalendarDays,
   ChevronLeft,
   GraduationCap,
+  HandHeart,
+  Hash,
   Inbox,
   Lightbulb,
   NotebookPen,
@@ -27,7 +29,7 @@ import { getCurriculumForUser } from '@/lib/curriculum';
 import { getQuizData } from '@/lib/onboardingState';
 import { MODULE_CARD_STYLE } from '@/lib/moduleAmbient';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { COLLECTIONS, KIND_LABEL, getJournalItems, groupByDate, inCollection, keyFromLink, search, todayPageId, type CollectionId, type JournalItem, type JournalKind } from '@/lib/journal/items';
+import { COLLECTIONS, KIND_LABEL, allTags, getJournalItems, groupByDate, inCollection, keyFromLink, search, todayPageId, type CollectionId, type JournalItem, type JournalKind } from '@/lib/journal/items';
 import { JournalPage, NewPortrait, NoteEditor } from '@/components/journal/JournalPages';
 import type { Curriculum, Lesson } from '@/types/curriculum';
 
@@ -36,6 +38,7 @@ const COLLECTION_ICON: Record<CollectionId, LucideIcon> = {
   today: Sun,
   daily: CalendarDays,
   notes: NotebookPen,
+  prayers: HandHeart,
   studies: BookMarked,
   lessons: GraduationCap,
   insights: Lightbulb,
@@ -96,6 +99,10 @@ export default function Journal() {
 
   const [collection, setCollection] = useState<CollectionId>(() => (state?.tab === 'portraits' ? 'portraits' : 'all'));
   const [query, setQuery] = useState('');
+  /** A #tag chosen in the sidebar (shown across all entries) */
+  const [tag, setTag] = useState<string | null>(null);
+  /** In Prayers: still praying, answered, or both */
+  const [prayerFilter, setPrayerFilter] = useState<'all' | 'praying' | 'answered'>('all');
   const [open, setOpen] = useState<Open>(() => {
     const k = keyFromLink(state?.entryId);
     return k ? { type: 'item', key: k } : null;
@@ -103,7 +110,14 @@ export default function Journal() {
   /** Phones: which column is showing */
   const [pane, setPane] = useState<'collections' | 'list' | 'page'>(() => (state?.entryId ? 'page' : 'list'));
 
-  const shown = useMemo(() => search(inCollection(items, collection), query), [items, collection, query]);
+  const shown = useMemo(() => {
+    let list = tag ? items.filter(i => i.tags.includes(tag)) : inCollection(items, collection);
+    if (!tag && collection === 'prayers' && prayerFilter !== 'all') list = list.filter(i => (prayerFilter === 'answered' ? i.prayers.answered > 0 : i.prayers.praying > 0));
+    return search(list, query);
+  }, [items, collection, query, tag, prayerFilter]);
+  const tags = useMemo(() => allTags(items), [items]);
+  const prayerCounts = useMemo(() => items.reduce((n, i) => ({ praying: n.praying + i.prayers.praying, answered: n.answered + i.prayers.answered }), { praying: 0, answered: 0 }), [items]);
+  const heading = tag ? `#${tag}` : COLLECTIONS.find(c => c.id === collection)?.label;
   const groups = useMemo(() => groupByDate(shown), [shown]);
   const counts = useMemo(() => Object.fromEntries(COLLECTIONS.map(c => [c.id, inCollection(items, c.id).length])) as Record<CollectionId, number>, [items]);
 
@@ -119,6 +133,8 @@ export default function Journal() {
 
   const chooseCollection = (c: CollectionId) => {
     setCollection(c);
+    setTag(null);
+    setPrayerFilter('all');
     setQuery('');
     setOpen(c === 'today' ? { type: 'today' } : null);
     setPane('list');
@@ -154,7 +170,7 @@ export default function Journal() {
       <ul className="home-scroll flex-1 overflow-y-auto px-2 pb-3">
         {COLLECTIONS.map(c => {
           const Icon = COLLECTION_ICON[c.id];
-          const on = collection === c.id;
+          const on = !tag && collection === c.id;
           return (
             <li key={c.id}>
               <button
@@ -171,6 +187,32 @@ export default function Journal() {
           );
         })}
       </ul>
+      {tags.length > 0 && (
+        <div className="border-t border-foreground/10 px-2 pb-3 pt-2">
+          <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/45">Tags</p>
+          <ul className="max-h-[30vh] overflow-y-auto">
+            {tags.map(t => (
+              <li key={t.tag}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTag(t.tag);
+                    setQuery('');
+                    setOpen(null);
+                    setPane('list');
+                  }}
+                  aria-current={tag === t.tag ? 'page' : undefined}
+                  className={`flex w-full items-center gap-2 rounded-xl px-3 py-1.5 text-left text-[13px] transition-colors ${tag === t.tag ? 'bg-foreground/[0.08] font-medium text-foreground' : 'text-foreground/70 hover:bg-foreground/[0.04]'}`}
+                >
+                  <Hash className="size-3.5 text-foreground/45" />
+                  <span className="flex-1 truncate">{t.tag}</span>
+                  <span className="text-[12px] tabular-nums text-foreground/45">{t.count}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </nav>
   );
 
@@ -182,7 +224,7 @@ export default function Journal() {
             <ChevronLeft className="size-4" />
           </button>
         )}
-        <h2 className="flex-1 truncate text-[16px] font-semibold text-foreground">{COLLECTIONS.find(c => c.id === collection)?.label}</h2>
+        <h2 className="flex-1 truncate text-[16px] font-semibold text-foreground">{heading}</h2>
         <button
           type="button"
           onClick={newEntry}
@@ -208,8 +250,30 @@ export default function Journal() {
           )}
         </div>
       </div>
+      {!tag && collection === 'prayers' && (
+        <div className="flex gap-1 px-4 pb-3" role="tablist" aria-label="Prayers">
+          {(
+            [
+              ['all', 'All'],
+              ['praying', `Still praying · ${prayerCounts.praying}`],
+              ['answered', `Answered · ${prayerCounts.answered}`],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={prayerFilter === id}
+              onClick={() => setPrayerFilter(id)}
+              className={`rounded-full px-3 py-1 text-[12px] transition-colors ${prayerFilter === id ? 'bg-foreground text-background' : 'text-foreground/65 hover:bg-foreground/[0.06]'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="home-scroll flex-1 overflow-y-auto px-2 pb-3">
-        {collection === 'today' && (
+        {collection === 'today' && !tag && (
           <button
             type="button"
             onClick={() => {
@@ -224,7 +288,13 @@ export default function Journal() {
         )}
         {shown.length === 0 ? (
           <p className="px-3 py-6 text-center text-[13px] leading-relaxed text-foreground/50">
-            {query ? 'Nothing matches your search.' : collection === 'portraits' ? 'When a passage shows you something about who God is, write it here.' : 'Nothing here yet.'}
+            {query
+              ? 'Nothing matches your search.'
+              : collection === 'portraits'
+                ? 'When a passage shows you something about who God is, write it here.'
+                : collection === 'prayers'
+                  ? 'Type “/” in any entry and choose Prayer. Mark it answered when God answers, and it gathers here.'
+                  : 'Nothing here yet.'}
           </p>
         ) : (
           groups.map(g => (
@@ -308,7 +378,7 @@ function EntryRow({ item, on, onOpen, showKind }: { item: JournalItem; on: boole
         <span className="shrink-0 text-[11px] tabular-nums text-foreground/45">{listTime(item.updatedAt)}</span>
       </span>
       {item.preview && <span className="line-clamp-2 text-[12.5px] leading-snug text-foreground/60">{item.preview}</span>}
-      {(showKind || item.passage) && (
+      {(showKind || item.passage || item.prayers.praying + item.prayers.answered > 0) && (
         <span className="mt-1 flex flex-wrap items-center gap-1.5">
           {showKind && (
             <span className="flex items-center gap-1 text-[11px] text-foreground/50">
@@ -316,6 +386,12 @@ function EntryRow({ item, on, onOpen, showKind }: { item: JournalItem; on: boole
             </span>
           )}
           {item.passage && <span className="rounded-full border border-foreground/12 px-2 py-0.5 text-[11px] text-foreground/65">{item.passage}</span>}
+          {item.prayers.praying + item.prayers.answered > 0 && (
+            <span className="flex items-center gap-1 text-[11px] text-foreground/55">
+              <HandHeart className="size-3" />
+              {[item.prayers.praying && `${item.prayers.praying} praying`, item.prayers.answered && `${item.prayers.answered} answered`].filter(Boolean).join(' · ')}
+            </span>
+          )}
         </span>
       )}
     </button>

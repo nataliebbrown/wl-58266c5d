@@ -39,7 +39,7 @@ export function HomeJournal({ theme }: { theme: HomeTheme }) {
         return;
       }
       const stamp = new Date().toISOString();
-      saveGeneralJournalEntry({ id, title: existing?.title || longDate(), text, createdAt: existing?.createdAt ?? stamp, updatedAt: stamp });
+      saveGeneralJournalEntry({ ...existing, id, title: existing?.title || longDate(), text, createdAt: existing?.createdAt ?? stamp, updatedAt: stamp });
       setStatus('saved');
     }, 500);
     return () => window.clearTimeout(t);

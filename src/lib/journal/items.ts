@@ -13,6 +13,7 @@ import { getSessions } from '@/lib/teaching/session';
 import { getAllInsights } from '@/lib/insights';
 import { getPortraitEntries, getAttribute } from '@/lib/portraits';
 import { dateKey } from '@/lib/activityLog';
+import { plainText, prayersIn, tagsIn } from '@/components/journal/editor/refs';
 
 export type JournalKind = 'note' | 'daily' | 'study' | 'teaching' | 'lesson' | 'reflection' | 'insight' | 'portrait';
 
@@ -30,15 +31,20 @@ export interface JournalItem {
   createdAt: string;
   /** A passage it's about, e.g. "Romans 8:28" */
   passage?: string;
+  /** #tags written in it */
+  tags: string[];
+  /** Prayers in it */
+  prayers: { answered: number; praying: number };
 }
 
-export type CollectionId = 'all' | 'today' | 'daily' | 'notes' | 'studies' | 'lessons' | 'insights' | 'portraits';
+export type CollectionId = 'all' | 'today' | 'daily' | 'notes' | 'prayers' | 'studies' | 'lessons' | 'insights' | 'portraits';
 
 export const COLLECTIONS: { id: CollectionId; label: string }[] = [
   { id: 'all', label: 'All entries' },
   { id: 'today', label: 'Today' },
   { id: 'daily', label: 'Daily pages' },
   { id: 'notes', label: 'Notes' },
+  { id: 'prayers', label: 'Prayers' },
   { id: 'studies', label: 'Studies' },
   { id: 'lessons', label: 'Lessons' },
   { id: 'insights', label: 'Insights' },
@@ -77,7 +83,7 @@ export function getJournalItems(lessonTitle: (lessonId: string) => string | unde
   for (const e of getGeneralJournalEntries()) {
     if (!e.text.trim() && !e.title.trim()) continue;
     const kind: JournalKind = e.id.startsWith('home-') ? 'daily' : e.id.startsWith('study-') ? 'study' : 'note';
-    const body = e.text.trim();
+    const body = (e.format === 'md' ? plainText(e.text) : e.text).trim();
     const title = e.title.trim() || firstLine(body) || 'Untitled';
     items.push({
       key: `note:${e.id}`,
@@ -89,6 +95,8 @@ export function getJournalItems(lessonTitle: (lessonId: string) => string | unde
       updatedAt: e.updatedAt,
       createdAt: e.createdAt,
       passage: passageIn(`${e.title} ${body}`),
+      tags: tagsIn(body),
+      prayers: prayersIn(e.text),
     });
   }
 
@@ -105,6 +113,8 @@ export function getJournalItems(lessonTitle: (lessonId: string) => string | unde
       text: body,
       updatedAt: e.updatedAt,
       createdAt: e.updatedAt,
+      tags: tagsIn(body),
+      prayers: { answered: 0, praying: 0 },
     });
   }
 
@@ -120,6 +130,8 @@ export function getJournalItems(lessonTitle: (lessonId: string) => string | unde
       // Reflections don't keep a date: sort them with their lesson's journal if there is one
       updatedAt: lessonEntries.find(l => l.lessonId === r.lessonId)?.updatedAt ?? '1970-01-01T00:00:00.000Z',
       createdAt: '1970-01-01T00:00:00.000Z',
+      tags: [],
+      prayers: { answered: 0, praying: 0 },
     });
   }
 
@@ -135,6 +147,8 @@ export function getJournalItems(lessonTitle: (lessonId: string) => string | unde
       updatedAt: s.updatedAt,
       createdAt: s.startedAt,
       passage: s.label,
+      tags: [],
+      prayers: { answered: 0, praying: 0 },
     });
   }
 
@@ -149,6 +163,8 @@ export function getJournalItems(lessonTitle: (lessonId: string) => string | unde
       updatedAt: i.createdAt,
       createdAt: i.createdAt,
       passage: i.source?.reference,
+      tags: i.tags.map(t => t.toLowerCase()),
+      prayers: { answered: 0, praying: 0 },
     });
   }
 
@@ -164,6 +180,8 @@ export function getJournalItems(lessonTitle: (lessonId: string) => string | unde
       updatedAt: p.createdAt,
       createdAt: p.createdAt,
       passage: p.reference,
+      tags: [],
+      prayers: { answered: 0, praying: 0 },
     });
   }
 
@@ -182,6 +200,8 @@ export function inCollection(items: JournalItem[], c: CollectionId, now = new Da
       return items.filter(i => i.kind === 'daily');
     case 'notes':
       return items.filter(i => i.kind === 'note');
+    case 'prayers':
+      return items.filter(i => i.prayers.answered + i.prayers.praying > 0);
     case 'studies':
       return items.filter(i => i.kind === 'study' || i.kind === 'teaching');
     case 'lessons':
@@ -191,6 +211,13 @@ export function inCollection(items: JournalItem[], c: CollectionId, now = new Da
     case 'portraits':
       return items.filter(i => i.kind === 'portrait');
   }
+}
+
+/** Every tag used, most used first */
+export function allTags(items: JournalItem[]): { tag: string; count: number }[] {
+  const n = new Map<string, number>();
+  for (const i of items) for (const t of i.tags) n.set(t, (n.get(t) ?? 0) + 1);
+  return [...n.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([tag, count]) => ({ tag, count }));
 }
 
 /** Search: every word must appear (title, text, passage) */

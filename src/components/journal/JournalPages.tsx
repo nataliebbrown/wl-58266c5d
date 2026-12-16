@@ -8,6 +8,7 @@ import { deleteInsight, getInsight } from '@/lib/insights';
 import { GOD_ATTRIBUTES, addPortraitEntry, deletePortraitEntry, getAttribute, getPortraitEntries, updatePortraitEntry } from '@/lib/portraits';
 import { KIND_LABEL, type JournalItem } from '@/lib/journal/items';
 import { JournalEntryEditor } from './JournalEntryEditor';
+import { RichEditor, fromPlainText } from './editor/RichEditor';
 import { TeachingJournalPage } from './TeachingJournalPage';
 
 const ACCENT = 'text-[#3977C4] dark:text-[#79A4D8]';
@@ -38,11 +39,12 @@ function DeleteButton({ onDelete, label = 'Delete' }: { onDelete: () => void; la
 export function NoteEditor({ id, defaultTitle, onChanged, onDeleted, autoFocus }: { id: string; defaultTitle?: string; onChanged: () => void; onDeleted: () => void; autoFocus?: boolean }) {
   const existing = getGeneralJournalEntry(id);
   const [title, setTitle] = useState(existing?.title ?? defaultTitle ?? '');
-  const [text, setText] = useState(existing?.text ?? '');
+  // Written in this editor before: markdown; older entries are plain text (their line breaks kept)
+  const [initial] = useState(() => (existing?.format === 'md' ? existing.text : fromPlainText(existing?.text ?? '')));
+  const [text, setText] = useState(initial);
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
   const created = useRef(existing?.createdAt ?? new Date().toISOString());
   const first = useRef(true);
-  const bodyRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (first.current) {
@@ -55,7 +57,7 @@ export function NoteEditor({ id, defaultTitle, onChanged, onDeleted, autoFocus }
       if (!text.trim() && !title.trim()) {
         if (prev) deleteGeneralJournalEntry(id);
       } else {
-        saveGeneralJournalEntry({ id, title: title.trim(), text, createdAt: prev?.createdAt ?? created.current, updatedAt: new Date().toISOString() });
+        saveGeneralJournalEntry({ id, title: title.trim(), text, format: 'md', createdAt: prev?.createdAt ?? created.current, updatedAt: new Date().toISOString() });
       }
       setStatus('saved');
       onChanged();
@@ -63,14 +65,6 @@ export function NoteEditor({ id, defaultTitle, onChanged, onDeleted, autoFocus }
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [title, text, id]);
-
-  // The writing area grows with what's written
-  useEffect(() => {
-    const el = bodyRef.current;
-    if (!el) return;
-    el.style.height = 'auto';
-    el.style.height = `${Math.max(320, el.scrollHeight)}px`;
-  }, [text]);
 
   const saved = getGeneralJournalEntry(id);
   return (
@@ -86,15 +80,9 @@ export function NoteEditor({ id, defaultTitle, onChanged, onDeleted, autoFocus }
         autoFocus={autoFocus && !title}
         className="mt-5 w-full bg-transparent font-playfair text-[30px] leading-tight text-foreground outline-none placeholder:text-foreground/25"
       />
-      <textarea
-        ref={bodyRef}
-        value={text}
-        onChange={e => setText(e.target.value)}
-        placeholder="Start writing…"
-        aria-label="Entry"
-        autoFocus={autoFocus && !!title}
-        className="mt-4 w-full resize-none bg-transparent font-scripture text-[18px] leading-8 text-foreground/90 outline-none placeholder:text-foreground/30"
-      />
+      <div className="mt-4">
+        <RichEditor value={initial} onChange={md => setText(md.replace(/&nbsp;/g, ' ').trimEnd() === '' ? '' : md)} autoFocus={autoFocus && !!title} />
+      </div>
       <div className="mt-6 flex items-center justify-between border-t border-foreground/10 pt-4">
         <span className="text-[12px] text-foreground/40">{status === 'saving' ? 'Saving…' : status === 'saved' ? 'Saved' : saved ? 'Saved' : ''}</span>
         {saved && (

@@ -518,3 +518,28 @@
     radial-gradient(120% 160% at 0% 0%, rgb(var(--module-rgb, 120 110 90) / 0.32), transparent 62%),
     hsl(var(--card) / 0.74);
 }
+
+/* ---- Journal writing surface ---- */
+.wl-journal-prose { font-family: var(--font-scripture, ui-serif, Georgia, Cambria, 'Times New Roman', serif); font-size: 18px; line-height: 2rem; color: hsl(var(--foreground) / 0.9); min-height: 320px; }
+.wl-journal-prose p { margin: 0 0 0.6rem; }
+.wl-journal-prose h2 { font-family: 'Playfair Display', Georgia, serif; font-size: 24px; line-height: 1.3; margin: 1.6rem 0 0.5rem; color: hsl(var(--foreground)); }
+.wl-journal-prose h3 { font-family: 'Playfair Display', Georgia, serif; font-size: 20px; line-height: 1.35; margin: 1.3rem 0 0.4rem; color: hsl(var(--foreground)); }
+.wl-journal-prose ul { list-style: disc; padding-left: 1.4rem; margin: 0 0 0.6rem; }
+.wl-journal-prose ol { list-style: decimal; padding-left: 1.5rem; margin: 0 0 0.6rem; }
+.wl-journal-prose li > p { margin: 0; }
+.wl-journal-prose ul[data-type='taskList'] { list-style: none; padding-left: 0.1rem; }
+.wl-journal-prose ul[data-type='taskList'] li { display: flex; gap: 0.6rem; align-items: flex-start; }
+.wl-journal-prose ul[data-type='taskList'] li > label { margin-top: 0.45rem; }
+.wl-journal-prose ul[data-type='taskList'] li > label input { width: 1rem; height: 1rem; accent-color: #3977C4; }
+.wl-journal-prose ul[data-type='taskList'] li[data-checked='true'] > div { color: hsl(var(--foreground) / 0.45); text-decoration: line-through; }
+.wl-journal-prose blockquote { border-left: 2px solid hsl(var(--foreground) / 0.25); padding-left: 1rem; margin: 0.8rem 0; color: hsl(var(--foreground) / 0.75); font-style: italic; }
+.wl-journal-prose hr { border: none; border-top: 1px solid hsl(var(--foreground) / 0.15); margin: 1.6rem 0; }
+.wl-journal-prose mark { background: rgba(218, 165, 32, 0.28); color: inherit; border-radius: 3px; padding: 0 2px; }
+.wl-journal-prose strong { color: hsl(var(--foreground)); }
+.wl-journal-prose p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: hsl(var(--foreground) / 0.3); float: left; height: 0; pointer-events: none; }
+.wl-journal-prose .wl-ref { color: #3977C4; }
+.dark .wl-journal-prose .wl-ref { color: #79A4D8; }
+.wl-journal-prose .wl-ref-open { display: inline-flex; margin-left: 2px; font-family: ui-sans-serif, system-ui; font-size: 12px; color: #3977C4; opacity: 0.7; cursor: pointer; vertical-align: super; line-height: 1; }
+.dark .wl-journal-prose .wl-ref-open { color: #79A4D8; }
+.wl-journal-prose .wl-ref-open:hover { opacity: 1; }
+.wl-journal-prose .wl-tag { color: hsl(var(--foreground) / 0.6); background: hsl(var(--foreground) / 0.07); border-radius: 6px; padding: 0 4px; font-family: ui-sans-serif, system-ui; font-size: 0.85em; }

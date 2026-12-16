@@ -98,6 +98,8 @@ export interface GeneralJournalEntry {
   text: string;
   createdAt: string;
   updatedAt: string;
+  /** 'md' once written in the journal's editor (older entries are plain text) */
+  format?: 'md';
 }
 
 function getGeneralStore(): GeneralJournalEntry[] {
