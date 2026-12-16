@@ -229,31 +229,47 @@ export function AnnotationOverlay({
       if (style === 'circle') rel.forEach(r => shapes.push({ id, d: roughEllipse(r.x, r.y + r.h * 0.08, r.w, r.h * 0.84) }));
       else if (style === 'underline') rel.forEach(r => shapes.push({ id, d: roughUnderline(r.x, r.x + r.w, r.y + r.h * 0.95) }));
       if (inline) {
-        // From the phrase into the clear strip between the verses and the cards, along it, then into its own card:
-        // the line never runs behind another card
+        // Around the sides: from the phrase into the gap under (or over) its line of text, along that gap to the
+        // nearer edge of the column, down (or up) the margin, then into the side of its card. No words are crossed.
         const note = container.querySelector<HTMLElement>(`[data-note="${id}"]`);
         if (!note) return;
         const n = note.getBoundingClientRect();
+        const nl = n.left - box.left;
+        const nr = n.right - box.left;
+        const nt = n.top - box.top;
+        const nb = n.bottom - box.top;
         const first = rel[0];
-        const x0 = first.x + Math.min(first.w, 60) / 2;
-        const below = n.top - box.top > first.y;
-        const y0 = below ? rel[rel.length - 1].y + rel[rel.length - 1].h + 4 : first.y - 2;
-        const x2 = Math.max(n.left - box.left + 22, Math.min(x0, n.right - box.left - 22));
-        const y2 = below ? n.top - box.top - 2 : n.bottom - box.top + 2;
-        // The strip: midway between the text and the nearest edge of this side's cards
-        const sideCards = Array.from(container.querySelectorAll<HTMLElement>('[data-note]'))
-          .map(el => el.getBoundingClientRect())
-          .filter(r => (below ? r.top - box.top > y0 : r.bottom - box.top < y0));
-        const edge = below ? Math.min(...sideCards.map(r => r.top - box.top)) : Math.max(...sideCards.map(r => r.bottom - box.top));
-        const yg = (y0 + edge) / 2;
-        const r = Math.min(8, Math.abs(x2 - x0) / 2, Math.abs(yg - y0), Math.abs(y2 - yg));
-        const dir = below ? 1 : -1;
-        const sx = x2 > x0 ? 1 : -1;
-        const d =
-          Math.abs(x2 - x0) < 2
-            ? `M${x0},${y0} L${x0},${y2}`
-            : `M${x0},${y0} L${x0},${yg - dir * r} Q${x0},${yg} ${x0 + sx * r},${yg} L${x2 - sx * r},${yg} Q${x2},${yg} ${x2},${yg + dir * r} L${x2},${y2}`;
-        lines.push({ id, x0, y0, x2, y2, leader: '', d });
+        const lastR = rel[rel.length - 1];
+        const below = nt > first.y;
+        // The card's side: left-hand cards are reached by the left margin, right-hand ones by the right
+        const leftSide = nl + (nr - nl) / 2 < box.width / 2;
+        const edge = leftSide ? -10 : box.width + 10;
+        // The gap between lines of text, just under (or over) the phrase; nudged if another line already runs there
+        let yGap = below ? lastR.y + lastR.h + 3 : first.y - 3;
+        while (used.some(u => Math.abs(u - yGap) < 4)) yGap += below ? 3 : -3;
+        used.push(yGap);
+        const x0 = leftSide ? (below ? lastR.x : first.x) + 2 : (below ? lastR.x + lastR.w : first.x + first.w) - 2;
+        const y0 = yGap;
+        const yCard = Math.min(nb - 16, Math.max(nt + 16, below ? nt + 22 : nb - 22));
+        const xCard = leftSide ? nl - 1 : nr + 1;
+        // A path through these turns, with soft corners
+        const pts: [number, number][] = [[x0, y0], [edge, y0], [edge, yCard], [xCard, yCard]];
+        const R = 7;
+        let d = `M${pts[0][0]},${pts[0][1]}`;
+        for (let i = 1; i < pts.length - 1; i++) {
+          const [px, py] = pts[i - 1];
+          const [cx, cy] = pts[i];
+          const [qx, qy] = pts[i + 1];
+          const r1 = Math.min(R, Math.hypot(cx - px, cy - py) / 2);
+          const r2 = Math.min(R, Math.hypot(qx - cx, qy - cy) / 2);
+          const ax = cx - Math.sign(cx - px) * r1;
+          const ay = cy - Math.sign(cy - py) * r1;
+          const bx = cx + Math.sign(qx - cx) * r2;
+          const by = cy + Math.sign(qy - cy) * r2;
+          d += ` L${ax},${ay} Q${cx},${cy} ${bx},${by}`;
+        }
+        d += ` L${pts[pts.length - 1][0]},${pts[pts.length - 1][1]}`;
+        lines.push({ id, x0, y0, x2: xCard, y2: yCard, leader: '', d });
         return;
       }
       if (!side) return;
