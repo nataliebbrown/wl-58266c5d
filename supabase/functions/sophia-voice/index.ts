@@ -21,7 +21,7 @@ const corsHeaders = {
 const VOICE = "sage";
 const MODEL = "gpt-4o-mini-tts";
 /** Bump when the voice or its style changes, so steps are recorded again */
-const VOICE_VERSION = "v3";
+const VOICE_VERSION = "v4";
 const STYLE = [
   "Voice: A warm, smooth, confident adult female voice with a rich, slightly lower-mid vocal register and a subtle natural resonance.",
   "Accent: Contemporary American English with subtle African American English phonetic and rhythmic characteristics. Keep the accent natural, understated, and authentic.",
@@ -30,7 +30,7 @@ const STYLE = [
   "Intonation: Controlled and gently melodic, with subtle pitch variation and smooth downward inflections at the end of statements.",
   "Pronunciation: Crisp, articulate, and precise, with smooth transitions between words and natural vowel sounds. Pronounce Hebrew and Greek words carefully.",
   "Delivery: A polished, premium digital personal assistant, here teaching the Bible. Maintain consistent vocal energy and clarity throughout.",
-  "Avoid: Excessive enthusiasm, breathiness, vocal fry, exaggerated inflections, and theatrical delivery.",
+  "Avoid: Excessive enthusiasm, breathiness, vocal fry, exaggerated inflections, theatrical delivery, filler words, and overly emotional expression.",
 ].join("\n");
 
 // Real pauses: each sentence is recorded on its own and joined with silence
