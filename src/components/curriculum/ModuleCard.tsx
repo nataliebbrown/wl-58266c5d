@@ -28,11 +28,7 @@ export function ModuleCard({
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`rounded-2xl border border-border/20 overflow-hidden ${
-        isComplete
-          ? 'bg-hl-green/[0.04] dark:bg-hl-green/[0.06]'
-          : 'bg-white/40 dark:bg-wl-olive-300/8'
-      }`}
+      className="neutral-card learn-card overflow-hidden"
     >
       {/* Module header */}
       <button

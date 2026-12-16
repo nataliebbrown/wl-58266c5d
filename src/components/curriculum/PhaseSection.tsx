@@ -23,7 +23,7 @@ export function PhaseSection({
   return (
     <button
       onClick={() => onPhaseClick(phase.id)}
-      className="w-full text-left border border-border/20 rounded-2xl overflow-hidden bg-white/30 dark:bg-wl-olive-300/8 px-5 py-4 flex items-center gap-4 hover:bg-foreground/[0.02] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-hl-green/40 focus-visible:ring-inset"
+      className="neutral-card learn-card w-full text-left overflow-hidden px-5 py-4 flex items-center gap-4 hover:bg-foreground/[0.02] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-hl-green/40 focus-visible:ring-inset"
     >
       {/* Phase number */}
       <div

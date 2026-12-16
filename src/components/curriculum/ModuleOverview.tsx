@@ -108,13 +108,13 @@ export function ModuleOverview({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5, ease: 'easeOut' }}
-          className="relative h-32 sm:h-36 rounded-2xl overflow-hidden bg-gradient-to-br from-wl-sage-200/80 via-wl-parchment-100/80 to-wl-linen dark:from-wl-olive-700 dark:via-wl-olive-600 dark:to-wl-earth-700"
+          className="neutral-card learn-card learn-hero relative h-32 sm:h-36 overflow-hidden"
         >
           <div className="relative z-10 flex flex-col justify-end h-full px-6 pb-5">
             <span className="text-xs font-medium uppercase tracking-wider text-foreground/40 mb-1">
               Module {moduleIndex + 1}
             </span>
-            <h1 className="text-2xl sm:text-3xl font-bodoni font-semibold text-foreground/90 dark:text-wl-parchment-200 leading-tight">
+            <h1 className="text-2xl sm:text-3xl font-bodoni font-semibold text-foreground leading-tight">
               {module.title}
             </h1>
           </div>
@@ -172,7 +172,7 @@ export function ModuleOverview({
                   {section.title}
                 </p>
               )}
-              <div className="rounded-2xl border border-border/20 overflow-hidden bg-white/40 dark:bg-wl-olive-300/8">
+              <div className="neutral-card learn-card overflow-hidden">
                 <div className="space-y-0.5 px-2 sm:px-3 py-1">
                   {section.lessons.map((lesson) => (
                     <LessonRow

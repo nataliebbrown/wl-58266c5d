@@ -1,7 +1,6 @@
 import { CheckCircle2, Circle, BookOpen } from 'lucide-react';
 import { isLessonComplete, getCurrentModuleInfo } from '@/lib/curriculum/curriculumProgress';
 import type { Curriculum } from '@/types/curriculum';
-import { CurriculumProgressBar } from './CurriculumProgressBar';
 
 interface LessonSidebarProps {
   curriculum: Curriculum;
@@ -10,12 +9,11 @@ interface LessonSidebarProps {
   onOpenBible: () => void;
 }
 
-export function LessonSidebar({
-  curriculum,
-  lessonId,
-  onLessonClick,
-  onOpenBible,
-}: LessonSidebarProps) {
+/** The one accent on Learn pages: the current lesson, progress, and what's done */
+const ACCENT_TEXT = 'text-[#3977C4] dark:text-[#79A4D8]';
+const ACCENT_BG = 'bg-[#3977C4] dark:bg-[#79A4D8]';
+
+export function LessonSidebar({ curriculum, lessonId, onLessonClick, onOpenBible }: LessonSidebarProps) {
   const moduleInfo = getCurrentModuleInfo(curriculum, lessonId);
 
   const completed = moduleInfo?.moduleProgress.completed ?? 0;
@@ -24,102 +22,74 @@ export function LessonSidebar({
 
   return (
     <div className="space-y-4">
-      {/* Card 1: Module Progress */}
+      {/* Module progress */}
       {moduleInfo && (
-        <div className="rounded-2xl border border-border/20 bg-white/40 dark:bg-wl-olive-300/8 p-5">
-          <div className="mb-3">
-            <h3 className="text-sm font-semibold text-foreground">
-              {moduleInfo.moduleTitle}
-            </h3>
-            <p className="text-xs text-foreground/40">
-              {moduleInfo.sectionTitle}
-            </p>
-          </div>
-
-          <div className="flex items-end justify-between mb-3">
-            <div>
-              <span className="text-2xl font-bold text-hl-green">{percentage}</span>
-              <span className="text-2xl font-bold text-hl-green">%</span>
-            </div>
-            <span className="text-xs text-foreground/40">
-              {completed}/{total} lessons
+        <div className="neutral-card learn-card p-5">
+          <h3 className="text-[15px] font-semibold text-foreground">{moduleInfo.moduleTitle}</h3>
+          {/* The section's name only when it says something new */}
+          {moduleInfo.sectionTitle && moduleInfo.sectionTitle !== moduleInfo.moduleTitle && (
+            <p className="mt-0.5 text-[13px] text-foreground/60">{moduleInfo.sectionTitle}</p>
+          )}
+          <div className="mt-4 mb-2.5 flex items-end justify-between">
+            <span className="text-[28px] font-semibold leading-none text-foreground">{percentage}%</span>
+            <span className="text-[13px] text-foreground/60">
+              {completed} of {total} lessons
             </span>
           </div>
-
-          <CurriculumProgressBar percentage={percentage} height={6} />
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-foreground/10" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percentage}>
+            <div className={`h-full rounded-full ${ACCENT_BG} transition-[width] duration-500`} style={{ width: `${percentage}%` }} />
+          </div>
         </div>
       )}
 
-      {/* Card 2: Section Lesson List */}
+      {/* The section's lessons */}
       {moduleInfo && (
-        <div className="rounded-2xl border border-border/20 bg-white/40 dark:bg-wl-olive-300/8 overflow-hidden">
-          <div className="px-5 pt-4 pb-2">
-            <h4 className="text-xs font-medium uppercase tracking-wider text-foreground/35">
-              {moduleInfo.sectionTitle}
-            </h4>
-          </div>
-
+        <div className="neutral-card learn-card overflow-hidden py-2">
+          <h4 className="px-5 pt-2 pb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/55">{moduleInfo.sectionTitle}</h4>
           <div>
-            {moduleInfo.lessons.map((lesson) => (
-              <button
-                key={lesson.id}
-                onClick={() => onLessonClick(lesson.id)}
-                className={`w-full flex items-center gap-3 px-5 py-2.5 text-left transition-colors ${
-                  lesson.id === lessonId
-                    ? 'bg-hl-green/10'
-                    : 'hover:bg-foreground/[0.03]'
-                }`}
-              >
-                <div className="flex-shrink-0">
-                  {isLessonComplete(lesson.id) ? (
-                    <CheckCircle2 className="w-4 h-4 text-hl-green" />
-                  ) : lesson.id === lessonId ? (
-                    <div className="w-4 h-4 rounded-full border-2 border-hl-green" />
-                  ) : (
-                    <Circle className="w-4 h-4 text-foreground/20" />
-                  )}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <span
-                    className={`text-sm leading-snug block truncate ${
-                      lesson.id === lessonId
-                        ? 'font-medium text-foreground'
-                        : 'text-foreground/70'
-                    }`}
-                  >
-                    {lesson.title}
+            {moduleInfo.lessons.map(lesson => {
+              const current = lesson.id === lessonId;
+              const done = isLessonComplete(lesson.id);
+              return (
+                <button
+                  key={lesson.id}
+                  onClick={() => onLessonClick(lesson.id)}
+                  aria-current={current ? 'step' : undefined}
+                  className={`relative flex w-full items-center gap-3 px-5 py-2.5 text-left transition-colors ${current ? 'bg-foreground/[0.06]' : 'hover:bg-foreground/[0.04]'}`}
+                >
+                  {/* The current lesson: a thin accent bar */}
+                  {current && <span aria-hidden className={`absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full ${ACCENT_BG}`} />}
+                  <span className="flex-shrink-0">
+                    {done ? (
+                      <CheckCircle2 className={`h-4 w-4 ${ACCENT_TEXT}`} />
+                    ) : current ? (
+                      <span className="block h-4 w-4 rounded-full border-2 border-[#3977C4] dark:border-[#79A4D8]" />
+                    ) : (
+                      <Circle className="h-4 w-4 text-foreground/30" />
+                    )}
                   </span>
-                  {lesson.estimatedMinutes && (
-                    <span className="text-xs text-foreground/30">
-                      {lesson.estimatedMinutes} min
-                    </span>
-                  )}
-                </div>
-              </button>
-            ))}
+                  <span className="min-w-0 flex-1">
+                    <span className={`block truncate text-sm leading-snug ${current ? 'font-medium text-foreground' : 'text-foreground/80'}`}>{lesson.title}</span>
+                    {lesson.estimatedMinutes && <span className="text-xs text-foreground/55">{lesson.estimatedMinutes} min</span>}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
 
-      {/* Card 3: Open Bible */}
-      <button
-        onClick={onOpenBible}
-        className="w-full rounded-2xl border border-border/20 bg-white/40 dark:bg-wl-olive-300/8 p-4 text-left hover:bg-foreground/[0.02] transition-colors"
-      >
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-hl-green/10 flex items-center justify-center flex-shrink-0">
-            <BookOpen className="w-5 h-5 text-hl-green" />
-          </div>
-
-          <div className="flex-1 min-w-0">
-            <span className="text-sm font-medium text-foreground block">
-              Open Bible
-            </span>
-            <span className="text-xs text-foreground/40">
-              Read referenced scriptures
-            </span>
-          </div>
-        </div>
+      {/* Open the Bible beside the lesson */}
+      <button onClick={onOpenBible} className="neutral-card learn-card w-full p-4 text-left transition-colors hover:bg-foreground/[0.03]">
+        <span className="flex items-center gap-3">
+          <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-foreground/[0.07]">
+            <BookOpen className={`h-5 w-5 ${ACCENT_TEXT}`} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-medium text-foreground">Open Bible</span>
+            <span className="text-xs text-foreground/60">Read referenced scriptures</span>
+          </span>
+        </span>
       </button>
     </div>
   );

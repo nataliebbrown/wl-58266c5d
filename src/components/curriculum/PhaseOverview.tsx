@@ -64,7 +64,7 @@ function CourseDetailCard({
   value: string;
 }) {
   return (
-    <div className="rounded-2xl border border-border/20 bg-white/40 dark:bg-wl-olive-300/8 p-4">
+    <div className="neutral-card learn-card p-4">
       <span className="text-xs text-foreground/40 block mb-1.5">{label}</span>
       <div className="flex items-center gap-2">
         <span className="text-foreground/40">{icon}</span>
@@ -138,7 +138,7 @@ export function PhaseOverview({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5, ease: 'easeOut' }}
-          className="relative h-36 sm:h-44 rounded-2xl overflow-hidden bg-gradient-to-br from-wl-sage-200 via-wl-parchment-100 to-wl-linen dark:from-wl-olive-700 dark:via-wl-olive-600 dark:to-wl-earth-700"
+          className="neutral-card learn-card learn-hero relative h-36 sm:h-44 overflow-hidden"
         >
           <div className="relative z-10 flex flex-col justify-end h-full px-6 pb-5">
             <span className="text-xs font-medium uppercase tracking-wider text-foreground/40 mb-1">
@@ -146,7 +146,7 @@ export function PhaseOverview({
               {phase.duration ? ` \u00B7 ${phase.duration}` : ''}
             </span>
             <div className="flex items-end justify-between gap-4">
-              <h1 className="text-2xl sm:text-3xl font-bodoni font-semibold text-foreground/90 dark:text-wl-parchment-200 leading-tight">
+              <h1 className="text-2xl sm:text-3xl font-bodoni font-semibold text-foreground leading-tight">
                 {phase.title}
               </h1>
               <button
@@ -248,7 +248,7 @@ export function PhaseOverview({
                 <AccordionItem
                   key={i}
                   value={`faq-${i}`}
-                  className="border border-border/20 rounded-2xl overflow-hidden bg-white/30 dark:bg-wl-olive-300/8 px-5 !border-b"
+                  className="neutral-card learn-card overflow-hidden px-5"
                 >
                   <AccordionTrigger className="text-sm font-medium text-foreground hover:no-underline py-4">
                     {item.question}

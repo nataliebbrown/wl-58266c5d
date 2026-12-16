@@ -498,3 +498,23 @@
   50%, 60% { transform: translateX(-34px); opacity: 0.95; }
   95%, 100% { transform: translateX(0); opacity: 0.95; }
 }
+
+/* Learn pages: one card style (dark glass on dark pages, white on light), paired with .neutral-card
+   so everything inside is neutral grey; blue is the only accent */
+.learn-card {
+  background: hsl(var(--card) / 0.74);
+  border: 1px solid hsl(0 0% 0% / 0.08);
+  border-radius: 24px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.dark .learn-card,
+.learn-card.dark {
+  border-color: hsl(0 0% 100% / 0.09);
+}
+/* The lesson, phase and module title cards: the same glass, with a soft glow in the page's color */
+.learn-hero {
+  background:
+    radial-gradient(120% 160% at 0% 0%, rgb(var(--module-rgb, 120 110 90) / 0.32), transparent 62%),
+    hsl(var(--card) / 0.74);
+}
