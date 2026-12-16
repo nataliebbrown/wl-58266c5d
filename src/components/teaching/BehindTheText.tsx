@@ -1,0 +1,800 @@
+// ============ Behind the Text with Sophia ============
+//
+// Sophia teaches through a passage in a few stops, drawing on the study tools
+// (setting, original words, cross-references, notes, commentary, footnotes,
+// places). Each stop names its sources (tap one to open that tool), and some
+// stops ask you a question to answer in your own words. It ends with what the
+// passage shows about God, then a short debrief you can skip. Everything you
+// write is saved to this teaching's own journal page.
+//
+// Audio: the player is here and works like a podcast (play, pause, speed, skip,
+// the text following along), but it isn't connected to a narrator voice yet.
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Asterisk,
+  BookOpen,
+  Check,
+  ExternalLink,
+  History,
+  Languages,
+  Link2,
+  Loader2,
+  Map as MapIcon,
+  NotebookPen,
+  NotebookText,
+  Pause,
+  Play,
+  SkipBack,
+  SkipForward,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import type { BibleReference } from '@/lib/bibleApi';
+import { externalLinks } from '@/lib/teaching/generate';
+import {
+  chapterRecapData,
+  chapterSessionId,
+  completeTeaching,
+  finishDebrief,
+  getSession,
+  openChapterSession,
+  openSession,
+  saveAnswer,
+  saveDebrief,
+  savePosition,
+  type TeachingSession,
+} from '@/lib/teaching/session';
+import type { SourceKind, Teaching, TeachingSource } from '@/lib/teaching/types';
+
+export type StudyToolId = 'crossrefs' | 'original' | 'notes' | 'footnotes' | 'setting' | 'places';
+
+const ACCENT = 'text-[#3977C4] dark:text-[#79A4D8]';
+const LABEL = `text-[11px] font-semibold uppercase tracking-[0.14em] ${ACCENT}`;
+
+const SOURCE_ICON: Record<SourceKind, typeof Link2> = {
+  setting: History,
+  original: Languages,
+  crossref: Link2,
+  notes: NotebookText,
+  commentary: BookOpen,
+  footnote: Asterisk,
+  place: MapIcon,
+};
+const SOURCE_TOOL: Record<SourceKind, StudyToolId | null> = {
+  setting: 'setting',
+  original: 'original',
+  crossref: null,
+  notes: 'notes',
+  commentary: 'notes',
+  footnote: 'footnotes',
+  place: 'places',
+};
+
+type Step = { kind: 'intro' } | { kind: 'stop'; index: number } | { kind: 'god' } | { kind: 'debrief' } | { kind: 'done' };
+
+const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
+/** About 150 words a minute, the pace of a calm narrator */
+const secondsFor = (paragraphs: string[]) => Math.max(6, (paragraphs.reduce((n, p) => n + words(p), 0) / 150) * 60);
+
+export function BehindTheText({
+  teaching,
+  pending,
+  onProgress,
+  onRetry,
+  onClose,
+  onFocus,
+  onGoTo,
+  onOpenTool,
+  next,
+  chapterLastVerse,
+  chapterComplete,
+  onOpenJournal,
+}: {
+  teaching: Teaching | null;
+  /** Sophia is writing it (or couldn't) */
+  pending: { label: string; error?: string } | null;
+  onRetry: () => void;
+  onClose: () => void;
+  /** Light up these verses in the reader */
+  onFocus: (verses: [number, number] | null) => void;
+  onGoTo: (ref: BibleReference) => void;
+  onOpenTool: (tool: StudyToolId, verse?: number) => void;
+  /** The next block of the chapter */
+  next: { label: string; go: () => void } | null;
+  chapterLastVerse: number | null;
+  /** Every block of this chapter is finished: a chapter recap is ready */
+  chapterComplete: boolean;
+  onOpenJournal: (sessionId: string) => void;
+  /** Something was finished (so the page can check the chapter recap) */
+  onProgress?: () => void;
+}) {
+  if (!teaching) {
+    return (
+      <div className="flex flex-1 flex-col gap-4 px-5 py-6">
+        <Header label={pending?.label ?? ''} onClose={onClose} />
+        {pending?.error ? (
+          <div className="flex flex-col gap-3">
+            <p className="font-playfair text-[22px] leading-snug text-foreground">Sophia couldn’t finish this one</p>
+            <p className="text-sm leading-relaxed text-foreground/65">{pending.error}</p>
+            <div className="flex gap-2">
+              <button type="button" onClick={onRetry} className="h-9 rounded-full bg-foreground px-4 text-[13px] font-medium text-background">
+                Try again
+              </button>
+              <button type="button" onClick={onClose} className="h-9 rounded-full border border-foreground/20 px-4 text-[13px]">
+                Close
+              </button>
+            </div>
+          </div>
+        ) : (
+          <Preparing />
+        )}
+      </div>
+    );
+  }
+  return <Teacher key={teaching.id} {...{ teaching, onClose, onFocus, onGoTo, onOpenTool, next, chapterLastVerse, chapterComplete, onOpenJournal, onProgress }} />;
+}
+
+/** The first time a passage is taught, Sophia writes it (usually 10–30 seconds) */
+function Preparing() {
+  const [long, setLong] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setLong(true), 20000);
+    return () => window.clearTimeout(id);
+  }, []);
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center gap-2.5 text-sm text-foreground/65">
+        <Loader2 className="size-4 shrink-0 animate-spin" /> Sophia is preparing the teaching: reading the notes, the original words and the commentaries…
+      </div>
+      <p className="text-[12px] text-foreground/45">
+        {long ? 'Still writing. The first time a passage is taught can take up to a minute; after that it opens instantly for everyone.' : 'Each passage is written once, then opens instantly.'}
+      </p>
+    </div>
+  );
+}
+
+function Header({ label, onClose, progress }: { label: string; onClose: () => void; progress?: { at: number; of: number } }) {
+  return (
+    <div className="flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <p className={`flex items-center gap-1.5 ${LABEL}`}>
+          <Sparkles className="size-3.5" aria-hidden /> Behind the Text with Sophia
+        </p>
+        <p className="mt-1 text-[13px] text-foreground/55">{label}</p>
+        {progress && (
+          <div className="mt-2.5 flex gap-1" aria-label={`Step ${progress.at + 1} of ${progress.of}`}>
+            {Array.from({ length: progress.of }).map((_, i) => (
+              <span key={i} className={`h-1 flex-1 rounded-full ${i <= progress.at ? 'bg-foreground/70' : 'bg-foreground/15'}`} />
+            ))}
+          </div>
+        )}
+      </div>
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="End Behind the Text"
+        title="End Behind the Text"
+        className="-mr-1.5 -mt-1 flex size-8 shrink-0 items-center justify-center rounded-full text-foreground/50 hover:bg-foreground/[0.06] hover:text-foreground"
+      >
+        <X className="size-4" />
+      </button>
+    </div>
+  );
+}
+
+function Teacher({
+  teaching: t,
+  onClose,
+  onFocus,
+  onGoTo,
+  onOpenTool,
+  next,
+  chapterLastVerse,
+  chapterComplete,
+  onOpenJournal,
+  onProgress,
+}: {
+  teaching: Teaching;
+  onClose: () => void;
+  onFocus: (verses: [number, number] | null) => void;
+  onGoTo: (ref: BibleReference) => void;
+  onOpenTool: (tool: StudyToolId, verse?: number) => void;
+  next: { label: string; go: () => void } | null;
+  chapterLastVerse: number | null;
+  chapterComplete: boolean;
+  onOpenJournal: (sessionId: string) => void;
+  onProgress?: () => void;
+}) {
+  // Opening it starts its journal page
+  const [session, setSession] = useState<TeachingSession>(() => openSession(t));
+  const steps: Step[] = useMemo(
+    () => [{ kind: 'intro' }, ...t.stops.map((_, index) => ({ kind: 'stop' as const, index })), { kind: 'god' }, { kind: 'debrief' }, { kind: 'done' }],
+    [t]
+  );
+  // Picks up where they were (after switching to Read, opening a tool, or coming back from the journal)
+  const [at, setAt] = useState(() => (session.debriefDone ? 0 : Math.min(session.position ?? 0, steps.length - 1)));
+  useEffect(() => savePosition(t.id, at), [t.id, at]);
+  const [recap, setRecap] = useState(false);
+  const step = steps[at];
+  const teachSteps = steps.length - 2; // intro, stops, god (the debrief and finish aren't narrated)
+
+  // The reader follows along
+  useEffect(() => {
+    if (step.kind === 'stop') onFocus(t.stops[step.index].verses);
+    else onFocus([t.start, t.end]);
+  }, [at]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => onFocus(null), []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Reaching what it shows about God finishes the teaching (the debrief is extra)
+  useEffect(() => {
+    if (step.kind === 'god' || step.kind === 'debrief' || step.kind === 'done') {
+      const s = completeTeaching(t);
+      if (s) setSession(s);
+      onProgress?.();
+    }
+  }, [step.kind]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const narrated = step.kind === 'intro' ? [t.title, t.intro] : step.kind === 'stop' ? t.stops[step.index].paragraphs : step.kind === 'god' ? t.god.paragraphs : [];
+  const question = step.kind === 'stop' ? t.stops[step.index].question : step.kind === 'god' ? t.god.question : undefined;
+  const answerKey = step.kind === 'stop' ? t.stops[step.index].id : 'god';
+
+  // ---- The player (narration voice not connected yet: it keeps time and moves the text along) ----
+  const [playing, setPlaying] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const [speed, setSpeed] = useState(1);
+  const duration = secondsFor(narrated);
+  useEffect(() => setElapsed(0), [at]);
+  useEffect(() => {
+    if (!playing) return;
+    const id = window.setInterval(() => {
+      setElapsed(e => {
+        const n = e + 0.25 * speed;
+        if (n < duration) return n;
+        // End of this step: wait for their answer at a question, else go on
+        if (question) setPlaying(false);
+        else if (at < teachSteps - 1) setAt(a => a + 1);
+        else setPlaying(false);
+        return duration;
+      });
+    }, 250);
+    return () => window.clearInterval(id);
+  }, [playing, speed, duration, question, at, teachSteps]);
+  // The paragraph being "read" right now
+  const counts = narrated.map(words);
+  const total = counts.reduce((a, b) => a + b, 0) || 1;
+  let acc = 0;
+  const current = elapsed > 0 ? counts.findIndex(c => (acc += c) / total >= elapsed / duration) : -1;
+
+  const go = (i: number) => {
+    setAt(Math.max(0, Math.min(steps.length - 1, i)));
+    if (i >= teachSteps) setPlaying(false);
+  };
+
+  if (recap && chapterLastVerse) {
+    return <ChapterRecap book={t.book} chapter={t.chapter} lastVerse={chapterLastVerse} onBack={() => setRecap(false)} onClose={onClose} onOpenJournal={onOpenJournal} />;
+  }
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="shrink-0 px-5 pt-4 pb-3">
+        <Header label={`${t.label} · about ${Math.max(4, Math.round(steps.slice(0, teachSteps).length * 1.5))} minutes`} onClose={onClose} progress={{ at: Math.min(at, steps.length - 1), of: steps.length }} />
+      </div>
+
+      <div className="home-scroll min-h-0 flex-1 overflow-y-auto border-t border-foreground/[0.08] px-5 py-5">
+        {step.kind === 'intro' && (
+          <div className="flex flex-col gap-3">
+            <h2 className={`font-playfair text-[26px] leading-[1.15] text-foreground transition-opacity ${current === 0 || current === -1 ? '' : 'opacity-60'}`}>{t.title}</h2>
+            <p className={`font-scripture text-[17px] italic leading-8 text-foreground/75 transition-opacity ${current === 1 || current === -1 ? '' : 'opacity-60'}`}>{t.intro}</p>
+            <p className="text-[13px] text-foreground/50">
+              {t.stops.length} stops through {t.label}, then what it shows you about God and a short debrief. Read along, or press play.
+            </p>
+          </div>
+        )}
+
+        {step.kind === 'stop' && (
+          <StopView
+            stop={t.stops[step.index]}
+            number={step.index + 1}
+            book={t.book}
+            chapter={t.chapter}
+            current={current}
+            onGoTo={onGoTo}
+            onOpenTool={onOpenTool}
+          />
+        )}
+
+        {step.kind === 'god' && (
+          <div className="flex flex-col gap-3">
+            <p className={LABEL}>What this shows you about God</p>
+            <h2 className="font-playfair text-[24px] leading-snug text-foreground">{t.god.title}</h2>
+            {t.god.paragraphs.map((p, i) => (
+              <p key={i} className={`font-scripture text-[17px] leading-8 text-foreground/85 transition-opacity ${current === -1 || current === i ? '' : 'opacity-55'}`}>
+                {p}
+              </p>
+            ))}
+          </div>
+        )}
+
+        {question && (step.kind === 'stop' || step.kind === 'god') && (
+          <Question
+            key={answerKey}
+            question={question}
+            initial={session.answers[answerKey] ?? ''}
+            onSave={text => {
+              const s = saveAnswer(t.id, answerKey, text);
+              if (s) setSession(s);
+            }}
+          />
+        )}
+
+        {step.kind === 'debrief' && (
+          <Debrief
+            teaching={t}
+            session={session}
+            onChange={s => setSession(s)}
+            onFinish={() => {
+              const s = finishDebrief(t.id);
+              if (s) setSession(s);
+              go(at + 1);
+            }}
+          />
+        )}
+
+        {step.kind === 'done' && (
+          <div className="flex flex-col gap-4">
+            <p className={LABEL}>Well done</p>
+            <h2 className="font-playfair text-[24px] leading-snug text-foreground">You finished {t.label}</h2>
+            <p className="text-sm leading-relaxed text-foreground/65">
+              Your answers{session.debriefDone ? ' and your debrief' : ''} are saved on this teaching’s journal page, and {t.label}’s stars are shining in your constellation.
+            </p>
+            <div className="flex flex-col gap-2">
+              <button type="button" onClick={() => onOpenJournal(t.id)} className="flex h-10 items-center justify-center gap-2 rounded-full border border-foreground/20 text-[13px] font-medium hover:bg-foreground/[0.05]">
+                <NotebookPen className="size-4" /> Open your journal page
+              </button>
+              {chapterComplete && chapterLastVerse && (
+                <button type="button" onClick={() => setRecap(true)} className="flex h-10 items-center justify-center gap-2 rounded-full bg-foreground text-[13px] font-medium text-background">
+                  <Sparkles className="size-4" /> Chapter recap: {t.book === 'Psalms' ? 'Psalm' : t.book} {t.chapter}
+                </button>
+              )}
+              {next && (
+                <button
+                  type="button"
+                  onClick={next.go}
+                  className={`flex h-10 items-center justify-center gap-2 rounded-full text-[13px] font-medium ${chapterComplete ? 'border border-foreground/20 hover:bg-foreground/[0.05]' : 'bg-foreground text-background'}`}
+                >
+                  Keep going: {next.label} <ArrowRight className="size-4" />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* The player, and stepping through */}
+      <div className="shrink-0 border-t border-foreground/[0.08] px-4 py-3">
+        {at < teachSteps && (
+          <AudioBar
+            playing={playing}
+            onToggle={() => setPlaying(p => !p)}
+            elapsed={elapsed}
+            duration={duration}
+            speed={speed}
+            onSpeed={setSpeed}
+            onBack={() => go(at - 1)}
+            onForward={() => go(at + 1)}
+            canBack={at > 0}
+          />
+        )}
+        <div className={`flex items-center justify-between gap-2 ${at < teachSteps ? 'mt-2.5' : ''}`}>
+          <button type="button" onClick={() => go(at - 1)} disabled={at === 0} className="flex h-9 items-center gap-1 rounded-full px-3 text-[13px] text-foreground/60 hover:text-foreground disabled:opacity-30">
+            <ArrowLeft className="size-4" /> Back
+          </button>
+          {step.kind !== 'done' && step.kind !== 'debrief' && (
+            <button type="button" onClick={() => go(at + 1)} className="flex h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-[13px] font-medium text-background hover:opacity-90">
+              {step.kind === 'god' ? 'Debrief' : step.kind === 'intro' ? 'Begin' : 'Next'} <ArrowRight className="size-4" />
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StopView({
+  stop,
+  number,
+  book,
+  chapter,
+  current,
+  onGoTo,
+  onOpenTool,
+}: {
+  stop: Teaching['stops'][number];
+  number: number;
+  book: string;
+  chapter: number;
+  current: number;
+  onGoTo: (ref: BibleReference) => void;
+  onOpenTool: (tool: StudyToolId, verse?: number) => void;
+}) {
+  const [a, b] = stop.verses;
+  const links = externalLinks(book, chapter, a);
+  const openSource = (s: TeachingSource) => {
+    if (s.kind === 'crossref' && s.ref) return onGoTo(s.ref);
+    const tool = SOURCE_TOOL[s.kind];
+    if (tool) onOpenTool(tool, s.word?.verse ?? a);
+  };
+  return (
+    <div className="flex flex-col gap-3">
+      <p className={LABEL}>
+        Stop {number} · {a === b ? `verse ${a}` : `verses ${a}–${b}`}
+      </p>
+      <h2 className="font-playfair text-[24px] leading-snug text-foreground">{stop.title}</h2>
+      {stop.paragraphs.map((p, i) => (
+        <p key={i} className={`font-scripture text-[17px] leading-8 text-foreground/85 transition-opacity ${current === -1 || current === i ? '' : 'opacity-55'}`}>
+          {p}
+        </p>
+      ))}
+      {stop.sources.length > 0 && (
+        <div className="mt-1 flex flex-col gap-2">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/45">Behind this stop</p>
+          <div className="flex flex-wrap gap-1.5">
+            {stop.sources.map((s, i) => {
+              const Icon = SOURCE_ICON[s.kind];
+              const canOpen = s.kind === 'crossref' ? !!s.ref : !!SOURCE_TOOL[s.kind];
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => openSource(s)}
+                  disabled={!canOpen}
+                  title={s.word ? `${s.word.original} · ${s.word.gloss} (${s.word.strong})` : undefined}
+                  className="flex items-center gap-1.5 rounded-full border border-foreground/15 px-2.5 py-1 text-[12px] text-foreground/80 transition-colors hover:bg-foreground/[0.06] disabled:cursor-default disabled:hover:bg-transparent"
+                >
+                  <Icon className="size-3.5 text-foreground/55" aria-hidden />
+                  {s.label}
+                </button>
+              );
+            })}
+          </div>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-foreground/50">
+            Check it yourself:
+            <a href={links.bibleHub} target="_blank" rel="noreferrer" className="flex items-center gap-1 underline-offset-2 hover:text-foreground hover:underline">
+              Bible Hub <ExternalLink className="size-3" />
+            </a>
+            {links.blueLetter && (
+              <a href={links.blueLetter} target="_blank" rel="noreferrer" className="flex items-center gap-1 underline-offset-2 hover:text-foreground hover:underline">
+                Blue Letter Bible <ExternalLink className="size-3" />
+              </a>
+            )}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Sophia asks; you answer in your own words (saved to your journal as you type) */
+function Question({ question, initial, onSave }: { question: string; initial: string; onSave: (text: string) => void }) {
+  const [text, setText] = useState(initial);
+  const [saved, setSaved] = useState(!!initial);
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  return (
+    <div className="mt-5 flex flex-col gap-2 rounded-2xl border border-foreground/12 bg-foreground/[0.03] px-4 py-4" data-tour-id="teaching-question">
+      <p className={`flex items-center gap-1.5 ${LABEL}`}>
+        <Sparkles className="size-3.5" aria-hidden /> Sophia asks
+      </p>
+      <p className="text-[15px] leading-relaxed text-foreground/90">{question}</p>
+      <textarea
+        value={text}
+        onChange={e => {
+          const v = e.target.value;
+          setText(v);
+          setSaved(false);
+          window.clearTimeout(timer.current);
+          timer.current = window.setTimeout(() => {
+            onSave(v);
+            setSaved(true);
+          }, 600);
+        }}
+        rows={3}
+        placeholder="Write what you notice…"
+        className="w-full resize-none rounded-xl border border-foreground/15 bg-transparent px-3 py-2 font-scripture text-[15px] leading-relaxed text-foreground outline-none placeholder:text-foreground/35 focus:border-foreground/35"
+      />
+      <p className="text-[12px] text-foreground/45">{saved && text.trim() ? '✓ Saved to your journal' : 'Saved to your journal as you write'}</p>
+    </div>
+  );
+}
+
+/** Podcast-style controls. The narrator voice isn't connected yet: it keeps time and moves the text along. */
+function AudioBar({
+  playing,
+  onToggle,
+  elapsed,
+  duration,
+  speed,
+  onSpeed,
+  onBack,
+  onForward,
+  canBack,
+}: {
+  playing: boolean;
+  onToggle: () => void;
+  elapsed: number;
+  duration: number;
+  speed: number;
+  onSpeed: (s: number) => void;
+  onBack: () => void;
+  onForward: () => void;
+  canBack: boolean;
+}) {
+  const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const speeds = [1, 1.25, 1.5, 2];
+  return (
+    <div className="flex flex-col gap-1.5" data-tour-id="teaching-audio">
+      <div className="flex items-center gap-2">
+        <button type="button" onClick={onBack} disabled={!canBack} aria-label="Previous stop" className="flex size-8 items-center justify-center rounded-full text-foreground/60 hover:text-foreground disabled:opacity-30">
+          <SkipBack className="size-4" />
+        </button>
+        <button type="button" onClick={onToggle} aria-label={playing ? 'Pause' : 'Play'} className="flex size-10 items-center justify-center rounded-full bg-foreground text-background hover:opacity-90">
+          {playing ? <Pause className="size-4" /> : <Play className="ml-0.5 size-4" />}
+        </button>
+        <button type="button" onClick={onForward} aria-label="Next stop" className="flex size-8 items-center justify-center rounded-full text-foreground/60 hover:text-foreground">
+          <SkipForward className="size-4" />
+        </button>
+        <div className="mx-1 flex min-w-0 flex-1 flex-col gap-1">
+          <div className="h-1 overflow-hidden rounded-full bg-foreground/15" role="progressbar" aria-valuemin={0} aria-valuemax={Math.round(duration)} aria-valuenow={Math.round(elapsed)}>
+            <div className="h-full rounded-full bg-foreground/70 transition-[width] duration-200" style={{ width: `${Math.min(100, (elapsed / duration) * 100)}%` }} />
+          </div>
+          <div className="flex justify-between text-[11px] tabular-nums text-foreground/45">
+            <span>{fmt(elapsed)}</span>
+            <span>{fmt(duration)}</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => onSpeed(speeds[(speeds.indexOf(speed) + 1) % speeds.length])}
+          aria-label={`Playback speed ${speed}x`}
+          className="h-7 shrink-0 rounded-full border border-foreground/20 px-2 text-[12px] tabular-nums text-foreground/75 hover:bg-foreground/[0.05]"
+        >
+          {speed}×
+        </button>
+      </div>
+      <p className="text-[11px] text-foreground/40">Preview: Sophia’s narration voice is coming soon. For now the text follows along as it plays.</p>
+    </div>
+  );
+}
+
+// ---- The debrief (after every teaching; every part can be skipped) ----
+
+function Debrief({ teaching: t, session, onChange, onFinish }: { teaching: Teaching; session: TeachingSession; onChange: (s: TeachingSession) => void; onFinish: () => void }) {
+  const d = session.debrief;
+  const set = (change: Parameters<typeof saveDebrief>[1]) => {
+    const s = saveDebrief(t.id, change);
+    if (s) onChange(s);
+  };
+  const skip = (key: string) => set(x => void (x.skipped.includes(key) ? null : x.skipped.push(key)));
+  const isSkipped = (key: string) => d.skipped.includes(key);
+  return (
+    <div className="flex flex-col gap-4" data-tour-id="teaching-debrief">
+      <div>
+        <p className={LABEL}>Debrief · about 5 minutes</p>
+        <h2 className="mt-1 font-playfair text-[24px] leading-snug text-foreground">Make it yours</h2>
+        <p className="mt-1 text-sm text-foreground/60">A few short activities to help it stay with you. Skip any of them, or all of them.</p>
+      </div>
+
+      {t.debrief.remember.map((r, i) => (
+        <Activity key={`r${i}`} tag="Remember" skipped={isSkipped(`remember-${i}`)} onSkip={() => skip(`remember-${i}`)}>
+          <p className="text-[15px] leading-relaxed text-foreground/90">{r.prompt}</p>
+          <Reveal answer={r.answer} />
+          <SavedArea initial={d.remember[i] ?? ''} placeholder="In your own words…" onSave={v => set(x => void (x.remember[i] = v))} />
+        </Activity>
+      ))}
+
+      {t.debrief.word && (
+        <Activity tag="One word" skipped={isSkipped('word')} onSkip={() => skip('word')}>
+          <p className="flex flex-wrap items-baseline gap-x-2">
+            <span className="font-playfair text-[22px] text-foreground">{t.debrief.word.original}</span>
+            <span className="text-[14px] italic text-foreground/70">{t.debrief.word.translit}</span>
+            <span className="text-[12px] text-foreground/45">v. {t.debrief.word.verse} · {t.debrief.word.strong}</span>
+          </p>
+          <p className="text-[14px] text-foreground/80">“{t.debrief.word.meaning}”. {t.debrief.word.why}</p>
+          <SavedArea initial={d.word ?? ''} placeholder="What does this word show you about God?" onSave={v => set(x => void (x.word = v))} />
+        </Activity>
+      )}
+
+      {t.debrief.connect && (
+        <Activity tag="Connect" skipped={isSkipped('connect')} onSkip={() => skip('connect')}>
+          <p className="font-scripture text-[15px] italic leading-relaxed text-foreground/80">
+            “{t.debrief.connect.text}” <span className="not-italic text-foreground/50">({t.debrief.connect.label})</span>
+          </p>
+          <p className="text-[15px] leading-relaxed text-foreground/90">{t.debrief.connect.prompt}</p>
+          <SavedArea initial={d.connect ?? ''} placeholder="How do they fit together?" onSave={v => set(x => void (x.connect = v))} />
+        </Activity>
+      )}
+
+      <Activity tag="Respond" skipped={isSkipped('respond')} onSkip={() => skip('respond')}>
+        <p className="text-[15px] leading-relaxed text-foreground/90">{t.debrief.respond}</p>
+        <SavedArea initial={d.respond ?? ''} placeholder="A prayer, in your own words…" onSave={v => set(x => void (x.respond = v))} />
+      </Activity>
+
+      <div className="flex flex-wrap gap-2 pt-1">
+        <button type="button" onClick={onFinish} className="flex h-10 items-center gap-1.5 rounded-full bg-foreground px-5 text-[13px] font-medium text-background">
+          <Check className="size-4" /> Finish
+        </button>
+        <button type="button" onClick={onFinish} className="h-10 rounded-full px-4 text-[13px] text-foreground/60 hover:text-foreground">
+          Skip the debrief
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Activity({ tag, skipped, onSkip, children }: { tag: string; skipped: boolean; onSkip: () => void; children: React.ReactNode }) {
+  return (
+    <div className={`flex flex-col gap-2 rounded-2xl border border-foreground/12 px-4 py-4 transition-opacity ${skipped ? 'opacity-45' : 'bg-foreground/[0.03]'}`}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/50">{tag}</span>
+        {skipped ? <span className="text-[12px] text-foreground/45">Skipped</span> : (
+          <button type="button" onClick={onSkip} className="text-[12px] text-foreground/50 hover:text-foreground">
+            Skip
+          </button>
+        )}
+      </div>
+      {!skipped && children}
+    </div>
+  );
+}
+
+function Reveal({ answer }: { answer: string }) {
+  const [open, setOpen] = useState(false);
+  if (!answer) return null;
+  return open ? (
+    <p className="rounded-xl bg-foreground/[0.05] px-3 py-2 text-[13px] leading-relaxed text-foreground/75">Sophia: {answer}</p>
+  ) : (
+    <button type="button" onClick={() => setOpen(true)} className="self-start text-[12px] text-foreground/55 underline-offset-2 hover:text-foreground hover:underline">
+      Show Sophia’s answer
+    </button>
+  );
+}
+
+function SavedArea({ initial, placeholder, onSave }: { initial: string; placeholder: string; onSave: (v: string) => void }) {
+  const [text, setText] = useState(initial);
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  return (
+    <textarea
+      value={text}
+      onChange={e => {
+        const v = e.target.value;
+        setText(v);
+        window.clearTimeout(timer.current);
+        timer.current = window.setTimeout(() => onSave(v), 600);
+      }}
+      rows={2}
+      placeholder={placeholder}
+      className="w-full resize-none rounded-xl border border-foreground/15 bg-transparent px-3 py-2 font-scripture text-[15px] leading-relaxed text-foreground outline-none placeholder:text-foreground/35 focus:border-foreground/35"
+    />
+  );
+}
+
+// ---- The chapter recap (once every part of a chapter is finished) ----
+
+function ChapterRecap({
+  book,
+  chapter,
+  lastVerse,
+  onBack,
+  onClose,
+  onOpenJournal,
+}: {
+  book: string;
+  chapter: number;
+  lastVerse: number;
+  onBack: () => void;
+  onClose: () => void;
+  onOpenJournal: (sessionId: string) => void;
+}) {
+  const id = chapterSessionId(book, chapter);
+  const [session, setSession] = useState(() => openChapterSession(book, chapter));
+  const parts = useMemo(() => chapterRecapData(book, chapter, lastVerse), [book, chapter, lastVerse]);
+  const name = `${book === 'Psalms' ? 'Psalm' : book} ${chapter}`;
+  const yours = parts.flatMap(p =>
+    Object.entries(p.session?.answers ?? {}).map(([k, v]) => ({ q: k === 'god' ? p.teaching.god.question : p.teaching.stops.find(s => s.id === k)?.question, a: v, where: p.teaching.label }))
+  );
+  const save = (key: string, v: string) => {
+    const s = saveAnswer(id, key, v);
+    if (s) setSession(s);
+  };
+  const skip = (key: string) => {
+    const s = saveDebrief(id, d => void (d.skipped.includes(key) ? null : d.skipped.push(key)));
+    if (s) setSession(s);
+  };
+  const skipped = (key: string) => session.debrief.skipped.includes(key);
+  const done = !!getSession(id)?.debriefDone;
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="shrink-0 px-5 pt-4 pb-3">
+        <Header label={`Chapter recap · ${name}`} onClose={onClose} />
+      </div>
+      <div className="home-scroll min-h-0 flex-1 overflow-y-auto border-t border-foreground/[0.08] px-5 py-5" data-tour-id="teaching-recap">
+        <h2 className="font-playfair text-[26px] leading-[1.15] text-foreground">What God showed you in {name}</h2>
+        <ol className="mt-4 flex flex-col gap-4 border-l border-foreground/15 pl-4">
+          {parts.map(p => (
+            <li key={p.teaching.id} className="relative">
+              <span className="absolute -left-[21px] top-1.5 size-2 rounded-full bg-foreground/60" />
+              <p className="text-[12px] uppercase tracking-[0.12em] text-foreground/50">{p.teaching.label}</p>
+              <p className="font-playfair text-[17px] leading-snug text-foreground">{p.teaching.god.title}</p>
+              <p className="mt-0.5 text-[13px] text-foreground/60">{p.teaching.stops.map(s => s.title).join(' · ')}</p>
+            </li>
+          ))}
+        </ol>
+
+        {yours.length > 0 && (
+          <div className="mt-6">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/50">What you wrote along the way</p>
+            <ul className="mt-2 flex flex-col gap-3">
+              {yours.map((y, i) => (
+                <li key={i} className="border-l-2 border-foreground/20 pl-3">
+                  {y.q && <p className="text-[12px] text-foreground/50">{y.q}</p>}
+                  <p className="font-scripture text-[15px] leading-relaxed text-foreground/85">{y.a}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div className="mt-6 flex flex-col gap-4">
+          <p className={LABEL}>Recap activities · skip any of them</p>
+          <Activity tag="Sum it up" skipped={skipped('sum')} onSkip={() => skip('sum')}>
+            <p className="text-[15px] leading-relaxed text-foreground/90">In one or two sentences: what does {name} show you about God?</p>
+            <SavedArea initial={session.answers.sum ?? ''} placeholder="God is…" onSave={v => save('sum', v)} />
+          </Activity>
+          {parts.map((p, i) =>
+            p.teaching.debrief.remember[0] ? (
+              <Activity key={p.teaching.id} tag={`Remember · ${p.teaching.label}`} skipped={skipped(`remember-${i}`)} onSkip={() => skip(`remember-${i}`)}>
+                <p className="text-[15px] leading-relaxed text-foreground/90">{p.teaching.debrief.remember[0].prompt}</p>
+                <Reveal answer={p.teaching.debrief.remember[0].answer} />
+                <SavedArea initial={session.answers[`remember-${i}`] ?? ''} placeholder="In your own words…" onSave={v => save(`remember-${i}`, v)} />
+              </Activity>
+            ) : null
+          )}
+          <Activity tag="Carry it with you" skipped={skipped('carry')} onSkip={() => skip('carry')}>
+            <p className="text-[15px] leading-relaxed text-foreground/90">Which verse from {name} do you want to carry into this week, and why?</p>
+            <SavedArea initial={session.answers.carry ?? ''} placeholder="Verse, and why…" onSave={v => save('carry', v)} />
+          </Activity>
+          <Activity tag="Respond" skipped={skipped('respond')} onSkip={() => skip('respond')}>
+            <p className="text-[15px] leading-relaxed text-foreground/90">Respond to God for what He showed you in {name}.</p>
+            <SavedArea initial={session.answers.respond ?? ''} placeholder="A prayer, in your own words…" onSave={v => save('respond', v)} />
+          </Activity>
+        </div>
+      </div>
+      <div className="flex shrink-0 items-center justify-between gap-2 border-t border-foreground/[0.08] px-4 py-3">
+        <button type="button" onClick={onBack} className="flex h-9 items-center gap-1 rounded-full px-3 text-[13px] text-foreground/60 hover:text-foreground">
+          <ArrowLeft className="size-4" /> Back
+        </button>
+        {done ? (
+          <button type="button" onClick={() => onOpenJournal(id)} className="flex h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-[13px] font-medium text-background">
+            <NotebookPen className="size-4" /> Open your journal page
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              const s = finishDebrief(id);
+              if (s) setSession(s);
+            }}
+            className="flex h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-[13px] font-medium text-background"
+          >
+            <Check className="size-4" /> Finish recap
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

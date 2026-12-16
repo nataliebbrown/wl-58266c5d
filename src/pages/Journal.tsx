@@ -15,6 +15,8 @@ import {
 import { JournalEntryRow, type JournalActivityItem } from '@/components/journal/JournalEntryRow';
 import { JournalEntryEditor } from '@/components/journal/JournalEntryEditor';
 import { JournalByLessonView } from '@/components/journal/JournalByLessonView';
+import { TeachingJournalPage } from '@/components/journal/TeachingJournalPage';
+import { getSessions } from '@/lib/teaching/session';
 import type { Curriculum, Lesson } from '@/types/curriculum';
 
 // ============ Helpers ============
@@ -85,6 +87,18 @@ function buildActivityList(
       title: lesson?.title ?? entry.lessonId,
       preview: `${answeredCount} reflection${answeredCount !== 1 ? 's' : ''} — ${firstAnswer.slice(0, 80)}`.replace(/\n/g, ' '),
       updatedAt: new Date().toISOString(), // reflections don't store timestamps
+    });
+  }
+
+  // Behind the Text with Sophia: each teaching (and chapter recap) is its own page
+  for (const s of getSessions()) {
+    const answers = [...Object.values(s.answers), ...Object.values(s.debrief.remember), s.debrief.word, s.debrief.connect, s.debrief.respond].filter((x): x is string => !!x?.trim());
+    items.push({
+      type: 'teaching',
+      id: `teaching-${s.id}`,
+      title: s.kind === 'chapter' ? s.title : `${s.label} · ${s.title}`,
+      preview: answers[0]?.slice(0, 120).replace(/\n/g, ' ') ?? (s.completedAt ? 'Finished' : 'In progress'),
+      updatedAt: s.updatedAt,
     });
   }
 
@@ -262,6 +276,15 @@ export default function Journal() {
                     />
                     {expandedId === item.id && (
                       <div className="px-4 pb-4 pt-2 bg-foreground/[0.01] border-b border-foreground/[0.04]">
+                        {item.type === 'teaching' ? (
+                          <TeachingJournalPage
+                            sessionId={item.id.replace(/^teaching-/, '')}
+                            onDelete={() => {
+                              setExpandedId(null);
+                              setRefreshKey(k => k + 1);
+                            }}
+                          />
+                        ) : (
                         <JournalEntryEditor
                           type={item.type}
                           id={item.type === 'general' ? item.id : item.lessonId ?? item.id}
@@ -273,6 +296,7 @@ export default function Journal() {
                               : undefined
                           }
                         />
+                        )}
                       </div>
                     )}
                   </div>

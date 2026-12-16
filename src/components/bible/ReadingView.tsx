@@ -613,8 +613,13 @@ export function ReadingView({
   useEffect(() => {
     if (!pendingKey || initialLoading) return;
     const [ch, v] = pendingKey.split(':');
-    const el = scrollRef.current?.querySelector(`[data-chapter="${ch}"] [data-verse="${v}"]`);
-    el?.scrollIntoView({ block: 'center' });
+    const box = scrollRef.current;
+    // From verse 1, show the chapter's heading too; otherwise the verse sits near the top
+    const el = v === '1' ? box?.querySelector(`[data-chapter="${ch}"]`) : box?.querySelector(`[data-chapter="${ch}"] [data-verse="${v}"]`);
+    if (!box || !el) return;
+    // Scroll the reader only (scrollIntoView would also shift the page under the header)
+    const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - (v === '1' ? 8 : 96);
+    box.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
   }, [pendingKey, initialLoading, chapters.length]);
 
   // ---- Pre-fetch next chapter after initial load ----

@@ -1,0 +1,113 @@
+// ============ Behind the Text with Sophia: asking for a teaching ============
+//
+// A chapter is taught in blocks of a few verses (the same blocks for everyone, so
+// each one is written once and shared). The app sends the block's original words
+// and cross-references from its own data; the server fetches the notes and
+// commentaries itself and checks everything before it comes back.
+
+import { getChapterWords } from '@/lib/originalLanguage';
+import { fetchCrossRefs } from '@/lib/studyResources';
+import type { Teaching, TeachingRequest } from './types';
+
+const FUNCTION_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/sophia-teaching`;
+const LOCAL_KEY = 'wl-teachings';
+/** Verses per block */
+export const BLOCK = 6;
+
+export class TeachingError extends Error {}
+
+/** The block of the chapter that holds this verse */
+export function blockFor(verse: number, lastVerse?: number): { start: number; end: number } {
+  const start = Math.floor((Math.max(1, verse) - 1) / BLOCK) * BLOCK + 1;
+  const end = start + BLOCK - 1;
+  return { start, end: lastVerse ? Math.min(end, lastVerse) : end };
+}
+
+/** Every block in a chapter of this length */
+export function blocksOf(lastVerse: number): { start: number; end: number }[] {
+  const out: { start: number; end: number }[] = [];
+  for (let s = 1; s <= lastVerse; s += BLOCK) out.push({ start: s, end: Math.min(s + BLOCK - 1, lastVerse) });
+  return out;
+}
+
+export const teachingId = (r: TeachingRequest) => `teaching:${r.book}:${r.chapter}:${r.start}-${r.end}`;
+
+export function readTeachings(): Record<string, Teaching> {
+  try {
+    return JSON.parse(localStorage.getItem(LOCAL_KEY) ?? '{}');
+  } catch {
+    return {};
+  }
+}
+
+export function getLocalTeaching(id: string): Teaching | null {
+  return readTeachings()[id] ?? null;
+}
+
+function keepLocal(t: Teaching) {
+  try {
+    localStorage.setItem(LOCAL_KEY, JSON.stringify({ ...readTeachings(), [t.id]: t }));
+  } catch {
+    /* storage full */
+  }
+}
+
+/** The block's original words and cross-references, to ground the teaching */
+async function grounding(req: TeachingRequest) {
+  const [words, refs] = await Promise.all([getChapterWords(req.book, req.chapter).catch(() => ({})), fetchCrossRefs(req.book, req.chapter).catch(() => [])]);
+  const w: { verse: number; original: string; translit: string; gloss: string; strong: string }[] = [];
+  for (let v = req.start; v <= req.end; v++) {
+    for (const x of (words as Record<number, { original: string; translit: string; gloss: string; strong: string }[]>)[v] ?? []) {
+      // Content words carry the meaning (skip tiny function words like "the", "and")
+      if (x.gloss && x.gloss.replace(/[^a-z]/gi, '').length > 2) w.push({ verse: v, original: x.original, translit: x.translit, gloss: x.gloss, strong: x.strong });
+    }
+  }
+  const crossrefs = refs
+    .filter(r => r.verse >= req.start && r.verse <= req.end)
+    .flatMap(r => r.groups.flatMap(g => g.refs.slice(0, 3).map(x => x.label)))
+    .slice(0, 40);
+  return { words: w.slice(0, 80), crossrefs };
+}
+
+/** A teaching for this block (instant if this device or the server already has it) */
+export async function requestTeaching(req: TeachingRequest, signal?: AbortSignal): Promise<Teaching> {
+  const local = getLocalTeaching(teachingId(req));
+  if (local) return local;
+  const g = await grounding(req);
+  let res: Response;
+  try {
+    res = await fetch(FUNCTION_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}` },
+      body: JSON.stringify({ ...req, ...g }),
+      signal,
+    });
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') throw e;
+    throw new TeachingError("Couldn't reach Sophia. Check your connection and try again.");
+  }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || !body.teaching) throw new TeachingError(body.error ?? 'Something went wrong with this teaching. Please try again.');
+  const t = body.teaching as Teaching;
+  keepLocal(t);
+  return t;
+}
+
+/** Check it yourself: the verse on Bible Hub and Blue Letter Bible */
+export function externalLinks(book: string, chapter: number, verse: number) {
+  const slug = book.toLowerCase().replace(/ /g, '_').replace('song_of_solomon', 'songs').replace('psalms', 'psalms');
+  const blb: Record<string, string> = {
+    Genesis: 'gen', Exodus: 'exo', Leviticus: 'lev', Numbers: 'num', Deuteronomy: 'deu', Joshua: 'jos', Judges: 'jdg', Ruth: 'rth',
+    '1 Samuel': '1sa', '2 Samuel': '2sa', '1 Kings': '1ki', '2 Kings': '2ki', '1 Chronicles': '1ch', '2 Chronicles': '2ch', Ezra: 'ezr',
+    Nehemiah: 'neh', Esther: 'est', Job: 'job', Psalms: 'psa', Proverbs: 'pro', Ecclesiastes: 'ecc', 'Song of Solomon': 'sng', Isaiah: 'isa',
+    Jeremiah: 'jer', Lamentations: 'lam', Ezekiel: 'eze', Daniel: 'dan', Hosea: 'hos', Joel: 'joe', Amos: 'amo', Obadiah: 'oba', Jonah: 'jon',
+    Micah: 'mic', Nahum: 'nah', Habakkuk: 'hab', Zephaniah: 'zep', Haggai: 'hag', Zechariah: 'zec', Malachi: 'mal', Matthew: 'mat', Mark: 'mar',
+    Luke: 'luk', John: 'jhn', Acts: 'act', Romans: 'rom', '1 Corinthians': '1co', '2 Corinthians': '2co', Galatians: 'gal', Ephesians: 'eph',
+    Philippians: 'phl', Colossians: 'col', '1 Thessalonians': '1th', '2 Thessalonians': '2th', '1 Timothy': '1ti', '2 Timothy': '2ti', Titus: 'tit',
+    Philemon: 'phm', Hebrews: 'heb', James: 'jas', '1 Peter': '1pe', '2 Peter': '2pe', '1 John': '1jo', '2 John': '2jo', '3 John': '3jo', Jude: 'jde', Revelation: 'rev',
+  };
+  return {
+    bibleHub: `https://biblehub.com/${slug}/${chapter}-${verse}.htm`,
+    blueLetter: blb[book] ? `https://www.blueletterbible.org/bsb/${blb[book]}/${chapter}/${verse}/` : null,
+  };
+}

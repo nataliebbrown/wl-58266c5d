@@ -1,5 +1,5 @@
 import { MODULE_CARD_STYLE } from '@/lib/moduleAmbient';
-import { useState, useCallback, useEffect, useRef, lazy, Suspense } from 'react';
+import { useState, useCallback, useEffect, useRef, lazy, Suspense, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, BookOpen, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
@@ -9,6 +9,10 @@ import { ReadingView, type BibleMode } from '@/components/bible/ReadingView';
 import { StudyPanel, type StudyTab } from '@/components/bible/StudyPanel';
 import { usePageTour } from '@/components/onboarding-tour/PageTour';
 import { lightPassage } from '@/lib/constellation/light';
+import { BehindTheText, type StudyToolId } from '@/components/teaching/BehindTheText';
+import { TeachingError, blockFor, requestTeaching, teachingId } from '@/lib/teaching/generate';
+import { chapterProgress } from '@/lib/teaching/session';
+import type { Teaching, TeachingRequest } from '@/lib/teaching/types';
 import { GuidedStudyPane, activeGuidedStudyContext, activeGuidedStudyVerse, type GuidedLaunch, type StudyVerseRef } from '@/components/study/GuidedStudyPane';
 import { PlanDayBar } from '@/components/bible/PlanDayBar';
 import type { PlanDayState } from '@/lib/readingPlan';
@@ -48,7 +52,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const locationState = !embedded
-    ? (location.state as { initialReference?: BibleReference; conversationId?: string; planDay?: PlanDayState; walkthrough?: string; discover?: DiscoveryRequest; guided?: GuidedLaunch } | null)
+    ? (location.state as { initialReference?: BibleReference; conversationId?: string; planDay?: PlanDayState; walkthrough?: string; discover?: DiscoveryRequest; guided?: GuidedLaunch; teach?: { book: string; chapter: number; start: number; end: number } } | null)
     : null;
   const stateRef = locationState?.initialReference;
   const incomingConversationId = locationState?.conversationId ?? null;
@@ -139,8 +143,9 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   const sophiaVisible = mode === 'study' && isDesktop ? studyTab === 'sophia' : isSophiaOpen;
   useEffect(() => {
     if (embedded) return;
-    setHideOrb(sophiaVisible);
-  }, [embedded, sophiaVisible, setHideOrb]);
+    // Study on desktop: Sophia has her own tab in the pane, and the orb would cover its buttons
+    setHideOrb(sophiaVisible || (mode === 'study' && isDesktop));
+  }, [embedded, sophiaVisible, mode, isDesktop, setHideOrb]);
 
   // Broadcast current passage to the orb so hover prompts are passage-aware
   useEffect(() => {
@@ -286,10 +291,16 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   // Arriving with a discovery to write (e.g. Home's "Continue in Romans 8")
   const startedFromLink = useRef(false);
   useEffect(() => {
-    if (startedFromLink.current || !locationState?.discover || embedded) return;
+    if (startedFromLink.current || embedded) return;
+    const d = locationState?.discover;
+    const tch = locationState?.teach;
+    if (!d && !tch) return;
     startedFromLink.current = true;
-    startDiscovery(locationState.discover);
-  }, [locationState?.discover, embedded, startDiscovery]);
+    // Behind the Text with Sophia: a journal page's teaching, or the passage a link asked for
+    if (tch) startTeaching(tch);
+    else if (d) startTeachingAt(d.book, d.chapter, 'verse' in d ? d.verse : d.start);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locationState?.discover, locationState?.teach, embedded]);
 
   const cancelDiscovery = useCallback(() => {
     discoveryAbort.current?.abort();
@@ -300,12 +311,79 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   const walkThrough = useCallback(() => {
     if (!reference) return;
     const tapped = focusVerse && focusVerse.chapter === studyChapter ? focusVerse.verse : null;
-    // No verse tapped: a hand-written walkthrough of this chapter if there is one, else from verse 1
-    const starter = !tapped ? starterInChapter(reference.book, studyChapter) : undefined;
-    const first = starter?.walkthrough.verses.find(v => !v.context)?.n;
-    startDiscovery({ book: reference.book, chapter: studyChapter, verse: tapped ?? first ?? 1 });
+    // From the verse they tapped, else the top of the chapter
+    startTeachingAt(reference.book, studyChapter, tapped ?? 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reference, studyChapter, focusVerse, startDiscovery]);
+  }, [reference, studyChapter, focusVerse]);
+
+  // ---- Behind the Text with Sophia ----
+  const [teaching, setTeaching] = useState<Teaching | null>(null);
+  const [teachPending, setTeachPending] = useState<{ req: TeachingRequest; label: string; error?: string } | null>(null);
+  const [teachFocus, setTeachFocus] = useState<[number, number] | null>(null);
+  /** Last verse of each chapter taught (for blocks, "keep going" and the chapter recap) */
+  const [lastVerses, setLastVerses] = useState<Record<string, number>>({});
+  const [teachVersion, setTeachVersion] = useState(0);
+  const teachAbort = useRef<AbortController | null>(null);
+  const lastVerseOf = useCallback(async (book: string, chapter: number) => {
+    const key = `${book}:${chapter}`;
+    if (lastVerses[key]) return lastVerses[key];
+    const p = await fetchPassage({ book, chapter }, { translation: 'BSB' }).catch(() => null);
+    const n = p?.verses.length ? p.verses[p.verses.length - 1].number : 0;
+    if (n) setLastVerses(v => ({ ...v, [key]: n }));
+    return n;
+  }, [lastVerses]);
+  const startTeaching = useCallback(async (req: TeachingRequest) => {
+    // It lives in Study: any Discovery steps aside
+    discoveryAbort.current?.abort();
+    setPending(null);
+    setWalkthrough(null);
+    setReturnTo(null);
+    setMode('study');
+    setStudyPaneOpen(true);
+    setStudyTab('teaching');
+    setStudySheetOpen(true);
+    setReference(r => (r && r.book === req.book && r.chapter === req.chapter ? r : { book: req.book, chapter: req.chapter }));
+    teachAbort.current?.abort();
+    const ctrl = new AbortController();
+    teachAbort.current = ctrl;
+    const label = `${req.book === 'Psalms' ? 'Psalm' : req.book} ${req.chapter}:${req.start}–${req.end}`;
+    setTeaching(null);
+    setTeachPending({ req, label });
+    lastVerseOf(req.book, req.chapter);
+    try {
+      const t = await requestTeaching(req, ctrl.signal);
+      if (ctrl.signal.aborted) return;
+      setTeachPending(null);
+      setTeaching(t);
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return;
+      setTeachPending({ req, label, error: e instanceof TeachingError ? e.message : 'Something went wrong with this teaching. Please try again.' });
+    }
+  }, [lastVerseOf]);
+  const startTeachingAt = useCallback(async (book: string, chapter: number, verse: number) => {
+    const last = await lastVerseOf(book, chapter);
+    startTeaching({ book, chapter, ...blockFor(verse, last || undefined) });
+  }, [lastVerseOf, startTeaching]);
+  const endTeaching = useCallback(() => {
+    teachAbort.current?.abort();
+    setTeaching(null);
+    setTeachPending(null);
+    setTeachFocus(null);
+    setStudyTab('tools');
+  }, []);
+  const teachLast = teaching ? lastVerses[`${teaching.book}:${teaching.chapter}`] ?? null : null;
+  const teachNext =
+    teaching && teachLast && teaching.end < teachLast
+      ? (() => {
+          const b = blockFor(teaching.end + 1, teachLast);
+          return { label: `${teaching.book === 'Psalms' ? 'Psalm' : teaching.book} ${teaching.chapter}:${b.start}–${b.end}`, go: () => startTeaching({ book: teaching.book, chapter: teaching.chapter, ...b }) };
+        })()
+      : null;
+  const teachChapterComplete = useMemo(
+    () => (teaching && teachLast ? chapterProgress(teaching.book, teaching.chapter, teachLast).complete : false),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [teaching, teachLast, teachFocus, teachVersion]
+  );
   /** After a walkthrough: a guided study of the same passage, in the study pane */
   const studyItYourself = useCallback(() => {
     const wt = walkthrough?.walkthrough;
@@ -527,6 +605,29 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   // A tour queued by "where to begin" (a guided study, or a first discovery): once the page has settled
   const pageTour = usePageTour(['guided-study', 'deep-dive'], 1600);
 
+  const teachingPane = teaching || teachPending ? (
+    <BehindTheText
+      teaching={teaching}
+      pending={teachPending}
+      onRetry={() => teachPending && startTeaching(teachPending.req)}
+      onClose={endTeaching}
+      onFocus={setTeachFocus}
+      onGoTo={ref => {
+        setReference(ref);
+        if (!isDesktop) setStudySheetOpen(false);
+      }}
+      onOpenTool={(tool: StudyToolId, verse?: number) => {
+        if (teaching && verse) setFocusVerse({ chapter: teaching.chapter, verse });
+        setStudyTab(tool);
+      }}
+      next={teachNext}
+      chapterLastVerse={teachLast}
+      chapterComplete={teachChapterComplete}
+      onOpenJournal={id => navigate('/journal', { state: { entryId: `teaching-${id}` } })}
+      onProgress={() => setTeachVersion(v => v + 1)}
+    />
+  ) : null;
+
   const sophiaPane = (
     <Suspense fallback={<div className="flex items-center justify-center h-full text-foreground/40 text-sm">Loading...</div>}>
       <ContextualSophiaPane
@@ -685,8 +786,14 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               onVisibleChapterChange={handleVisibleChapter}
               // Phones only: the study sheet's way in (on desktop the pane is always there in study mode)
               onOpenStudyPanel={!isDesktop ? () => setStudySheetOpen(true) : undefined}
-              onDiscover={embedded ? undefined : startDiscovery}
-              pendingFocus={shownPending ? { chapter: shownPending.req.chapter, ...requestRange(shownPending.req) } : null}
+              onDiscover={embedded ? undefined : (d: DiscoveryRequest) => startTeachingAt(d.book, d.chapter, 'verse' in d ? d.verse : d.start)}
+              pendingFocus={
+                shownPending
+                  ? { chapter: shownPending.req.chapter, ...requestRange(shownPending.req) }
+                  : mode === 'study' && teaching && teachFocus && reference?.book === teaching.book && reference?.chapter === teaching.chapter
+                    ? { chapter: teaching.chapter, start: teachFocus[0], end: teachFocus[1] }
+                    : null
+              }
             />
             </div>
             </div>
@@ -720,7 +827,8 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               onGoToReference={handleStudyNavigate}
               guided={guidedPane}
               onWalkthrough={walkThrough}
-              walkthroughLabel={walkthrough?.walkthrough.label ?? pending?.label ?? null}
+              walkthroughLabel={teaching?.label ?? teachPending?.label ?? null}
+              teaching={teachingPane}
               sophia={sophiaPane}
               onAskSophia={openSophia}
               onStudyWord={studyWord}
@@ -781,7 +889,8 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
                 setStudySheetOpen(false);
                 walkThrough();
               }}
-              walkthroughLabel={walkthrough?.walkthrough.label ?? pending?.label ?? null}
+              walkthroughLabel={teaching?.label ?? teachPending?.label ?? null}
+              teaching={teachingPane}
               onAskSophia={prompt => {
                 setStudySheetOpen(false);
                 openSophia(prompt);

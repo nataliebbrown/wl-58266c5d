@@ -21,8 +21,8 @@ import {
 } from '@/lib/studyResources';
 
 /** 'tools' is the list of study tools; the others are one tool open, or Sophia */
-export type StudyTab = 'tools' | 'guided' | 'notes' | 'crossrefs' | 'footnotes' | 'original' | 'places' | 'setting' | 'sophia';
-type ToolId = Exclude<StudyTab, 'tools' | 'guided' | 'sophia'>;
+export type StudyTab = 'tools' | 'guided' | 'teaching' | 'notes' | 'crossrefs' | 'footnotes' | 'original' | 'places' | 'setting' | 'sophia';
+type ToolId = Exclude<StudyTab, 'tools' | 'guided' | 'teaching' | 'sophia'>;
 
 interface StudyPanelProps {
   book: string;
@@ -41,6 +41,8 @@ interface StudyPanelProps {
   onWalkthrough?: () => void;
   /** A walkthrough is open now (its passage, e.g. "Romans 8:28–30") */
   walkthroughLabel?: string | null;
+  /** Behind the Text with Sophia, taught in this pane */
+  teaching?: ReactNode;
   /** Rendered in the Sophia tab (omit to hide the tab, e.g. on mobile) */
   sophia?: ReactNode;
   /** Ask Sophia a question (e.g. "Why do these translations differ?") */
@@ -91,6 +93,7 @@ export function StudyPanel({
   guided,
   onWalkthrough,
   walkthroughLabel,
+  teaching,
   sophia,
   onAskSophia,
   onStudyWord,
@@ -98,6 +101,7 @@ export function StudyPanel({
 }: StudyPanelProps) {
   const inSophia = tab === 'sophia' && !!sophia;
   const inGuided = tab === 'guided' && !!guided;
+  const inTeaching = tab === 'teaching' && !!teaching;
   // The Study side remembers where it was (a tool, or the guided study) for when they come back from Sophia
   const lastStudy = useRef<StudyTab>('tools');
   if (tab !== 'sophia') lastStudy.current = tab;
@@ -156,6 +160,20 @@ export function StudyPanel({
       {/* Body */}
       {inSophia ? (
         <div className="flex-1 min-h-0">{sophia}</div>
+      ) : inTeaching ? (
+        <div className="flex-1 min-h-0 flex flex-col">
+          {/* Back to the tools (the teaching keeps your place; its card shows it's in progress) */}
+          <div className="flex items-center px-2 py-1.5 border-b border-border/20">
+            <button
+              type="button"
+              onClick={() => onTabChange('tools')}
+              className="flex items-center gap-1 rounded-full px-2 h-8 text-[13px] text-foreground/60 hover:text-foreground hover:bg-foreground/[0.05]"
+            >
+              <ChevronLeft className="w-4 h-4" /> Study tools
+            </button>
+          </div>
+          {teaching}
+        </div>
       ) : inGuided ? (
         <div className="flex-1 min-h-0 flex flex-col">
           <div className="flex items-center px-2 py-1.5 border-b border-border/20">
@@ -177,7 +195,7 @@ export function StudyPanel({
           focusVerse={focusVerse}
           onOpen={onTabChange}
           onStartStudy={guided ? () => onTabChange('guided') : onStartStudy}
-          onWalkthrough={onWalkthrough}
+          onWalkthrough={walkthroughLabel && teaching ? () => onTabChange('teaching') : onWalkthrough}
           walkthroughLabel={walkthroughLabel}
         />
       ) : (
@@ -284,24 +302,24 @@ function ToolList({
             {onWalkthrough && (
               <button
                 type="button"
-                data-tour-id="study-walkthrough"
-                onClick={walkthroughLabel ? undefined : onWalkthrough}
+                data-tour-id="study-behind-the-text"
+                onClick={onWalkthrough}
                 aria-current={walkthroughLabel ? 'step' : undefined}
                 className={`group flex w-full items-start gap-3 rounded-2xl border px-3.5 py-3.5 text-left transition-colors ${
-                  walkthroughLabel ? 'cursor-default border-[#3977C4]/60 bg-[#3977C4]/[0.08]' : 'border-border/50 bg-foreground/[0.03] hover:bg-foreground/[0.06]'
+                  walkthroughLabel ? 'border-[#3977C4]/60 bg-[#3977C4]/[0.08] hover:bg-[#3977C4]/[0.12]' : 'border-border/50 bg-foreground/[0.03] hover:bg-foreground/[0.06]'
                 }`}
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-foreground/[0.08] text-foreground/75">
                   <Sparkles className="w-4 h-4" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-medium text-foreground/90">Let Sophia walk you through it</span>
+                  <span className="block text-sm font-medium text-foreground/90">Behind the Text with Sophia</span>
                   {walkthroughLabel ? (
                     <span className="block text-xs leading-relaxed text-foreground/65">
-                      <span className="font-semibold uppercase tracking-[0.1em] text-[#3977C4] dark:text-[#79A4D8]">In progress</span> · {walkthroughLabel}. Follow the notes beside the text.
+                      <span className="font-semibold uppercase tracking-[0.1em] text-[#3977C4] dark:text-[#79A4D8]">In progress</span> · {walkthroughLabel}. Tap to continue.
                     </span>
                   ) : (
-                    <span className="block text-xs leading-relaxed text-foreground/55">Notes alongside the text: the background, the thread through Scripture, and what it shows of God. About 6 minutes.</span>
+                    <span className="block text-xs leading-relaxed text-foreground/55">Sophia teaches you through the passage: the setting, the original words, the cross-references and the notes, then what it shows of God. Read or listen, about 8 minutes.</span>
                   )}
                 </span>
                 {!walkthroughLabel && <ArrowRight className="mt-2.5 w-4 h-4 shrink-0 text-foreground/40 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground/70" />}

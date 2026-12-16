@@ -1,7 +1,7 @@
-import { BookOpen, MessageCircle, NotebookPen, ChevronRight } from 'lucide-react';
+import { BookOpen, MessageCircle, NotebookPen, ChevronRight, Sparkles } from 'lucide-react';
 import { formatRelativeTime } from './formatTime';
 
-export type EntryType = 'general' | 'lesson' | 'reflection';
+export type EntryType = 'general' | 'lesson' | 'reflection' | 'teaching';
 
 export interface JournalActivityItem {
   type: EntryType;
@@ -22,6 +22,11 @@ const typeBadge: Record<EntryType, { label: string; icon: typeof NotebookPen; cl
     label: 'Lesson',
     icon: BookOpen,
     className: 'bg-hl-green/10 text-hl-green',
+  },
+  teaching: {
+    label: 'Behind the Text',
+    icon: Sparkles,
+    className: 'bg-[#3977C4]/10 text-[#3977C4] dark:text-[#79A4D8]',
   },
   reflection: {
     label: 'Reflection',
