@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from 'react';
+import { MODULE_CARD_STYLE } from '@/lib/moduleAmbient';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Clock, ChevronDown, CheckCircle2, X } from 'lucide-react';
 import type { Curriculum } from '@/types/curriculum';
@@ -518,12 +519,13 @@ export function LessonView({ curriculum, lessonId, onBack, onBackToOverview, onB
             {/* Desktop: in-page side panel */}
             <motion.div
               initial={{ width: 0, opacity: 0 }}
-              animate={{ width: 380, opacity: 1 }}
+              animate={{ width: 396, opacity: 1 }}
               exit={{ width: 0, opacity: 0 }}
               transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-              className="hidden lg:block flex-shrink-0 border-l border-border/30 overflow-hidden"
+              // A floating card, like the Bible page's side pane
+              className="hidden lg:block flex-shrink-0 overflow-hidden pt-3 pb-4 pr-4"
             >
-              <div className="w-[380px] h-full">
+              <div className="neutral-card w-[380px] h-full overflow-hidden [&>*]:!border-l-0" style={MODULE_CARD_STYLE}>
                 <Suspense
                   fallback={
                     <div className="flex items-center justify-center h-full text-foreground/40 text-sm">
