@@ -17,6 +17,7 @@ import { Bold, BookOpen, Heading2, Heading3, Highlighter, Italic, List, ListChec
 import { fetchPassage } from '@/lib/bibleApi';
 import { Prayer, ScriptureAndTags, VerseQuote } from './blocks';
 import { parseRef } from './refs';
+import { keyFromHref, linkHref, useJournalLinks } from './links';
 
 /** Older entries were plain text: keep their line breaks as paragraphs */
 export function fromPlainText(text: string) {
@@ -63,12 +64,15 @@ export function RichEditor({
   const [slash, setSlash] = useState<{ x: number; y: number; from: number; query: string; index: number } | null>(null);
   const [verseAsk, setVerseAsk] = useState<{ x: number; y: number } | null>(null);
   const [bubble, setBubble] = useState<{ x: number; y: number } | null>(null);
+  /** "[[": linking to another entry */
+  const [linkAsk, setLinkAsk] = useState<{ x: number; y: number; from: number; query: string; index: number } | null>(null);
+  const links = useJournalLinks();
   const changeRef = useRef(onChange);
   changeRef.current = onChange;
 
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({ heading: { levels: [2, 3] }, link: false }),
+      StarterKit.configure({ heading: { levels: [2, 3] }, link: { openOnClick: false, autolink: false, linkOnPaste: false, isAllowedUri: () => true } }),
       Placeholder.configure({ placeholder }),
       Highlight.configure({ multicolor: false }),
       TaskList,
@@ -88,6 +92,13 @@ export function RichEditor({
       const { from, empty } = e.state.selection;
       if (!empty) return setSlash(null);
       const before = e.state.doc.textBetween(Math.max(0, from - 30), from, '\n', '\n');
+      const lm = e.state.doc.textBetween(Math.max(0, from - 45), from, '\n', '\n').match(/\[\[([^\]\n]{0,40})$/);
+      if (lm) {
+        const at = from - lm[1].length - 2;
+        const c = e.view.coordsAtPos(at);
+        const box = wrapRef.current!.getBoundingClientRect();
+        setLinkAsk(s => ({ x: c.left - box.left, y: c.bottom - box.top + 6, from: at, query: lm[1].toLowerCase(), index: s && s.from === at ? s.index : 0 }));
+      } else setLinkAsk(null);
       const m = before.match(/(?:^|\s)\/([a-z ]{0,20})$/i);
       if (m) {
         const at = from - m[1].length - 1;
@@ -121,6 +132,35 @@ export function RichEditor({
     [editor, slash]
   );
 
+  const linkMatches = linkAsk ? links.entries.filter(x => x.title.toLowerCase().includes(linkAsk.query)).slice(0, 8) : [];
+  const chooseLink = useCallback(
+    (entry: { key: string; title: string }) => {
+      if (!editor || !linkAsk) return;
+      editor
+        .chain()
+        .focus()
+        .deleteRange({ from: linkAsk.from, to: editor.state.selection.from })
+        .insertContent([{ type: 'text', text: entry.title, marks: [{ type: 'link', attrs: { href: linkHref(entry.key) } }] }, { type: 'text', text: ' ' }])
+        .run();
+      setLinkAsk(null);
+    },
+    [editor, linkAsk]
+  );
+  useEffect(() => {
+    if (!linkAsk) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowDown') setLinkAsk(s => s && { ...s, index: (s.index + 1) % Math.max(1, linkMatches.length) });
+      else if (e.key === 'ArrowUp') setLinkAsk(s => s && { ...s, index: (s.index - 1 + linkMatches.length) % Math.max(1, linkMatches.length) });
+      else if (e.key === 'Enter' && linkMatches[linkAsk.index]) chooseLink(linkMatches[linkAsk.index]);
+      else if (e.key === 'Escape') setLinkAsk(null);
+      else return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [linkAsk, linkMatches, chooseLink]);
+
   // Keyboard in the "/" menu
   useEffect(() => {
     if (!slash) return;
@@ -139,6 +179,14 @@ export function RichEditor({
 
   // Opening a passage from a reference or a verse quote
   const onClick = (e: React.MouseEvent) => {
+    // A link to another entry
+    const a = (e.target as HTMLElement).closest('a');
+    const linked = keyFromHref(a?.getAttribute('href') ?? null);
+    if (linked) {
+      e.preventDefault();
+      links.open(linked);
+      return;
+    }
     const el = (e.target as HTMLElement).closest('[data-open-ref]');
     if (!el) return;
     e.preventDefault();
@@ -211,6 +259,36 @@ export function RichEditor({
               </span>
             </button>
           ))}
+        </div>
+      )}
+
+      {/* "[[": link another entry */}
+      {editor && linkAsk && (
+        <div
+          role="listbox"
+          aria-label="Link an entry"
+          className="absolute z-20 w-[300px] overflow-hidden rounded-2xl border border-foreground/15 bg-background/95 py-1.5 shadow-2xl backdrop-blur"
+          style={{ left: Math.min(linkAsk.x, (wrapRef.current?.clientWidth ?? 600) - 310), top: linkAsk.y }}
+          onMouseDown={e => e.preventDefault()}
+        >
+          <p className="px-3 pb-1 pt-0.5 font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/45">Link to an entry</p>
+          {linkMatches.length === 0 ? (
+            <p className="px-3 py-2 font-sans text-[13px] text-foreground/50">No entries match.</p>
+          ) : (
+            linkMatches.map((x, i) => (
+              <button
+                key={x.key}
+                type="button"
+                role="option"
+                aria-selected={i === linkAsk.index}
+                onMouseEnter={() => setLinkAsk(s => s && { ...s, index: i })}
+                onClick={() => chooseLink(x)}
+                className={`block w-full truncate px-3 py-2 text-left font-sans text-[14px] text-foreground ${i === linkAsk.index ? 'bg-foreground/[0.07]' : ''}`}
+              >
+                {x.title}
+              </button>
+            ))
+          )}
         </div>
       )}
 

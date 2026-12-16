@@ -7,7 +7,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BookOpen, Trash2 } from 'lucide-react';
 import { getLocalTeaching } from '@/lib/teaching/generate';
-import { deleteSession, getSession, saveAnswer, saveDebrief, type TeachingSession } from '@/lib/teaching/session';
+import { getSession, saveAnswer, saveDebrief, type TeachingSession } from '@/lib/teaching/session';
+import { trashItem } from '@/lib/journal/organize';
 
 export function TeachingJournalPage({ sessionId, onDelete }: { sessionId: string; onDelete: () => void }) {
   const navigate = useNavigate();
@@ -87,7 +88,8 @@ export function TeachingJournalPage({ sessionId, onDelete }: { sessionId: string
         <button
           type="button"
           onClick={() => {
-            deleteSession(session.id);
+            // To Recently deleted (restorable for 30 days)
+            trashItem(`teaching:${session.id}`, session.kind === 'chapter' ? session.title : `${session.label} · ${session.title}`);
             onDelete();
           }}
           className="flex items-center gap-1 text-[12px] text-foreground/40 hover:text-foreground/70"

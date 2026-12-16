@@ -13,11 +13,15 @@ import {
   CalendarDays,
   ChevronLeft,
   GraduationCap,
+  Library,
+  Trash2,
+  CalendarRange,
   HandHeart,
   Hash,
   Inbox,
   Lightbulb,
   NotebookPen,
+  Pin,
   Plus,
   Search,
   Sparkles,
@@ -31,6 +35,10 @@ import { MODULE_CARD_STYLE } from '@/lib/moduleAmbient';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { COLLECTIONS, KIND_LABEL, allTags, getJournalItems, groupByDate, inCollection, keyFromLink, search, todayPageId, type CollectionId, type JournalItem, type JournalKind } from '@/lib/journal/items';
 import { JournalPage, NewPortrait, NoteEditor } from '@/components/journal/JournalPages';
+import { BookPicker, CalendarStrip, FoldersSection, PageToolbar, TrashList } from '@/components/journal/JournalOrganize';
+import { folderAndChildren, getFolders, getMeta, getTrash } from '@/lib/journal/organize';
+import { dateKey } from '@/lib/activityLog';
+import { JournalLinksContext } from '@/components/journal/editor/links';
 import type { Curriculum, Lesson } from '@/types/curriculum';
 
 const COLLECTION_ICON: Record<CollectionId, LucideIcon> = {
@@ -99,8 +107,17 @@ export default function Journal() {
 
   const [collection, setCollection] = useState<CollectionId>(() => (state?.tab === 'portraits' ? 'portraits' : 'all'));
   const [query, setQuery] = useState('');
-  /** A #tag chosen in the sidebar (shown across all entries) */
-  const [tag, setTag] = useState<string | null>(null);
+  /** A sidebar choice beyond the collections: a #tag, a folder, a book, the book list, or Recently deleted */
+  type Filter = { kind: 'tag'; tag: string } | { kind: 'folder'; id: string } | { kind: 'book'; book: string } | { kind: 'books' } | { kind: 'trash' } | null;
+  const [filter, setFilter] = useState<Filter>(null);
+  const tag = filter?.kind === 'tag' ? filter.tag : null;
+  const setTag = (t: string | null) => setFilter(t ? { kind: 'tag', tag: t } : null);
+  /** A day picked on the calendar */
+  const [day, setDay] = useState<string | null>(null);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const meta = useMemo(() => getMeta(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
+  const folders = useMemo(() => getFolders(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
+  const trash = useMemo(() => getTrash(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
   /** In Prayers: still praying, answered, or both */
   const [prayerFilter, setPrayerFilter] = useState<'all' | 'praying' | 'answered'>('all');
   const [open, setOpen] = useState<Open>(() => {
@@ -111,19 +128,64 @@ export default function Journal() {
   const [pane, setPane] = useState<'collections' | 'list' | 'page'>(() => (state?.entryId ? 'page' : 'list'));
 
   const shown = useMemo(() => {
-    let list = tag ? items.filter(i => i.tags.includes(tag)) : inCollection(items, collection);
-    if (!tag && collection === 'prayers' && prayerFilter !== 'all') list = list.filter(i => (prayerFilter === 'answered' ? i.prayers.answered > 0 : i.prayers.praying > 0));
+    let list =
+      filter?.kind === 'tag'
+        ? items.filter(i => i.tags.includes(filter.tag))
+        : filter?.kind === 'folder'
+          ? (() => {
+              const ids = new Set(folderAndChildren(filter.id, folders));
+              return items.filter(i => meta[i.key]?.folder && ids.has(meta[i.key].folder!));
+            })()
+          : filter?.kind === 'book'
+            ? items.filter(i => i.books?.includes(filter.book))
+            : filter
+              ? []
+              : inCollection(items, collection);
+    if (!filter && collection === 'prayers' && prayerFilter !== 'all') list = list.filter(i => (prayerFilter === 'answered' ? i.prayers.answered > 0 : i.prayers.praying > 0));
+    if (day) list = list.filter(i => Number.isFinite(new Date(i.updatedAt).getTime()) && dateKey(new Date(i.updatedAt)) === day);
     return search(list, query);
-  }, [items, collection, query, tag, prayerFilter]);
+  }, [items, collection, query, filter, prayerFilter, day, meta, folders]);
+  const folderCounts = useMemo(() => {
+    const n: Record<string, number> = {};
+    for (const f of folders) {
+      const ids = new Set(folderAndChildren(f.id, folders));
+      n[f.id] = items.filter(i => meta[i.key]?.folder && ids.has(meta[i.key].folder!)).length;
+    }
+    return n;
+  }, [items, folders, meta]);
   const tags = useMemo(() => allTags(items), [items]);
   const prayerCounts = useMemo(() => items.reduce((n, i) => ({ praying: n.praying + i.prayers.praying, answered: n.answered + i.prayers.answered }), { praying: 0, answered: 0 }), [items]);
-  const heading = tag ? `#${tag}` : COLLECTIONS.find(c => c.id === collection)?.label;
-  const groups = useMemo(() => groupByDate(shown), [shown]);
+  const heading =
+    filter?.kind === 'tag'
+      ? `#${filter.tag}`
+      : filter?.kind === 'folder'
+        ? folders.find(f => f.id === filter.id)?.name ?? 'Folder'
+        : filter?.kind === 'book'
+          ? filter.book
+          : filter?.kind === 'books'
+            ? 'By book'
+            : filter?.kind === 'trash'
+              ? 'Recently deleted'
+              : COLLECTIONS.find(c => c.id === collection)?.label;
+  // Pinned entries first, then by when
+  const groups = useMemo(() => {
+    const pinned = shown.filter(i => meta[i.key]?.pinned);
+    const rest = shown.filter(i => !meta[i.key]?.pinned);
+    return [...(pinned.length ? [{ label: 'Pinned', items: pinned }] : []), ...groupByDate(rest)];
+  }, [shown, meta]);
+  const special = filter?.kind === 'books' || filter?.kind === 'trash';
+  const chooseFilter = (f: Filter) => {
+    setFilter(f);
+    setQuery('');
+    setDay(null);
+    setOpen(null);
+    setPane('list');
+  };
   const counts = useMemo(() => Object.fromEntries(COLLECTIONS.map(c => [c.id, inCollection(items, c.id).length])) as Record<CollectionId, number>, [items]);
 
   // Desktop: something is always open (the newest entry in the collection)
   useEffect(() => {
-    if (!desktop) return;
+    if (!desktop || special) return;
     if (open?.type === 'item' && items.some(i => i.key === open.key)) return;
     if (open && open.type !== 'item') return;
     if (collection === 'today') setOpen({ type: 'today' });
@@ -133,7 +195,8 @@ export default function Journal() {
 
   const chooseCollection = (c: CollectionId) => {
     setCollection(c);
-    setTag(null);
+    setFilter(null);
+    setDay(null);
     setPrayerFilter('all');
     setQuery('');
     setOpen(c === 'today' ? { type: 'today' } : null);
@@ -170,7 +233,7 @@ export default function Journal() {
       <ul className="home-scroll flex-1 overflow-y-auto px-2 pb-3">
         {COLLECTIONS.map(c => {
           const Icon = COLLECTION_ICON[c.id];
-          const on = !tag && collection === c.id;
+          const on = !filter && collection === c.id;
           return (
             <li key={c.id}>
               <button
@@ -186,7 +249,30 @@ export default function Journal() {
             </li>
           );
         })}
+        {(
+          [
+            ['books', 'By book', Library],
+            ['trash', 'Recently deleted', Trash2],
+          ] as const
+        ).map(([kind, label, Icon]) => {
+          const on = filter?.kind === kind || (kind === 'books' && filter?.kind === 'book');
+          return (
+            <li key={kind}>
+              <button
+                type="button"
+                onClick={() => chooseFilter({ kind })}
+                aria-current={on ? 'page' : undefined}
+                className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[14px] transition-colors ${on ? 'bg-foreground/[0.08] font-medium text-foreground' : 'text-foreground/75 hover:bg-foreground/[0.04]'}`}
+              >
+                <Icon className={`size-4 shrink-0 ${on ? 'text-[#3977C4] dark:text-[#79A4D8]' : 'text-foreground/50'}`} />
+                <span className="flex-1 truncate">{label}</span>
+                {kind === 'trash' && trash.length > 0 && <span className="text-[12px] tabular-nums text-foreground/45">{trash.length}</span>}
+              </button>
+            </li>
+          );
+        })}
       </ul>
+      <FoldersSection folders={folders} counts={folderCounts} current={filter?.kind === 'folder' ? filter.id : null} onOpen={id => chooseFilter({ kind: 'folder', id })} />
       {tags.length > 0 && (
         <div className="border-t border-foreground/10 px-2 pb-3 pt-2">
           <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/45">Tags</p>
@@ -195,12 +281,7 @@ export default function Journal() {
               <li key={t.tag}>
                 <button
                   type="button"
-                  onClick={() => {
-                    setTag(t.tag);
-                    setQuery('');
-                    setOpen(null);
-                    setPane('list');
-                  }}
+                  onClick={() => chooseFilter({ kind: 'tag', tag: t.tag })}
                   aria-current={tag === t.tag ? 'page' : undefined}
                   className={`flex w-full items-center gap-2 rounded-xl px-3 py-1.5 text-left text-[13px] transition-colors ${tag === t.tag ? 'bg-foreground/[0.08] font-medium text-foreground' : 'text-foreground/70 hover:bg-foreground/[0.04]'}`}
                 >
@@ -225,6 +306,7 @@ export default function Journal() {
           </button>
         )}
         <h2 className="flex-1 truncate text-[16px] font-semibold text-foreground">{heading}</h2>
+        {!special && (
         <button
           type="button"
           onClick={newEntry}
@@ -232,14 +314,16 @@ export default function Journal() {
         >
           <Plus className="size-3.5" /> {collection === 'portraits' ? 'New portrait' : 'New'}
         </button>
+        )}
       </div>
-      <div className="px-4 pb-3">
-        <div className="relative">
+      {!special && (
+      <div className="flex items-center gap-2 px-4 pb-3">
+        <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-foreground/35" />
           <input
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder={`Search ${collection === 'all' ? 'your journal' : COLLECTIONS.find(c => c.id === collection)?.label.toLowerCase()}`}
+            placeholder={`Search ${!filter && collection === 'all' ? 'your journal' : heading}`}
             aria-label="Search"
             className="h-9 w-full rounded-full border border-foreground/12 bg-foreground/[0.04] pl-9 pr-8 text-[13px] text-foreground outline-none placeholder:text-foreground/40 focus:border-foreground/30"
           />
@@ -249,8 +333,20 @@ export default function Journal() {
             </button>
           )}
         </div>
+        <button
+          type="button"
+          onClick={() => setCalendarOpen(o => !o)}
+          aria-pressed={calendarOpen || !!day}
+          aria-label="Calendar"
+          title="Calendar: the days you wrote"
+          className={`flex size-9 shrink-0 items-center justify-center rounded-full border transition-colors ${calendarOpen || day ? 'border-transparent bg-foreground text-background' : 'border-foreground/12 text-foreground/60 hover:text-foreground'}`}
+        >
+          <CalendarRange className="size-4" />
+        </button>
       </div>
-      {!tag && collection === 'prayers' && (
+      )}
+      {!special && calendarOpen && <CalendarStrip items={filter ? items : inCollection(items, collection)} day={day} onDay={setDay} />}
+      {!filter && collection === 'prayers' && (
         <div className="flex gap-1 px-4 pb-3" role="tablist" aria-label="Prayers">
           {(
             [
@@ -273,7 +369,12 @@ export default function Journal() {
         </div>
       )}
       <div className="home-scroll flex-1 overflow-y-auto px-2 pb-3">
-        {collection === 'today' && !tag && (
+        {filter?.kind === 'books' ? (
+          <BookPicker items={items} onPick={book => chooseFilter({ kind: 'book', book })} />
+        ) : filter?.kind === 'trash' ? (
+          <TrashList trash={trash} />
+        ) : null}
+        {!special && collection === 'today' && !filter && (
           <button
             type="button"
             onClick={() => {
@@ -286,10 +387,14 @@ export default function Journal() {
             <span className="text-[14px] font-medium text-foreground">Today’s page</span>
           </button>
         )}
-        {shown.length === 0 ? (
+        {special ? null : shown.length === 0 ? (
           <p className="px-3 py-6 text-center text-[13px] leading-relaxed text-foreground/50">
             {query
               ? 'Nothing matches your search.'
+              : day
+                ? 'Nothing written on that day here.'
+                : filter?.kind === 'folder'
+                  ? 'Move entries here from the folder menu at the top of any page.'
               : collection === 'portraits'
                 ? 'When a passage shows you something about who God is, write it here.'
                 : collection === 'prayers'
@@ -303,7 +408,7 @@ export default function Journal() {
               <ul>
                 {g.items.map(item => (
                   <li key={item.key}>
-                    <EntryRow item={item} on={open?.type === 'item' && open.key === item.key} onOpen={() => openItem(item.key)} showKind={collection === 'all' || collection === 'today'} />
+                    <EntryRow item={item} on={open?.type === 'item' && open.key === item.key} onOpen={() => openItem(item.key)} showKind={!!filter || collection === 'all' || collection === 'today'} pinned={!!meta[item.key]?.pinned} />
                   </li>
                 ))}
               </ul>
@@ -319,11 +424,15 @@ export default function Journal() {
       {!desktop && (
         <div className="flex items-center px-3 pt-3">
           <button type="button" onClick={() => setPane('list')} className="flex items-center gap-1 text-[13px] text-foreground/60 hover:text-foreground">
-            <ChevronLeft className="size-4" /> {COLLECTIONS.find(c => c.id === collection)?.label}
+            <ChevronLeft className="size-4" /> {heading}
           </button>
         </div>
       )}
       <div className="home-scroll flex-1 overflow-y-auto">
+        {(() => {
+          const k = open?.type === 'item' ? open.key : open?.type === 'today' ? `note:${todayPageId()}` : open?.type === 'new-note' ? `note:${open.id}` : null;
+          return k && (open?.type !== 'item' || openItemObj) ? <PageToolbar itemKey={k} pinned={!!meta[k]?.pinned} folder={meta[k]?.folder} folders={folders} /> : null;
+        })()}
         {open?.type === 'today' ? (
           <NoteEditor key={todayPageId()} id={todayPageId()} defaultTitle={new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} onChanged={refresh} onDeleted={afterDelete} autoFocus />
         ) : open?.type === 'new-note' ? (
@@ -351,19 +460,26 @@ export default function Journal() {
     </section>
   );
 
+  const linkCtx = { entries: items.map(i => ({ key: i.key, title: i.title })), open: openItem };
   if (!desktop) {
-    return <div className="h-full p-3 pb-20">{pane === 'collections' ? sidebar : pane === 'list' ? list : page}</div>;
+    return (
+      <JournalLinksContext.Provider value={linkCtx}>
+        <div className="h-full p-3 pb-20">{pane === 'collections' ? sidebar : pane === 'list' ? list : page}</div>
+      </JournalLinksContext.Provider>
+    );
   }
   return (
-    <div className="flex h-full gap-4 px-4 pb-4 pt-3">
-      <div className="w-[230px] shrink-0">{sidebar}</div>
-      <div className="w-[340px] shrink-0">{list}</div>
-      <div className="min-w-0 flex-1">{page}</div>
-    </div>
+    <JournalLinksContext.Provider value={linkCtx}>
+      <div className="flex h-full gap-4 px-4 pb-4 pt-3">
+        <div className="w-[230px] shrink-0">{sidebar}</div>
+        <div className="w-[340px] shrink-0">{list}</div>
+        <div className="min-w-0 flex-1">{page}</div>
+      </div>
+    </JournalLinksContext.Provider>
   );
 }
 
-function EntryRow({ item, on, onOpen, showKind }: { item: JournalItem; on: boolean; onOpen: () => void; showKind: boolean }) {
+function EntryRow({ item, on, onOpen, showKind, pinned }: { item: JournalItem; on: boolean; onOpen: () => void; showKind: boolean; pinned?: boolean }) {
   const Icon = KIND_ICON[item.kind];
   return (
     <button
@@ -374,7 +490,10 @@ function EntryRow({ item, on, onOpen, showKind }: { item: JournalItem; on: boole
     >
       {on && <span aria-hidden className="absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded-r-full bg-[#3977C4] dark:bg-[#79A4D8]" />}
       <span className="flex items-baseline justify-between gap-2">
-        <span className="truncate text-[14px] font-medium text-foreground">{item.title}</span>
+        <span className="flex min-w-0 items-center gap-1.5">
+          {pinned && <Pin className="size-3 shrink-0 text-foreground/50" aria-label="Pinned" />}
+          <span className="truncate text-[14px] font-medium text-foreground">{item.title}</span>
+        </span>
         <span className="shrink-0 text-[11px] tabular-nums text-foreground/45">{listTime(item.updatedAt)}</span>
       </span>
       {item.preview && <span className="line-clamp-2 text-[12.5px] leading-snug text-foreground/60">{item.preview}</span>}

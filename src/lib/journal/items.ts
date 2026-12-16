@@ -13,7 +13,7 @@ import { getSessions } from '@/lib/teaching/session';
 import { getAllInsights } from '@/lib/insights';
 import { getPortraitEntries, getAttribute } from '@/lib/portraits';
 import { dateKey } from '@/lib/activityLog';
-import { plainText, prayersIn, tagsIn } from '@/components/journal/editor/refs';
+import { REF_RE, parseRef, plainText, prayersIn, tagsIn } from '@/components/journal/editor/refs';
 
 export type JournalKind = 'note' | 'daily' | 'study' | 'teaching' | 'lesson' | 'reflection' | 'insight' | 'portrait';
 
@@ -35,6 +35,18 @@ export interface JournalItem {
   tags: string[];
   /** Prayers in it */
   prayers: { answered: number; praying: number };
+  /** Every Bible book it mentions (filled in after) */
+  books?: string[];
+}
+
+/** Bible books mentioned in a piece of text */
+export function booksIn(text: string): string[] {
+  const out = new Set<string>();
+  for (const m of text.matchAll(new RegExp(REF_RE.source, 'g'))) {
+    const r = parseRef(m[0]);
+    if (r) out.add(r.book);
+  }
+  return [...out];
 }
 
 export type CollectionId = 'all' | 'today' | 'daily' | 'notes' | 'prayers' | 'studies' | 'lessons' | 'insights' | 'portraits';
@@ -185,6 +197,7 @@ export function getJournalItems(lessonTitle: (lessonId: string) => string | unde
     });
   }
 
+  for (const i of items) i.books = booksIn(`${i.passage ?? ''}\n${i.text}`);
   return items.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 

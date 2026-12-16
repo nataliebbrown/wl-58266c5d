@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BookOpen, Check, Lightbulb, Trash2, X } from 'lucide-react';
 import { deleteGeneralJournalEntry, getGeneralJournalEntry, saveGeneralJournalEntry } from '@/lib/journalStorage';
-import { deleteInsight, getInsight } from '@/lib/insights';
-import { GOD_ATTRIBUTES, addPortraitEntry, deletePortraitEntry, getAttribute, getPortraitEntries, updatePortraitEntry } from '@/lib/portraits';
+import { getInsight } from '@/lib/insights';
+import { GOD_ATTRIBUTES, addPortraitEntry, getAttribute, getPortraitEntries, updatePortraitEntry } from '@/lib/portraits';
 import { KIND_LABEL, type JournalItem } from '@/lib/journal/items';
+import { trashItem } from '@/lib/journal/organize';
 import { JournalEntryEditor } from './JournalEntryEditor';
 import { RichEditor, fromPlainText } from './editor/RichEditor';
 import { TeachingJournalPage } from './TeachingJournalPage';
@@ -20,7 +21,7 @@ function DeleteButton({ onDelete, label = 'Delete' }: { onDelete: () => void; la
   const [asking, setAsking] = useState(false);
   return asking ? (
     <span className="flex items-center gap-2 text-[12px]">
-      <span className="text-foreground/60">Delete this?</span>
+      <span className="text-foreground/60">Move to Recently deleted?</span>
       <button type="button" onClick={onDelete} className="rounded-full bg-foreground px-2.5 py-1 font-medium text-background">
         Delete
       </button>
@@ -88,7 +89,7 @@ export function NoteEditor({ id, defaultTitle, onChanged, onDeleted, autoFocus }
         {saved && (
           <DeleteButton
             onDelete={() => {
-              deleteGeneralJournalEntry(id);
+              trashItem(`note:${id}`, title.trim() || 'Untitled');
               onDeleted();
             }}
           />
@@ -129,7 +130,7 @@ function InsightPage({ id, onDeleted }: { id: string; onDeleted: () => void }) {
         )}
         <DeleteButton
           onDelete={() => {
-            deleteInsight(id);
+            trashItem(`insight:${id}`, insight.title || 'Insight');
             onDeleted();
           }}
         />
@@ -205,7 +206,7 @@ function PortraitPage({ id, onChanged, onDeleted }: { id: string; onChanged: () 
       <div className="mt-4 flex justify-end border-t border-foreground/10 pt-4">
         <DeleteButton
           onDelete={() => {
-            deletePortraitEntry(id);
+            trashItem(`portrait:${id}`, 'Portrait of God');
             onDeleted();
           }}
         />
