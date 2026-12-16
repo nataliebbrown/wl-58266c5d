@@ -60,7 +60,7 @@ serve(async req => {
       ],
       SCHEMA,
       "constellation",
-      { reasoning: "low" },
+      { reasoning: "low", fast: true },
     );
     // Only real stars, at most four
     const picked = [...new Set((data?.stars ?? []).filter(id => allowed.has(id)))].slice(0, 4);

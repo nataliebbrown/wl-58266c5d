@@ -26,7 +26,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const VERSION = "d8";
+const VERSION = "d9";
 const API = "https://bible.helloao.org/api";
 const KINDS = ["interpretation", "translation", "manuscript", "history", "place"];
 
@@ -219,6 +219,9 @@ ${gill || "(none)"}
 MANUSCRIPT DIFFERENCES (from the footnotes; each one is a real question: include each that affects the meaning or the text of the chapter):
 ${footnotes.filter(f => /manuscript|LXX|Septuagint|Dead Sea|DSS|Vulgate|Syriac|BYZ|\bTR\b|\bNA\b|\bMT\b|some texts/i.test(f.text)).map(f => `v${f.verse}: ${f.text}`).join("\n") || "(none)"}
 
+ALTERNATIVE RENDERINGS (from the footnotes; consider each, and include those where the alternative changes the meaning):
+${footnotes.filter(f => /^Or\b|\bOr,|Literally|uncertain|meaning of the (?:Hebrew|Greek|Aramaic)/i.test(f.text)).map(f => `v${f.verse}: ${f.text}`).join("\n") || "(none)"}
+
 PLACES WHOSE LOCATION IS UNCERTAIN (OpenBible.info):
 ${places.map(p => `${p.name} (v${p.verses.join(",")})`).join("\n") || "(none)"}
 
@@ -258,7 +261,7 @@ Remember: only real, documented questions; an empty list is fine.`;
           ],
           VERIFY,
           "verify",
-          { reasoning: "medium" }
+          { reasoning: "medium", fast: true }
         );
         const v = check.data?.verdicts ?? [];
         verdicts = candidates.map((_, i) => v[i]?.genuine !== false);

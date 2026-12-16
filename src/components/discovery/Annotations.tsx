@@ -219,6 +219,8 @@ export function AnnotationOverlay({
     const shapes: Drawing['shapes'] = [];
     const lines: Drawing['lines'] = [];
     const used: number[] = [];
+    /** Lines already running down each margin (so another runs beside them, not on top) */
+    const lanes = { left: 0, right: 0 };
     container.querySelectorAll<HTMLElement>('[data-mark]').forEach(el => {
       const id = el.dataset.mark!;
       const rects = Array.from(el.getClientRects()).filter(r => r.width > 1);
@@ -242,7 +244,8 @@ export function AnnotationOverlay({
         const below = nt > first.y;
         // The card's side: left-hand cards are reached by the left margin, right-hand ones by the right
         const leftSide = nl + (nr - nl) / 2 < box.width / 2;
-        const edge = leftSide ? -10 : box.width + 10;
+        const lane = leftSide ? lanes.left++ : lanes.right++;
+        const edge = leftSide ? -10 - lane * 6 : box.width + 10 + lane * 6;
         // Leave from the part of the phrase nearest its card's side (a phrase can wrap across lines)
         const from = leftSide ? rel.reduce((a, b) => (b.x < a.x ? b : a)) : rel.reduce((a, b) => (b.x + b.w > a.x + a.w ? b : a));
         // Start just past the phrase, in the gap under (or over) its line, so the drawing itself stays clean
@@ -345,25 +348,18 @@ export function AnnotationOverlay({
       // Each line runs to its own card in the gap above (or below) the cards, so no card covers a line.
       boxes = {};
       const W = Math.floor(Math.min(250, (colW - NOTE_SPACE * 2) / 2));
-      const mid = (focus.start + focus.end) / 2;
-      const verseOf = (id: string) => Number(id.split('-')[0]);
       const markX = (id: string) => {
         const r = container.querySelector<HTMLElement>(`[data-mark="${id}"]`)?.getClientRects()[0];
         return r ? r.left - box.left + Math.min(r.width, 60) / 2 : 0;
       };
       const byX = (list: HTMLElement[]) => [...list].sort((a, b) => markX(a.dataset.note!) - markX(b.dataset.note!));
-      let above = noteEls.filter(n => verseOf(n.dataset.note!) <= mid);
-      let below = noteEls.filter(n => verseOf(n.dataset.note!) > mid);
-      // At most two to a side
-      while (above.length > 2) below = [above.pop()!, ...below];
-      while (below.length > 2) above = [...above, below.shift()!];
+      // Notes go below the passage (above it, a note can land in verses scrolled out of view):
+      // two to a row, side by side; any more in a second row at the far sides
+      const above: HTMLElement[] = [];
+      const below = [...noteEls];
       const heightOf = (list: HTMLElement[]) => (list.length ? Math.max(...list.map((n, i) => n.offsetHeight + i * 16)) : 0);
       // Above only with comfortable room (not crowding a chapter's title)
-      if (above.length && passageTop - 24 - heightOf(above) < 48) {
-        below = [...above, ...below];
-        above = [];
-        // More than two below: the extra sits a row lower, at the far side
-      }
+
       const lay = (list: HTMLElement[], top: number, up: boolean) => {
         const sorted = byX(list);
         let right = -Infinity;
@@ -375,7 +371,8 @@ export function AnnotationOverlay({
           let left = Math.max(0, Math.min(i === 0 ? firstMax : colW - W, markX(id) - 28 + (i % 2 ? 10 : -6)));
           if (left < right + NOTE_SPACE) left = Math.min(colW - W, right + NOTE_SPACE);
           const row = i > 1 ? 1 : 0;
-          if (row) left = i % 2 ? colW - W : 0;
+          // A second-row note sits on the side nearest its phrase
+          if (row) left = markX(id) > colW / 2 ? colW - W : 0;
           right = left + W;
           const stagger = i % 2 ? 16 : 0;
           const rowOffset = row ? Math.max(...sorted.slice(0, 2).map(x => x.offsetHeight)) + NOTE_SPACE + 16 : 0;

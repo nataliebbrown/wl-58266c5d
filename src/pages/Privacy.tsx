@@ -22,7 +22,7 @@ export default function Privacy() {
           <h2 className="text-2xl font-semibold text-foreground mb-2" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
             Privacy Policy
           </h2>
-          <p className="text-xs text-foreground/40 mb-8">Last updated: December 14, 2026</p>
+          <p className="text-xs text-foreground/40 mb-8">Last updated: December 16, 2026</p>
 
           <div className="space-y-6 text-sm text-foreground/70 leading-relaxed">
             <section>
@@ -44,9 +44,10 @@ export default function Privacy() {
             <section>
               <h3 className="text-base font-medium text-foreground/90 mb-2">3. Sophia</h3>
               <p>
-                When you talk with Sophia, your messages and the passage you're reading are sent to an AI service (currently
-                Google's Gemini) to write her replies, and are handled under that service's terms. Please don't share anything
-                with Sophia you wouldn't want stored.
+                When you talk with Sophia, your messages and the passage you're reading are sent to an AI service to write her
+                replies: Anthropic's Claude, with Google's Gemini as a backup when Claude is unavailable. On the paid plans we use,
+                neither uses what you send to train its models; each keeps requests only briefly for safety and abuse monitoring
+                under its own terms. Please don't share anything with Sophia you wouldn't want stored.
               </p>
             </section>
 
@@ -54,7 +55,7 @@ export default function Privacy() {
               <h3 className="text-base font-medium text-foreground/90 mb-2">4. Your constellation</h3>
               <p>
                 Your constellation is built on this device from what you read, study and save. If you turn on “Let Sophia notice
-                what you write”, your journal entries, reflections and chats are also sent to the same AI service to find the ways of
+                what you write”, your journal entries, reflections and chats are also sent to the same AI services to find the ways of
                 God they reach toward. Only that result is kept, not what you wrote. You can turn it off any time in Settings. If
                 you're signed in, your constellation (which stars lit up, when, and from where) is also saved to your account so it
                 follows you to other devices. Only you can see it.
