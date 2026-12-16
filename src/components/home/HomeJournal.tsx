@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { dateKey } from '@/lib/activityLog';
 import { deleteGeneralJournalEntry, getGeneralJournalEntries, getGeneralJournalEntry, saveGeneralJournalEntry, type GeneralJournalEntry } from '@/lib/journalStorage';
+import { RefreshCw } from 'lucide-react';
+import { dailyPrompt } from '@/lib/journal/prompts';
 import { Expand } from './homeIcons';
 import { TYPE, type HomeTheme } from './homeTheme';
 
@@ -12,11 +14,15 @@ const todayId = (d = new Date()) => `home-${dateKey(d)}`;
 const longDate = (d = new Date()) => d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 
 /** Journal: today's page, written right on Home, that opens into the full journal */
-export function HomeJournal({ theme }: { theme: HomeTheme }) {
+export function HomeJournal({ theme, readingPlace }: { theme: HomeTheme; /** Today's reading, for a prompt about it */ readingPlace?: string }) {
   const navigate = useNavigate();
   const id = todayId();
   const [text, setText] = useState(() => getGeneralJournalEntry(id)?.text ?? '');
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
+  // Today's prompt (the same all day); "Another prompt" steps through others
+  const [promptOffset, setPromptOffset] = useState(0);
+  const prompt = dailyPrompt(readingPlace, promptOffset);
+  const textRef = useRef<HTMLTextAreaElement>(null);
   const firstRender = useRef(true);
 
   const now = new Date();
@@ -82,10 +88,50 @@ export function HomeJournal({ theme }: { theme: HomeTheme }) {
             {status === 'saving' ? 'Saving…' : status === 'saved' ? 'Saved' : ''}
           </span>
         </div>
+        {/* Today's prompt */}
+        <div className="mt-3 flex items-start gap-3 rounded-2xl px-4 py-3" style={{ background: 'rgba(255,255,255,0.05)' }}>
+          <div className="min-w-0 flex-1">
+            <p className={`font-semibold uppercase tracking-[0.14em] ${TYPE.small}`} style={{ color: soft, fontSize: 11 }}>
+              Today’s prompt
+            </p>
+            <p className={`mt-1 font-playfair italic ${TYPE.bodyL}`} style={{ color: theme.card.title }}>
+              {prompt}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                // Starts the page with the prompt, ready to answer beneath it
+                if (!text.includes(prompt)) setText(t => (t.trim() ? `${t.trimEnd()}\n\n${prompt}\n` : `${prompt}\n`));
+                requestAnimationFrame(() => {
+                  const el = textRef.current;
+                  if (el) {
+                    el.focus();
+                    el.setSelectionRange(el.value.length, el.value.length);
+                  }
+                });
+              }}
+              className={`mt-2 font-medium hover:underline ${TYPE.small}`}
+              style={{ color: theme.constellation.link }}
+            >
+              Write about this →
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={() => setPromptOffset(o => o + 1)}
+            aria-label="Another prompt"
+            title="Another prompt"
+            className="shrink-0 rounded-full p-1.5 transition-colors hover:bg-white/10"
+            style={{ color: soft }}
+          >
+            <RefreshCw className="size-4" />
+          </button>
+        </div>
         <label htmlFor="home-journal" className="sr-only">
           Today’s journal entry
         </label>
         <textarea
+          ref={textRef}
           id="home-journal"
           value={text}
           onChange={e => setText(e.target.value)}

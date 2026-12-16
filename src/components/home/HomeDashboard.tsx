@@ -425,7 +425,7 @@ export function HomeDashboard() {
         {(!beginner || data.has.history) && <ContinueReading theme={theme} info={data.continueInfo} onResume={data.resume} />}
         {(!beginner || data.insightCount > 0 || hasLight) && <Constellation theme={theme} onExplore={state => navigate('/constellation', state ? { state } : undefined)} />}
         {(!beginner || data.has.week) && <HomeWeek theme={theme} />}
-        {!beginner && <HomeJournal theme={theme} />}
+        {!beginner && <HomeJournal theme={theme} readingPlace={data.day.place} />}
       </div>
     </>
   );
