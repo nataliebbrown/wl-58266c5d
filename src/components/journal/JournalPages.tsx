@@ -84,7 +84,9 @@ export function NoteEditor({ id, defaultTitle, onChanged, onDeleted, autoFocus }
       <div className="mt-4">
         <RichEditor value={initial} onChange={md => setText(md.replace(/&nbsp;/g, ' ').trimEnd() === '' ? '' : md)} autoFocus={autoFocus && !!title} />
       </div>
-      <div className="mt-6 flex items-center justify-between border-t border-foreground/10 pt-4">
+      {/* Saved status and Delete: quiet, and only once there's something written */}
+      {(saved || status !== 'idle') && (
+      <div className="mt-6 flex items-center justify-between">
         <span className="text-[12px] text-foreground/40">{status === 'saving' ? 'Saving…' : status === 'saved' ? 'Saved' : saved ? 'Saved' : ''}</span>
         {saved && (
           <DeleteButton
@@ -95,6 +97,7 @@ export function NoteEditor({ id, defaultTitle, onChanged, onDeleted, autoFocus }
           />
         )}
       </div>
+      )}
     </div>
   );
 }
@@ -113,7 +116,7 @@ function InsightPage({ id, onDeleted }: { id: string; onDeleted: () => void }) {
       <h1 className="font-playfair text-[30px] leading-tight text-foreground">{insight.title}</h1>
       <p className="whitespace-pre-line font-scripture text-[18px] leading-8 text-foreground/90">{insight.content}</p>
       {insight.tags.length > 0 && <p className="text-[13px] text-foreground/50">{insight.tags.map(t => `#${t}`).join(' ')}</p>}
-      <div className="mt-4 flex items-center justify-between border-t border-foreground/10 pt-4">
+      <div className="mt-6 flex items-center justify-between">
         {ref && /\d/.test(ref) ? (
           <button
             type="button"
@@ -203,7 +206,7 @@ function PortraitPage({ id, onChanged, onDeleted }: { id: string; onChanged: () 
         <p className="mb-2 text-[12px] text-foreground/55">Shows God as (up to three)</p>
         <AttributePicker value={attrs} onChange={setAttrs} />
       </div>
-      <div className="mt-4 flex justify-end border-t border-foreground/10 pt-4">
+      <div className="mt-6 flex justify-end">
         <DeleteButton
           onDelete={() => {
             trashItem(`portrait:${id}`, 'Portrait of God');
