@@ -36,6 +36,7 @@ import {
 } from 'lucide-react';
 import type { BibleReference } from '@/lib/bibleApi';
 import { externalLinks } from '@/lib/teaching/generate';
+import { getNarration, type NarrationStep } from '@/lib/teaching/narration';
 import {
   chapterRecapData,
   chapterSessionId,
@@ -302,27 +303,93 @@ function Teacher({
   const question = step.kind === 'stop' ? t.stops[step.index].question : step.kind === 'god' ? t.god.question : undefined;
   const answerKey = step.kind === 'stop' ? t.stops[step.index].id : 'god';
 
-  // ---- The player (narration voice not connected yet: it keeps time and moves the text along) ----
+  // ---- The player: Sophia's voice (Sage), recorded once per step and shared ----
+  const narrationStep: NarrationStep | null =
+    step.kind === 'intro' ? 'intro' : step.kind === 'stop' ? (t.stops[step.index].id as NarrationStep) : step.kind === 'thread' ? 'thread' : step.kind === 'god' ? 'god' : null;
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [loadingAudio, setLoadingAudio] = useState(false);
+  const [audioError, setAudioError] = useState<string | null>(null);
   const [elapsed, setElapsed] = useState(0);
+  const [audioDuration, setAudioDuration] = useState(0);
   const [speed, setSpeed] = useState(1);
-  const duration = secondsFor(narrated);
-  useEffect(() => setElapsed(0), [at]);
+  /** Keep playing into the next step (set when a step ends while playing) */
+  const autoplay = useRef(false);
+  const duration = audioDuration || secondsFor(narrated);
+  if (!audioRef.current && typeof Audio !== 'undefined') audioRef.current = new Audio();
+
+  const playStep = async () => {
+    const audio = audioRef.current;
+    if (!audio || !narrationStep) return;
+    setAudioError(null);
+    try {
+      if (audio.dataset.step !== `${t.id}:${narrationStep}`) {
+        setLoadingAudio(true);
+        const { url } = await getNarration(t, narrationStep);
+        audio.src = url;
+        audio.dataset.step = `${t.id}:${narrationStep}`;
+      }
+      audio.playbackRate = speed;
+      await audio.play();
+      setPlaying(true);
+    } catch (e) {
+      setAudioError((e as Error).message || 'Couldn’t play the narration.');
+      setPlaying(false);
+    } finally {
+      setLoadingAudio(false);
+    }
+  };
+  const pause = () => {
+    audioRef.current?.pause();
+    setPlaying(false);
+  };
+
+  // New step: stop the old recording; carry on playing if it was already
   useEffect(() => {
-    if (!playing) return;
-    const id = window.setInterval(() => {
-      setElapsed(e => {
-        const n = e + 0.25 * speed;
-        if (n < duration) return n;
-        // End of this step: wait for their answer at a question, else go on
-        if (question) setPlaying(false);
-        else if (at < teachSteps - 1) setAt(a => a + 1);
-        else setPlaying(false);
-        return duration;
-      });
-    }, 250);
-    return () => window.clearInterval(id);
-  }, [playing, speed, duration, question, at, teachSteps]);
+    const audio = audioRef.current;
+    setElapsed(0);
+    setAudioDuration(0);
+    if (audio) {
+      audio.pause();
+      audio.removeAttribute('src');
+      delete audio.dataset.step;
+    }
+    if (autoplay.current && narrationStep) {
+      autoplay.current = false;
+      playStep();
+    } else setPlaying(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [at]);
+
+  // Follow the recording: time, length, and what happens at its end
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const onTime = () => setElapsed(audio.currentTime);
+    const onMeta = () => setAudioDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
+    const onEnd = () => {
+      setPlaying(false);
+      // Wait for their answer at a question; otherwise go on to the next step
+      if (!question && at < teachSteps - 1) {
+        autoplay.current = true;
+        setAt(a => a + 1);
+      }
+    };
+    audio.addEventListener('timeupdate', onTime);
+    audio.addEventListener('loadedmetadata', onMeta);
+    audio.addEventListener('ended', onEnd);
+    return () => {
+      audio.removeEventListener('timeupdate', onTime);
+      audio.removeEventListener('loadedmetadata', onMeta);
+      audio.removeEventListener('ended', onEnd);
+    };
+  }, [question, at, teachSteps]);
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.playbackRate = speed;
+  }, [speed]);
+  // Leaving the teaching: silence
+  useEffect(() => () => audioRef.current?.pause(), []);
+
   // The paragraph being "read" right now
   const counts = narrated.map(words);
   const total = counts.reduce((a, b) => a + b, 0) || 1;
@@ -330,8 +397,10 @@ function Teacher({
   const current = elapsed > 0 ? counts.findIndex(c => (acc += c) / total >= elapsed / duration) : -1;
 
   const go = (i: number) => {
+    // Moving on while it plays keeps it playing (except into the debrief)
+    autoplay.current = playing && i < teachSteps;
     setAt(Math.max(0, Math.min(steps.length - 1, i)));
-    if (i >= teachSteps) setPlaying(false);
+    if (i >= teachSteps) pause();
   };
 
   if (recap && chapterLastVerse) {
@@ -509,7 +578,9 @@ function Teacher({
         {at < teachSteps && (
           <AudioBar
             playing={playing}
-            onToggle={() => setPlaying(p => !p)}
+            loading={loadingAudio}
+            error={audioError}
+            onToggle={() => (playing ? pause() : playStep())}
             elapsed={elapsed}
             duration={duration}
             speed={speed}
@@ -661,6 +732,8 @@ function Question({ question, initial, onSave }: { question: string; initial: st
 /** Podcast-style controls. The narrator voice isn't connected yet: it keeps time and moves the text along. */
 function AudioBar({
   playing,
+  loading,
+  error,
   onToggle,
   elapsed,
   duration,
@@ -671,6 +744,8 @@ function AudioBar({
   canBack,
 }: {
   playing: boolean;
+  loading?: boolean;
+  error?: string | null;
   onToggle: () => void;
   elapsed: number;
   duration: number;
@@ -688,8 +763,8 @@ function AudioBar({
         <button type="button" onClick={onBack} disabled={!canBack} aria-label="Previous stop" className="flex size-8 items-center justify-center rounded-full text-foreground/60 hover:text-foreground disabled:opacity-30">
           <SkipBack className="size-4" />
         </button>
-        <button type="button" onClick={onToggle} aria-label={playing ? 'Pause' : 'Play'} className="flex size-10 items-center justify-center rounded-full bg-foreground text-background hover:opacity-90">
-          {playing ? <Pause className="size-4" /> : <Play className="ml-0.5 size-4" />}
+        <button type="button" onClick={onToggle} disabled={loading} aria-label={playing ? 'Pause' : 'Play'} className="flex size-10 items-center justify-center rounded-full bg-foreground text-background hover:opacity-90 disabled:opacity-70">
+          {loading ? <Loader2 className="size-4 animate-spin" /> : playing ? <Pause className="size-4" /> : <Play className="ml-0.5 size-4" />}
         </button>
         <button type="button" onClick={onForward} aria-label="Next stop" className="flex size-8 items-center justify-center rounded-full text-foreground/60 hover:text-foreground">
           <SkipForward className="size-4" />
@@ -712,7 +787,9 @@ function AudioBar({
           {speed}×
         </button>
       </div>
-      <p className="text-[11px] text-foreground/40">Preview: Sophia’s narration voice is coming soon. For now the text follows along as it plays.</p>
+      <p className="text-[11px] text-foreground/40">
+        {error ? error : loading ? 'Sophia is recording this step (the first time takes a few seconds)…' : 'Listen as Sophia teaches. The text follows along.'}
+      </p>
     </div>
   );
 }

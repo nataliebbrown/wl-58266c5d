@@ -13,3 +13,6 @@ verify_jwt = false
 
 [functions.sophia-scholars]
 verify_jwt = false
+
+[functions.sophia-voice]
+verify_jwt = false
