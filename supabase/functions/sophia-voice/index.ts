@@ -21,14 +21,22 @@ const corsHeaders = {
 const VOICE = "sage";
 const MODEL = "gpt-4o-mini-tts";
 /** Bump when the voice or its style changes, so steps are recorded again */
-const VOICE_VERSION = "v2";
-const STYLE =
-  "You are Sophia, a warm, thoughtful Bible teacher. Speak calmly and unhurriedly, like a gentle podcast host sitting with a friend. Let the meaning land, with a little warmth on what it shows about God. Pronounce Hebrew and Greek words carefully.";
+const VOICE_VERSION = "v3";
+const STYLE = [
+  "Voice: A warm, smooth, confident adult female voice with a rich, slightly lower-mid vocal register and a subtle natural resonance.",
+  "Accent: Contemporary American English with subtle African American English phonetic and rhythmic characteristics. Keep the accent natural, understated, and authentic.",
+  "Tone: Calm, intelligent, approachable, reassuring, and quietly confident. Maintain a subtle smile in the voice.",
+  "Pacing: Moderately brisk, consistent, and efficient, approximately 155 to 165 words per minute. Use short, natural pauses between phrases.",
+  "Intonation: Controlled and gently melodic, with subtle pitch variation and smooth downward inflections at the end of statements.",
+  "Pronunciation: Crisp, articulate, and precise, with smooth transitions between words and natural vowel sounds. Pronounce Hebrew and Greek words carefully.",
+  "Delivery: A polished, premium digital personal assistant, here teaching the Bible. Maintain consistent vocal energy and clarity throughout.",
+  "Avoid: Excessive enthusiasm, breathiness, vocal fry, exaggerated inflections, and theatrical delivery.",
+].join("\n");
 
 // Real pauses: each sentence is recorded on its own and joined with silence
 const RATE = 24000; // OpenAI's PCM: 24 kHz, 16-bit, mono
-const PAUSE_SENTENCE = 0.5;
-const PAUSE_PARAGRAPH = 0.95;
+const PAUSE_SENTENCE = 0.35;
+const PAUSE_PARAGRAPH = 0.7;
 
 /** A step's words as paragraphs of sentences */
 function sentences(text: string): string[][] {
