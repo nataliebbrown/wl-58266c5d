@@ -69,7 +69,8 @@ export function NoteEditor({ id, defaultTitle, onChanged, onDeleted, autoFocus }
 
   const saved = getGeneralJournalEntry(id);
   return (
-    <div className="mx-auto flex w-full max-w-[720px] flex-col px-8 pb-16 pt-6 max-sm:px-5">
+    <div className="flex min-h-full flex-col">
+    <div className="mx-auto flex w-full max-w-[720px] flex-col px-8 pb-8 pt-6 max-sm:px-5">
       <p className="text-center text-[12px] text-foreground/45">
         {longDate(saved?.updatedAt ?? created.current)} at {timeOf(saved?.updatedAt ?? created.current)}
       </p>
@@ -84,9 +85,10 @@ export function NoteEditor({ id, defaultTitle, onChanged, onDeleted, autoFocus }
       <div className="mt-4">
         <RichEditor value={initial} onChange={md => setText(md.replace(/&nbsp;/g, ' ').trimEnd() === '' ? '' : md)} autoFocus={autoFocus && !!title} />
       </div>
-      {/* Saved status and Delete: quiet, and only once there's something written */}
+    </div>
+      {/* Saved status and Delete: quiet, in the page's bottom-left corner, once there's something written */}
       {(saved || status !== 'idle') && (
-      <div className="mt-6 flex items-center justify-between">
+      <CornerBar>
         <span className="text-[12px] text-foreground/40">{status === 'saving' ? 'Saving…' : status === 'saved' ? 'Saved' : saved ? 'Saved' : ''}</span>
         {saved && (
           <DeleteButton
@@ -96,7 +98,7 @@ export function NoteEditor({ id, defaultTitle, onChanged, onDeleted, autoFocus }
             }}
           />
         )}
-      </div>
+      </CornerBar>
       )}
     </div>
   );
@@ -108,7 +110,8 @@ function InsightPage({ id, onDeleted }: { id: string; onDeleted: () => void }) {
   if (!insight) return <Missing />;
   const ref = insight.source?.reference;
   return (
-    <div className="mx-auto flex w-full max-w-[720px] flex-col gap-4 px-8 pb-16 pt-6 max-sm:px-5">
+    <div className="flex min-h-full flex-col">
+    <div className="mx-auto flex w-full max-w-[720px] flex-col gap-4 px-8 pb-8 pt-6 max-sm:px-5">
       <p className="text-center text-[12px] text-foreground/45">{longDate(insight.createdAt)}</p>
       <p className={`flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] ${ACCENT}`}>
         <Lightbulb className="size-3.5" /> Saved insight
@@ -116,28 +119,27 @@ function InsightPage({ id, onDeleted }: { id: string; onDeleted: () => void }) {
       <h1 className="font-playfair text-[30px] leading-tight text-foreground">{insight.title}</h1>
       <p className="whitespace-pre-line font-scripture text-[18px] leading-8 text-foreground/90">{insight.content}</p>
       {insight.tags.length > 0 && <p className="text-[13px] text-foreground/50">{insight.tags.map(t => `#${t}`).join(' ')}</p>}
-      <div className="mt-6 flex items-center justify-between">
-        {ref && /\d/.test(ref) ? (
+      {ref && /\d/.test(ref) && (
           <button
             type="button"
+            className="flex items-center gap-1.5 self-start text-[13px] font-medium text-foreground/75 hover:text-foreground"
             onClick={() => {
               const m = ref.match(/^(.+?)\s+(\d+)(?::(\d+))?/);
               if (m) navigate('/bible', { state: { initialReference: { book: m[1] === 'Psalm' ? 'Psalms' : m[1], chapter: Number(m[2]), verse: m[3] ? Number(m[3]) : undefined } } });
             }}
-            className="flex items-center gap-1.5 text-[13px] font-medium text-foreground/75 hover:text-foreground"
           >
             <BookOpen className="size-4" /> {ref}
           </button>
-        ) : (
-          <span />
-        )}
+      )}
+    </div>
+      <CornerBar>
         <DeleteButton
           onDelete={() => {
             trashItem(`insight:${id}`, insight.title || 'Insight');
             onDeleted();
           }}
         />
-      </div>
+      </CornerBar>
     </div>
   );
 }
@@ -190,7 +192,8 @@ function PortraitPage({ id, onChanged, onDeleted }: { id: string; onChanged: () 
   }, [text, reference, attrs]);
   if (!entry) return <Missing />;
   return (
-    <div className="mx-auto flex w-full max-w-[720px] flex-col gap-4 px-8 pb-16 pt-6 max-sm:px-5">
+    <div className="flex min-h-full flex-col">
+    <div className="mx-auto flex w-full max-w-[720px] flex-col gap-4 px-8 pb-8 pt-6 max-sm:px-5">
       <p className="text-center text-[12px] text-foreground/45">{longDate(entry.createdAt)}</p>
       <p className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${ACCENT}`}>Portrait of God</p>
       <h1 className="font-playfair text-[28px] leading-tight text-foreground">God is {attrs.map(a => getAttribute(a)?.name.toLowerCase()).filter(Boolean).join(', ') || '…'}</h1>
@@ -206,14 +209,15 @@ function PortraitPage({ id, onChanged, onDeleted }: { id: string; onChanged: () 
         <p className="mb-2 text-[12px] text-foreground/55">Shows God as (up to three)</p>
         <AttributePicker value={attrs} onChange={setAttrs} />
       </div>
-      <div className="mt-6 flex justify-end">
+    </div>
+      <CornerBar>
         <DeleteButton
           onDelete={() => {
             trashItem(`portrait:${id}`, 'Portrait of God');
             onDeleted();
           }}
         />
-      </div>
+      </CornerBar>
     </div>
   );
 }
@@ -258,6 +262,11 @@ export function NewPortrait({ onSaved, onCancel }: { onSaved: (id: string) => vo
       </button>
     </div>
   );
+}
+
+/** Pinned to the bottom-left corner of the page card (stays put while you scroll) */
+function CornerBar({ children }: { children: React.ReactNode }) {
+  return <div className="sticky bottom-0 mt-auto flex items-center gap-4 px-6 pb-4 pt-3">{children}</div>;
 }
 
 function Missing() {
