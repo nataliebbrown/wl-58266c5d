@@ -346,25 +346,6 @@ function Teacher({
     setPlaying(false);
   };
 
-  // Record ahead: as soon as the teaching opens, its steps are recorded in the background,
-  // one at a time (the step they're on first), so pressing play starts right away
-  useEffect(() => {
-    let cancelled = false;
-    const order: NarrationStep[] = ['intro', ...t.stops.map(x => x.id as NarrationStep), ...(t.thread ? (['thread'] as NarrationStep[]) : []), 'god'];
-    const startAt = narrationStep ? Math.max(0, order.indexOf(narrationStep)) : 0;
-    const queue = [...order.slice(startAt), ...order.slice(0, startAt)];
-    (async () => {
-      for (const st of queue) {
-        if (cancelled) return;
-        await getNarration(t, st).catch(() => null);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [t.id]);
-
   // New step: stop the old recording; carry on playing if it was already
   useEffect(() => {
     const audio = audioRef.current;
@@ -381,10 +362,11 @@ function Teacher({
       playStep();
     } else {
       setPlaying(false);
-      // Have it loaded and ready for when they press play
+      // Already recorded by someone? Have it loaded and ready (no cost)
       if (audio && narrationStep) {
         const mark = `${t.id}:${narrationStep}`;
-        getNarration(t, narrationStep)
+        // Only if it's already recorded (free); nothing is recorded until they press play
+        getNarration(t, narrationStep, { peek: true })
           .then(({ url }) => {
             if (audio.dataset.step || stepMark.current !== mark) return;
             audio.preload = 'auto';

@@ -157,6 +157,8 @@ serve(async req => {
     const publicUrl = `${base()}/storage/v1/object/public/narration/${path}`;
     const head = await fetch(publicUrl, { method: "HEAD" });
     if (head.ok) return json({ url: publicUrl, text, cached: true });
+    // Just checking (the app preparing the player): never record, so it costs nothing
+    if (body.peek) return json({ error: "Not recorded yet." }, 404);
 
     const key = Deno.env.get("OPENAI_API_KEY");
     if (!key) return json({ error: "Narration isn't set up yet." }, 500);
