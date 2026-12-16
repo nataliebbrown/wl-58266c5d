@@ -312,7 +312,7 @@ Remember: only real, documented questions; an empty list is fine.`;
     const data = { book: info.name, chapter, questions };
     if (!body.debug) await save(key, data, out.model);
     console.log("scholars", info.name, chapter, "considered", (out.data?.questions ?? []).length, "kept", questions.length, JSON.stringify(dropped).slice(0, 1500));
-    return json({ notes: { ...data, generated: { model: out.model, createdAt: new Date().toISOString(), cached: false } }, ...(body.debug ? { debug: { considered: candidates.map(q => `${q.kind}: ${q.question}`), dropped } } : {}) });
+    return json({ notes: { ...data, generated: { model: out.model, createdAt: new Date().toISOString(), cached: false } }, ...(body.debug ? { debug: { considered: candidates.map(q => `${q.kind}: ${q.question}`), dropped, usage: out.usage } } : {}) });
   } catch (error) {
     console.error("Scholars error:", error);
     const status = error instanceof ModelError && error.status === 429 ? 429 : 500;

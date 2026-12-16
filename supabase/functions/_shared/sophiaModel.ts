@@ -102,7 +102,15 @@ function forClaude(messages: ChatMessage[]) {
     else turns.push({ role: m.role, content: m.content });
   }
   if (!turns.length || turns[0].role !== "user") turns.unshift({ role: "user", content: "(The conversation begins.)" });
-  return { system, turns };
+  // Prompt caching: the fixed instructions are the same on every request, so they're cached (much cheaper to re-read)
+  const cachedSystem = system ? [{ type: "text", text: system, cache_control: { type: "ephemeral" } }] : undefined;
+  return { system: cachedSystem, systemText: system, turns };
+}
+
+/** In a conversation, cache everything up to the newest message too, so each reply re-reads the earlier ones cheaply */
+function withHistoryCache(turns: { role: "user" | "assistant"; content: string }[]) {
+  if (turns.length < 3) return turns;
+  return turns.map((t, i) => (i === turns.length - 1 ? { role: t.role, content: [{ type: "text", text: t.content, cache_control: { type: "ephemeral" } }] } : t));
 }
 
 /** Busy, overloaded, or briefly unavailable: worth trying the other provider */
@@ -133,7 +141,7 @@ async function claudeStream(messages: ChatMessage[]): Promise<Response> {
     model: CLAUDE_MAIN,
     max_tokens: 4096,
     system,
-    messages: turns,
+    messages: withHistoryCache(turns),
     // Conversation should feel quick
     output_config: { effort: "low" },
   });
@@ -209,7 +217,7 @@ export async function generateJson(
 
 /** A structured answer from Claude: Sonnet for writing, Haiku for quick jobs */
 async function claudeJson(messages: ChatMessage[], schema: Record<string, unknown>, opts: { reasoning?: string; fast?: boolean }) {
-  const { system, turns } = forClaude(messages);
+  const { system, systemText, turns } = forClaude(messages);
   const model = opts.fast ? CLAUDE_FAST : CLAUDE_MAIN;
   const effort = opts.reasoning === "medium" || opts.reasoning === "high" ? opts.reasoning : "low";
   const read = (res) => {
@@ -225,7 +233,8 @@ async function claudeJson(messages: ChatMessage[], schema: Record<string, unknow
       messages: turns,
       output_config: { effort, format: { type: "json_schema", schema: strict(schema) } },
     });
-    return { data: JSON.parse(read(res)), model };
+    console.log(`claude ${model} usage`, JSON.stringify(res.usage));
+    return { data: JSON.parse(read(res)), model, usage: res.usage };
   } catch (e) {
     // A format too large for structured outputs (the teaching's): ask for the same JSON as plain text.
     // Every function checks what comes back (real verses, exact phrases), so nothing is loosened.
@@ -233,7 +242,7 @@ async function claudeJson(messages: ChatMessage[], schema: Record<string, unknow
     const res = await claude().messages.create({
       model,
       max_tokens: 16000,
-      system: `${system}\n\nReply with ONLY one JSON object (no prose, no code fence) that matches this JSON Schema exactly, with every required field:\n${JSON.stringify(schema)}`,
+      system: `${systemText}\n\nReply with ONLY one JSON object (no prose, no code fence) that matches this JSON Schema exactly, with every required field:\n${JSON.stringify(schema)}`,
       messages: turns,
       output_config: { effort },
     });
