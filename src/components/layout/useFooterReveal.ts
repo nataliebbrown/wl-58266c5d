@@ -54,7 +54,8 @@ export function useFooterReveal(resetKey: string) {
     const root = rootRef.current;
     if (!root) return;
     const onWheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaY) < 4) return;
+      // Trackpads send many tiny steps: respond to any real movement
+      if (Math.abs(e.deltaY) < 1) return;
       const sc = scrollerOf(e.target, root);
       if (e.deltaY > 0) {
         if (!sc || atBottom(sc)) show(sc);
