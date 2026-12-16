@@ -40,6 +40,7 @@ import { Constellation, ContinueReading, ContinueStudy, CurriculumGauge, TodaysR
 import { getGeneralJournalEntry, saveGeneralJournalEntry } from '@/lib/journalStorage';
 import { DAWN, DAY, DUSK, HILLS, NIGHT, TYPE, homeTimeFor, type HomeTheme, type HomeTime } from './homeTheme';
 import { SiteFooter } from '@/components/layout/SiteFooter';
+import { useFooterReveal } from '@/components/layout/useFooterReveal';
 
 /** Figma frame size */
 const DESIGN_W = 1846;
@@ -252,6 +253,8 @@ export function HomeDashboard() {
   // The persona view takes over the whole welcome (Sophia's greeting steps aside)
   const [chooserFull, setChooserFull] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  // The footer slides in at the end of the page as the page area shrinks (nothing covered)
+  const { rootRef: footerRoot, shown: footerShown } = useFooterReveal('home');
 
   const isDesktop = vp.w >= DESKTOP_MIN;
 
@@ -427,11 +430,12 @@ export function HomeDashboard() {
   );
 
   return (
-    <div className="relative h-screen w-full overflow-hidden bg-[#2b2b2b] font-sans">
+    <div ref={footerRoot} className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[#2b2b2b] font-sans">
       {/* Landscape (crossfades when the time of day changes) */}
       <HomeBackdrop theme={theme} />
 
-      <div className="relative h-full overflow-y-auto overflow-x-hidden">
+      {/* The page; scrolling down at its end slides the footer in, and this area shrinks to make room */}
+      <div className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
         {desktop ? (
           <div className="relative mx-auto" style={{ zoom, width: canvasW, height: canvasH, ['--home-nav-size' as string]: `${14 / zoom}px` }}>
             <div className="absolute left-6 right-[24.65px] top-4">
@@ -492,11 +496,18 @@ export function HomeDashboard() {
             <div className="flex flex-col gap-6">{leftColumn}</div>
           </div>
         )}
-        {/* At the end of the scroll, in the colour the landscape fades to (it follows the time of day); on phones it clears the tab bar */}
-        <div className="pb-14 transition-colors duration-[2500ms] md:pb-0" style={{ background: sceneBottom(theme) }}>
-          <SiteFooter tone="home" bg={sceneBottom(theme)} />
-        </div>
       </div>
+
+      {/* The footer, in the colour the landscape fades to (it follows the time of day) */}
+      <div
+        className="relative shrink-0 overflow-hidden transition-[height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        style={{ height: footerShown ? 38 : 0 }}
+        aria-hidden={!footerShown}
+      >
+        <SiteFooter tone="home" bg={sceneBottom(theme)} />
+      </div>
+      {/* Phones: room for the tab bar */}
+      <div className="relative h-14 shrink-0 transition-colors duration-[2500ms] md:hidden" style={{ background: sceneBottom(theme) }} />
 
       <SearchOverlay isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
 
