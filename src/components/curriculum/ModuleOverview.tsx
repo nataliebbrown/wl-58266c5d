@@ -155,7 +155,7 @@ export function ModuleOverview({
         <div className="mt-6">
           <button
             onClick={handleStartContinue}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-hl-green text-white text-sm font-medium hover:bg-hl-green/80 transition-colors"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-foreground text-background text-sm font-medium hover:opacity-90 transition-opacity"
           >
             <PlayCircle className="w-4 h-4" />
             {progress.completed > 0 ? 'Continue' : 'Start'}

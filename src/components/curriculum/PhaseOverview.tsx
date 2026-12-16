@@ -151,7 +151,7 @@ export function PhaseOverview({
               </h1>
               <button
                 onClick={handleStartContinue}
-                className="flex items-center gap-2 px-4 py-2 rounded-full bg-hl-green text-white text-sm font-medium hover:bg-hl-green/80 transition-colors flex-shrink-0"
+                className="flex items-center gap-2 px-4 py-2 rounded-full bg-foreground text-background text-sm font-medium hover:opacity-90 transition-opacity flex-shrink-0"
               >
                 <PlayCircle className="w-4 h-4" />
                 {progress.completed > 0 ? 'Continue' : 'Start'}

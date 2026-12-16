@@ -19,7 +19,7 @@ function Equalizer({ isPlaying }: { isPlaying: boolean }) {
       {bars.map((height, i) => (
         <div
           key={i}
-          className="w-[3px] rounded-full bg-hl-green/70 transition-all duration-300"
+          className="w-[3px] rounded-full bg-[#3977C4]/70 dark:bg-[#79A4D8]/70 transition-all duration-300"
           style={{
             height: isPlaying ? `${height * 100}%` : '20%',
             animation: isPlaying
@@ -92,12 +92,12 @@ function ProgressBar({
       <div className="absolute w-full h-[3px] rounded-full bg-border/30" />
       {/* Fill */}
       <div
-        className="absolute h-[3px] rounded-full bg-hl-green transition-[width] duration-100"
+        className="absolute h-[3px] rounded-full bg-[#3977C4] dark:bg-[#79A4D8] transition-[width] duration-100"
         style={{ width: `${progress * 100}%` }}
       />
       {/* Thumb */}
       <div
-        className="absolute w-3 h-3 rounded-full bg-hl-green shadow-sm shadow-hl-green/30 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity"
+        className="absolute w-3 h-3 rounded-full bg-[#3977C4] dark:bg-[#79A4D8] shadow-sm -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity"
         style={{ left: `${progress * 100}%` }}
       />
     </div>
@@ -138,8 +138,8 @@ export function LessonAudioPlayer({ title, content }: LessonAudioPlayerProps) {
         className="w-full mt-4 mb-2 flex items-center justify-between px-4 py-3 rounded-xl border border-border/20 bg-white/50 dark:bg-wl-olive-300/5 hover:bg-foreground/[0.02] transition-colors group"
       >
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-hl-green/10 flex items-center justify-center">
-            <Headphones className="w-4 h-4 text-hl-green" />
+          <div className="w-8 h-8 rounded-full bg-foreground/[0.07] flex items-center justify-center">
+            <Headphones className="w-4 h-4 text-[#3977C4] dark:text-[#79A4D8]" />
           </div>
           <span className="text-sm text-foreground/60 group-hover:text-foreground/80 transition-colors">
             Listen to this lesson

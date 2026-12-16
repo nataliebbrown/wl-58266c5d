@@ -219,7 +219,7 @@ export function CurriculumOverview() {
               />
               <button
                 onClick={handleContinue}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-hl-green text-white text-sm font-medium hover:bg-hl-green/80 transition-colors flex-shrink-0"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-foreground text-background text-sm font-medium hover:opacity-90 transition-opacity flex-shrink-0"
               >
                 <PlayCircle className="w-4 h-4" />
                 {percentage > 0 ? 'Continue' : 'Start'}

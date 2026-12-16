@@ -23,11 +23,11 @@ export function CurriculumProgressBar({
         </div>
       )}
       <div
-        className="w-full rounded-full overflow-hidden bg-hl-green/15"
+        className="w-full rounded-full overflow-hidden bg-foreground/10"
         style={{ height }}
       >
         <motion.div
-          className="h-full rounded-full bg-hl-green"
+          className="h-full rounded-full bg-[#3977C4] dark:bg-[#79A4D8]"
           initial={{ width: 0 }}
           animate={{ width: `${clamped}%` }}
           transition={{ duration: 0.6, ease: 'easeOut' }}
