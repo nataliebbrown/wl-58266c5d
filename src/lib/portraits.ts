@@ -83,6 +83,11 @@ export function addPortraitEntry(entry: Omit<PortraitEntry, 'id' | 'createdAt'>)
   return full;
 }
 
+/** Edit a portrait's words, reference or attributes (the journal page edits them in place) */
+export function updatePortraitEntry(id: string, change: Partial<Pick<PortraitEntry, 'text' | 'reference' | 'attributeIds'>>) {
+  saveAll(getPortraitEntries().map(e => (e.id === id ? { ...e, ...change } : e)));
+}
+
 export function deletePortraitEntry(id: string) {
   saveAll(getPortraitEntries().filter(e => e.id !== id));
 }

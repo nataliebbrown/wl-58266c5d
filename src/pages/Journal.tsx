@@ -1,317 +1,323 @@
-import { useState, useMemo, useCallback } from 'react';
+// ============ Your Journal ============
+//
+// Three columns, like a notebook app: collections on the left, the entries in the one
+// you're in (grouped by when, with search) in the middle, and the page on the right,
+// saved as you type. Everything a person writes across the app is here, read from
+// where it's stored. On phones it's one column at a time.
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { PortraitsOfGod } from '@/components/portraits/PortraitsOfGod';
-import { Plus, Search, X } from 'lucide-react';
+import {
+  BookMarked,
+  BookOpen,
+  CalendarDays,
+  ChevronLeft,
+  GraduationCap,
+  Inbox,
+  Lightbulb,
+  NotebookPen,
+  Plus,
+  Search,
+  Sparkles,
+  Sun,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 import { getCurriculumForUser } from '@/lib/curriculum';
 import { getQuizData } from '@/lib/onboardingState';
-import {
-  getAllLessonJournalEntries,
-  getAllReflectionEntries,
-  getGeneralJournalEntries,
-  saveGeneralJournalEntry,
-  deleteGeneralJournalEntry,
-  type GeneralJournalEntry,
-} from '@/lib/journalStorage';
-import { JournalEntryRow, type JournalActivityItem } from '@/components/journal/JournalEntryRow';
-import { JournalEntryEditor } from '@/components/journal/JournalEntryEditor';
-import { JournalByLessonView } from '@/components/journal/JournalByLessonView';
-import { TeachingJournalPage } from '@/components/journal/TeachingJournalPage';
-import { getSessions } from '@/lib/teaching/session';
+import { MODULE_CARD_STYLE } from '@/lib/moduleAmbient';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { COLLECTIONS, KIND_LABEL, getJournalItems, groupByDate, inCollection, keyFromLink, search, todayPageId, type CollectionId, type JournalItem, type JournalKind } from '@/lib/journal/items';
+import { JournalPage, NewPortrait, NoteEditor } from '@/components/journal/JournalPages';
 import type { Curriculum, Lesson } from '@/types/curriculum';
 
-// ============ Helpers ============
+const COLLECTION_ICON: Record<CollectionId, LucideIcon> = {
+  all: Inbox,
+  today: Sun,
+  daily: CalendarDays,
+  notes: NotebookPen,
+  studies: BookMarked,
+  lessons: GraduationCap,
+  insights: Lightbulb,
+  portraits: Sparkles,
+};
+const KIND_ICON: Record<JournalKind, LucideIcon> = {
+  note: NotebookPen,
+  daily: CalendarDays,
+  study: BookMarked,
+  teaching: Sparkles,
+  lesson: GraduationCap,
+  reflection: GraduationCap,
+  insight: Lightbulb,
+  portrait: Sparkles,
+};
 
 function buildLessonMap(curriculum: Curriculum): Map<string, Lesson> {
   const map = new Map<string, Lesson>();
-  for (const phase of curriculum.phases) {
-    for (const mod of phase.modules) {
-      for (const section of mod.sections) {
-        for (const lesson of section.lessons) {
-          map.set(lesson.id, lesson);
-        }
-      }
-    }
-  }
+  for (const phase of curriculum.phases) for (const mod of phase.modules) for (const section of mod.sections) for (const lesson of section.lessons) map.set(lesson.id, lesson);
   return map;
 }
 
-function buildActivityList(
-  lessonMap: Map<string, Lesson>
-): JournalActivityItem[] {
-  const items: JournalActivityItem[] = [];
+const listTime = (iso: string) => {
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime()) || d.getTime() < 86_400_000) return '';
+  const today = new Date();
+  return d.toDateString() === today.toDateString()
+    ? d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+    : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: d.getFullYear() === today.getFullYear() ? undefined : 'numeric' });
+};
 
-  // General journal entries
-  for (const entry of getGeneralJournalEntries()) {
-    items.push({
-      type: 'general',
-      id: entry.id,
-      title: entry.title || 'Untitled',
-      preview: entry.text.slice(0, 120).replace(/\n/g, ' '),
-      updatedAt: entry.updatedAt,
-    });
-  }
-
-  // Lesson journal entries
-  for (const entry of getAllLessonJournalEntries()) {
-    // Strip the synced reflection block from preview
-    const cleanText = entry.text.replace(/--- Reflection Answers ---[\s\S]*$/, '').trim();
-    if (!cleanText) continue;
-
-    const lesson = lessonMap.get(entry.lessonId);
-    items.push({
-      type: 'lesson',
-      id: `lesson-${entry.lessonId}`,
-      lessonId: entry.lessonId,
-      title: lesson?.title ?? entry.lessonId,
-      preview: cleanText.slice(0, 120).replace(/\n/g, ' '),
-      updatedAt: entry.updatedAt,
-    });
-  }
-
-  // Reflection entries (only if they don't already have a lesson journal entry)
-  const lessonJournalIds = new Set(
-    getAllLessonJournalEntries().map(e => e.lessonId)
-  );
-  for (const entry of getAllReflectionEntries()) {
-    // If there's already a lesson journal row, reflections show inside it
-    if (lessonJournalIds.has(entry.lessonId)) continue;
-
-    const answeredCount = Object.values(entry.answers).filter(a => a.trim()).length;
-    const firstAnswer = Object.values(entry.answers).find(a => a.trim()) ?? '';
-    const lesson = lessonMap.get(entry.lessonId);
-
-    items.push({
-      type: 'reflection',
-      id: `reflection-${entry.lessonId}`,
-      lessonId: entry.lessonId,
-      title: lesson?.title ?? entry.lessonId,
-      preview: `${answeredCount} reflection${answeredCount !== 1 ? 's' : ''} — ${firstAnswer.slice(0, 80)}`.replace(/\n/g, ' '),
-      updatedAt: new Date().toISOString(), // reflections don't store timestamps
-    });
-  }
-
-  // Behind the Text with Sophia: each teaching (and chapter recap) is its own page
-  for (const s of getSessions()) {
-    const answers = [...Object.values(s.answers), ...Object.values(s.debrief.remember), s.debrief.word, s.debrief.connect, s.debrief.respond].filter((x): x is string => !!x?.trim());
-    items.push({
-      type: 'teaching',
-      id: `teaching-${s.id}`,
-      title: s.kind === 'chapter' ? s.title : `${s.label} · ${s.title}`,
-      preview: answers[0]?.slice(0, 120).replace(/\n/g, ' ') ?? (s.completedAt ? 'Finished' : 'In progress'),
-      updatedAt: s.updatedAt,
-    });
-  }
-
-  // Sort by updatedAt desc
-  items.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
-  return items;
-}
-
-// ============ Component ============
-
-type Tab = 'all' | 'by-lesson' | 'portraits';
+/** What's open on the right: an entry, today's page, a new note, or a new portrait */
+type Open = { type: 'item'; key: string } | { type: 'today' } | { type: 'new-note'; id: string } | { type: 'new-portrait' } | null;
 
 export default function Journal() {
   const location = useLocation();
-  const [activeTab, setActiveTab] = useState<Tab>(() =>
-    (location.state as { tab?: Tab } | null)?.tab === 'portraits' ? 'portraits' : 'all'
-  );
-  const [searchQuery, setSearchQuery] = useState('');
-  // Home's journal card opens an entry here: navigate('/journal', { state: { entryId } })
-  const [expandedId, setExpandedId] = useState<string | null>(() => (location.state as { entryId?: string } | null)?.entryId ?? null);
-  const [refreshKey, setRefreshKey] = useState(0);
+  const desktop = useMediaQuery('(min-width: 1024px)');
+  const state = location.state as { entryId?: string; tab?: string } | null;
 
   const curriculum = useMemo(() => getCurriculumForUser(getQuizData()), []);
   const lessonMap = useMemo(() => buildLessonMap(curriculum), [curriculum]);
+  const lessonData = useCallback((id: string) => {
+    const l = lessonMap.get(id);
+    return { lessonTitle: l?.title, reflectionQuestions: l?.reflectionQuestions };
+  }, [lessonMap]);
 
-  const allItems = useMemo(
-    () => buildActivityList(lessonMap),
+  const [version, setVersion] = useState(0);
+  const refresh = useCallback(() => setVersion(v => v + 1), []);
+  const items = useMemo(() => getJournalItems(id => lessonMap.get(id)?.title), [lessonMap, version]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    window.addEventListener('journal:changed', refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      window.removeEventListener('journal:changed', refresh);
+      window.removeEventListener('focus', refresh);
+    };
+  }, [refresh]);
+
+  const [collection, setCollection] = useState<CollectionId>(() => (state?.tab === 'portraits' ? 'portraits' : 'all'));
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState<Open>(() => {
+    const k = keyFromLink(state?.entryId);
+    return k ? { type: 'item', key: k } : null;
+  });
+  /** Phones: which column is showing */
+  const [pane, setPane] = useState<'collections' | 'list' | 'page'>(() => (state?.entryId ? 'page' : 'list'));
+
+  const shown = useMemo(() => search(inCollection(items, collection), query), [items, collection, query]);
+  const groups = useMemo(() => groupByDate(shown), [shown]);
+  const counts = useMemo(() => Object.fromEntries(COLLECTIONS.map(c => [c.id, inCollection(items, c.id).length])) as Record<CollectionId, number>, [items]);
+
+  // Desktop: something is always open (the newest entry in the collection)
+  useEffect(() => {
+    if (!desktop) return;
+    if (open?.type === 'item' && items.some(i => i.key === open.key)) return;
+    if (open && open.type !== 'item') return;
+    if (collection === 'today') setOpen({ type: 'today' });
+    else setOpen(shown[0] ? { type: 'item', key: shown[0].key } : null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [lessonMap, refreshKey]
-  );
+  }, [desktop, collection, shown.length, items]);
 
-  const filteredItems = useMemo(() => {
-    if (!searchQuery) return allItems;
-    const q = searchQuery.toLowerCase();
-    return allItems.filter(
-      item =>
-        item.title.toLowerCase().includes(q) ||
-        item.preview.toLowerCase().includes(q)
-    );
-  }, [allItems, searchQuery]);
-
-  const totalCount = allItems.length;
-
-  const handleNewEntry = useCallback(() => {
-    const now = new Date().toISOString();
-    const entry: GeneralJournalEntry = {
-      id: crypto.randomUUID(),
-      title: '',
-      text: '',
-      createdAt: now,
-      updatedAt: now,
-    };
-    saveGeneralJournalEntry(entry);
-    setRefreshKey(k => k + 1);
-    setExpandedId(entry.id);
-    setActiveTab('all');
-  }, []);
-
-  const handleDeleteEntry = useCallback(
-    (id: string) => {
-      deleteGeneralJournalEntry(id);
-      setRefreshKey(k => k + 1);
-      if (expandedId === id) setExpandedId(null);
-    },
-    [expandedId]
-  );
-
-  const getLessonData = (lessonId?: string) => {
-    if (!lessonId) return {};
-    const lesson = lessonMap.get(lessonId);
-    return {
-      lessonTitle: lesson?.title,
-      reflectionQuestions: lesson?.reflectionQuestions,
-    };
+  const chooseCollection = (c: CollectionId) => {
+    setCollection(c);
+    setQuery('');
+    setOpen(c === 'today' ? { type: 'today' } : null);
+    setPane('list');
+  };
+  const openItem = (key: string) => {
+    setOpen({ type: 'item', key });
+    setPane('page');
+  };
+  const newEntry = () => {
+    if (collection === 'portraits') setOpen({ type: 'new-portrait' });
+    else {
+      // Created on the first keystroke (an empty new note leaves nothing behind)
+      setOpen({ type: 'new-note', id: crypto.randomUUID() });
+    }
+    setPane('page');
   };
 
-  return (
-    <div className="h-full flex flex-col">
-      <div className="flex-1 overflow-auto">
-        <div className="max-w-2xl mx-auto px-6 sm:px-8 py-8 sm:py-12">
-          {/* Header */}
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <h2 className="text-2xl font-semibold text-foreground">Your Journal</h2>
-              {totalCount > 0 && (
-                <span className="text-xs px-2.5 py-1 rounded-full bg-foreground/[0.05] text-foreground/40">
-                  {totalCount} {totalCount === 1 ? 'entry' : 'entries'}
-                </span>
-              )}
-            </div>
-            <button
-              onClick={handleNewEntry}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-hl-green/10 text-hl-green hover:bg-hl-green/20 transition-colors"
-            >
-              <Plus className="w-4 h-4" />
-              New Entry
-            </button>
-          </div>
+  const openItemObj = open?.type === 'item' ? items.find(i => i.key === open.key) : undefined;
+  const afterDelete = () => {
+    refresh();
+    setOpen(null);
+    setPane('list');
+  };
 
-          {/* Tabs */}
-          <div className="flex items-center gap-0 border-b border-border/20 mb-4">
-            <button
-              onClick={() => setActiveTab('all')}
-              className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
-                activeTab === 'all'
-                  ? 'border-foreground/60 text-foreground'
-                  : 'border-transparent text-foreground/40 hover:text-foreground/60'
-              }`}
-            >
-              All Entries
-            </button>
-            <button
-              onClick={() => setActiveTab('by-lesson')}
-              className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
-                activeTab === 'by-lesson'
-                  ? 'border-foreground/60 text-foreground'
-                  : 'border-transparent text-foreground/40 hover:text-foreground/60'
-              }`}
-            >
-              By Lesson
-            </button>
-            <button
-              onClick={() => setActiveTab('portraits')}
-              className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
-                activeTab === 'portraits'
-                  ? 'border-foreground/60 text-foreground'
-                  : 'border-transparent text-foreground/40 hover:text-foreground/60'
-              }`}
-            >
-              Portraits of God
-            </button>
-          </div>
+  const card = 'neutral-card overflow-hidden';
 
-          {activeTab === 'portraits' && <PortraitsOfGod />}
-          {activeTab !== 'portraits' && (<>
-
-          {/* Search */}
-          <div className="relative mb-6">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/25" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search entries..."
-              className="w-full pl-9 pr-8 py-2.5 rounded-xl border border-border/20 bg-white/50 dark:bg-wl-olive-300/5 text-sm text-foreground placeholder:text-foreground/25 focus:outline-none focus:ring-1 focus:ring-hl-green/30 focus:border-hl-green/30 transition-colors"
-            />
-            {searchQuery && (
+  // ---- Columns ----
+  const sidebar = (
+    <nav className={`${card} flex h-full flex-col`} style={MODULE_CARD_STYLE} aria-label="Journal collections">
+      <div className="flex items-center justify-between px-4 pt-4 pb-2">
+        <h1 className="font-playfair text-[22px] text-foreground">Journal</h1>
+      </div>
+      <ul className="home-scroll flex-1 overflow-y-auto px-2 pb-3">
+        {COLLECTIONS.map(c => {
+          const Icon = COLLECTION_ICON[c.id];
+          const on = collection === c.id;
+          return (
+            <li key={c.id}>
               <button
-                onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 rounded hover:bg-foreground/5 text-foreground/30"
+                type="button"
+                onClick={() => chooseCollection(c.id)}
+                aria-current={on ? 'page' : undefined}
+                className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[14px] transition-colors ${on ? 'bg-foreground/[0.08] font-medium text-foreground' : 'text-foreground/75 hover:bg-foreground/[0.04]'}`}
               >
-                <X className="w-3.5 h-3.5" />
+                <Icon className={`size-4 shrink-0 ${on ? 'text-[#3977C4] dark:text-[#79A4D8]' : 'text-foreground/50'}`} />
+                <span className="flex-1 truncate">{c.label}</span>
+                {c.id !== 'today' && counts[c.id] > 0 && <span className="text-[12px] tabular-nums text-foreground/45">{counts[c.id]}</span>}
               </button>
-            )}
-          </div>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
 
-          {/* Content */}
-          {activeTab === 'all' ? (
-            filteredItems.length === 0 ? (
-              <p className="text-sm italic text-muted-foreground text-center py-12">
-                {searchQuery
-                  ? 'No entries match your search.'
-                  : 'Your journal is waiting. Tap "New Entry" to write your first thought, or visit a lesson to start reflecting.'}
-              </p>
-            ) : (
-              <div className="rounded-xl border border-border/20 overflow-hidden">
-                {filteredItems.map(item => (
-                  <div key={item.id}>
-                    <JournalEntryRow
-                      item={item}
-                      isExpanded={expandedId === item.id}
-                      onToggle={() =>
-                        setExpandedId(prev => (prev === item.id ? null : item.id))
-                      }
-                    />
-                    {expandedId === item.id && (
-                      <div className="px-4 pb-4 pt-2 bg-foreground/[0.01] border-b border-foreground/[0.04]">
-                        {item.type === 'teaching' ? (
-                          <TeachingJournalPage
-                            sessionId={item.id.replace(/^teaching-/, '')}
-                            onDelete={() => {
-                              setExpandedId(null);
-                              setRefreshKey(k => k + 1);
-                            }}
-                          />
-                        ) : (
-                        <JournalEntryEditor
-                          type={item.type}
-                          id={item.type === 'general' ? item.id : item.lessonId ?? item.id}
-                          lessonId={item.lessonId}
-                          {...getLessonData(item.lessonId)}
-                          onDelete={
-                            item.type === 'general'
-                              ? () => handleDeleteEntry(item.id)
-                              : undefined
-                          }
-                        />
-                        )}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )
-          ) : (
-            <JournalByLessonView
-              curriculum={curriculum}
-              searchQuery={searchQuery}
-            />
+  const list = (
+    <section className={`${card} flex h-full flex-col`} style={MODULE_CARD_STYLE} aria-label="Entries">
+      <div className="flex items-center gap-2 px-4 pt-4 pb-3">
+        {!desktop && (
+          <button type="button" onClick={() => setPane('collections')} className="-ml-1 flex items-center gap-0.5 text-[13px] text-foreground/60 hover:text-foreground" aria-label="Collections">
+            <ChevronLeft className="size-4" />
+          </button>
+        )}
+        <h2 className="flex-1 truncate text-[16px] font-semibold text-foreground">{COLLECTIONS.find(c => c.id === collection)?.label}</h2>
+        <button
+          type="button"
+          onClick={newEntry}
+          className="flex h-8 items-center gap-1 rounded-full bg-foreground px-3 text-[12px] font-medium text-background hover:opacity-90"
+        >
+          <Plus className="size-3.5" /> {collection === 'portraits' ? 'New portrait' : 'New'}
+        </button>
+      </div>
+      <div className="px-4 pb-3">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-foreground/35" />
+          <input
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            placeholder={`Search ${collection === 'all' ? 'your journal' : COLLECTIONS.find(c => c.id === collection)?.label.toLowerCase()}`}
+            aria-label="Search"
+            className="h-9 w-full rounded-full border border-foreground/12 bg-foreground/[0.04] pl-9 pr-8 text-[13px] text-foreground outline-none placeholder:text-foreground/40 focus:border-foreground/30"
+          />
+          {query && (
+            <button type="button" onClick={() => setQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-foreground/40 hover:text-foreground" aria-label="Clear search">
+              <X className="size-3.5" />
+            </button>
           )}
-          </>)}
         </div>
       </div>
+      <div className="home-scroll flex-1 overflow-y-auto px-2 pb-3">
+        {collection === 'today' && (
+          <button
+            type="button"
+            onClick={() => {
+              setOpen({ type: 'today' });
+              setPane('page');
+            }}
+            className={`mb-2 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors ${open?.type === 'today' ? 'bg-foreground/[0.08]' : 'hover:bg-foreground/[0.04]'}`}
+          >
+            <Sun className="size-4 text-[#3977C4] dark:text-[#79A4D8]" />
+            <span className="text-[14px] font-medium text-foreground">Today’s page</span>
+          </button>
+        )}
+        {shown.length === 0 ? (
+          <p className="px-3 py-6 text-center text-[13px] leading-relaxed text-foreground/50">
+            {query ? 'Nothing matches your search.' : collection === 'portraits' ? 'When a passage shows you something about who God is, write it here.' : 'Nothing here yet.'}
+          </p>
+        ) : (
+          groups.map(g => (
+            <div key={g.label} className="mb-2">
+              <p className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/45">{g.label}</p>
+              <ul>
+                {g.items.map(item => (
+                  <li key={item.key}>
+                    <EntryRow item={item} on={open?.type === 'item' && open.key === item.key} onOpen={() => openItem(item.key)} showKind={collection === 'all' || collection === 'today'} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        )}
+      </div>
+    </section>
+  );
+
+  const page = (
+    <section className={`${card} flex h-full flex-col`} style={MODULE_CARD_STYLE} aria-label="Page">
+      {!desktop && (
+        <div className="flex items-center px-3 pt-3">
+          <button type="button" onClick={() => setPane('list')} className="flex items-center gap-1 text-[13px] text-foreground/60 hover:text-foreground">
+            <ChevronLeft className="size-4" /> {COLLECTIONS.find(c => c.id === collection)?.label}
+          </button>
+        </div>
+      )}
+      <div className="home-scroll flex-1 overflow-y-auto">
+        {open?.type === 'today' ? (
+          <NoteEditor key={todayPageId()} id={todayPageId()} defaultTitle={new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} onChanged={refresh} onDeleted={afterDelete} autoFocus />
+        ) : open?.type === 'new-note' ? (
+          <NoteEditor key={open.id} id={open.id} onChanged={refresh} onDeleted={afterDelete} autoFocus />
+        ) : open?.type === 'new-portrait' ? (
+          <NewPortrait
+            onSaved={id => {
+              refresh();
+              setOpen({ type: 'item', key: `portrait:${id}` });
+            }}
+            onCancel={() => setOpen(null)}
+          />
+        ) : openItemObj ? (
+          <JournalPage item={openItemObj} lessonData={lessonData} onChanged={refresh} onDeleted={afterDelete} />
+        ) : (
+          <div className="flex h-full flex-col items-center justify-center gap-3 px-8 text-center">
+            <BookOpen className="size-8 text-foreground/25" />
+            <p className="text-[14px] text-foreground/55">Choose an entry, or start a new one.</p>
+            <button type="button" onClick={newEntry} className="rounded-full bg-foreground px-4 py-2 text-[13px] font-medium text-background">
+              {collection === 'portraits' ? 'New portrait' : 'New entry'}
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+
+  if (!desktop) {
+    return <div className="h-full p-3 pb-20">{pane === 'collections' ? sidebar : pane === 'list' ? list : page}</div>;
+  }
+  return (
+    <div className="flex h-full gap-4 px-4 pb-4 pt-3">
+      <div className="w-[230px] shrink-0">{sidebar}</div>
+      <div className="w-[340px] shrink-0">{list}</div>
+      <div className="min-w-0 flex-1">{page}</div>
     </div>
+  );
+}
+
+function EntryRow({ item, on, onOpen, showKind }: { item: JournalItem; on: boolean; onOpen: () => void; showKind: boolean }) {
+  const Icon = KIND_ICON[item.kind];
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-current={on ? 'true' : undefined}
+      className={`relative flex w-full flex-col gap-0.5 rounded-xl px-3 py-2.5 text-left transition-colors ${on ? 'bg-foreground/[0.08]' : 'hover:bg-foreground/[0.04]'}`}
+    >
+      {on && <span aria-hidden className="absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded-r-full bg-[#3977C4] dark:bg-[#79A4D8]" />}
+      <span className="flex items-baseline justify-between gap-2">
+        <span className="truncate text-[14px] font-medium text-foreground">{item.title}</span>
+        <span className="shrink-0 text-[11px] tabular-nums text-foreground/45">{listTime(item.updatedAt)}</span>
+      </span>
+      {item.preview && <span className="line-clamp-2 text-[12.5px] leading-snug text-foreground/60">{item.preview}</span>}
+      {(showKind || item.passage) && (
+        <span className="mt-1 flex flex-wrap items-center gap-1.5">
+          {showKind && (
+            <span className="flex items-center gap-1 text-[11px] text-foreground/50">
+              <Icon className="size-3" /> {KIND_LABEL[item.kind]}
+            </span>
+          )}
+          {item.passage && <span className="rounded-full border border-foreground/12 px-2 py-0.5 text-[11px] text-foreground/65">{item.passage}</span>}
+        </span>
+      )}
+    </button>
   );
 }

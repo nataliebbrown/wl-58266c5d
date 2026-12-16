@@ -1,0 +1,239 @@
+// ============ The journal, in one place ============
+//
+// Everything a person writes or saves, from every corner of the app, read straight from
+// where it's stored (nothing is moved or copied, so nothing can be lost):
+//   - notes and daily pages (Home's journal card), and guided studies saved to the journal
+//   - lesson journals and lesson reflections
+//   - Behind the Text pages and chapter recaps
+//   - saved insights
+//   - Portraits of God
+
+import { getAllLessonJournalEntries, getAllReflectionEntries, getGeneralJournalEntries } from '@/lib/journalStorage';
+import { getSessions } from '@/lib/teaching/session';
+import { getAllInsights } from '@/lib/insights';
+import { getPortraitEntries, getAttribute } from '@/lib/portraits';
+import { dateKey } from '@/lib/activityLog';
+
+export type JournalKind = 'note' | 'daily' | 'study' | 'teaching' | 'lesson' | 'reflection' | 'insight' | 'portrait';
+
+export interface JournalItem {
+  /** e.g. "note:abc", "lesson:xyz", "portrait:p-1" */
+  key: string;
+  kind: JournalKind;
+  /** The id in its own store */
+  id: string;
+  title: string;
+  preview: string;
+  /** Everything searchable */
+  text: string;
+  updatedAt: string;
+  createdAt: string;
+  /** A passage it's about, e.g. "Romans 8:28" */
+  passage?: string;
+}
+
+export type CollectionId = 'all' | 'today' | 'daily' | 'notes' | 'studies' | 'lessons' | 'insights' | 'portraits';
+
+export const COLLECTIONS: { id: CollectionId; label: string }[] = [
+  { id: 'all', label: 'All entries' },
+  { id: 'today', label: 'Today' },
+  { id: 'daily', label: 'Daily pages' },
+  { id: 'notes', label: 'Notes' },
+  { id: 'studies', label: 'Studies' },
+  { id: 'lessons', label: 'Lessons' },
+  { id: 'insights', label: 'Insights' },
+  { id: 'portraits', label: 'Portraits of God' },
+];
+
+export const KIND_LABEL: Record<JournalKind, string> = {
+  note: 'Note',
+  daily: 'Daily page',
+  study: 'Guided study',
+  teaching: 'Behind the Text',
+  lesson: 'Lesson',
+  reflection: 'Reflection',
+  insight: 'Insight',
+  portrait: 'Portrait of God',
+};
+
+export const todayPageId = (d = new Date()) => `home-${dateKey(d)}`;
+
+const clean = (s: string) => s.replace(/\s+/g, ' ').trim();
+const firstLine = (s: string) => clean(s.split('\n').find(l => l.trim()) ?? '');
+
+/** A passage reference anywhere in the text (for the chip in the list) */
+const PASSAGE = /\b((?:[1-3]\s)?[A-Z][a-z]+(?:\s(?:of\s)?[A-Z][a-z]+)?)\s(\d{1,3})(?::(\d{1,3})(?:[–-]\d{1,3})?)?\b/;
+function passageIn(text: string): string | undefined {
+  const m = text.match(PASSAGE);
+  return m && /^(Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|Samuel|Kings|Chronicles|Ezra|Nehemiah|Esther|Job|Psalms?|Proverbs|Ecclesiastes|Song|Isaiah|Jeremiah|Lamentations|Ezekiel|Daniel|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi|Matthew|Mark|Luke|John|Acts|Romans|Corinthians|Galatians|Ephesians|Philippians|Colossians|Thessalonians|Timothy|Titus|Philemon|Hebrews|James|Peter|Jude|Revelation)/.test(m[1].replace(/^[1-3]\s/, ''))
+    ? m[0]
+    : undefined;
+}
+
+/** Every journal item, newest first. `lessonTitle` names lessons (from the reader's curriculum). */
+export function getJournalItems(lessonTitle: (lessonId: string) => string | undefined = () => undefined): JournalItem[] {
+  const items: JournalItem[] = [];
+
+  for (const e of getGeneralJournalEntries()) {
+    if (!e.text.trim() && !e.title.trim()) continue;
+    const kind: JournalKind = e.id.startsWith('home-') ? 'daily' : e.id.startsWith('study-') ? 'study' : 'note';
+    const body = e.text.trim();
+    const title = e.title.trim() || firstLine(body) || 'Untitled';
+    items.push({
+      key: `note:${e.id}`,
+      kind,
+      id: e.id,
+      title,
+      preview: clean(body.replace(title, '')).slice(0, 140),
+      text: `${e.title}\n${body}`,
+      updatedAt: e.updatedAt,
+      createdAt: e.createdAt,
+      passage: passageIn(`${e.title} ${body}`),
+    });
+  }
+
+  const lessonEntries = getAllLessonJournalEntries();
+  for (const e of lessonEntries) {
+    const body = e.text.replace(/--- Reflection Answers ---[\s\S]*$/, '').trim();
+    if (!body) continue;
+    items.push({
+      key: `lesson:${e.lessonId}`,
+      kind: 'lesson',
+      id: e.lessonId,
+      title: lessonTitle(e.lessonId) ?? 'Lesson journal',
+      preview: clean(body).slice(0, 140),
+      text: body,
+      updatedAt: e.updatedAt,
+      createdAt: e.updatedAt,
+    });
+  }
+
+  for (const r of getAllReflectionEntries()) {
+    const answers = Object.values(r.answers).filter(a => a.trim());
+    items.push({
+      key: `reflection:${r.lessonId}`,
+      kind: 'reflection',
+      id: r.lessonId,
+      title: `${lessonTitle(r.lessonId) ?? 'Lesson'} · Reflections`,
+      preview: clean(answers[0] ?? '').slice(0, 140),
+      text: answers.join('\n'),
+      // Reflections don't keep a date: sort them with their lesson's journal if there is one
+      updatedAt: lessonEntries.find(l => l.lessonId === r.lessonId)?.updatedAt ?? '1970-01-01T00:00:00.000Z',
+      createdAt: '1970-01-01T00:00:00.000Z',
+    });
+  }
+
+  for (const s of getSessions()) {
+    const answers = [...Object.values(s.answers), ...Object.values(s.debrief.remember), s.debrief.word, s.debrief.connect, s.debrief.respond].filter((x): x is string => !!x?.trim());
+    items.push({
+      key: `teaching:${s.id}`,
+      kind: 'teaching',
+      id: s.id,
+      title: s.kind === 'chapter' ? s.title : `${s.label} · ${s.title}`,
+      preview: clean(answers[0] ?? (s.completedAt ? 'Finished' : 'In progress')).slice(0, 140),
+      text: `${s.title}\n${answers.join('\n')}`,
+      updatedAt: s.updatedAt,
+      createdAt: s.startedAt,
+      passage: s.label,
+    });
+  }
+
+  for (const i of getAllInsights()) {
+    items.push({
+      key: `insight:${i.id}`,
+      kind: 'insight',
+      id: i.id,
+      title: i.title || 'Insight',
+      preview: clean(i.content).slice(0, 140),
+      text: `${i.title}\n${i.content}\n${i.tags.join(' ')}`,
+      updatedAt: i.createdAt,
+      createdAt: i.createdAt,
+      passage: i.source?.reference,
+    });
+  }
+
+  for (const p of getPortraitEntries()) {
+    const names = p.attributeIds.map(id => getAttribute(id)?.name).filter(Boolean).join(', ');
+    items.push({
+      key: `portrait:${p.id}`,
+      kind: 'portrait',
+      id: p.id,
+      title: names ? `God is ${names.toLowerCase()}` : 'Portrait of God',
+      preview: clean(p.text).slice(0, 140),
+      text: `${names}\n${p.text}\n${p.reference ?? ''}`,
+      updatedAt: p.createdAt,
+      createdAt: p.createdAt,
+      passage: p.reference,
+    });
+  }
+
+  return items.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
+/** Items in a collection */
+export function inCollection(items: JournalItem[], c: CollectionId, now = new Date()): JournalItem[] {
+  const today = dateKey(now);
+  switch (c) {
+    case 'all':
+      return items;
+    case 'today':
+      return items.filter(i => i.id === todayPageId(now) || (i.updatedAt && dateKey(new Date(i.updatedAt)) === today));
+    case 'daily':
+      return items.filter(i => i.kind === 'daily');
+    case 'notes':
+      return items.filter(i => i.kind === 'note');
+    case 'studies':
+      return items.filter(i => i.kind === 'study' || i.kind === 'teaching');
+    case 'lessons':
+      return items.filter(i => i.kind === 'lesson' || i.kind === 'reflection');
+    case 'insights':
+      return items.filter(i => i.kind === 'insight');
+    case 'portraits':
+      return items.filter(i => i.kind === 'portrait');
+  }
+}
+
+/** Search: every word must appear (title, text, passage) */
+export function search(items: JournalItem[], q: string): JournalItem[] {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return items;
+  return items.filter(i => {
+    const hay = `${i.title}\n${i.text}\n${i.passage ?? ''}\n${KIND_LABEL[i.kind]}`.toLowerCase();
+    return words.every(w => hay.includes(w));
+  });
+}
+
+/** Group by when: Today, Yesterday, Previous 7 days, Previous 30 days, then by month */
+export function groupByDate(items: JournalItem[], now = new Date()): { label: string; items: JournalItem[] }[] {
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const DAY = 86_400_000;
+  const groups: { label: string; items: JournalItem[] }[] = [];
+  const put = (label: string, item: JournalItem) => {
+    const g = groups[groups.length - 1];
+    if (g && g.label === label) g.items.push(item);
+    else groups.push({ label, items: [item] });
+  };
+  for (const item of items) {
+    const t = new Date(item.updatedAt).getTime();
+    if (!Number.isFinite(t) || t < 86_400_000) put('Earlier', item);
+    else if (t >= start) put('Today', item);
+    else if (t >= start - DAY) put('Yesterday', item);
+    else if (t >= start - 7 * DAY) put('Previous 7 days', item);
+    else if (t >= start - 30 * DAY) put('Previous 30 days', item);
+    else {
+      const d = new Date(t);
+      put(d.toLocaleDateString('en-US', { month: 'long', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' }), item);
+    }
+  }
+  return groups;
+}
+
+/** Old links into the journal (Home, studies, Behind the Text) → the item they mean */
+export function keyFromLink(entryId: string | undefined | null): string | null {
+  if (!entryId) return null;
+  if (entryId.startsWith('teaching-')) return `teaching:${entryId.slice('teaching-'.length)}`;
+  if (entryId.startsWith('lesson-')) return `lesson:${entryId.slice('lesson-'.length)}`;
+  if (entryId.startsWith('reflection-')) return `reflection:${entryId.slice('reflection-'.length)}`;
+  if (/^(note|lesson|reflection|teaching|insight|portrait):/.test(entryId)) return entryId;
+  return `note:${entryId}`;
+}
