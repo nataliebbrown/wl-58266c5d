@@ -10,3 +10,6 @@ verify_jwt = false
 
 [functions.sophia-teaching]
 verify_jwt = false
+
+[functions.sophia-scholars]
+verify_jwt = false

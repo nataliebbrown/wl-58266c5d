@@ -51,8 +51,10 @@ import {
 } from '@/lib/teaching/session';
 import type { SourceKind, Teaching, TeachingMark, TeachingSource } from '@/lib/teaching/types';
 import { ThreadIcon } from '@/components/discovery/ThreadIcon';
+import { QuestionCard, useScholarNotes } from '@/components/scholars/ScholarQuestions';
+import { questionsFor } from '@/lib/scholars';
 
-export type StudyToolId = 'crossrefs' | 'original' | 'notes' | 'footnotes' | 'setting' | 'places';
+export type StudyToolId = 'crossrefs' | 'original' | 'notes' | 'footnotes' | 'setting' | 'places' | 'scholars';
 
 const ACCENT = 'text-[#3977C4] dark:text-[#79A4D8]';
 const LABEL = `text-[11px] font-semibold uppercase tracking-[0.14em] ${ACCENT}`;
@@ -250,6 +252,8 @@ function Teacher({
 }) {
   // Opening it starts its journal page
   const [session, setSession] = useState<TeachingSession>(() => openSession(t));
+  // Where scholars differ on this chapter (only real, documented questions; often none)
+  const scholars = useScholarNotes(t.book, t.chapter);
   const steps: Step[] = useMemo(
     () => [
       { kind: 'intro' },
@@ -429,6 +433,7 @@ function Teacher({
             current={current}
             onGoTo={onGoTo}
             onOpenTool={onOpenTool}
+            debated={questionsFor(scholars.notes, t.stops[step.index].verses[0], t.stops[step.index].verses[1])}
           />
         )}
 
@@ -537,6 +542,7 @@ function StopView({
   current,
   onGoTo,
   onOpenTool,
+  debated = [],
 }: {
   stop: Teaching['stops'][number];
   number: number;
@@ -545,6 +551,8 @@ function StopView({
   current: number;
   onGoTo: (ref: BibleReference) => void;
   onOpenTool: (tool: StudyToolId, verse?: number) => void;
+  /** Real open questions on these verses (none is the usual case) */
+  debated?: import('@/lib/scholars').ScholarQuestion[];
 }) {
   const [a, b] = stop.verses;
   const links = externalLinks(book, chapter, a);
@@ -566,6 +574,17 @@ function StopView({
       ))}
       {(stop.marks?.length ?? 0) > 0 && (
         <p className="text-[12px] text-foreground/50">Sophia marked {stop.marks!.length === 1 ? 'a phrase' : `${stop.marks!.length} phrases`} in the text, with a note for each.</p>
+      )}
+      {debated.length > 0 && (
+        <div className="mt-1 flex flex-col gap-2" data-tour-id="teaching-scholars">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/45">Where scholars differ</p>
+          {debated.map((q, i) => (
+            <QuestionCard key={i} q={q} />
+          ))}
+          <button type="button" onClick={() => onOpenTool('scholars', a)} className={`self-start text-[12px] ${ACCENT} underline-offset-2 hover:underline`}>
+            All open questions in this chapter →
+          </button>
+        </div>
       )}
       {stop.sources.length > 0 && (
         <div className="mt-1 flex flex-col gap-2">

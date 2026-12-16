@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ScholarsPanel, ScholarsIcon } from '@/components/scholars/ScholarQuestions';
 import { ChapterConnections } from '@/components/patterns/ChapterConnections';
 import { NotebookText, Link2, Asterisk, Map as MapIcon, Sparkles, ChevronDown, ChevronLeft, ChevronRight, ArrowRight, ArrowUpRight, Loader2, X, BookOpenCheck, Languages, History } from 'lucide-react';
 import { SettingPanel } from '@/components/timewalk/SettingPanel';
@@ -21,7 +22,7 @@ import {
 } from '@/lib/studyResources';
 
 /** 'tools' is the list of study tools; the others are one tool open, or Sophia */
-export type StudyTab = 'tools' | 'guided' | 'teaching' | 'notes' | 'crossrefs' | 'footnotes' | 'original' | 'places' | 'setting' | 'sophia';
+export type StudyTab = 'tools' | 'guided' | 'teaching' | 'scholars' | 'notes' | 'crossrefs' | 'footnotes' | 'original' | 'places' | 'setting' | 'sophia';
 type ToolId = Exclude<StudyTab, 'tools' | 'guided' | 'teaching' | 'sophia'>;
 
 interface StudyPanelProps {
@@ -59,6 +60,7 @@ const TOOLS: { id: ToolId; label: string; icon: typeof NotebookText }[] = [
   { id: 'footnotes', label: 'Footnotes', icon: Asterisk },
   { id: 'setting', label: 'Setting', icon: History },
   { id: 'places', label: 'Places', icon: MapIcon },
+  { id: 'scholars', label: 'Where scholars differ', icon: ScholarsIcon },
 ];
 
 // Small hook: load async data keyed by deps, with loading + error state
@@ -233,6 +235,7 @@ export function StudyPanel({
             {tab === 'setting' && (
               <SettingPanel book={book} chapter={chapter} onGoToReference={onGoToReference} onAskSophia={onAskSophia} />
             )}
+            {tab === 'scholars' && <ScholarsPanel book={book} chapter={chapter} focusVerse={focusVerse} />}
             {tab === 'places' && (
               <ChapterMap
                 book={book}
@@ -290,6 +293,7 @@ function ToolList({
     footnotes: footCount === null ? 'Translation notes' : footCount ? `${footCount} translation note${footCount === 1 ? '' : 's'} on ${scope}` : `None for ${scope}`,
     setting: `When and why ${book} was written`,
     places: `Where ${one(book)} ${chapter} happens, on a map`,
+    scholars: v ? `Open questions on v. ${v}, and in ${one(book)} ${chapter}` : `Open questions and debates in ${one(book)} ${chapter}`,
   };
 
   return (
