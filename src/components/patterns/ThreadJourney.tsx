@@ -9,7 +9,7 @@ import { DraftBadge } from '@/components/timewalk/FindCard';
 import { BibleLine } from './BibleLine';
 
 /** The verse (or short range) a stop points to, in the reader's translation */
-function useVerseText(ref: BibleReference, endVerse?: number) {
+export function useVerseText(ref: BibleReference, endVerse?: number) {
   const [text, setText] = useState<string | null | undefined>(undefined);
   useEffect(() => {
     let live = true;
@@ -38,7 +38,7 @@ function Stop({ index, total, point, active, onOpen, refEl }: { index: number; t
       </p>
       <h3 className="mt-2 font-serif text-3xl text-foreground/90 sm:text-4xl">{point.label}</h3>
       <blockquote className="mt-4 max-w-2xl border-l-2 border-foreground/25 pl-4 font-scripture text-lg leading-relaxed text-foreground/85">
-        {text === undefined ? <span className="block h-14 w-full max-w-lg animate-pulse rounded bg-foreground/[0.06]" /> : text ? `“${text}”` : null}
+        {text === undefined ? <span className="block h-14 w-full max-w-lg animate-pulse rounded bg-foreground/[0.06]" /> : text}
       </blockquote>
       <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-foreground/70">{point.note}</p>
       <button type="button" onClick={() => onOpen({ ...point.ref, ...(endVerse ? { endVerse } : {}) })} className="mt-4 inline-flex items-center gap-1.5 self-start text-sm text-foreground/60 transition-colors hover:text-foreground">
