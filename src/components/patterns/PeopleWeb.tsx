@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, Search, Users } from 'lucide-react';
+import { Loader2, Search, Sparkles, Users } from 'lucide-react';
 import type { BibleReference } from '@/lib/bibleApi';
 import { getPeopleWeb } from '@/lib/patterns/data';
-import { getPeopleById, getPerson, searchPeople, type PersonDetail, type PersonSummary } from '@/lib/timewalk/data';
+import { getEventsById, getPeopleById, getPerson, labelForRange, refFromRange, searchPeople, type PersonDetail, type PersonSummary, type TimelineEvent } from '@/lib/timewalk/data';
+import { explainLink, savedLink, type PeopleLink } from '@/lib/patterns/peopleLinks';
 import { connectionBetween } from '@/lib/patterns/people';
-import { useVerseText } from './ThreadJourney';
 import { PersonCard } from '@/components/timewalk/PersonCard';
 
 const SIZE = 420;
@@ -28,9 +28,13 @@ export function PeopleWeb({ onOpen, initialId = 'david_994' }: { onOpen: (ref: B
   };
   const hideLink = () => {
     window.clearTimeout(hideTimer.current);
-    hideTimer.current = window.setTimeout(() => setHover(null), 180);
+    hideTimer.current = window.setTimeout(() => setHover(null), 60);
   };
   const [details, setDetails] = useState<Record<string, PersonDetail | null>>({});
+  const [events, setEvents] = useState<Map<string, TimelineEvent> | null>(null);
+  useEffect(() => {
+    getEventsById().then(setEvents);
+  }, []);
 
   useEffect(() => {
     getPeopleWeb().then(setWeb);
@@ -146,7 +150,8 @@ export function PeopleWeb({ onOpen, initialId = 'david_994' }: { onOpen: (ref: B
             x={(hovered.x / SIZE) * 100}
             y={(hovered.y / SIZE) * 100}
             // Outward from the ring, so the card never covers the other people in it
-            side={Math.abs(hovered.x - C) > Math.abs(hovered.y - C) * 1.2 ? (hovered.x < C ? 'left' : 'right') : hovered.y < C ? 'above' : 'below'}
+            // (people near the top get it below them: there's no room above)
+            side={Math.abs(hovered.x - C) > Math.abs(hovered.y - C) * 1.2 ? (hovered.x < C ? 'left' : 'right') : hovered.y < C && hovered.y > SIZE * 0.32 ? 'above' : 'below'}
             count={hovered.count}
             centerName={name(centerId)}
             otherName={name(hovered.id)}
@@ -156,9 +161,11 @@ export function PeopleWeb({ onOpen, initialId = 'david_994' }: { onOpen: (ref: B
               p => name(p.id)
             )}
             loading={!(centerId in details) || !(hovered.id in details)}
-            onOpen={onOpen}
-            onEnter={() => showLink(hovered.id)}
-            onLeave={hideLink}
+            centerId={centerId}
+            otherId={hovered.id}
+            people={people}
+            details={details}
+            events={events}
           />
         )}
         </div>
@@ -194,7 +201,7 @@ export function PeopleWeb({ onOpen, initialId = 'david_994' }: { onOpen: (ref: B
   );
 }
 
-/** How the hovered person is connected to the one in the centre, and where the Bible says so */
+/** How the hovered person is connected to the one in the centre: Sophia's explanation, the events they share, and the verses naming both */
 function LinkCard({
   x,
   y,
@@ -204,9 +211,11 @@ function LinkCard({
   otherName,
   connection,
   loading,
-  onOpen,
-  onEnter,
-  onLeave,
+  centerId,
+  otherId,
+  people,
+  details,
+  events,
 }: {
   x: number;
   y: number;
@@ -216,12 +225,36 @@ function LinkCard({
   otherName: string;
   connection: ReturnType<typeof connectionBetween>;
   loading: boolean;
-  onOpen: (ref: BibleReference) => void;
-  onEnter: () => void;
-  onLeave: () => void;
+  centerId: string;
+  otherId: string;
+  people: Map<string, PersonSummary>;
+  details: Record<string, PersonDetail | null>;
+  events: Map<string, TimelineEvent> | null;
 }) {
-  const first = connection.shared[0];
-  const quote = useVerseText(first?.ref ?? { book: '', chapter: 0 });
+  // The events they're both part of, in story order
+  const shared = useMemo(() => {
+    if (!events) return [];
+    const ids = new Set([...(details[centerId]?.events ?? []), ...(details[otherId]?.events ?? [])]);
+    const out: { title: string; ref: BibleReference | null; label: string; year: number | null }[] = [];
+    for (const id of ids) {
+      const e = events.get(id);
+      if (!e || !e.people.includes(centerId) || !e.people.includes(otherId)) continue;
+      out.push({ title: e.title, ref: e.refs[0] ? refFromRange(e.refs[0]) : null, label: e.refs[0] ? labelForRange(e.refs[0]) : '', year: e.year });
+    }
+    return out.sort((a, b) => (a.year ?? 0) - (b.year ?? 0));
+  }, [events, details, centerId, otherId]);
+
+  // Sophia's explanation: asked for once you've rested on someone for a moment (and kept after that)
+  const [link, setLink] = useState<PeopleLink | null | undefined>(() => savedLink(centerId, otherId));
+  useEffect(() => {
+    if (link || loading || !events) return;
+    const t = window.setTimeout(() => {
+      const who = (id: string) => ({ id, name: people.get(id)?.name ?? id, title: people.get(id)?.title || undefined, bio: details[id]?.bio });
+      explainLink({ a: who(centerId), b: who(otherId), tie: connection.tie, verses: connection.shared.map(s => s.ref), events: shared.map(e => ({ title: e.title, refs: e.label ? [e.label] : [] })) }).then(l => setLink(l));
+    }, 350);
+    return () => window.clearTimeout(t);
+  }, [loading, events]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const pos: React.CSSProperties =
     side === 'above' || side === 'below'
       ? {
@@ -230,46 +263,68 @@ function LinkCard({
           ...(side === 'above' ? { bottom: `calc(${100 - y}% + 20px)` } : { top: `calc(${y}% + 20px)` }),
         }
       : // Beside it, growing away from the ring's middle (up from the top half, down from the bottom)
-          {
-            ...(side === 'left' ? { right: `calc(${100 - x}% + 20px)` } : { left: `calc(${x}% + 20px)` }),
-            ...(y < 50 ? { bottom: `calc(${100 - y}% - 14px)` } : { top: `calc(${y}% - 14px)` }),
-          };
+        {
+          ...(side === 'left' ? { right: `calc(${100 - x}% + 20px)` } : { left: `calc(${x}% + 20px)` }),
+          ...(y < 50 ? { bottom: `calc(${100 - y}% - 14px)` } : { top: `calc(${y}% - 14px)` }),
+        };
+  // Each reference kept on one line ("1 Samuel 17:57" never splits)
+  const refs = (labels: string[]) => <p className="mt-1.5 text-[11px] leading-relaxed text-foreground/55">{labels.map(l => l.replace(/ /g, '\u00a0')).join(' · ')}</p>;
+
   return (
     <div
       role="tooltip"
-      onMouseEnter={onEnter}
-      onMouseLeave={onLeave}
-      className="absolute z-20 w-72 rounded-2xl border border-border/40 bg-popover/95 px-4 py-3.5 text-left font-sans shadow-xl backdrop-blur-sm animate-in fade-in duration-150"
+      // A true tooltip: it never takes the pointer, so it can't block hovering the next person
+      className="pointer-events-none absolute z-20 w-80 rounded-2xl border border-border/40 bg-popover/95 px-4 py-3.5 text-left font-sans shadow-xl backdrop-blur-sm animate-in fade-in duration-150"
       style={pos}
     >
       <p className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-foreground/45">
         <Users className="h-3 w-3" /> {centerName} and {otherName}
       </p>
-      {connection.tie && <p className="mt-1.5 font-serif text-[17px] leading-snug text-foreground/90">{connection.tie}</p>}
-      <p className={`${connection.tie ? 'mt-1' : 'mt-1.5'} text-sm text-foreground/70`}>
-        Named together in {count} verse{count === 1 ? '' : 's'}
-        {connection.shared.length > 0 && connection.shared.length < count ? `, including:` : connection.shared.length ? ':' : '.'}
-      </p>
-      {loading ? (
-        <div className="mt-2 h-12 animate-pulse rounded-lg bg-foreground/[0.06]" />
-      ) : connection.shared.length > 0 ? (
+
+      {/* How they're connected */}
+      {link ? (
         <>
-          <div className="mt-2 flex flex-wrap gap-1">
-            {connection.shared.slice(0, 4).map(v => (
-              <button key={v.raw} type="button" onClick={() => onOpen(v.ref)} className="rounded-full border border-border/50 px-2 py-0.5 text-[11px] text-foreground/70 transition-colors hover:bg-foreground/[0.05] hover:text-foreground">
-                {v.label}
-              </button>
-            ))}
-          </div>
-          {first && (
-            <p className="mt-2.5 border-l-2 border-foreground/20 pl-2.5 font-scripture text-[13px] leading-relaxed text-foreground/75">
-              {quote === undefined ? <span className="block h-8 animate-pulse rounded bg-foreground/[0.06]" /> : quote ? <>{quote.length > 220 ? `${quote.slice(0, 217).trimEnd()}…` : quote} <span className="not-italic text-foreground/45">({first.label})</span></> : null}
-            </p>
-          )}
+          <p className="mt-2 font-serif text-[16px] leading-snug text-foreground/90">{link.summary}</p>
+          {link.refs.length > 0 && refs(link.refs.map(r => r.label))}
         </>
+      ) : link === null ? (
+        connection.tie && <p className="mt-2 font-serif text-[16px] leading-snug text-foreground/90">{connection.tie}</p>
       ) : (
-        <p className="mt-1.5 text-xs leading-relaxed text-foreground/50">Open either person’s profile to see the verses they appear in.</p>
+        <div className="mt-2">
+          <p className="flex items-center gap-1.5 text-xs text-foreground/50">
+            <Sparkles className="h-3 w-3" /> Sophia is looking at how they’re connected…
+          </p>
+          <div className="mt-2 space-y-1.5">
+            <div className="h-3 w-full animate-pulse rounded bg-foreground/[0.07]" />
+            <div className="h-3 w-4/5 animate-pulse rounded bg-foreground/[0.07]" />
+          </div>
+        </div>
       )}
+
+      {/* Where their stories meet */}
+      {shared.length > 0 && (
+        <div className="mt-3 border-t border-border/30 pt-2.5">
+          <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-foreground/45">Together in</p>
+          <ul className="mt-1.5 space-y-1">
+            {shared.slice(0, 4).map(e => (
+              <li key={e.title} className="flex items-baseline justify-between gap-3 text-[13px]">
+                <span className="text-foreground/80">{e.title}</span>
+                {e.label && <span className="shrink-0 text-[11px] text-foreground/50">{e.label}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* The verses naming both */}
+      <div className="mt-3 border-t border-border/30 pt-2.5">
+        <p className="text-[11px] text-foreground/50">
+          Named together in {count} verse{count === 1 ? '' : 's'}
+          {connection.shared.length > 0 && connection.shared.length < count ? ', including' : ''}
+        </p>
+        {!loading && connection.shared.length > 0 && refs(connection.shared.slice(0, 4).map(v => v.label))}
+      </div>
+      <p className="mt-2.5 text-[11px] text-foreground/40">Tap {otherName} to see their connections</p>
     </div>
   );
 }
