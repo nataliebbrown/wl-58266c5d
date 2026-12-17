@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Loader2, X } from 'lucide-react';
 import type { BibleReference } from '@/lib/bibleApi';
 import { bookFromStep } from '@/lib/originalLanguage';
-import { getArcs, getConnections, type ArcData } from '@/lib/patterns/data';
+import { getArcs, versePairs, type ArcData, type VersePair } from '@/lib/patterns/data';
 import { chapterKey, readChapters } from '@/lib/patterns/personal';
 import { useVerseText } from './ThreadJourney';
 
@@ -12,16 +12,8 @@ const BASE = 280;
 
 const short = (b: string) => (b === 'Psalms' ? 'Psalm' : b);
 
-interface Pair {
-  a: BibleReference;
-  b: BibleReference;
-  aLabel: string;
-  bLabel: string;
-  votes: number;
-}
-
 /** One verse of a pair, with its text */
-function PairVerse({ refTo, label, onOpen }: { refTo: BibleReference; label: string; onOpen: (ref: BibleReference) => void }) {
+export function PairVerse({ refTo, label, onOpen }: { refTo: BibleReference; label: string; onOpen: (ref: BibleReference) => void }) {
   const text = useVerseText(refTo, refTo.endVerse);
   return (
     <div className="min-w-0 flex-1">
@@ -37,25 +29,15 @@ function PairVerse({ refTo, label, onOpen }: { refTo: BibleReference; label: str
 
 /** Why two chapters are joined: the verse pairs readers link between them */
 function WhyConnected({ a, b, onOpen, onClose }: { a: { book: string; chapter: number }; b: { book: string; chapter: number }; onOpen: (ref: BibleReference) => void; onClose: () => void }) {
-  const [pairs, setPairs] = useState<Pair[] | null>(null);
+  const [pairs, setPairs] = useState<VersePair[] | null>(null);
   useEffect(() => {
     let live = true;
     setPairs(null);
-    Promise.all([getConnections(a.book, a.chapter), getConnections(b.book, b.chapter)]).then(([fromA, fromB]) => {
-      if (!live) return;
-      const out: Pair[] = [];
-      for (const c of fromA)
-        if (c.ref.book === b.book && c.ref.chapter === b.chapter) out.push({ a: { book: a.book, chapter: a.chapter, verse: c.fromVerse }, b: c.ref, aLabel: `${short(a.book)} ${a.chapter}:${c.fromVerse}`, bLabel: c.label, votes: c.votes });
-      for (const c of fromB)
-        if (c.ref.book === a.book && c.ref.chapter === a.chapter) out.push({ a: c.ref, b: { book: b.book, chapter: b.chapter, verse: c.fromVerse }, aLabel: c.label, bLabel: `${short(b.book)} ${b.chapter}:${c.fromVerse}`, votes: c.votes });
-      // The same pair can be listed from both sides
-      const seen = new Set<string>();
-      setPairs(out.sort((x, y) => y.votes - x.votes).filter(p => (seen.has(p.aLabel + p.bLabel) ? false : (seen.add(p.aLabel + p.bLabel), true))).slice(0, 3));
-    });
+    versePairs(a, b).then(p => live && setPairs(p));
     return () => {
       live = false;
     };
-  }, [a.book, a.chapter, b.book, b.chapter]);
+  }, [a.book, a.chapter, b.book, b.chapter]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <section className="mt-4 rounded-3xl border border-border/30 bg-foreground/[0.025] px-5 py-5">

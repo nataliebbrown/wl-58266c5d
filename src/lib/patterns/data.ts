@@ -119,6 +119,42 @@ export function strongVerses(conns: Connection[], max = 3, minLinks = 3): Map<nu
   return new Map(ranked.map(([v, e]) => [v, e.n]));
 }
 
+export interface VersePair {
+  a: BibleReference;
+  b: BibleReference;
+  aLabel: string;
+  bLabel: string;
+  votes: number;
+}
+
+/** The verse pairs readers link between two chapters, strongest first (from either side, without repeats) */
+export async function versePairs(a: { book: string; chapter: number }, b: { book: string; chapter: number }, max = 3): Promise<VersePair[]> {
+  const [fromA, fromB] = await Promise.all([getConnections(a.book, a.chapter), getConnections(b.book, b.chapter)]);
+  const out: VersePair[] = [];
+  for (const c of fromA)
+    if (c.ref.book === b.book && c.ref.chapter === b.chapter) out.push({ a: { book: a.book, chapter: a.chapter, verse: c.fromVerse }, b: c.ref, aLabel: `${short(a.book)} ${a.chapter}:${c.fromVerse}`, bLabel: c.label, votes: c.votes });
+  for (const c of fromB)
+    if (c.ref.book === a.book && c.ref.chapter === a.chapter) out.push({ a: c.ref, b: { book: b.book, chapter: b.chapter, verse: c.fromVerse }, aLabel: c.label, bLabel: `${short(b.book)} ${b.chapter}:${c.fromVerse}`, votes: c.votes });
+  const seen = new Set<string>();
+  return out
+    .sort((x, y) => y.votes - x.votes)
+    .filter(p => (seen.has(p.aLabel + p.bLabel) ? false : (seen.add(p.aLabel + p.bLabel), true)))
+    .slice(0, max);
+}
+
+/**
+ * Today's connection: one of the strongest links between the Old and New Testaments, a different
+ * one each day (the same for everyone on a given day). Chapter indexes into the arc data.
+ */
+export function dailyLink(data: ArcData, date = new Date()): { a: number; b: number } | null {
+  const ntStart = data.books.indexOf('Mat');
+  const across = data.links.filter(([x, y]) => (data.chapters[x][0] < ntStart) !== (data.chapters[y][0] < ntStart)).sort((p, q) => q[2] - p[2]).slice(0, 240);
+  if (!across.length) return null;
+  const day = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000);
+  const [x, y] = across[day % across.length];
+  return { a: Math.min(x, y), b: Math.max(x, y) };
+}
+
 export interface Echo {
   from: BibleReference;
   fromLabel: string;

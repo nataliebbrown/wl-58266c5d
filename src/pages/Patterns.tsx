@@ -24,6 +24,7 @@ import { BookBars } from '@/components/patterns/BookBars';
 import { PeopleWeb } from '@/components/patterns/PeopleWeb';
 import { StoryIntro } from '@/components/patterns/StoryIntro';
 import { ThreadJourney } from '@/components/patterns/ThreadJourney';
+import { TodaysConnection } from '@/components/patterns/TodaysConnection';
 import { LexiconCard } from '@/components/original/LexiconCard';
 import { PersonCard } from '@/components/timewalk/PersonCard';
 import { PhotoCredit, PhotoThumb } from '@/components/timewalk/PhotoViewer';
@@ -98,6 +99,7 @@ export default function Patterns() {
                 <StoryIntro onDone={closeIntro} />
               </div>
             )}
+            <TodaysConnection onOpen={openBible} onSeeAll={() => go({ view: 'arcs' })} />
             <Landing preview={preview} onView={v => go({ view: v })} />
           </>
         ) : (

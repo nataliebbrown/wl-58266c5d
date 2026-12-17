@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ReadingLine } from '@/components/patterns/ReadingLine';
 import { BookOpen, BookOpenCheck, Check, ChevronRight, RotateCcw, Undo2 } from 'lucide-react';
 import {
   READING_PLANS,
@@ -186,6 +187,9 @@ export default function ReadingPlan() {
             <p className="mt-5 text-xs text-foreground/40">As you read, ask: what does this show me about God?</p>
           </div>
         )}
+
+        {/* Your reading as part of the whole story */}
+        <ReadingLine key={progress.completedDays.length} onExplore={() => navigate('/patterns?view=arcs')} />
 
         {/* Coming up */}
         {upcoming.length > 0 && (

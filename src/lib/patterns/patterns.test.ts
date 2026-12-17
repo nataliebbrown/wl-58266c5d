@@ -115,3 +115,17 @@ describe('the reader’s "connects to" hint', () => {
     expect(m.get(1)).toBe(3);
   });
 });
+
+describe('today’s connection', () => {
+  it('crosses the Testaments, stays the same all day, and changes the next day', async () => {
+    const { dailyLink } = await import('./data');
+    // books: Gen (OT), Mat (NT); chapters: Gen 1, Gen 2, Mat 1, Mat 2
+    const data = { books: ['Gen', 'Mat'], chapters: [[0, 1], [0, 2], [1, 1], [1, 2]] as [number, number][], links: [[0, 1, 99], [0, 2, 50], [1, 3, 40], [2, 3, 80]] as [number, number, number][] };
+    const morning = dailyLink(data, new Date(2026, 11, 16, 8))!;
+    const evening = dailyLink(data, new Date(2026, 11, 16, 22))!;
+    const tomorrow = dailyLink(data, new Date(2026, 11, 17, 8))!;
+    expect(morning).toEqual(evening);
+    expect(morning).not.toEqual(tomorrow);
+    for (const l of [morning, tomorrow]) expect(data.chapters[l.a][0]).not.toBe(data.chapters[l.b][0]);
+  });
+});
