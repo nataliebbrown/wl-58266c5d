@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { getExperience } from '@/lib/experience';
 import { BookOpen, Footprints, Loader2, Search, X } from 'lucide-react';
 import type { BibleReference } from '@/lib/bibleApi';
 import { ERAS, WORLD_EVENTS, WORLD_POWERS, type Era } from '@/lib/timewalk/eras';
@@ -50,10 +51,10 @@ export default function TimeWalk() {
   const initialEra = (location.state as { eraId?: string } | null)?.eraId;
   // "Step into this moment" from elsewhere in the app: straight into the walk, on that scene
   const initialMoment = (location.state as { moment?: { eraId: string; stepKey: string; scene?: boolean } } | null)?.moment;
-  const [tab, setTab] = useState<Tab>('timeline');
+  const [tab, setTab] = useState<Tab>(() => (initialEra || initialMoment ? 'timeline' : getExperience().timewalk.tab));
   const [system, setSystem] = useDateSystem();
   const preview = useDraftPreview();
-  const [eraId, setEraId] = useState<string>(initialMoment?.eraId ?? (initialEra && ERAS.some(e => e.id === initialEra) ? initialEra : 'patriarchs'));
+  const [eraId, setEraId] = useState<string>(initialMoment?.eraId ?? (initialEra && ERAS.some(e => e.id === initialEra) ? initialEra : getExperience().timewalk.era ?? 'patriarchs'));
   const [events, setEvents] = useState<TimelineEvent[] | null>(null);
   const [images, setImages] = useState<Record<string, Photo>>({});
   // Walking through an era (the immersive view); everything on this page stays as it is

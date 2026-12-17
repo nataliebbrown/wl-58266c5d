@@ -28,6 +28,7 @@ import { HomeStartHere } from './HomeStartHere';
 import { HomeJournal } from './HomeJournal';
 import { HomeTimeWalk } from './HomeTimeWalk';
 import { HomeBreathe } from './HomeBreathe';
+import { HomeDeeper } from './HomeDeeper';
 import { experienceFor, useExperience } from '@/lib/experience';
 import { comfortForToday, type ComfortPassage } from '@/lib/home/comfort';
 import { DiscoveryHero, DiscoveryJourney, DiscoveryTeach, DiscoveryThread } from './HomeDiscovery';
@@ -504,6 +505,8 @@ export function HomeDashboard() {
               return !beginner || data.has.week ? <HomeWeek key={card} theme={theme} /> : null;
             case 'journal':
               return !beginner ? <HomeJournal key={card} theme={theme} readingPlace={data.day.place} /> : null;
+            case 'deeper':
+              return !beginner ? <HomeDeeper key={card} theme={theme} passage={data.chapters?.[0] ?? getReadingHistory()[0]} /> : null;
             default:
               return null;
           }

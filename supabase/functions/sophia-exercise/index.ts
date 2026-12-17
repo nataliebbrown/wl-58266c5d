@@ -182,9 +182,11 @@ serve(async req => {
       const step = plan?.steps?.[Number(body.step)];
       if (!step) return json({ error: "That step wasn't found." }, 404);
       const answer = str(body.answer, 8000);
+      // At their depth: a seminary student gets a rigorous tutor; someone newer, a gentler one
+      const depthNote = { academic: "\n- They are a seminary student: be rigorous. Hold them to precise terms, correct parsing and fair use of sources, as a demanding but kind professor would.", plain: "\n- They are new to this: keep it simple and encouraging, and explain any technical term you use." }[String(body.depth)] ?? "";
       const { data } = await generateJson(
         [
-          { role: "system", content: FEEDBACK_RULES },
+          { role: "system", content: FEEDBACK_RULES + depthNote },
           { role: "user", content: `${exercise}\n\nThe step: ${step.title}. ${step.prompt}\n\nThe learner's work:\n${answer || "(nothing yet)"}` },
         ],
         FEEDBACK_SCHEMA,

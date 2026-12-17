@@ -6,6 +6,7 @@
 
 import type { Exercise } from '@/types/curriculum';
 import { logActivity } from '@/lib/activityLog';
+import { getExperience } from '@/lib/experience';
 import { getGeneralJournalEntry, saveGeneralJournalEntry } from '@/lib/journalStorage';
 
 const FUNCTION_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/sophia-exercise`;
@@ -77,7 +78,7 @@ export function getExercisePlan(lessonId: string, index: number): Promise<Exerci
 }
 
 export async function getStepFeedback(lessonId: string, index: number, step: number, answer: string): Promise<string> {
-  const o = await call<{ feedback: string }>({ lessonId, index, step, answer, mode: 'feedback' });
+  const o = await call<{ feedback: string }>({ lessonId, index, step, answer, mode: 'feedback', depth: getExperience().depth });
   return o.feedback;
 }
 

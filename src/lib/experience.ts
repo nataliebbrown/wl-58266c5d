@@ -18,7 +18,7 @@ export type Sharing = 'quiet' | 'group' | 'lead' | 'seeking' | 'both';
 /** Which written prayer the pause before Scripture offers */
 export type PrayerVariant = 'standard' | 'hard-days' | 'doubt' | 'exploring';
 /** Home's optional cards, in the order they're shown */
-export type HomeCard = 'breathe' | 'study' | 'continue' | 'timewalk' | 'constellation' | 'week' | 'journal';
+export type HomeCard = 'breathe' | 'study' | 'continue' | 'timewalk' | 'constellation' | 'week' | 'journal' | 'deeper';
 
 export interface Experience {
   background: SpiritualBackground | null;
@@ -61,6 +61,16 @@ export interface Experience {
   learn: {
     /** A lesson's tabs after "Lesson", in order */
     tabs: ('reflection' | 'exercises' | 'resources' | 'journal')[];
+  };
+  timewalk: {
+    /** The era TimeWalk opens on (when nothing else asks for one) */
+    era: string | null;
+    /** The tab it opens on: evidence first for explorers and doubters */
+    tab: 'timeline' | 'finds';
+  };
+  journal: {
+    /** Page templates offered with "New" (leaders: sermon notes, a pastoral conversation) */
+    templates: ('sermon' | 'care')[];
   };
   /** How Sophia speaks to them (added to her instructions in every conversation) */
   sophiaNotes: string[];
@@ -121,6 +131,8 @@ export function experienceFor(quiz: Pick<QuizData, 'spiritualBackground' | 'lear
 
   // Season's tone wins: a hard season keeps Home quiet whatever the format
   const order = [...HOME_ORDER[format]];
+  // Long-time believers: a way further in (Threads and Pattern Explorer), after their reading
+  if (depth === 'deep' || depth === 'academic') order.splice(order.indexOf('continue') + 1, 0, 'deeper');
   const home = { order: gentle ? (['breathe', ...order.filter(c => c !== 'week')] as HomeCard[]) : order, breatheFirst: gentle };
 
   const notes: string[] = [];
@@ -174,6 +186,11 @@ export function experienceFor(quiz: Pick<QuizData, 'spiritualBackground' | 'lear
           ? ['inductive', 'word']
           : ({ text: ['lectio', 'soap'], visual: ['character', 'inductive'], talk: ['discovery', 'soap'], 'hands-on': ['soap', 'discovery'], patterns: ['word', 'inductive'] } as const)[format].slice(),
     },
+    timewalk: {
+      era: depth === 'plain' && !doubting ? 'jesus' : null,
+      tab: exploring || doubting ? 'finds' : 'timeline',
+    },
+    journal: { templates: background === 'pastor_leader' || leads ? ['sermon', 'care'] : [] },
     learn: {
       tabs:
         format === 'hands-on'

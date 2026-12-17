@@ -28,9 +28,12 @@ import {
   Sun,
   X,
   type LucideIcon,
+  LayoutTemplate,
 } from 'lucide-react';
 import { getCurriculumForUser } from '@/lib/curriculum';
 import { getQuizData } from '@/lib/onboardingState';
+import { getExperience } from '@/lib/experience';
+import { TEMPLATES, newFromTemplate } from '@/lib/journal/templates';
 import { MODULE_CARD_STYLE } from '@/lib/moduleAmbient';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { COLLECTIONS, KIND_LABEL, allTags, getJournalItems, groupByDate, inCollection, keyFromLink, search, todayPageId, type CollectionId, type JournalItem, type JournalKind } from '@/lib/journal/items';
@@ -206,6 +209,8 @@ export default function Journal() {
     setOpen({ type: 'item', key });
     setPane('page');
   };
+  const templates = getExperience().journal.templates;
+  const [templateMenu, setTemplateMenu] = useState(false);
   const newEntry = () => {
     if (collection === 'portraits') setOpen({ type: 'new-portrait' });
     else {
@@ -314,6 +319,34 @@ export default function Journal() {
         >
           <Plus className="size-3.5" /> {collection === 'portraits' ? 'New portrait' : 'New'}
         </button>
+        )}
+        {/* For those who lead: a page laid out for sermon notes or a pastoral conversation */}
+        {!special && collection !== 'portraits' && templates.length > 0 && (
+          <div className="relative">
+            <button type="button" onClick={() => setTemplateMenu(m => !m)} aria-expanded={templateMenu} aria-label="New from a template" title="New from a template" className="flex h-8 items-center gap-1 rounded-full border border-foreground/15 px-2.5 text-[12px] text-foreground/70 hover:bg-foreground/[0.05]">
+              <LayoutTemplate className="size-3.5" />
+            </button>
+            {templateMenu && (
+              <div className="absolute right-0 top-full z-30 mt-2 w-64 rounded-2xl border border-foreground/10 bg-background p-1.5 shadow-2xl">
+                {templates.map(id => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => {
+                      const entryId = newFromTemplate(id);
+                      setTemplateMenu(false);
+                      refresh();
+                      openItem(`note:${entryId}`);
+                    }}
+                    className="block w-full rounded-xl px-3 py-2 text-left hover:bg-foreground/[0.05]"
+                  >
+                    <span className="block text-[13px] font-medium text-foreground">{TEMPLATES[id].label}</span>
+                    <span className="block text-[11px] text-foreground/50">{TEMPLATES[id].hint}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         )}
       </div>
       {!special && (

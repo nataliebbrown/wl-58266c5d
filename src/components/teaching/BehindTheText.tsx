@@ -15,6 +15,7 @@ import { getExperience } from '@/lib/experience';
 import { getTerms, type Term } from '@/lib/teaching/terms';
 import { getGroupQuestions, type GroupStep } from '@/lib/teaching/group';
 import { GroupQuestions } from './GroupQuestions';
+import { TeachOutline } from './TeachOutline';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -42,6 +43,7 @@ import {
   SkipForward,
   Sparkles,
   X,
+  Presentation,
 } from 'lucide-react';
 import type { BibleReference } from '@/lib/bibleApi';
 import { externalLinks } from '@/lib/teaching/generate';
@@ -194,12 +196,15 @@ function Header({
   onClose,
   progress,
   notes,
+  onTeach,
 }: {
   label: string;
   onClose: () => void;
   progress?: { at: number; of: number };
   /** The notes-on-the-page toggle */
   notes?: { open: boolean; onToggle: () => void };
+  /** "Teach this": an outline for a sermon or lesson (for those who teach) */
+  onTeach?: () => void;
 }) {
   return (
     <div className="flex items-start justify-between gap-3">
@@ -217,6 +222,11 @@ function Header({
         )}
       </div>
       <div className="-mr-1.5 -mt-1 flex shrink-0 items-center gap-0.5">
+      {onTeach && (
+        <button type="button" onClick={onTeach} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] text-foreground/60 hover:bg-foreground/[0.06] hover:text-foreground">
+          <Presentation className="size-3.5" /> Teach this
+        </button>
+      )}
       {notes && (
         <button
           type="button"
@@ -365,6 +375,9 @@ function Teacher({
     return true;
   };
   if (!audioRef.current && typeof Audio !== 'undefined') audioRef.current = new Audio();
+
+  // For those who teach: "Teach this", an outline for a sermon or lesson
+  const [teaching, setTeaching] = useState(false);
 
   // In a small group or leading one: three questions for each step to bring to the group
   const [group, setGroup] = useState<Record<string, GroupStep> | null>(null);
@@ -592,7 +605,9 @@ function Teacher({
           onClose={onClose}
           progress={{ at: Math.min(at, steps.length - 1), of: steps.length }}
           notes={onToggleNotes && t.stops.some(x => x.marks?.length) ? { open: !!notesOpen, onToggle: onToggleNotes } : undefined}
+          onTeach={getExperience().bible.teachOutline ? () => setTeaching(true) : undefined}
         />
+        {teaching && <TeachOutline t={t} onClose={() => setTeaching(false)} />}
       </div>
 
       <TermsContext.Provider value={terms}>
