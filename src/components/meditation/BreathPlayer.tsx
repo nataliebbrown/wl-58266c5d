@@ -70,6 +70,11 @@ export function BreathPlayer({ target, onClose, onStart, editSplitInitially }: B
   const [remainingSec, setRemainingSec] = useState(minutes * 60);
 
   const orbRef = useRef<HTMLDivElement>(null);
+  // The ring around the orb: a dot travels once around it each breath in, and once each breath out;
+  // it's at the top whenever it's time to switch
+  const ringArcRef = useRef<SVGCircleElement>(null);
+  const ringDotRef = useRef<SVGGElement>(null);
+  const ringPulseRef = useRef<SVGCircleElement>(null);
   const elapsedRef = useRef(0);
   const pausedRef = useRef(false);
   pausedRef.current = paused;
@@ -158,7 +163,14 @@ export function BreathPlayer({ target, onClose, onStart, editSplitInitially }: B
       if (orbRef.current) {
         orbRef.current.style.transform = `scale(${ORB_MAX - range + range * progress})`;
       }
+      // Around the ring at a steady pace, one lap per phase
+      const lap = nextPhase === 'in' ? t / pace.inhaleSec : (t - pace.inhaleSec) / pace.exhaleSec;
+      ringDotRef.current?.setAttribute('transform', `rotate(${(lap * 360).toFixed(2)} 50 50)`);
+      if (ringArcRef.current) ringArcRef.current.style.strokeDashoffset = String(1 - lap);
       if (nextPhase !== lastPhase) {
+        // At the top: the cue to switch
+        if (lastPhase !== null && !reduceMotion)
+          ringPulseRef.current?.animate([{ transform: 'scale(1)', opacity: 0.9 }, { transform: 'scale(3.2)', opacity: 0 }], { duration: 900, easing: 'ease-out' });
         lastPhase = nextPhase;
         setPhase(nextPhase);
         narrateRef.current(nextPhase, Math.floor(elapsed / cycleSec));
@@ -234,7 +246,34 @@ export function BreathPlayer({ target, onClose, onStart, editSplitInitially }: B
       <div className="relative flex-1 flex flex-col items-center justify-center px-4 sm:px-6 pb-10 overflow-y-auto">
         {/* Orb — shown for settle / breathing / complete */}
         {stage !== 'setup' && (
-          <div className="relative h-[220px] w-[220px] sm:h-[280px] sm:w-[280px] mb-10 flex items-center justify-center">
+          <div className="relative h-[220px] w-[220px] sm:h-[280px] sm:w-[280px] mt-8 mb-16 sm:mt-10 sm:mb-20 flex items-center justify-center">
+            {/* The breathing ring: the dot makes one lap per breath in or out, and the top marks the switch */}
+            {stage !== 'complete' && (
+              <svg aria-hidden viewBox="0 0 100 100" className="pointer-events-none absolute -inset-7 sm:-inset-9 h-[calc(100%+3.5rem)] w-[calc(100%+3.5rem)] sm:h-[calc(100%+4.5rem)] sm:w-[calc(100%+4.5rem)] overflow-visible">
+                <circle cx="50" cy="50" r="48" fill="none" className="stroke-foreground/[0.12]" strokeWidth="0.6" />
+                <circle
+                  ref={ringArcRef}
+                  cx="50"
+                  cy="50"
+                  r="48"
+                  fill="none"
+                  pathLength={1}
+                  strokeDasharray="1"
+                  strokeDashoffset={stage === 'breathing' ? undefined : 1}
+                  transform="rotate(-90 50 50)"
+                  className="stroke-foreground/40"
+                  strokeWidth="0.6"
+                  strokeLinecap="round"
+                />
+                {/* The top: where each breath turns */}
+                <line x1="50" y1="0.2" x2="50" y2="3.6" className="stroke-foreground/35" strokeWidth="0.6" strokeLinecap="round" />
+                <g ref={ringDotRef}>
+                  <circle ref={ringPulseRef} cx="50" cy="2" r="1.6" className="fill-foreground/60" style={{ transformBox: 'fill-box', transformOrigin: 'center' }} />
+                  <circle cx="50" cy="2" r="3.4" className="fill-foreground/10" />
+                  <circle cx="50" cy="2" r="1.6" className="fill-foreground" />
+                </g>
+              </svg>
+            )}
             <div
               ref={orbRef}
               className="h-full w-full will-change-transform"
