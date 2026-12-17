@@ -18,7 +18,8 @@ import { getBookFocus, getDayVerse, parseFocusRef } from '@/lib/home/bookFocus';
 import { beginnerPlanFor, forPassage, isBeginner, personaFor } from '@/lib/home/beginner';
 import { getActivities } from '@/lib/activityLog';
 import { chaptersReadToday, getRhythm, isPracticeDone, orderForTime, scriptureReadToday, weekDots } from '@/lib/today/practices';
-import { TASTES, clearRhythmTour, peekRhythmTour } from '@/lib/today/rhythmSky';
+import { TASTES, clearRhythmTour, peekRhythmTour } from '@/lib/today/rhythmStart';
+import { plantFor } from '@/lib/today/garden';
 import { HomeHeader } from './HomeHeader';
 import { HomeSophia, type SophiaReflection } from './HomeSophia';
 import { HomeRhythm } from './HomeRhythm';
@@ -380,8 +381,8 @@ export function HomeDashboard() {
     return {
       messages: {
         'rhythm-card': did
-          ? `${TASTES[did]?.done ?? 'Done.'} It’s checked off here, in your rhythm. The rest are ready whenever you are today: tap one to start it, or Edit to change them. No streaks here, just time with Him.`
-          : 'This is your rhythm: the practices you chose, in their place in the day. Tap one to start it, or Edit to change them. No streaks here, just time with Him.',
+          ? `${TASTES[did]?.done ?? 'Done.'} Your ${plantFor(did).name.toLowerCase()} sprouted: here it is in your garden, and it’s checked off below. Every day you come back, your garden grows a little, and nothing wilts if you miss a day. Tap any practice to start it, or Edit to change them.`
+          : 'This is your rhythm, and your garden: a plant for each practice. Every day you come back, it grows a little, and nothing wilts if you miss a day. Tap any practice to start it, or Edit to change them.',
       },
       ending: {
         at: 'sophia-panel' as const,
@@ -435,7 +436,7 @@ export function HomeDashboard() {
         setTourOffer('done');
         return window.setTimeout(() => setHomeTour('home'), 600);
       case 'rhythm':
-        // Their day with God: a sky to choose a practice in, then back here for the tour
+        // Their garden: plant practices, tend one, then back here for the tour
         return navigate('/rhythm');
     }
   };

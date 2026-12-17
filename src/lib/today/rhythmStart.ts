@@ -1,8 +1,9 @@
-// ============ Your day with God: the rhythm sky ============
+// ============ Build a daily rhythm: where it begins ============
 //
-// "Build a daily rhythm" (where to begin) opens a sky that moves through a day. Each practice is a
-// light where it belongs in the day; they taste one, choose where to begin, do it there, and land on
-// Home with it checked off and Sophia showing them around.
+// "Build a daily rhythm" (where to begin) opens the garden: each practice is a seed they plant, they
+// tend one right there, and land on Home with it checked off and Sophia showing them around.
+// This holds what the garden and Home share: when in the day each practice fits, Sophia's pick,
+// what each practice says about itself, and the hand-off to Home's tour.
 
 import type { Experience } from '@/lib/experience';
 import type { TimePeriod } from '@/lib/timeAwareness';
@@ -48,12 +49,12 @@ export const TASTES: Record<string, Taste> = {
   serve: { when: 'Through the day', line: 'Love one person in a practical way, as an act of worship.', begin: 'I’ll do it today', done: 'You chose to serve today.', next: 'Serve next' },
   share: { when: 'Through the day', line: 'Tell someone something God has done for you.', begin: 'I’ll share today', done: 'You chose to share your faith today.', next: 'Share next' },
   rest: { when: 'In the afternoon', line: 'Stop for a while. Rest is a way of trusting God with what isn’t done.', begin: 'I’ll rest today', done: 'You made room to rest today.', next: 'Rest next' },
-  gratitude: { when: 'As the light fades', line: 'Name three gifts from today. Each one becomes a light in the sky.', begin: 'Name them here', done: 'You thanked God today.', next: 'Gratitude next' },
+  gratitude: { when: 'As the light fades', line: 'Name three gifts from today. Each one blooms as you name it.', begin: 'Name them here', done: 'You thanked God today.', next: 'Gratitude next' },
   examen: { when: 'At night', line: 'Look back on the day with God: where you noticed Him, and where you missed Him.', begin: 'Look back with me', done: 'You looked back on your day with God.', next: 'Evening Examen next' },
 };
 
-/** Every practice that can be a light, in the order of the day */
-export const SKY_PRACTICES = PRACTICES.filter(p => p.id in DAY_POSITION).sort((a, b) => DAY_POSITION[a.id] - DAY_POSITION[b.id]);
+/** Every practice, in the order of the day */
+export const DAY_PRACTICES = PRACTICES.filter(p => p.id in DAY_POSITION).sort((a, b) => DAY_POSITION[a.id] - DAY_POSITION[b.id]);
 
 /**
  * Which light Sophia suggests first: something gentle in a hard season, otherwise what fits now,
@@ -108,16 +109,3 @@ export function clearRhythmTour() {
     /* ignore */
   }
 }
-
-// ---- The sky's colours through the day ----
-
-/** Sky colours (top, middle, horizon) and how bright the stars are, through the day */
-export const SKY_STOPS: { t: number; top: string; mid: string; low: string; stars: number; land: string }[] = [
-  { t: 0, top: '#070b24', mid: '#141a43', low: '#2a2b58', stars: 1, land: '#05060f' },
-  { t: 0.12, top: '#1c2657', mid: '#6b5583', low: '#e79f78', stars: 0.35, land: '#120f1d' },
-  { t: 0.28, top: '#36679f', mid: '#86acd2', low: '#f2d6ab', stars: 0, land: '#1d2a22' },
-  { t: 0.5, top: '#2d68ad', mid: '#6fa6da', low: '#cde3f2', stars: 0, land: '#22352a' },
-  { t: 0.7, top: '#33427e', mid: '#b4698a', low: '#f3ab66', stars: 0.05, land: '#1f1b22' },
-  { t: 0.84, top: '#151a45', mid: '#3e3168', low: '#9c5674', stars: 0.55, land: '#0b0a14' },
-  { t: 1, top: '#050817', mid: '#0e1331', low: '#1d1f45', stars: 1, land: '#030409' },
-];

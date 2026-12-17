@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { getPractice } from './practices';
-import { DAY_POSITION, SKY_PRACTICES, TASTES, clearRhythmTour, peekRhythmTour, queueRhythmTour, suggestFirst } from './rhythmSky';
+import { DAY_POSITION, DAY_PRACTICES, TASTES, clearRhythmTour, peekRhythmTour, queueRhythmTour, suggestFirst } from './rhythmStart';
 
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, 'localStorage', {
@@ -15,7 +15,7 @@ Object.defineProperty(globalThis, 'localStorage', {
 
 const base = { gentle: false, format: 'text' as const };
 
-describe('the rhythm sky', () => {
+describe('where a rhythm begins', () => {
   beforeEach(() => localStorage.clear());
 
   it('places every practice in the day, with its words', () => {
@@ -23,7 +23,7 @@ describe('the rhythm sky', () => {
       expect(getPractice(id), id).toBeDefined();
       expect(TASTES[id], id).toBeDefined();
     }
-    expect(SKY_PRACTICES.map(p => p.id)[0]).toBe('scripture');
+    expect(DAY_PRACTICES.map(p => p.id)[0]).toBe('scripture');
   });
 
   it('suggests something gentle in a hard season', () => {

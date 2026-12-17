@@ -9,6 +9,8 @@ import { dateKey, getActivities, removeActivity } from '@/lib/activityLog';
 import { formatDay, getActivePlan, getPlanDay, getTodayPlanDay, type PlanDayState } from '@/lib/readingPlan';
 import { PRACTICES, checkIn, getRhythm, isPracticeDone, orderForTime, saveRhythm, type Practice } from '@/lib/today/practices';
 import { getGuidedPractice, type GuidedPractice } from '@/lib/today/guided';
+import { PlantArt } from '@/components/rhythm/PlantArt';
+import { STAGE_WORDS, growthOf, plantFor, reachOf } from '@/lib/today/garden';
 import { GuidedPracticePlayer } from '@/components/today/GuidedPracticePlayer';
 import { Check } from './homeIcons';
 import { TYPE, type HomeTheme } from './homeTheme';
@@ -142,6 +144,24 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
           {editing ? 'Done' : 'Edit'}
         </button>
       </div>
+
+      {/* Their garden: a plant for each practice, grown with the days they've come (nothing wilts) */}
+      {!editing && practices.length > 0 && (
+        <div data-tour-id="rhythm-garden" className="-mx-2 -my-1 flex shrink-0 items-end justify-around rounded-2xl px-2 pt-2" style={{ background: 'linear-gradient(to bottom, transparent 55%, rgba(74,53,38,0.28))' }}>
+          {practices.map((p, _i, all) => {
+            const g = growthOf(p.id, events);
+            // Only as tall as the tallest plant needs
+            const crop = Math.max(...all.map(x => reachOf(growthOf(x.id, events).stage)));
+            const plant = plantFor(p.id);
+            const words = `${p.name} · ${plant.name}: ${STAGE_WORDS[g.stage].toLowerCase()}${gentle || !g.days ? '' : ` (${g.days} ${g.days === 1 ? 'day' : 'days'})`}`;
+            return (
+              <span key={p.id} title={words}>
+                <PlantArt plant={plant} stage={g.stage} size={104} crop={crop} title={words} />
+              </span>
+            );
+          })}
+        </div>
+      )}
 
       {/* The header stays put; the practices scroll under it, fading at the edges when there's more */}
       <div ref={listRef} onScroll={updateFade} className="home-scroll -mx-8 -mb-8 min-h-0 flex-1 overflow-y-auto px-8 pb-8" style={fadeMask}>
