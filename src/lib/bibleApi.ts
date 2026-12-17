@@ -219,7 +219,7 @@ async function fetchFromEsv(ref: BibleReference): Promise<BiblePassage> {
   return parseEsvResponse(data, ref);
 }
 
-function parseEsvResponse(data: Record<string, unknown>, ref: BibleReference): BiblePassage {
+export function parseEsvResponse(data: Record<string, unknown>, ref: BibleReference): BiblePassage {
   const passages = data.passages as string[] | undefined;
   const rawText = passages?.[0] ?? '';
   const reference = (data.canonical as string) ?? formatReference(ref);
@@ -229,10 +229,20 @@ function parseEsvResponse(data: Record<string, unknown>, ref: BibleReference): B
   const blocks: PassageBlock[] = [];
 
   // Split by double newlines to separate headings and verse paragraphs
-  const chunks = rawText.split(/\n\n/).map(c => c.trim()).filter(Boolean);
+  const rawChunks = rawText.split(/\n\n/).filter(c => c.trim());
 
-  for (const chunk of chunks) {
+  for (const raw of rawChunks) {
+    const chunk = raw.trim();
     const hasVerseMarkers = /\[\d+\]/.test(chunk);
+
+    // A verse that runs on into indented poetry (e.g. Revelation 5:12, "Worthy is the Lamb…"):
+    // the lines belong to the verse before them. Headings are never indented.
+    if (!hasVerseMarkers && /^[ \t]/.test(raw) && allVerses.length) {
+      const last = allVerses[allVerses.length - 1];
+      const more = chunk.replace(/\s+/g, ' ').replace(/\s*\(ESV\)\s*$/, '').trim();
+      if (more) last.text = `${last.text} ${more}`;
+      continue;
+    }
 
     if (!hasVerseMarkers) {
       // Section heading (no verse markers)
@@ -243,6 +253,9 @@ function parseEsvResponse(data: Record<string, unknown>, ref: BibleReference): B
       // Paragraph of verses
       const paragraphVerses: BibleVerse[] = [];
       const parts = chunk.split(verseRegex);
+      // Lines before the first verse number finish the verse before (poetry running on)
+      const lead = parts[0].replace(/\s+/g, ' ').trim();
+      if (lead && allVerses.length) allVerses[allVerses.length - 1].text += ` ${lead}`;
 
       for (let i = 1; i < parts.length; i += 2) {
         const verseNum = parseInt(parts[i], 10);

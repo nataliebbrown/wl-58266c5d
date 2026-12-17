@@ -210,10 +210,19 @@ export default function Chat() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [carriedId, conversationsLoading, conversations]);
 
+  // A prompt to send once a just-created conversation has loaded (so loading it can't wipe the message)
+  const pendingPrompt = useRef<string | null>(null);
+
   // Load messages when conversation changes
   useEffect(() => {
     if (currentConversation) {
-      loadMessages(currentConversation.id);
+      loadMessages(currentConversation.id).then(() => {
+        const prompt = pendingPrompt.current;
+        if (prompt) {
+          pendingPrompt.current = null;
+          sendMessage(prompt);
+        }
+      });
     } else {
       clearMessages();
     }
@@ -244,13 +253,27 @@ export default function Chat() {
     await sendMessage(content);
   }, [currentConversation, createConversation, sendMessage, userPersona, isFirstVisit]);
 
+  // Sent here with something to talk about (e.g. a thread from Pattern Explorer): start a fresh conversation with it, once
+  const carriedPrompt = (location.state as { prompt?: string } | null)?.prompt;
+  const promptSent = useRef(false);
+  useEffect(() => {
+    if (!carriedPrompt || promptSent.current || carriedId || conversationsLoading) return;
+    promptSent.current = true;
+    navigate(location.pathname, { replace: true, state: null });
+    setIsFirstVisit(false);
+    pendingPrompt.current = carriedPrompt;
+    createConversation(carriedPrompt.slice(0, 50) + (carriedPrompt.length > 50 ? '...' : ''), undefined, userPersona?.spiritualBackground).then(conv => {
+      if (!conv) pendingPrompt.current = null;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [carriedPrompt, conversationsLoading]);
+
   // Handle topic selection
   const handleSelectTopic = useCallback(async (topic: SuggestedTopic) => {
+    pendingPrompt.current = topic.prompt;
     const conv = await createConversation(topic.title, topic.category, userPersona?.spiritualBackground);
-    if (conv) {
-      setSidebarOpen(false);
-      await sendMessage(topic.prompt);
-    }
+    if (conv) setSidebarOpen(false);
+    else pendingPrompt.current = null;
   }, [createConversation, sendMessage, userPersona]);
 
   // Handle new conversation

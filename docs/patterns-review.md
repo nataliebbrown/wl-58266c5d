@@ -11,6 +11,9 @@ The data-driven views (Connections arc web, OT in the NT, the promised line itse
 
 ## Judgment calls to look at first
 
+- **The opening story** (`src/components/patterns/StoryIntro.tsx`) is shown live: it follows Genesis 22:18 to Galatians 3:16, a link Paul makes himself, and quotes both verses from the reader's translation. Its closing line: "A promise made to Abraham, read by Paul as being about Christ."
+- **Thread journeys** use the Themes below; each stop shows its verse (fetched) with the note written here.
+
 - **Promise links marked “a traditional Christian reading”** (not made explicitly by the New Testament): The serpent crusher, Joseph: rejected, then exalted, The scarlet cord, The kinsman-redeemer, The champion who fights for his people, The Beloved and His bride.
 - **Promised-line markers**: the Adam marker calls Genesis 3:15 a traditional Christian reading.
 - **Promised-line notes** (shown live, factual): Matthew’s shortened genealogy, Luke’s line through Nathan, and Zerubbabel as son of Shealtiel or Pedaiah.

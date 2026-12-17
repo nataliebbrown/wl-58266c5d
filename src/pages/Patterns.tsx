@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Loader2, Search } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, BookOpen, Handshake, Loader2, Mountain, Play, Search, Waypoints } from 'lucide-react';
 import type { BibleReference } from '@/lib/bibleApi';
 import { THEMES } from '@/lib/patterns/themes';
 import { PROMISES, type PromisePair } from '@/lib/patterns/promises';
@@ -14,100 +14,222 @@ import {
   STORY_PLACES,
 } from '@/lib/patterns/stories';
 import { PATTERNS_ATTRIBUTION, getLine, getQuotes, type LinePerson, type QuoteEntry } from '@/lib/patterns/data';
+import { DOORS, LENSES, biblePosition, doorSub, doorTarget, getView, isAvailable, viewsIn, type ViewId } from '@/lib/patterns/views';
 import { KEY_WORDS } from '@/lib/translationBridge/keyWords';
 import { bookFromStep, displayStrong, formatTranslit, getOccurrences, searchLexicon, stepCode, type LexiconHit, type Occurrences } from '@/lib/originalLanguage';
 import { getPlacePhotos, type Photo } from '@/lib/timewalk/data';
 import { ArcWeb } from '@/components/patterns/ArcWeb';
+import { BibleLine } from '@/components/patterns/BibleLine';
 import { BookBars } from '@/components/patterns/BookBars';
 import { PeopleWeb } from '@/components/patterns/PeopleWeb';
+import { StoryIntro } from '@/components/patterns/StoryIntro';
+import { ThreadJourney } from '@/components/patterns/ThreadJourney';
 import { LexiconCard } from '@/components/original/LexiconCard';
 import { PersonCard } from '@/components/timewalk/PersonCard';
 import { PhotoCredit, PhotoThumb } from '@/components/timewalk/PhotoViewer';
 import { DraftBadge } from '@/components/timewalk/FindCard';
 import { useDraftPreview } from '@/components/timewalk/useDateSystem';
 
-type Tab = 'arcs' | 'themes' | 'promises' | 'repeated' | 'quotes' | 'line' | 'places' | 'covenants' | 'names' | 'words' | 'people';
+const PENDING = 'These notes are being reviewed and will appear here soon. The data-driven views (Every connection, OT in the NT, Promised line, Word threads, People web) are ready now.';
+const INTRO_KEY = 'wl-patterns-intro-seen';
 
-const TABS: { id: Tab; label: string; blurb: string }[] = [
-  { id: 'arcs', label: 'Connections', blurb: 'Every chapter of the Bible, joined by the cross-references readers find most often.' },
-  { id: 'themes', label: 'Themes', blurb: 'Threads that run from Genesis to Revelation, and what each shows about God.' },
-  { id: 'promises', label: 'Promises', blurb: 'Old Testament promises and pictures, and how they are fulfilled in Christ.' },
-  { id: 'repeated', label: 'Patterns', blurb: 'Things God does again and again across the story.' },
-  { id: 'quotes', label: 'OT in the NT', blurb: 'Where the New Testament quotes the Old — and which books it quotes most.' },
-  { id: 'line', label: 'Promised line', blurb: 'The family line from Adam to Jesus, through which God kept His promise.' },
-  { id: 'places', label: 'Places', blurb: 'Places that return at turning points in the story.' },
-  { id: 'covenants', label: 'Covenants', blurb: 'The great promises God bound Himself to, and how they meet in Christ.' },
-  { id: 'names', label: 'Names of God', blurb: 'The names God is known by, each revealing something about Him.' },
-  { id: 'words', label: 'Word threads', blurb: 'Follow a Hebrew or Greek word through the whole Bible.' },
-  { id: 'people', label: 'People web', blurb: 'Who appears with whom — the people most often named in the same verses.' },
-];
-
-const PENDING = 'These notes are being reviewed and will appear here soon. The data-driven views (Connections, OT in the NT, Promised line, Word threads, People web) are ready now.';
+const DOOR_ICONS: Record<string, typeof Handshake> = { promise: Handshake, thread: Waypoints, jesus: BookOpen, land: Mountain };
 
 export default function Patterns() {
   const navigate = useNavigate();
   const preview = useDraftPreview();
-  const [tab, setTab] = useState<Tab>(() => {
+  // Where you are lives in the address (?view=…&thread=…), so Back steps out one level at a time
+  const [params, setParams] = useSearchParams();
+  const viewParam = params.get('view');
+  const view = getView(viewParam) && isAvailable(viewParam as ViewId, preview) ? (viewParam as ViewId) : null;
+  const threadId = view === 'themes' ? params.get('thread') : null;
+  const go = (next: { view?: ViewId | null; thread?: string | null }) => {
+    const p = new URLSearchParams();
+    if (next.view) p.set('view', next.view);
+    if (next.thread) p.set('thread', next.thread);
+    setParams(p);
+  };
+
+  // First visit: the story plays before the ways in
+  const [introOpen, setIntroOpen] = useState(() => {
     try {
-      const saved = localStorage.getItem('wl-patterns-tab') as Tab | null;
-      return saved && TABS.some(t => t.id === saved) ? saved : 'arcs';
+      return localStorage.getItem(INTRO_KEY) !== '1';
     } catch {
-      return 'arcs';
+      return true;
     }
   });
-
-  useEffect(() => {
+  const closeIntro = () => {
+    setIntroOpen(false);
     try {
-      localStorage.setItem('wl-patterns-tab', tab);
+      localStorage.setItem(INTRO_KEY, '1');
     } catch {
-      /* ignore */
+      /* it just plays again next time */
     }
-  }, [tab]);
+  };
+
+  // Each new place starts at the top
+  useEffect(() => {
+    document.querySelector('[data-patterns-scroll]')?.scrollTo({ top: 0 });
+  }, [view, threadId]);
 
   const openBible = (ref: BibleReference) => navigate('/bible', { state: { initialReference: ref } });
-  const current = TABS.find(t => t.id === tab)!;
+  const current = view ? getView(view)! : null;
 
   return (
-    <div className="h-full overflow-auto">
+    <div data-patterns-scroll className="h-full overflow-auto">
       <div className="max-w-4xl mx-auto px-4 sm:px-8 py-8 sm:py-12 font-sans">
-        <h2 className="text-2xl font-semibold text-foreground">Pattern Explorer</h2>
-        <p className="text-foreground/55 leading-relaxed max-w-xl mt-1">
-          The Bible is one story with one hero. See how its threads, promises, people and places connect — and what they reveal about God.
-        </p>
-
-        <div className="flex items-center gap-0 border-b border-border/20 mt-6 mb-2 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
-          {TABS.map(t => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setTab(t.id)}
-              className={`px-3.5 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
-                tab === t.id ? 'border-foreground/60 text-foreground' : 'border-transparent text-foreground/40 hover:text-foreground/60'
-              }`}
-            >
-              {t.label}
+        {!view ? (
+          <>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="text-2xl font-semibold text-foreground">Pattern Explorer</h2>
+                <p className="text-foreground/55 leading-relaxed max-w-xl mt-1">
+                  The Bible is one story with one hero. See how its threads, promises, people and places connect, and what they reveal about God.
+                </p>
+              </div>
+              {!introOpen && (
+                <button type="button" onClick={() => setIntroOpen(true)} className="inline-flex items-center gap-1.5 text-sm text-foreground/50 transition-colors hover:text-foreground">
+                  <Play className="h-3.5 w-3.5" /> Watch the opening
+                </button>
+              )}
+            </div>
+            {introOpen && (
+              <div className="mt-6">
+                <StoryIntro onDone={closeIntro} />
+              </div>
+            )}
+            <Landing preview={preview} onView={v => go({ view: v })} />
+          </>
+        ) : (
+          <>
+            <button type="button" onClick={() => go({})} className="inline-flex items-center gap-1.5 text-sm text-foreground/55 transition-colors hover:text-foreground">
+              <ArrowLeft className="h-3.5 w-3.5" /> Pattern Explorer
             </button>
-          ))}
-        </div>
-        <p className="text-sm text-foreground/50 mb-6">{current.blurb}</p>
+            {threadId ? null : (
+              <>
+                <p className="mt-5 text-[11px] font-medium uppercase tracking-[0.18em] text-foreground/45">{LENSES.find(l => l.id === current!.lens)!.title}</p>
+                <div className="flex items-center gap-0 border-b border-border/20 mt-2 mb-2 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+                  {viewsIn(current!.lens, preview).map(t => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => go({ view: t.id })}
+                      className={`px-3.5 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
+                        view === t.id ? 'border-foreground/60 text-foreground' : 'border-transparent text-foreground/40 hover:text-foreground/60'
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-sm text-foreground/50 mb-6">{current!.blurb}</p>
+              </>
+            )}
 
-        {tab === 'arcs' && <ArcWeb onOpen={openBible} />}
-        {tab === 'themes' && <ThemesTab preview={preview} onOpen={openBible} />}
-        {tab === 'promises' && <PromisesTab preview={preview} onOpen={openBible} />}
-        {tab === 'repeated' && <RepeatedTab preview={preview} onOpen={openBible} />}
-        {tab === 'quotes' && <QuotesTab onOpen={openBible} />}
-        {tab === 'line' && <LineTab preview={preview} onOpen={openBible} />}
-        {tab === 'places' && <PlacesTab preview={preview} onOpen={openBible} />}
-        {tab === 'covenants' && <CovenantsTab preview={preview} onOpen={openBible} />}
-        {tab === 'names' && <NamesTab preview={preview} onOpen={openBible} />}
-        {tab === 'words' && <WordsTab onOpen={openBible} />}
-        {tab === 'people' && <PeopleWeb onOpen={openBible} />}
+            {view === 'arcs' && <ArcWeb onOpen={openBible} />}
+            {view === 'themes' && <ThemesTab preview={preview} threadId={threadId} onThread={id => go({ view: 'themes', thread: id })} onOpen={openBible} />}
+            {view === 'promises' && <PromisesTab preview={preview} onOpen={openBible} />}
+            {view === 'repeated' && <RepeatedTab preview={preview} onOpen={openBible} />}
+            {view === 'quotes' && <QuotesTab onOpen={openBible} />}
+            {view === 'line' && <LineTab preview={preview} onOpen={openBible} />}
+            {view === 'places' && <PlacesTab preview={preview} onOpen={openBible} />}
+            {view === 'covenants' && <CovenantsTab preview={preview} onOpen={openBible} />}
+            {view === 'names' && <NamesTab preview={preview} onOpen={openBible} />}
+            {view === 'words' && <WordsTab onOpen={openBible} />}
+            {view === 'people' && <PeopleWeb onOpen={openBible} />}
+          </>
+        )}
 
         <p className="mt-10 text-[11px] leading-relaxed text-foreground/35">
           {PATTERNS_ATTRIBUTION.crossRefs}. {PATTERNS_ATTRIBUTION.quotes}. {PATTERNS_ATTRIBUTION.people}.
         </p>
       </div>
     </div>
+  );
+}
+
+// ============ The landing: four ways in, then every view by lens ============
+
+function Landing({ preview, onView }: { preview: boolean; onView: (v: ViewId) => void }) {
+  return (
+    <>
+      <h3 className="mt-10 text-[11px] font-medium uppercase tracking-[0.18em] text-foreground/45">Where would you like to start?</h3>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        {DOORS.map(d => {
+          const target = doorTarget(d, preview);
+          if (!target) return null;
+          const Icon = DOOR_ICONS[d.id] ?? Waypoints;
+          return (
+            <button
+              key={d.id}
+              type="button"
+              onClick={() => onView(target)}
+              className="group flex items-start gap-4 rounded-3xl border border-border/30 bg-foreground/[0.025] px-5 py-5 text-left transition-colors hover:border-foreground/25 hover:bg-foreground/[0.05]"
+            >
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-foreground/[0.07]">
+                <Icon className="h-5 w-5 text-foreground/75" strokeWidth={1.6} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center justify-between gap-2 font-serif text-xl text-foreground/90">
+                  {d.title}
+                  <ArrowRight className="h-4 w-4 shrink-0 text-foreground/35 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground/70" />
+                </span>
+                <span className="mt-1 block text-sm leading-relaxed text-foreground/60">{doorSub(d, target)}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* The whole web, for anyone who wants to wander */}
+      <button
+        type="button"
+        onClick={() => onView('arcs')}
+        className="group mt-3 flex w-full items-center gap-4 rounded-3xl border border-border/30 px-5 py-4 text-left transition-colors hover:border-foreground/25 hover:bg-foreground/[0.04]"
+      >
+        <svg viewBox="0 0 120 40" className="h-10 w-28 shrink-0" aria-hidden>
+          {[
+            [6, 114, 34],
+            [20, 90, 26],
+            [34, 70, 16],
+            [50, 108, 24],
+            [70, 100, 12],
+          ].map(([a, b, h], i) => (
+            <path key={i} d={`M${a} 38A${(b - a) / 2} ${h} 0 0 1 ${b} 38`} fill="none" className="stroke-foreground/45" strokeWidth={1} />
+          ))}
+          <line x1={4} x2={116} y1={38.5} y2={38.5} className="stroke-foreground/40" strokeWidth={2} />
+        </svg>
+        <span className="min-w-0 flex-1">
+          <span className="block font-serif text-lg text-foreground/90">See every connection</span>
+          <span className="block text-sm text-foreground/55">Every chapter of the Bible, joined by the cross-references readers find most often</span>
+        </span>
+        <ArrowRight className="h-4 w-4 shrink-0 text-foreground/35 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground/70" />
+      </button>
+
+      <h3 className="mt-12 text-[11px] font-medium uppercase tracking-[0.18em] text-foreground/45">Every view</h3>
+      <div className="mt-3 grid gap-6 sm:grid-cols-3">
+        {LENSES.map(l => {
+          const views = viewsIn(l.id, preview);
+          if (!views.length) return null;
+          return (
+            <div key={l.id}>
+              <p className="font-serif text-lg text-foreground/85">{l.title}</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-foreground/45">{l.sub}</p>
+              <ul className="mt-3 space-y-0.5">
+                {views.map(v => (
+                  <li key={v.id}>
+                    <button type="button" onClick={() => onView(v.id)} className="-mx-2 flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-sm text-foreground/70 transition-colors hover:bg-foreground/[0.04] hover:text-foreground">
+                      {v.label}
+                      <ArrowRight className="h-3.5 w-3.5 text-foreground/30" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+    </>
   );
 }
 
@@ -146,49 +268,41 @@ function Card({ children, className = '' }: { children: ReactNode; className?: s
 
 const visible = <T extends { reviewed: boolean }>(items: T[], preview: boolean) => items.filter(i => preview || i.reviewed);
 
-// ============ Themes ============
+// ============ Threads: pick one, then walk it ============
 
-function ThemesTab({ preview, onOpen }: { preview: boolean } & Opener) {
+function ThemesTab({ preview, threadId, onThread, onOpen }: { preview: boolean; threadId: string | null; onThread: (id: string | null) => void } & Opener) {
   const themes = visible(THEMES, preview);
-  const [id, setId] = useState<string | null>(themes[0]?.id ?? null);
   if (!themes.length) return <Pending />;
-  const theme = themes.find(t => t.id === id) ?? themes[0];
+  const open = themes.find(t => t.id === threadId);
+  if (open) {
+    const next = themes[(themes.indexOf(open) + 1) % themes.length];
+    return <ThreadJourney theme={open} next={next.id !== open.id ? next : undefined} onBack={() => onThread(null)} onNext={onThread} onOpen={onOpen} />;
+  }
   return (
-    <div className="grid gap-6 md:grid-cols-[13rem_1fr]">
-      <ul className="flex md:flex-col gap-1 overflow-x-auto md:overflow-visible -mx-4 px-4 md:mx-0 md:px-0">
-        {themes.map(t => (
-          <li key={t.id} className="shrink-0">
-            <button
-              type="button"
-              onClick={() => setId(t.id)}
-              className={`w-full text-left rounded-lg px-3 py-1.5 text-sm transition-colors whitespace-nowrap md:whitespace-normal ${
-                t.id === theme.id ? 'bg-foreground/[0.07] text-foreground' : 'text-foreground/60 hover:text-foreground hover:bg-foreground/[0.03]'
-              }`}
-            >
-              {t.title}
-            </button>
-          </li>
-        ))}
-      </ul>
-      <div>
-        <h3 className="font-serif text-xl text-foreground/90">
-          {theme.title}
-          {!theme.reviewed && <DraftBadge />}
-        </h3>
-        <p className="text-sm text-foreground/65 mt-1 leading-relaxed">{theme.summary}</p>
-        <ol className="mt-5 relative border-l border-border/50 ml-2 space-y-4">
-          {theme.points.map((p, i) => (
-            <li key={i} className="pl-5 relative">
-              <span className="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-foreground/50" />
-              <button type="button" onClick={() => onOpen(p.ref)} className="text-sm font-medium text-foreground/85 hover:underline">
-                {p.label}
-              </button>
-              <p className="text-sm text-foreground/65 leading-relaxed mt-0.5">{p.note}</p>
-            </li>
-          ))}
-        </ol>
-        <AboutGod>{theme.aboutGod}</AboutGod>
-      </div>
+    <div className="grid gap-3 sm:grid-cols-2">
+      {themes.map(t => (
+        <button
+          key={t.id}
+          type="button"
+          onClick={() => onThread(t.id)}
+          className="group flex flex-col rounded-3xl border border-border/30 bg-foreground/[0.02] px-5 pb-4 pt-5 text-left transition-colors hover:border-foreground/25 hover:bg-foreground/[0.05]"
+        >
+          <span className="font-serif text-xl text-foreground/90">
+            {t.title}
+            {!t.reviewed && <DraftBadge />}
+          </span>
+          <span className="mt-1 line-clamp-2 text-sm leading-relaxed text-foreground/60">{t.summary}</span>
+          <span className="mt-4 block">
+            <BibleLine positions={t.points.map(p => biblePosition(p.ref))} compact />
+          </span>
+          <span className="mt-2 flex items-center justify-between text-xs text-foreground/45">
+            {t.points.length} stops · {t.points[0].label} to {t.points[t.points.length - 1].label}
+            <span className="inline-flex items-center gap-1 text-foreground/60 group-hover:text-foreground">
+              Walk it <ArrowRight className="h-3.5 w-3.5" />
+            </span>
+          </span>
+        </button>
+      ))}
     </div>
   );
 }
