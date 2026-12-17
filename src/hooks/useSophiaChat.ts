@@ -5,6 +5,15 @@ import { Message, UserPersona } from '@/types/chat';
 import { detectCrisis } from '@/lib/crisisDetection';
 import { toast } from 'sonner';
 import { markAskedSophia } from '@/lib/home/beginner';
+import { getExperience } from '@/lib/experience';
+import { getQuizData } from '@/lib/onboardingState';
+
+/** The quiz answers, when the panel didn't pass them itself */
+function personaFromQuiz(): UserPersona | null {
+  const q = getQuizData();
+  if (!q.spiritualBackground) return null;
+  return { spiritualBackground: q.spiritualBackground ?? '', learningStyle: q.learningStyle ?? '', communityPreference: q.communityPreference ?? '', currentSeason: q.currentSeason ?? '' };
+}
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat-sophia`;
 
@@ -183,7 +192,9 @@ export function useSophiaChat({
         },
         body: JSON.stringify({
           messages: apiMessages,
-          userPersona
+          // Every Sophia knows who she's talking with (the quiz answers, and how to speak with them)
+          userPersona: userPersona ?? personaFromQuiz(),
+          tone: getExperience().sophiaNotes,
         }),
         signal: abortControllerRef.current.signal
       });

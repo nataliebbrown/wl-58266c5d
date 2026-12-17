@@ -1,0 +1,42 @@
+// ============ For hard days: a short passage to rest in ============
+//
+// In a hard season Home offers one comfort or lament passage a day instead of a reading plan's
+// next step. The titles are the passage's own words (Berean Standard Bible, as in the meditation
+// catalog's "grieving" and "weary" verses).
+
+import { dateKey } from '@/lib/activityLog';
+
+export interface ComfortPassage {
+  title: string;
+  book: string;
+  chapter: number;
+  /** Where to open (the passage's heart) */
+  verse: number;
+  label: string;
+}
+
+export const COMFORT: ComfortPassage[] = [
+  { title: 'The LORD is near to the brokenhearted', book: 'Psalms', chapter: 34, verse: 15, label: 'Psalm 34' },
+  { title: 'Come to Me, all you who are weary and burdened', book: 'Matthew', chapter: 11, verse: 25, label: 'Matthew 11:25–30' },
+  { title: 'Be still, and know that I am God', book: 'Psalms', chapter: 46, verse: 1, label: 'Psalm 46' },
+  { title: 'In God alone my soul finds rest', book: 'Psalms', chapter: 62, verse: 1, label: 'Psalm 62' },
+  { title: 'He leads me beside quiet waters', book: 'Psalms', chapter: 23, verse: 1, label: 'Psalm 23' },
+  { title: 'The God of all comfort', book: '2 Corinthians', chapter: 1, verse: 3, label: '2 Corinthians 1:3–7' },
+  { title: 'He heals the brokenhearted', book: 'Psalms', chapter: 147, verse: 1, label: 'Psalm 147' },
+  { title: 'Those who wait upon the LORD will renew their strength', book: 'Isaiah', chapter: 40, verse: 27, label: 'Isaiah 40:27–31' },
+];
+
+/** Today's passage (a new one each day, the same all day) */
+export function comfortForToday(now = new Date()): ComfortPassage {
+  const k = dateKey(now);
+  let h = 0;
+  for (const ch of k) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return COMFORT[h % COMFORT.length];
+}
+
+/** A breath prayer for today, from the meditation catalog's verses for hard days */
+export const BREATHE_IDS = ['psalms-34-18', 'matthew-11-28', 'psalms-46-10', 'psalms-62-1', '2-corinthians-1-3', 'psalms-147-3', 'psalms-23-2'];
+export function breathForToday(now = new Date()): string {
+  const d = Math.floor(now.getTime() / 86_400_000);
+  return BREATHE_IDS[d % BREATHE_IDS.length];
+}

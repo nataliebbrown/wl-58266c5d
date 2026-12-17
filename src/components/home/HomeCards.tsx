@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useExperience } from '@/lib/experience';
 import { markRecapSeen, recapToOffer } from '@/lib/constellation/story';
 import { getStar } from '@/lib/constellation/stars';
 import { firstMet, getMoments, noticings } from '@/lib/constellation/light';
@@ -24,7 +25,9 @@ export function CurriculumGauge({ theme, title, percent, onClick, resume, onResu
   const [dot, setDot] = useState<{ x: number; y: number } | null>(null);
   // The arc takes whatever room the card has left, so the header and button always show
   const [arcW, setArcW] = useState(MAX_ARC);
-  const fraction = Math.max(0, Math.min(1, percent / 100));
+  // A hard season: the path without the percentage
+  const { gentle } = useExperience();
+  const fraction = gentle ? 0 : Math.max(0, Math.min(1, percent / 100));
   const compact = arcW < MIN_ARC;
 
   useLayoutEffect(() => {
@@ -83,7 +86,7 @@ export function CurriculumGauge({ theme, title, percent, onClick, resume, onResu
             <span className="relative h-1 flex-1 overflow-hidden rounded-full" style={{ background: theme.gauge.track, opacity: 0.9 }}>
               <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.max(fraction * 100, 2)}%`, background: theme.gauge.fill }} />
             </span>
-            <span className={`shrink-0 font-medium tabular-nums ${TYPE.bodyL}`}>{percent}%</span>
+            {!gentle && <span className={`shrink-0 font-medium tabular-nums ${TYPE.bodyL}`}>{percent}%</span>}
           </span>
         ) : (
           <span className="relative block" style={{ width: arcW, height: arcH }}>
@@ -92,7 +95,7 @@ export function CurriculumGauge({ theme, title, percent, onClick, resume, onResu
               {fraction > 0 && <path d={ARC} pathLength={1} strokeDasharray={`${fraction} 1`} stroke={theme.gauge.fill} strokeWidth="3.6" strokeLinecap="round" />}
               {dot && <circle cx={dot.x} cy={dot.y} r="3.6" fill={theme.gauge.fill} />}
             </svg>
-            {percent > 0 && (
+            {percent > 0 && !gentle && (
               <span
                 className="absolute left-1/2 -translate-x-1/2 text-center leading-none tracking-[-0.04em] tabular-nums"
                 style={{ fontSize: Math.round(arcH * 0.46), top: baseY - arcH * 0.46 }}
@@ -315,6 +318,7 @@ export interface ContinueInfo {
 
 export function ContinueReading({ theme, info, onResume }: T & { info: ContinueInfo; onResume: () => void }) {
   const r = theme.reading;
+  const { gentle } = useExperience();
   return (
     <section className="flex min-h-[325px] w-full flex-col gap-[26px] overflow-hidden rounded-[28px] border px-[30px] pb-7 pt-[30px] max-sm:px-5" style={{ background: r.bg, borderColor: theme.card.border }}>
       <CardHeading theme={theme} gap={19} icon={<BookIcon size={24} strokeWidth={1.55} color={r.icon} />} title="Continue Reading" pill={info.reference} />
@@ -323,13 +327,15 @@ export function ContinueReading({ theme, info, onResume }: T & { info: ContinueI
           <p className={TYPE.title}>{info.title}</p>
           <p className={TYPE.bodyL}>{info.subtitle}</p>
         </div>
-        <div className="relative h-1 w-full overflow-hidden rounded-[2px]" style={{ background: r.track }} role="progressbar" aria-valuenow={Math.round(info.progress * 100)} aria-valuemin={0} aria-valuemax={100}>
-          <div className="absolute inset-y-0 left-0 rounded-[2px]" style={{ width: `${info.progress * 100}%`, background: r.fill }} />
-        </div>
+        {!gentle && (
+          <div className="relative h-1 w-full overflow-hidden rounded-[2px]" style={{ background: r.track }} role="progressbar" aria-valuenow={Math.round(info.progress * 100)} aria-valuemin={0} aria-valuemax={100}>
+            <div className="absolute inset-y-0 left-0 rounded-[2px]" style={{ width: `${info.progress * 100}%`, background: r.fill }} />
+          </div>
+        )}
       </div>
       <div className="flex w-full items-center gap-4 max-sm:flex-col max-sm:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-1 text-white">
-          <p className={TYPE.body}>{info.progressCaption}</p>
+          {!gentle && <p className={TYPE.body}>{info.progressCaption}</p>}
           {info.next && <p className={`${TYPE.body} opacity-80`}>Suggested next: {info.next}</p>}
         </div>
         <button type="button" onClick={onResume} className={`flex h-11 w-[177px] shrink-0 items-center justify-center whitespace-nowrap rounded-[22px] px-[26px] font-medium transition-opacity hover:opacity-90 ${TYPE.body}`} style={{ background: r.cta, color: r.ctaText }}>

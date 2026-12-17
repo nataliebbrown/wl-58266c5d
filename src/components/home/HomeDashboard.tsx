@@ -27,6 +27,9 @@ import { HomeWeek } from './HomeWeek';
 import { HomeStartHere } from './HomeStartHere';
 import { HomeJournal } from './HomeJournal';
 import { HomeTimeWalk } from './HomeTimeWalk';
+import { HomeBreathe } from './HomeBreathe';
+import { experienceFor, useExperience } from '@/lib/experience';
+import { comfortForToday, type ComfortPassage } from '@/lib/home/comfort';
 import { DiscoveryHero, DiscoveryJourney, DiscoveryTeach, DiscoveryThread } from './HomeDiscovery';
 import { DISCOVERIES, discoveryById, getFirstPassage, journeyDay, pickedFirstPassageToday, setFirstPassage, wantsTeaching } from '@/lib/home/discoveries';
 import { HomeNextSteps } from './HomeNextSteps';
@@ -89,6 +92,15 @@ function useViewport() {
 
 // ============ Data ============
 
+/** The first-time plan with today's comfort passage in place of its first reading */
+function withComfort(plan: ReturnType<typeof beginnerPlanFor>, c: ComfortPassage): ReturnType<typeof beginnerPlanFor> {
+  return {
+    ...plan,
+    firstReading: { book: c.book, chapter: c.chapter, title: c.title, invite: 'A short passage to rest in. There’s no rush.' },
+    steps: plan.steps.map(st => (st.kind === 'read' ? { ...st, label: `Read ${c.label}`, detail: 'A passage to rest in', book: c.book, chapter: c.chapter } : st)),
+  };
+}
+
 function useHomeData(night: boolean, beginner: boolean, previewPersona: string | null, previewFresh: boolean) {
   const navigate = useNavigate();
   const { period } = useTimePeriod();
@@ -96,7 +108,10 @@ function useHomeData(night: boolean, beginner: boolean, previewPersona: string |
   const saved = getQuizData();
   const quiz = useMemo(() => (previewPersona ? { ...saved, spiritualBackground: previewPersona } : saved), [JSON.stringify(saved), previewPersona]); // eslint-disable-line react-hooks/exhaustive-deps
   // First-time readers get steps and a first reading chosen for who they are
-  const starter = beginnerPlanFor(quiz.spiritualBackground);
+  // A hard season: today's passage to rest in, wherever Home mentions a first reading
+  const gentle = experienceFor(quiz).gentle;
+  const comfort = comfortForToday();
+  const starter = gentle ? withComfort(beginnerPlanFor(quiz.spiritualBackground), comfort) : beginnerPlanFor(quiz.spiritualBackground);
   const curriculum = useMemo(() => getCurriculumForUser(quiz), [quiz]);
   const percent = getProgressPercentage(curriculum);
   // The lesson they were on (only once they've started), for "Continue: …"
@@ -138,7 +153,14 @@ function useHomeData(night: boolean, beginner: boolean, previewPersona: string |
         return nb ? { book: nb.name, chapter: 1 } : { book: lastRead.book, chapter: lastRead.chapter };
       })()
     : null;
-  const today: TodayReading = planDay
+  const comfortToday: TodayReading = {
+    label: 'FOR TODAY',
+    title: comfort.title,
+    invite: 'A short passage to rest in. There’s no rush.',
+    passages: comfort.label,
+    ...(readNow ? { done: true, doneNote } : { cta: 'Read it' }),
+  };
+  const today: TodayReading = gentle && !planDay ? comfortToday : planDay
     ? {
         day: planDay.day,
         done: !!todayPlan?.doneToday,
@@ -162,6 +184,8 @@ function useHomeData(night: boolean, beginner: boolean, previewPersona: string |
           ? { title: 'The God who speaks', verse, done: true, doneNote, ...(nextChapter ? { cta: `Keep reading: ${short(nextChapter.book)} ${nextChapter.chapter}` } : {}) }
           : { title: 'The God who speaks', verse };
   const startReading = () => {
+    // A hard season without a plan: today's passage to rest in
+    if (gentle && !planDay && !readNow) return navigate('/bible', { state: { initialReference: { book: comfort.book, chapter: comfort.chapter, verse: comfort.verse } } });
     // Read today without a plan: carry on from the last chapter
     if (!plan && readNow && nextChapter) return navigate('/bible', { state: { initialReference: nextChapter } });
     if (!plan && beginner) return navigate('/bible', { state: { initialReference: { book: starter.firstReading.book, chapter: starter.firstReading.chapter } } });
@@ -277,6 +301,9 @@ export function HomeDashboard() {
   const forcedBeginner = params.get('beginner');
   const beginner = !graduated && (forcedBeginner === '1' || (forcedBeginner !== '0' && isBeginner()));
   const data = useHomeData(night, beginner, params.get('persona'), forcedBeginner === '1');
+  // How Home adapts to their answers (re-rendered when the answers change in Settings)
+  useExperience();
+  const exp = experienceFor(data.quiz);
   // Once today's reading is done: where it connects across the Bible
   const [echo, setEcho] = useState<Echo | null>(null);
   const echoKey = data.today.done && data.chapters ? data.chapters.map(c => `${c.book}${c.chapter}`).join(',') : '';
@@ -448,6 +475,8 @@ export function HomeDashboard() {
         />
       )}
       <div className="flex w-full flex-col" style={{ gap: theme.cardsGap }}>
+        {/* A hard season: a minute to breathe comes before anything else */}
+        {exp.home.breatheFirst && <HomeBreathe theme={theme} />}
         {discovery && !discoveryDone && <DiscoveryThread theme={theme} discovery={discovery} />}
         {beginner && !discoveryDone && <HomeStartHere theme={theme} plan={startHerePlan} onGraduate={() => setGraduated(true)} />}
         {discovery && wantsTeaching(data.quiz) && (
@@ -458,12 +487,25 @@ export function HomeDashboard() {
           />
         )}
         <HomeIntention theme={theme} hideWhenEmpty={beginner} />
-        {data.study && <ContinueStudy theme={theme} title={data.study.title} detail={data.study.detail} onOpen={data.study.open} />}
-        {(!beginner || data.has.history) && <ContinueReading theme={theme} info={data.continueInfo} onResume={data.resume} />}
-        {(!beginner || data.has.history) && <HomeTimeWalk theme={theme} />}
-        {(!beginner || data.insightCount > 0 || hasLight) && <Constellation theme={theme} onExplore={state => navigate('/constellation', state ? { state } : undefined)} />}
-        {(!beginner || data.has.week) && <HomeWeek theme={theme} />}
-        {!beginner && <HomeJournal theme={theme} readingPlace={data.day.place} />}
+        {/* The rest in the order that suits how they learn (src/lib/experience.ts) */}
+        {exp.home.order.map(card => {
+          switch (card) {
+            case 'study':
+              return data.study ? <ContinueStudy key={card} theme={theme} title={data.study.title} detail={data.study.detail} onOpen={data.study.open} /> : null;
+            case 'continue':
+              return !beginner || data.has.history ? <ContinueReading key={card} theme={theme} info={data.continueInfo} onResume={data.resume} /> : null;
+            case 'timewalk':
+              return !beginner || data.has.history ? <HomeTimeWalk key={card} theme={theme} /> : null;
+            case 'constellation':
+              return !beginner || data.insightCount > 0 || hasLight ? <Constellation key={card} theme={theme} onExplore={state => navigate('/constellation', state ? { state } : undefined)} /> : null;
+            case 'week':
+              return !beginner || data.has.week ? <HomeWeek key={card} theme={theme} /> : null;
+            case 'journal':
+              return !beginner ? <HomeJournal key={card} theme={theme} readingPlace={data.day.place} /> : null;
+            default:
+              return null;
+          }
+        })}
       </div>
     </>
   );

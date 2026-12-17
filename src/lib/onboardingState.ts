@@ -99,6 +99,8 @@ export function getQuizData(): QuizData {
 
 export function setQuizData(data: QuizData): void {
   localStorage.setItem(KEYS.QUIZ_DATA, JSON.stringify(data));
+  // The app adapts to the answers (src/lib/experience.ts)
+  window.dispatchEvent(new Event('quiz:changed'));
 }
 
 export function clearQuizData(): void {

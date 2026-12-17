@@ -122,7 +122,7 @@ serve(async (req) => {
   }
 
   try {
-    const { messages, userPersona } = await req.json();
+    const { messages, userPersona, tone } = await req.json();
     
     console.log("Chat request received:", { 
       messageCount: messages?.length,
@@ -144,6 +144,9 @@ Adapt your responses to match their background and learning preferences. For exa
 - If they prefer visual learning, use imagery and word pictures
 - If they're in a difficult season, be extra gentle and compassionate`;
     }
+    // How to speak with this person, from their answers (a few short lines, from the app)
+    const notes = (Array.isArray(tone) ? tone : []).filter(n => typeof n === "string").slice(0, 12).map(n => n.slice(0, 400));
+    if (notes.length) systemPrompt += `\n\nHOW TO SPEAK WITH THEM:\n${notes.map(n => `- ${n}`).join("\n")}`;
 
     // Sophia's model (Gemini today; see ../_shared/sophiaModel.ts)
     let response: Response;

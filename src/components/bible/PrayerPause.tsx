@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { fetchPassage } from '@/lib/bibleApi';
-import { getPrayerPause, logPrayed, markPrayerShown, PAUSE, PRAYER, REMINDER_OPTIONS, setPrayerReminder, type PrayerReminder } from '@/lib/prayerPause';
+import { getPrayerPause, logPrayed, markPrayerShown, pauseWords, REMINDER_OPTIONS, setPrayerReminder, type PrayerReminder } from '@/lib/prayerPause';
+import { getExperience } from '@/lib/experience';
 import { PrayingHands } from '@/components/icons/PrayingHands';
 
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -72,6 +73,11 @@ function Settle({ text, delay = 0, className = '' }: { text: string; delay?: num
  */
 export function PrayerPause({ onClose }: { onClose: () => void }) {
   const [first] = useState(() => !getPrayerPause().introduced);
+  // Worded for their season (a hard season, doubts, exploring), and the written prayer offered first when it helps
+  const [{ PAUSE, PRAYER, writtenFirst }] = useState(() => {
+    const w = pauseWords();
+    return { PAUSE: w, PRAYER: w.prayer, writtenFirst: getExperience().prayer.openWritten };
+  });
   const [reminder, setReminder] = useState<PrayerReminder>(() => getPrayerPause().reminder);
   const [praying, setPraying] = useState(false);
   const [shownLines, setShownLines] = useState(0);
@@ -127,11 +133,11 @@ export function PrayerPause({ onClose }: { onClose: () => void }) {
             </div>
             {first && <p className="mt-6 text-[13px] leading-relaxed text-foreground/55">{PAUSE.why}</p>}
 
-            <div className="mt-8 flex flex-col items-center gap-2.5 sm:flex-row">
-              <button type="button" onClick={() => close(true)} className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background hover:opacity-90">
+            <div className={`mt-8 flex items-center gap-2.5 ${writtenFirst ? 'flex-col-reverse sm:flex-row-reverse' : 'flex-col sm:flex-row'}`}>
+              <button type="button" onClick={() => close(true)} className={writtenFirst ? 'inline-flex items-center gap-2 rounded-full border border-foreground/20 px-5 py-2.5 text-sm hover:bg-foreground/[0.05]' : 'inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background hover:opacity-90'}>
                 I’ve prayed, open the Word <ArrowRight className="h-4 w-4" />
               </button>
-              <button type="button" onClick={() => setPraying(true)} className="inline-flex items-center gap-2 rounded-full border border-foreground/20 px-5 py-2.5 text-sm hover:bg-foreground/[0.05]">
+              <button type="button" onClick={() => setPraying(true)} className={writtenFirst ? 'inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background hover:opacity-90' : 'inline-flex items-center gap-2 rounded-full border border-foreground/20 px-5 py-2.5 text-sm hover:bg-foreground/[0.05]'}>
                 <PrayingHands className="h-4 w-4" /> Pray with me
               </button>
             </div>

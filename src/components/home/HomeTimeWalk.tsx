@@ -4,6 +4,7 @@
 // a visit you left part-way, be there for something you've been reading, or a tour of the day.
 
 import { useEffect, useState } from 'react';
+import { useExperience } from '@/lib/experience';
 import { useNavigate } from 'react-router-dom';
 import { Clock } from 'lucide-react';
 import { getPlacePhotos, type Photo } from '@/lib/timewalk/data';
@@ -17,6 +18,8 @@ const placeName = (n: string) => n.replace(/\s*\([^)]*\)\s*$/, '');
 
 export function HomeTimeWalk({ theme }: { theme: HomeTheme }) {
   const navigate = useNavigate();
+  // A hard season: no counting
+  const { gentle } = useExperience();
   const [s, setS] = useState<(Suggestion & { place?: string; photo?: Photo }) | null>(null);
 
   useEffect(() => {
@@ -37,6 +40,7 @@ export function HomeTimeWalk({ theme }: { theme: HomeTheme }) {
   }, []);
 
   if (!s) return null;
+  const showProgress = !gentle && s.progress && s.progress.total > 0;
   const r = theme.reading;
   const go = (g: Go) => navigate('/timewalk', { state: { moment: g } });
   const where = [s.place, s.eraName].filter(Boolean).join(' · ');
@@ -60,7 +64,7 @@ export function HomeTimeWalk({ theme }: { theme: HomeTheme }) {
             {s.refLabel ? ` · ${s.refLabel}` : ''}
           </p>
           <p className={`${TYPE.small} opacity-70`}>{s.why}</p>
-          {s.progress && s.progress.total > 0 && (
+          {showProgress && s.progress && (
             <div className="mt-2 flex items-center gap-3">
               <div className="relative h-1 flex-1 overflow-hidden rounded-[2px]" style={{ background: r.track }} role="progressbar" aria-label="Moments visited" aria-valuenow={s.progress.seen} aria-valuemin={0} aria-valuemax={s.progress.total}>
                 <div className="absolute inset-y-0 left-0 rounded-[2px]" style={{ width: `${Math.min(100, (s.progress.seen / s.progress.total) * 100)}%`, background: r.fill }} />

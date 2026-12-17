@@ -1,0 +1,19 @@
+# Your experience (the 750 personas) — content review
+
+The app adapts to the four onboarding answers through `src/lib/experience.ts`. Most of that is
+arrangement (what's shown first, what's hidden, defaults). The hand-written words below start as
+**drafts**, hidden until reviewed (preview them with `?drafts=1`). To publish one, set
+`reviewed: true` on it in the file listed.
+
+## The pause before Scripture, by season — `src/lib/prayerPause.ts` (`PAUSE_VARIANTS`)
+
+Until reviewed, everyone sees the standard pause. Quotations are the Berean Standard Bible (checked).
+
+- [ ] **Hard season** (`hard-days`): “Before you open the Word, rest a moment.” Psalm 34:18 · Matthew 11:28. A short prayer for tired days.
+- [ ] **Questions or doubts** (`doubt`): “Before you open the Word, bring your questions.” Mark 9:24 · Jeremiah 29:13 · James 1:5.
+- [ ] **Exploring faith** (`exploring`): “Before you read, a quiet moment.” Jeremiah 29:13 · Acts 17:27. Invites prayer without assuming belief (“God, if You are there…”).
+
+## Live without review (references and the catalog's own Scripture)
+
+- **Comfort passages for a hard season** — `src/lib/home/comfort.ts`: Psalm 34 · Matthew 11:25–30 · Psalm 46 · Psalm 62 · Psalm 23 · 2 Corinthians 1:3–7 · Psalm 147 · Isaiah 40:27–31. Titles are each passage's own words (BSB).
+- **A minute to breathe** — the meditation catalog's verses for grieving and weariness (already live in Meditate).

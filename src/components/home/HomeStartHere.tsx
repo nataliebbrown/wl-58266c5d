@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useExperience } from '@/lib/experience';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { graduateHome, isStepDone, markVisited, type BeginnerPlan, type BeginnerStep } from '@/lib/home/beginner';
@@ -29,6 +30,7 @@ export function HomeStartHere({ theme, plan, onGraduate }: { theme: HomeTheme; p
 
   const done = plan.steps.map(isStepDone);
   const doneCount = done.filter(Boolean).length;
+  const { gentle } = useExperience();
   const allDone = doneCount === plan.steps.length;
   const r = theme.rhythms;
 
@@ -62,9 +64,11 @@ export function HomeStartHere({ theme, plan, onGraduate }: { theme: HomeTheme; p
           <h3 className={TYPE.heading} style={{ color: theme.card.title }}>
             {allDone ? 'You’ve found your footing' : plan.title}
           </h3>
-          <span className={`shrink-0 ${TYPE.small}`} style={{ color: theme.portraits.desc, opacity: 0.75 }}>
-            {doneCount} of {plan.steps.length}
-          </span>
+          {!gentle && (
+            <span className={`shrink-0 ${TYPE.small}`} style={{ color: theme.portraits.desc, opacity: 0.75 }}>
+              {doneCount} of {plan.steps.length}
+            </span>
+          )}
         </div>
         <p className={TYPE.bodyL} style={{ color: theme.portraits.desc }}>
           {allDone ? 'Everything else on Home is ready whenever you are.' : plan.intro}

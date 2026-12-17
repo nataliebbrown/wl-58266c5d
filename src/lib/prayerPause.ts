@@ -4,6 +4,7 @@
 // speak, and (if they'd like) pray a written prayer. How often it comes is theirs to choose, here and
 // in Settings. Kept on this device.
 
+import { getExperience, type PrayerVariant } from '@/lib/experience';
 import type { BibleReference } from '@/lib/bibleApi';
 import { dateKey, logActivity } from '@/lib/activityLog';
 
@@ -27,10 +28,12 @@ interface State {
 const KEY = 'wl-prayer-pause';
 
 export function getPrayerPause(): State {
+  // Until they choose: once a day, or only when they ask for someone exploring faith (src/lib/experience.ts)
+  const reminder = getExperience().prayer.defaultReminder;
   try {
-    return { reminder: 'daily', introduced: false, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+    return { reminder, introduced: false, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
   } catch {
-    return { reminder: 'daily', introduced: false };
+    return { reminder, introduced: false };
   }
 }
 
@@ -86,3 +89,90 @@ export const PRAYER: { line: string; cite?: Cite }[] = [
   { line: 'and make me not just a hearer, but a doer.', cite: c('James 1:22', 'James', 1, 22) },
   { line: 'I’m here, and I’m listening. In Jesus’ name, amen.' },
 ];
+
+// ---- For their season (drafts until reviewed: docs/experience-review.md) ----
+//
+// The same pause, worded for where they are: a hard season, questions or doubts, or exploring faith.
+// Shown only once reviewed (or when previewing drafts with ?drafts=1); until then everyone sees the
+// words above. Quotations are the Berean Standard Bible.
+
+export interface PauseWords {
+  heading: string;
+  body: string;
+  verses: { text: string; cite: Cite }[];
+  why: string;
+  prayer: { line: string; cite?: Cite }[];
+  reviewed: boolean;
+}
+
+export const PAUSE_VARIANTS: Record<Exclude<PrayerVariant, 'standard'>, PauseWords> = {
+  'hard-days': {
+    heading: 'Before you open the Word, rest a moment.',
+    body: 'You don’t have to bring anything but yourself today. God is close to the brokenhearted. Breathe, and let Him meet you here.',
+    verses: [
+      { text: '“The LORD is near to the brokenhearted; He saves the contrite in spirit.”', cite: c('Psalm 34:18', 'Psalms', 34, 18) },
+      { text: '“Come to Me, all you who are weary and burdened, and I will give you rest.”', cite: c('Matthew 11:28', 'Matthew', 11, 28) },
+    ],
+    why: 'On hard days, reading can feel like one more thing to do. It isn’t. It’s a place to be held, and a short prayer is enough.',
+    prayer: [
+      { line: 'Lord, I’m tired, and I don’t have many words today.' },
+      { line: 'You see what I’m carrying.' },
+      { line: 'You are near to the brokenhearted;', cite: c('Psalm 34:18', 'Psalms', 34, 18) },
+      { line: 'come close to me now.' },
+      { line: 'Give me rest, as You promised.', cite: c('Matthew 11:28', 'Matthew', 11, 28) },
+      { line: 'Speak gently to me through Your Word, and let me find You in it.' },
+      { line: 'Amen.' },
+    ],
+    reviewed: false,
+  },
+  doubt: {
+    heading: 'Before you open the Word, bring your questions.',
+    body: 'You don’t have to have it all figured out to come. God isn’t afraid of honest questions. Ask Him to meet you in them.',
+    verses: [
+      { text: '“I do believe; help my unbelief!”', cite: c('Mark 9:24', 'Mark', 9, 24) },
+      { text: '“You will seek Me and find Me when you search for Me with all your heart.”', cite: c('Jeremiah 29:13', 'Jeremiah', 29, 13) },
+    ],
+    why: 'Doubt and faith often sit side by side. Bringing your questions to God, rather than hiding them, is itself a kind of trust.',
+    prayer: [
+      { line: 'God, I come with questions, and some doubts too.' },
+      { line: 'I believe; help my unbelief.', cite: c('Mark 9:24', 'Mark', 9, 24) },
+      { line: 'Show me what is true, and give me the honesty to see it.' },
+      { line: 'When I seek You, let me find You.', cite: c('Jeremiah 29:13', 'Jeremiah', 29, 13) },
+      { line: 'Give me wisdom where I lack it.', cite: c('James 1:5', 'James', 1, 5) },
+      { line: 'Meet me in what I read today. Amen.' },
+    ],
+    reviewed: false,
+  },
+  exploring: {
+    heading: 'Before you read, a quiet moment.',
+    body: 'Many people find it helps to pause before reading and ask God, if He’s there, to make Himself known. You’re welcome to, or simply take a breath and begin.',
+    verses: [
+      { text: '“You will seek Me and find Me when you search for Me with all your heart.”', cite: c('Jeremiah 29:13', 'Jeremiah', 29, 13) },
+      { text: '“…though He is not far from each one of us.”', cite: c('Acts 17:27', 'Acts', 17, 27) },
+    ],
+    why: 'There’s no test here and nothing you have to believe first. Just an open door, if you want it.',
+    prayer: [
+      { line: 'God, if You are there, I’d like to know You.' },
+      { line: 'I come with an open mind and honest questions.' },
+      { line: 'You are not far from any of us;', cite: c('Acts 17:27', 'Acts', 17, 27) },
+      { line: 'help me see what is really here as I read.' },
+      { line: 'Amen.' },
+    ],
+    reviewed: false,
+  },
+};
+
+const previewing = () => {
+  try {
+    return localStorage.getItem('wl-preview-drafts') === '1';
+  } catch {
+    return false;
+  }
+};
+
+/** The words for this person's pause: their season's (once reviewed), or the standard ones */
+export function pauseWords(variant = getExperience().prayer.variant): Omit<PauseWords, 'reviewed'> {
+  const v = variant !== 'standard' ? PAUSE_VARIANTS[variant] : null;
+  if (v && (v.reviewed || previewing())) return v;
+  return { ...PAUSE, prayer: PRAYER };
+}

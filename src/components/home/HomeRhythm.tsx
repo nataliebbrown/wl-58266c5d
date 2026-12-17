@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useExperience } from '@/lib/experience';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
@@ -86,6 +87,8 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
   const todayDay = plan ? getPlanDay(plan.planId, getTodayPlanDay(plan).day) : undefined;
   const practices = orderForTime(rhythmIds, period);
   const doneCount = practices.filter(p => isPracticeDone(p, undefined, events)).length;
+  // A hard season: no counting
+  const { gentle } = useExperience();
 
   const openReading = () => {
     if (!plan && firstReading) return navigate('/bible', { state: { initialReference: { book: firstReading.book, chapter: firstReading.chapter } } });
@@ -128,7 +131,7 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
       <div className="flex shrink-0 items-center justify-between gap-3">
         <p className={`${TYPE.label} text-white`}>
           YOUR RHYTHM
-          {practices.length > 0 && !editing && (
+          {practices.length > 0 && !editing && !gentle && (
             <span className="font-normal normal-case tracking-normal" style={{ color: r.heading }}>
               {' '}
               · {doneCount} of {practices.length} today
