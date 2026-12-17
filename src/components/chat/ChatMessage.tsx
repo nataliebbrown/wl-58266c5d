@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Message } from '@/types/chat';
 import { renderSophiaMarkdown } from '@/lib/sophiaMarkdown';
+import { CitedArcs } from '@/components/patterns/CitedArcs';
 import type { BibleReference } from '@/lib/bibleApi';
 
 interface ChatMessageProps {
@@ -64,6 +65,7 @@ export function ChatMessage({ message, onSaveInsight, isSaved, index = 0, onPass
           ) : (
             <div className="sophia-message-content">
               {renderedContent}
+              <CitedArcs text={message.content} onOpen={onPassageClick ? ref => onPassageClick(ref, '') : undefined} />
             </div>
           )}
         </div>

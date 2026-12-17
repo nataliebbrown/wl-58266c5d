@@ -21,3 +21,11 @@ describe('reading ESV text', () => {
     expect(p.verses[5].text).toMatch(/forever\.$/);
   });
 });
+
+describe('passages a reply cites', () => {
+  it('finds bold references, labeled ones too, in order and without repeats', async () => {
+    const { citedPassages } = await import('./sophiaMarkdown');
+    const text = '- **God as Shepherd: Psalm 23:1** — …\n- **Ezekiel 34:11** — …\n- **John 10:11**, and again **John 10:11**\n- **Not a passage** here';
+    expect(citedPassages(text).map(c => `${c.ref.book} ${c.ref.chapter}:${c.ref.verse}`)).toEqual(['Psalms 23:1', 'Ezekiel 34:11', 'John 10:11']);
+  });
+});

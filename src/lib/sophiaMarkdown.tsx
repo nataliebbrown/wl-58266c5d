@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { parseReference } from '@/lib/bibleApi';
+import { REF_RE, parseRef } from '@/components/journal/editor/refs';
 import type { BibleReference } from '@/lib/bibleApi';
 
 // ============ Sophia Markdown Renderer ============
@@ -62,6 +63,31 @@ function renderInline(text: string, options?: SophiaMarkdownOptions): ReactNode[
   }
 
   return parts;
+}
+
+/** The passages a reply cites (its bold references), in the order given, without repeats */
+export function citedPassages(text: string): { ref: BibleReference; label: string }[] {
+  const out: { ref: BibleReference; label: string }[] = [];
+  const seen = new Set<string>();
+  const add = (ref: BibleReference, label: string) => {
+    const key = `${ref.book}:${ref.chapter}:${ref.verse ?? ''}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push({ ref, label });
+  };
+  for (const m of text.matchAll(/\*\*(.+?)\*\*/g)) {
+    const ref = parseReference(m[1]);
+    if (ref) {
+      add(ref, m[1].trim());
+      continue;
+    }
+    // A labeled one, e.g. "God as Shepherd: Psalm 23:1"
+    for (const r of m[1].matchAll(new RegExp(REF_RE.source, 'g'))) {
+      const p = parseRef(r[0]);
+      if (p) add({ book: p.book, chapter: p.chapter, ...(p.verse ? { verse: p.verse } : {}) }, r[0]);
+    }
+  }
+  return out;
 }
 
 export function renderSophiaMarkdown(text: string, options?: SophiaMarkdownOptions): ReactNode[] {

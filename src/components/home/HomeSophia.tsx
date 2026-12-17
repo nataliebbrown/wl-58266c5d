@@ -9,6 +9,7 @@ import { useVoiceInput } from '@/hooks/useVoiceInput';
 import { getQuizData } from '@/lib/onboardingState';
 import { saveInsight } from '@/lib/insights';
 import { renderSophiaMarkdown } from '@/lib/sophiaMarkdown';
+import { CitedArcs } from '@/components/patterns/CitedArcs';
 import type { BibleReference } from '@/lib/bibleApi';
 import sophiaOrb from '@/assets/home/sophia-orb.png';
 import { ArrowUp, BookIcon, Bookmark, Expand, Mic, NewChat, Plus } from './homeIcons';
@@ -232,7 +233,12 @@ export function HomeSophia({
               >
                 {m.role === 'user'
                   ? m.content
-                  : renderSophiaMarkdown(m.content, { onPassageClick: ref => navigate('/bible', { state: { initialReference: ref, conversationId: convIdRef.current } }) })}
+                  : (
+                    <>
+                      {renderSophiaMarkdown(m.content, { onPassageClick: ref => navigate('/bible', { state: { initialReference: ref, conversationId: convIdRef.current } }) })}
+                      <CitedArcs text={m.content} compact onOpen={ref => navigate('/bible', { state: { initialReference: ref, conversationId: convIdRef.current } })} />
+                    </>
+                  )}
               </div>
             </div>
           ))}
