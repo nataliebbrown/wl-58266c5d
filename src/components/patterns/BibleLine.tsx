@@ -78,7 +78,7 @@ export function BibleLine({
       {!compact && (
         <div className="relative mt-1 h-4 text-[10px] uppercase tracking-[0.14em] text-foreground/40">
           <span className="absolute left-0">Genesis</span>
-          <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: `${(nt / W) * 100}%` }}>
+          <span className="absolute hidden -translate-x-1/2 whitespace-nowrap sm:block" style={{ left: `${(nt / W) * 100}%` }}>
             NT
           </span>
           <span className="absolute right-0">Revelation</span>

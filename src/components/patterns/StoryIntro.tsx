@@ -89,8 +89,8 @@ export function StoryIntro({ onDone }: { onDone: () => void }) {
         {step === STEPS.length - 1 ? 'Close' : 'Skip'}
       </button>
 
-      <div className="overflow-x-auto">
-        <div className="min-w-[600px]">
+      <div>
+        <div>
           <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Arcs joining connected chapters of the Bible">
             {geo && (
               <>
@@ -135,7 +135,7 @@ export function StoryIntro({ onDone }: { onDone: () => void }) {
       <div key={step} className="mx-auto mt-5 min-h-[132px] max-w-2xl text-center animate-in fade-in slide-in-from-bottom-1 duration-700">
         <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-foreground/50">{c.eyebrow}</p>
         {c.quote ? (
-          <p className="mt-3 font-scripture text-xl leading-relaxed text-foreground/90">“{c.quote}”</p>
+          <p className="mt-3 font-scripture text-xl leading-relaxed text-foreground/90">{c.quote}</p>
         ) : (
           <p className="mt-3 text-lg leading-relaxed text-foreground/80">{c.body}</p>
         )}
