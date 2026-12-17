@@ -4,6 +4,7 @@
 //
 // POST { book, chapter, start, end, step }   step: "intro" | "s1".."s6" | "thread" | "god"
 //   -> { url, text }   (the saved recording, and the exact words it says)
+// POST { scene }   a TimeWalk scene's setting (saved by sophia-scene), read the same way
 //
 // The words come from the saved teaching on the server, never from the request,
 // so this can only ever read Sophia's own checked teachings. Each step is recorded
@@ -139,20 +140,33 @@ serve(async req => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   try {
     const body = await req.json();
-    const book = String(body.book ?? "");
-    const chapter = Number(body.chapter);
-    const start = Number(body.start);
-    const end = Number(body.end);
-    const step = String(body.step ?? "");
-    if (!book || !Number.isInteger(chapter) || !Number.isInteger(start) || !Number.isInteger(end) || !/^(intro|thread|god|s\d{1,2})$/.test(step)) return json({ error: "That step wasn't found." }, 400);
+    let text: string | null;
+    let path: string;
+    if (body.scene) {
+      // A TimeWalk scene: the words are the scene's saved setting, never the request's
+      const sceneKey = String(body.scene);
+      if (!/^[a-z0-9:_-]{3,80}$/.test(sceneKey)) return json({ error: "That scene wasn't found." }, 400);
+      const res = await fetch(`${base()}/rest/v1/timewalk_scenes?key=eq.${encodeURIComponent(sceneKey)}&select=data`, { headers: admin() });
+      const rows = res.ok ? await res.json() : [];
+      text = rows[0]?.data?.setting ?? null;
+      if (!text) return json({ error: "That scene hasn't been written yet." }, 404);
+      path = `${VOICE_VERSION}/scenes/${sceneKey.replace(/:/g, "_")}-${await sha(text)}.wav`;
+    } else {
+      const book = String(body.book ?? "");
+      const chapter = Number(body.chapter);
+      const start = Number(body.start);
+      const end = Number(body.end);
+      const step = String(body.step ?? "");
+      if (!book || !Number.isInteger(chapter) || !Number.isInteger(start) || !Number.isInteger(end) || !/^(intro|thread|god|s\d{1,2})$/.test(step)) return json({ error: "That step wasn't found." }, 400);
 
-    const row = await loadTeaching(book, chapter, start, end);
-    if (!row) return json({ error: "That teaching hasn't been written yet." }, 404);
-    const text = stepText(row.data, step);
-    if (!text) return json({ error: "That step wasn't found." }, 404);
+      const row = await loadTeaching(book, chapter, start, end);
+      if (!row) return json({ error: "That teaching hasn't been written yet." }, 404);
+      text = stepText(row.data, step);
+      if (!text) return json({ error: "That step wasn't found." }, 404);
+      path = `${VOICE_VERSION}/${book.replace(/\s+/g, "_")}/${chapter}/${start}-${end}/${step}-${await sha(text)}.wav`;
+    }
 
     // Already recorded (same words, same voice): serve the saved recording
-    const path = `${VOICE_VERSION}/${book.replace(/\s+/g, "_")}/${chapter}/${start}-${end}/${step}-${await sha(text)}.wav`;
     const publicUrl = `${base()}/storage/v1/object/public/narration/${path}`;
     const head = await fetch(publicUrl, { method: "HEAD" });
     if (head.ok) return json({ url: publicUrl, text, cached: true });

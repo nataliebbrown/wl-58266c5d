@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, Footprints, Landmark, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Eye, Footprints, Landmark, Moon, Sunrise, Volume2, VolumeX, X } from 'lucide-react';
 import type { BibleReference } from '@/lib/bibleApi';
 import { WORLD_EVENTS, WORLD_POWERS, type Era } from '@/lib/timewalk/eras';
 import { FINDS } from '@/lib/timewalk/archaeology';
 import { LIFE_TOPICS } from '@/lib/timewalk/dailyLife';
 import { eraOfEvent, eventDates, getEvents, getPeopleById, getPlacePhotos, labelForRange, refFromRange, type Photo, type PersonSummary, type TimelineEvent } from '@/lib/timewalk/data';
-import { distanceKm, getStagePlaces, powersFor, routesFor, stageFor, type StagePlace } from '@/lib/timewalk/stage';
+import { distanceKm, getStagePlaces, powersFor, routesFor, stageFor, type ExtraScene, type SceneFeel, type StagePlace } from '@/lib/timewalk/stage';
 import { playAmbient, setSoundOn, soundOn, stopAmbient } from '@/lib/sound/ambient';
 import { CaveatNote } from '@/components/timewalk/CaveatNote';
 import { DraftBadge, FindCard } from '@/components/timewalk/FindCard';
@@ -13,6 +13,7 @@ import { LifeCard } from '@/components/timewalk/LifeCard';
 import { PhotoCredit } from '@/components/timewalk/PhotoViewer';
 import { useArt } from '@/components/timewalk/useArt';
 import { StageMap, type StageMapHandle, type StagePin } from './StageMap';
+import { SceneView } from './SceneView';
 import judeanWilderness from '@/assets/timewalk/Judean-Wilderness.jpg';
 import galilee from '@/assets/timewalk/Galilee.jpg';
 
@@ -31,6 +32,8 @@ interface Step {
   when?: string;
   caveat?: string;
   draft?: boolean;
+  feel?: SceneFeel;
+  extra?: ExtraScene[];
 }
 
 const short = (b: string) => (b === 'Psalms' ? 'Psalm' : b);
@@ -86,6 +89,8 @@ export function EraWalk({
   const [people, setPeople] = useState<Map<string, PersonSummary> | null>(null);
   const [active, setActive] = useState(-1);
   const [sound, setSound] = useState(soundOn());
+  // "Be there": one moment, full screen
+  const [scene, setScene] = useState<{ placeId: string; title: string; ref: BibleReference & { label: string }; feel: SceneFeel } | null>(null);
   const art = useArt().filter(a => a.era === era.id);
 
   useEffect(() => {
@@ -137,7 +142,7 @@ export function EraWalk({
   const steps: Step[] = useMemo(() => {
     if (routes.length) {
       return routes.flatMap(rt =>
-        rt.stops.map((s, i) => ({ key: `${rt.id}-${i}`, placeId: s.placeId, title: s.label, ref: s.ref, who: rt.who, routeId: rt.id, routeIndex: i, caveat: i === 0 ? rt.caveat : undefined, draft: !rt.reviewed }))
+        rt.stops.map((s, i) => ({ key: `${rt.id}-${i}`, placeId: s.placeId, title: s.label, ref: s.ref, who: rt.who, routeId: rt.id, routeIndex: i, caveat: i === 0 ? rt.caveat : undefined, draft: !rt.reviewed, feel: s.scene, extra: s.extra }))
       );
     }
     return eraEvents
@@ -274,6 +279,27 @@ export function EraWalk({
         </div>
       )}
 
+      {scene && places?.get(scene.placeId) && (
+        <SceneView
+          place={places.get(scene.placeId)!}
+          title={scene.title}
+          verseRef={scene.ref}
+          feel={scene.feel}
+          era={era}
+          eraYear={target}
+          eraSound={stage.sound}
+          photo={photos[scene.placeId]}
+          art={artFor(scene.ref)}
+          finds={FINDS.filter(f => (preview || f.reviewed) && f.chapters.some(c => c.book === scene.ref.book && scene.ref.chapter >= c.from && scene.ref.chapter <= c.to))}
+          findImages={findImages}
+          onClose={() => {
+            setScene(null);
+            if (sound) playAmbient(stage.sound);
+          }}
+          onOpenBible={onOpenBible}
+        />
+      )}
+
       {/* Top bar */}
       <div className="absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-3 bg-gradient-to-b from-black/70 to-transparent px-5 pb-8 pt-4">
         <button type="button" onClick={onClose} className="inline-flex items-center gap-2 rounded-full bg-black/40 px-4 py-2 text-sm text-[#f3e7d3]/85 hover:bg-black/60">
@@ -397,6 +423,27 @@ export function EraWalk({
                   </figure>
                 )}
                 {s.caveat && <p className="mt-4 border-l-2 border-[#d9ae7a]/50 pl-3 text-xs leading-relaxed text-[#f3e7d3]/60">{s.caveat}</p>}
+                {s.ref && p && (
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setScene({ placeId: s.placeId, title: s.title, ref: s.ref!, feel: s.feel ?? {} })}
+                      className="inline-flex items-center gap-2 rounded-full bg-[#f5dfb8] px-4 py-2 text-sm font-medium text-[#1a140e] transition-opacity hover:opacity-90"
+                    >
+                      {s.feel?.time === 'night' ? <Moon className="h-4 w-4" /> : s.feel?.time === 'dawn' ? <Sunrise className="h-4 w-4" /> : <Eye className="h-4 w-4" />} Be there
+                    </button>
+                    {s.extra?.map(x => (
+                      <button
+                        key={x.ref.label}
+                        type="button"
+                        onClick={() => setScene({ placeId: s.placeId, title: x.title, ref: x.ref, feel: x })}
+                        className="inline-flex items-center gap-2 rounded-full border border-[#f5dfb8]/40 px-4 py-2 text-sm text-[#f5dfb8] hover:bg-white/5"
+                      >
+                        {x.time === 'night' ? <Moon className="h-4 w-4" /> : <Eye className="h-4 w-4" />} {x.title.replace(/[“”]/g, '')}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </section>
             );
           })}

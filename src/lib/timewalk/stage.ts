@@ -56,11 +56,30 @@ const r = (book: string, chapter: number, verse?: number, endVerse?: number): Bi
   label: `${short(book)} ${chapter}${verse ? `:${verse}` : ''}${endVerse ? `–${endVerse}` : ''}`,
 });
 
+export type TimeOfDay = 'dawn' | 'day' | 'dusk' | 'night';
+
+/** How a "Be there" scene feels: the time of day and season (from what Scripture says), and its sound */
+export interface SceneFeel {
+  time?: TimeOfDay;
+  season?: Season;
+  sound?: Soundscape;
+  /** Why the scene is set this way (shown with it), e.g. "the sun had set" */
+  why?: string;
+}
+
+/** Another moment at the same place, with its own scene */
+export interface ExtraScene extends SceneFeel {
+  title: string;
+  ref: BibleReference & { label: string };
+}
+
 export interface RouteStop {
   placeId: string;
   /** What happens here, in a few words */
   label: string;
   ref: BibleReference & { label: string };
+  scene?: SceneFeel;
+  extra?: ExtraScene[];
 }
 
 export interface Route {
@@ -85,12 +104,24 @@ export const ROUTES: Route[] = [
       { placeId: 'a6d9af3', label: 'They settle in Haran; Terah dies', ref: r('Genesis', 11, 31, 32) },
       { placeId: 'adf74d4', label: 'God promises the land to Abram’s offspring', ref: r('Genesis', 12, 6, 7) },
       { placeId: 'a64f355', label: 'An altar between Bethel and Ai', ref: r('Genesis', 12, 8) },
-      { placeId: 'af301ca', label: 'Famine drives him down to Egypt', ref: r('Genesis', 12, 10) },
+      { placeId: 'af301ca', label: 'Famine drives him down to Egypt', ref: r('Genesis', 12, 10), scene: { sound: 'water' } },
       { placeId: 'a64f355', label: 'Back to the altar at Bethel; Lot goes east', ref: r('Genesis', 13, 3, 4) },
-      { placeId: 'aeb9e97', label: 'He settles by the oaks of Mamre, at Hebron', ref: r('Genesis', 13, 18) },
+      {
+        placeId: 'aeb9e97',
+        label: 'He settles by the oaks of Mamre, at Hebron',
+        ref: r('Genesis', 13, 18),
+        extra: [
+          {
+            title: '“Look toward heaven, and count the stars”',
+            ref: r('Genesis', 15, 5),
+            time: 'night',
+            why: 'Genesis 15 doesn’t name the place; Abram had settled by the oaks of Mamre (13:18).',
+          },
+        ],
+      },
       { placeId: 'a3f5814', label: 'Sojourning in Gerar', ref: r('Genesis', 20, 1) },
       { placeId: 'ad2f6c2', label: 'A well and a covenant at Beersheba', ref: r('Genesis', 21, 31, 33) },
-      { placeId: 'aac1fcf', label: '“God will provide”: the mountain in the land of Moriah', ref: r('Genesis', 22, 2, 14) },
+      { placeId: 'aac1fcf', label: '“God will provide”: the mountain in the land of Moriah', ref: r('Genesis', 22, 2, 14), scene: { time: 'dawn', why: 'Abraham set out “early in the morning” (22:3).' } },
       { placeId: 'ae00861', label: 'He buries Sarah in the cave of Machpelah', ref: r('Genesis', 23, 19) },
     ],
     caveat:
@@ -104,16 +135,16 @@ export const ROUTES: Route[] = [
     who: 'Jacob',
     stops: [
       { placeId: 'ad2f6c2', label: 'He leaves Beersheba, fleeing Esau', ref: r('Genesis', 28, 10) },
-      { placeId: 'a64f355', label: 'The ladder to heaven: “Surely the LORD is in this place”', ref: r('Genesis', 28, 16, 19) },
+      { placeId: 'a64f355', label: 'The ladder to heaven: “Surely the LORD is in this place”', ref: r('Genesis', 28, 11, 19), scene: { time: 'night', why: 'He stopped there “because the sun had set” (28:11).' } },
       { placeId: 'a6d9af3', label: 'Twenty years with Laban in Haran', ref: r('Genesis', 29, 4) },
       { placeId: 'ae5bfe9', label: 'The angels of God meet him at Mahanaim', ref: r('Genesis', 32, 1, 2) },
-      { placeId: 'a8a9ff9', label: 'He wrestles with God at Peniel and is named Israel', ref: r('Genesis', 32, 28, 30) },
+      { placeId: 'a8a9ff9', label: 'He wrestles with God at Peniel and is named Israel', ref: r('Genesis', 32, 24, 31), scene: { time: 'dawn', why: 'They wrestled “until daybreak”; the sun rose as he passed Peniel (32:24, 31).' } },
       { placeId: 'a0905b5', label: 'He builds shelters at Succoth', ref: r('Genesis', 33, 17) },
       { placeId: 'adf74d4', label: 'He buys land at Shechem and builds an altar', ref: r('Genesis', 33, 18, 20) },
       { placeId: 'a64f355', label: 'Back to Bethel: God renews the promise', ref: r('Genesis', 35, 6, 12) },
       { placeId: 'af4e985', label: 'Rachel dies on the way to Ephrath (Bethlehem)', ref: r('Genesis', 35, 19) },
       { placeId: 'a85151a', label: 'He comes home to Isaac at Hebron', ref: r('Genesis', 35, 27) },
-      { placeId: 'af301ca', label: '“Do not be afraid to go down to Egypt”', ref: r('Genesis', 46, 3, 6) },
+      { placeId: 'af301ca', label: '“Do not be afraid to go down to Egypt”', ref: r('Genesis', 46, 3, 6), scene: { sound: 'water' } },
     ],
     caveat: 'Peniel, Mahanaim and Succoth lie east of the Jordan near the Jabbok; their exact sites are debated.',
     reviewed: false,
@@ -127,7 +158,7 @@ export const ROUTES: Route[] = [
       { placeId: 'a85151a', label: 'Jacob sends Joseph from the Valley of Hebron', ref: r('Genesis', 37, 14) },
       { placeId: 'adf74d4', label: 'He looks for his brothers at Shechem', ref: r('Genesis', 37, 14) },
       { placeId: 'ab635e4', label: 'At Dothan they sell him to traders', ref: r('Genesis', 37, 17, 28) },
-      { placeId: 'af301ca', label: 'Sold in Egypt, then raised up by God', ref: r('Genesis', 41, 41) },
+      { placeId: 'af301ca', label: 'Sold in Egypt, then raised up by God', ref: r('Genesis', 41, 41), scene: { sound: 'market' } },
     ],
     reviewed: false,
   },
