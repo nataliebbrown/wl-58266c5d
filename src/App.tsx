@@ -12,7 +12,6 @@ import Chat from "./pages/Chat";
 import Bible from "./pages/Bible";
 import OrbTest from "./pages/OrbTest";
 import Learn from "./pages/Learn";
-import Journey from "./pages/Journey";
 import Horizon from "./pages/Horizon";
 import Constellation from "./pages/Constellation";
 import Search from "./pages/Search";
@@ -73,7 +72,7 @@ function AppContent() {
         <Route path="/chat" element={<Chat />} />
         <Route path="/bible" element={<Bible />} />
         <Route path="/learn" element={<Learn />} />
-        <Route path="/journey" element={<Journey />} />
+        <Route path="/journey" element={<Navigate to="/constellation" replace state={{ tab: 'journey' }} />} />
         <Route path="/horizon" element={<Horizon />} />
         <Route path="/constellation" element={<Constellation />} />
         {/* Saved insights live in the constellation now */}

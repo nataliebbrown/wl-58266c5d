@@ -3,7 +3,6 @@ import { logActivity, removeActivity, getActivities } from '../activityLog';
 import { getPractice, isPracticeDone, daysPracticedThisWeek, orderForTime, checkIn, weekDots } from './practices';
 import { getDailySuggestion, parseAnchor } from './suggestions';
 import { GUIDED_PRACTICES } from './guided';
-import { buildJourneyNodes } from '../journey';
 import { choosePlan, setDayComplete } from '../readingPlan';
 
 beforeEach(() => {
@@ -91,17 +90,5 @@ describe('daily suggestion', () => {
   it('parses attribute anchors', () => {
     expect(parseAnchor('Psalm 23:1')).toEqual({ book: 'Psalms', chapter: 23, verse: 1 });
     expect(parseAnchor('Lamentations 3:22–23')).toEqual({ book: 'Lamentations', chapter: 3, verse: 22 });
-  });
-});
-
-describe('journey', () => {
-  it('makes one node per active day, oldest first, with the most meaningful label', () => {
-    logActivity({ type: 'prayer', label: 'Pray', at: daysAgo(2) });
-    logActivity({ type: 'portrait', label: 'Saw God as faithful · Jude 1', at: daysAgo(2) });
-    logActivity({ type: 'reading', label: 'Day 1 · Genesis 1–3', at: daysAgo(1) });
-    const nodes = buildJourneyNodes(getActivities());
-    expect(nodes[0].theme).toBe('Saw God as faithful · Jude 1');
-    expect(nodes[1].theme).toBe('Day 1 · Genesis 1–3');
-    expect(nodes[nodes.length - 1]).toMatchObject({ isCurrent: true, theme: 'Your next step with God' });
   });
 });
