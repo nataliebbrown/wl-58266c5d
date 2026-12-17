@@ -26,6 +26,14 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useDarkMode } from '@/components/layout/DarkModeContext';
 import { fetchPassage, type BiblePassage, type BibleReference } from '@/lib/bibleApi';
 import { STUDY_METHODS, fillTemplate, getMethod, type StudyStep } from '@/lib/studyMethods/methods';
+import { getExperience } from '@/lib/experience';
+
+/** The methods, with the ones that suit how they learn first (src/lib/experience.ts) */
+function suggestedMethods() {
+  const first = getExperience().bible.methodsFirst;
+  const rank = (id: string) => (first.includes(id) ? first.indexOf(id) : first.length + STUDY_METHODS.findIndex(m => m.id === id));
+  return [...STUDY_METHODS].sort((a, b) => rank(a.id) - rank(b.id));
+}
 import { BIBLE_CHARACTERS } from '@/lib/studyMethods/characters';
 import {
   createSession,
@@ -446,14 +454,17 @@ function MethodList({
       </div>
 
       <ul className="flex flex-col">
-        {STUDY_METHODS.map(m => {
+        {suggestedMethods().map((m, i) => {
           // The latest unfinished study with this method, here: continue it from its row
           const open = inProgress.find(s => s.methodId === m.id);
           return (
             <li key={m.id} className="group flex items-center gap-2 rounded-xl px-3 py-3 hover:bg-foreground/[0.04]">
               <button type="button" onClick={() => onChoose(m.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-medium text-foreground/90">{m.name}</span>
+                  <span className="flex items-center gap-2 text-sm font-medium text-foreground/90">
+                    {m.name}
+                    {i === 0 && <span className="rounded-full bg-foreground/[0.07] px-2 py-px text-[10px] font-normal text-foreground/55">Suits how you learn</span>}
+                  </span>
                   <span className="block truncate text-xs text-foreground/50">
                     {open ? `${open.person ? `${open.person} · ` : ''}Step ${open.stepIndex + 1} of ${m.steps.length} · ${m.steps[open.stepIndex]?.title}` : m.tagline}
                   </span>

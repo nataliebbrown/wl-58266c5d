@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Lightbulb, BookOpen, MessageCircle, PictureInPicture2 } from 'lucide-react';
 import { FloatingLessonJournal, useFloatingJournal } from '@/components/journal/FloatingJournal';
+import { getExperience } from '@/lib/experience';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { renderSophiaMarkdown } from '@/lib/sophiaMarkdown';
 import type { Lesson } from '@/types/curriculum';
@@ -66,10 +67,10 @@ export function LessonContentTabs({ lesson, lessonId, onScriptureClick, onAskSop
     const list: { value: string; label: string }[] = [
       { value: 'lesson', label: 'Lesson' },
     ];
-    if (hasReflection) list.push({ value: 'reflection', label: 'Reflection' });
-    if (hasExercises) list.push({ value: 'exercises', label: 'Exercises' });
-    if (hasResources) list.push({ value: 'resources', label: 'Resources' });
-    list.push({ value: 'journal', label: 'Journal' });
+    // After the lesson, in the order that suits how they learn (exercises first for hands-on learners)
+    const has = { reflection: hasReflection, exercises: hasExercises, resources: hasResources, journal: true };
+    const label = { reflection: 'Reflection', exercises: 'Exercises', resources: 'Resources', journal: 'Journal' };
+    for (const tab of getExperience().learn.tabs) if (has[tab]) list.push({ value: tab, label: label[tab] });
     return list;
   }, [hasReflection, hasExercises, hasResources]);
 

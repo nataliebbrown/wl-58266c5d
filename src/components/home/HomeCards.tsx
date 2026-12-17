@@ -153,6 +153,7 @@ export function TodaysReading({
   onStudy,
   after,
   echo,
+  echoBefore,
   stepIn,
 }: T & {
   /** Today's first chapter, for "Step into this moment" in TimeWalk */
@@ -164,6 +165,8 @@ export function TodaysReading({
   after?: { label: string; onClick: () => void }[];
   /** Once read: today's strongest link across the Bible, and the way to see where it reaches */
   echo?: { from: string; to: string; onOpen: () => void };
+  /** Show the link before reading too (for those who love connections) */
+  echoBefore?: boolean;
 }) {
   const t = theme.today;
   const secondary = `h-11 rounded-[22px] border px-7 font-medium transition-colors hover:bg-white/10 ${TYPE.body}`;
@@ -216,6 +219,23 @@ export function TodaysReading({
           <p className={TYPE.label} style={{ color: t.soft }}>
             {reading.verse.ref}
           </p>
+        </>
+      )}
+      {echoBefore && !reading.done && (
+        <>
+          <span className="h-1" />
+          {echo && (
+            <button type="button" onClick={echo.onOpen} className={`group mt-2 inline-flex items-center gap-1.5 ${TYPE.small}`} style={{ color: t.text }}>
+              <svg width="15" height="9" viewBox="0 0 15 9" fill="none" aria-hidden>
+                <path d="M1 8.5A6.5 6.5 0 0 1 14 8.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+                <circle cx="1.2" cy="8" r="1" fill="currentColor" />
+                <circle cx="13.8" cy="8" r="1" fill="currentColor" />
+              </svg>
+              <span>
+                {echo.from} connects to {echo.to}. <span className="underline decoration-1 underline-offset-4 opacity-90 group-hover:opacity-100">See where it goes</span>
+              </span>
+            </button>
+          )}
         </>
       )}
       {reading.minutes !== undefined && !reading.done && (

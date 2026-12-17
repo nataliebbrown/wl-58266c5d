@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { BibleNavigator } from '@/components/bible/BibleNavigator';
 import { ReadingView, type BibleMode } from '@/components/bible/ReadingView';
 import { StudyPanel, type StudyTab } from '@/components/bible/StudyPanel';
+import { getExperience } from '@/lib/experience';
 import { usePageTour } from '@/components/onboarding-tour/PageTour';
 import { PrayerPause } from '@/components/bible/PrayerPause';
 import { FloatingPassageJournal, useFloatingJournal } from '@/components/journal/FloatingJournal';
@@ -106,7 +107,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   });
   // Arriving with a guided study to open (from Home, a reading plan, the dictionary…): the study pane opens on it
   // Or with a study tool to open (e.g. Threads, from Home's "see where it goes")
-  const [studyTab, setStudyTab] = useState<StudyTab>(() => (locationState?.guided ? 'guided' : locationState?.studyTool ?? 'tools'));
+  const [studyTab, setStudyTab] = useState<StudyTab>(() => (locationState?.guided ? 'guided' : locationState?.studyTool ?? getExperience().bible.studyTab));
   const [guidedLaunch, setGuidedLaunch] = useState<GuidedLaunch | null>(() => locationState?.guided ?? null);
   const [studySheetOpen, setStudySheetOpen] = useState(() => !!(locationState?.guided || locationState?.studyTool) && !window.matchMedia('(min-width: 1024px)').matches);
   const [focusVerse, setFocusVerse] = useState<{ chapter: number; verse: number } | null>(() =>

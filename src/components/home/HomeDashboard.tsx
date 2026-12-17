@@ -306,7 +306,8 @@ export function HomeDashboard() {
   const exp = experienceFor(data.quiz);
   // Once today's reading is done: where it connects across the Bible
   const [echo, setEcho] = useState<Echo | null>(null);
-  const echoKey = data.today.done && data.chapters ? data.chapters.map(c => `${c.book}${c.chapter}`).join(',') : '';
+  // (pattern-lovers see it before they read, as a way in)
+  const echoKey = (data.today.done || exp.format === 'patterns') && data.chapters ? data.chapters.map(c => `${c.book}${c.chapter}`).join(',') : '';
   useEffect(() => {
     if (!echoKey || !data.chapters) return setEcho(null);
     let live = true;
@@ -471,6 +472,7 @@ export function HomeDashboard() {
           onStudy={data.studyToday}
           after={afterReading}
           stepIn={data.chapters?.[0]}
+          echoBefore={exp.format === 'patterns'}
           echo={echo ? { from: echo.fromLabel, to: echo.to.label, onOpen: () => navigate('/bible', { state: { initialReference: echo.from, studyTool: 'threads' } }) } : undefined}
         />
       )}

@@ -11,6 +11,8 @@
 // saying lights up as she says it (timed from the recording's own pauses), and the verses she names or
 // quotes light up in the reader.
 
+import { getExperience } from '@/lib/experience';
+import { getTerms, type Term } from '@/lib/teaching/terms';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -43,7 +45,7 @@ import type { BibleReference } from '@/lib/bibleApi';
 import { externalLinks } from '@/lib/teaching/generate';
 import { getNarration, type NarrationStep } from '@/lib/teaching/narration';
 import { loadSpoken, spokenAt, versesSpoken, type SpokenSentence } from '@/lib/teaching/spokenTiming';
-import { norm, Spoken, SpokenContext } from './Spoken';
+import { norm, Spoken, SpokenContext, TermsContext } from './Spoken';
 import { cardParas, getSermon, partAt, type Sermon } from '@/lib/teaching/sermon';
 import {
   chapterRecapData,
@@ -362,7 +364,26 @@ function Teacher({
   };
   if (!audioRef.current && typeof Audio !== 'undefined') audioRef.current = new Audio();
 
-  const playStep = async () => {
+  // New readers and explorers: the terms they may not know, explained where they appear
+  const [terms, setTerms] = useState<Term[]>([]);
+  useEffect(() => {
+    if (!getExperience().plainWords) return;
+    let live = true;
+    getTerms(t).then(x => live && setTerms(x)).catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [t.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Conversation learners hear Sophia teach from the start (once, when the teaching opens)
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (autoStarted.current || !narrationStep || !getExperience().bible.teachingAudioFirst) return;
+    autoStarted.current = true;
+    playStep(true);
+  }, [narrationStep]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const playStep = async (auto = false) => {
     const audio = audioRef.current;
     if (!audio || !narrationStep) return;
     setAudioError(null);
@@ -386,6 +407,8 @@ function Teacher({
       await audio.play();
       setPlaying(true);
     } catch (e) {
+      // Starting on its own and the browser said not yet: just wait for them to press play
+      if (auto && (e as Error).name === 'NotAllowedError') return setPlaying(false);
       setAudioError((e as Error).message || 'Couldn’t play the narration.');
       setPlaying(false);
     } finally {
@@ -557,6 +580,7 @@ function Teacher({
         />
       </div>
 
+      <TermsContext.Provider value={terms}>
       <SpokenContext.Provider value={spoken}>
       <div className="home-scroll min-h-0 flex-1 overflow-y-auto border-t border-foreground/[0.08] px-5 py-5">
         {step.kind === 'intro' && (
@@ -751,6 +775,7 @@ function Teacher({
       </div>
 
       </SpokenContext.Provider>
+      </TermsContext.Provider>
 
       {/* The player, and stepping through */}
       <div className="shrink-0 border-t border-foreground/[0.08] px-4 py-3">

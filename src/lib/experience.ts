@@ -53,6 +53,14 @@ export interface Experience {
     groupQuestions: boolean;
     /** "Teach this": an outline for a sermon or lesson */
     teachOutline: boolean;
+    /** The study panel's first view in study mode */
+    studyTab: 'tools' | 'original' | 'places' | 'threads' | 'sophia' | 'guided';
+    /** Guided study methods to suggest first */
+    methodsFirst: string[];
+  };
+  learn: {
+    /** A lesson's tabs after "Lesson", in order */
+    tabs: ('reflection' | 'exercises' | 'resources' | 'journal')[];
   };
   /** How Sophia speaks to them (added to her instructions in every conversation) */
   sophiaNotes: string[];
@@ -159,6 +167,20 @@ export function experienceFor(quiz: Pick<QuizData, 'spiritualBackground' | 'lear
       showMap: format === 'visual',
       groupQuestions: sharing === 'group' || sharing === 'lead' || sharing === 'both',
       teachOutline: leads,
+      // Depth first (a student opens on the original words), then format
+      studyTab: depth === 'academic' ? 'original' : ({ text: 'tools', visual: 'places', talk: 'sophia', 'hands-on': 'guided', patterns: 'threads' } as const)[format],
+      methodsFirst:
+        depth === 'academic'
+          ? ['inductive', 'word']
+          : ({ text: ['lectio', 'soap'], visual: ['character', 'inductive'], talk: ['discovery', 'soap'], 'hands-on': ['soap', 'discovery'], patterns: ['word', 'inductive'] } as const)[format].slice(),
+    },
+    learn: {
+      tabs:
+        format === 'hands-on'
+          ? ['exercises', 'reflection', 'resources', 'journal']
+          : format === 'text'
+            ? ['reflection', 'journal', 'exercises', 'resources']
+            : ['reflection', 'exercises', 'resources', 'journal'],
     },
     sophiaNotes: notes,
   };
