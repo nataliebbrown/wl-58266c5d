@@ -144,9 +144,13 @@ export function TodaysReading({
   theme,
   reading,
   onStart,
+  onStudy,
   after,
-}: T & { reading: TodayReading; onStart: () => void; after?: { label: string; onClick: () => void }[] }) {
+}: T & { reading: TodayReading; onStart: () => void; /** Open today's passage in Study (offered beside Read until it's read) */ onStudy?: () => void; after?: { label: string; onClick: () => void }[] }) {
   const t = theme.today;
+  const secondary = `h-11 rounded-[22px] border px-7 font-medium transition-colors hover:bg-white/10 ${TYPE.body}`;
+  // A plan day not read yet: the way in is Read or Study (the title isn't a link)
+  const unread = reading.day !== undefined && !reading.done;
   return (
     <section className="flex w-full flex-col items-center overflow-hidden rounded-[24px] px-[50px] text-center max-lg:px-0">
       {reading.day !== undefined && (
@@ -160,10 +164,7 @@ export function TodaysReading({
       </p>
       <span className="h-2" />
       <h2 className={TYPE.display} style={{ color: t.text }}>
-        {/* The title opens today's reading */}
-        <button type="button" onClick={onStart} className="decoration-1 underline-offset-[6px] hover:underline">
-          {reading.title}
-        </button>
+        {reading.title}
       </h2>
       {reading.invite && (
         <>
@@ -215,7 +216,7 @@ export function TodaysReading({
                     key={a.label}
                     type="button"
                     onClick={a.onClick}
-                    className={`h-9 rounded-full border px-4 font-medium transition-colors hover:bg-white/10 ${TYPE.small}`}
+                    className={secondary}
                     style={{ borderColor: t.pillBorder, background: t.pillBg, color: t.text }}
                   >
                     {a.label}
@@ -226,12 +227,19 @@ export function TodaysReading({
           )}
         </>
       )}
-      {reading.cta && (
+      {(reading.cta || unread) && (
         <>
           <span className="h-6" />
-          <button type="button" onClick={onStart} className={`h-11 rounded-[22px] px-7 font-medium transition-opacity hover:opacity-90 ${TYPE.body}`} style={{ background: theme.reading.cta, color: theme.reading.ctaText }}>
-            {reading.cta}
-          </button>
+          <div className="flex flex-wrap justify-center gap-2">
+            <button type="button" onClick={onStart} className={`h-11 rounded-[22px] px-7 font-medium transition-opacity hover:opacity-90 ${TYPE.body}`} style={{ background: theme.reading.cta, color: theme.reading.ctaText }}>
+              {reading.cta ?? 'Read it'}
+            </button>
+            {unread && onStudy && (
+              <button type="button" onClick={onStudy} className={secondary} style={{ borderColor: t.pillBorder, background: t.pillBg, color: t.text }}>
+                Study it
+              </button>
+            )}
+          </div>
         </>
       )}
     </section>

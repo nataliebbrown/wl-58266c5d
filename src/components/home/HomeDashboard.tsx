@@ -37,7 +37,6 @@ import { PageTour } from '@/components/onboarding-tour/PageTour';
 import { getMoments } from '@/lib/constellation/light';
 import { TOURS, queueTour } from '@/lib/tours';
 import { Constellation, ContinueReading, ContinueStudy, CurriculumGauge, TodaysReading, type ContinueInfo, type TodayReading } from './HomeCards';
-import { getGeneralJournalEntry, saveGeneralJournalEntry } from '@/lib/journalStorage';
 import { DAWN, DAY, DUSK, HILLS, NIGHT, TYPE, homeTimeFor, type HomeTheme, type HomeTime } from './homeTheme';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { useFooterReveal } from '@/components/layout/useFooterReveal';
@@ -364,15 +363,6 @@ export function HomeDashboard() {
       {date}
     </p>
   );
-  // Today's page in the journal (the same one the journal card writes to)
-  const openTodaysJournal = () => {
-    const id = `home-${dateKey(new Date())}`;
-    if (!getGeneralJournalEntry(id)) {
-      const now = new Date();
-      saveGeneralJournalEntry({ id, title: now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }), text: '', createdAt: now.toISOString(), updatedAt: now.toISOString() });
-    }
-    navigate('/journal', { state: { entryId: id } });
-  };
   const discovery = data.discovery;
   /** They picked a welcome passage (not "Not now"), so they've done their first discovery */
   const discoveryDone = !!discovery && !!firstPassage && firstPassage !== 'skipped';
@@ -387,11 +377,9 @@ export function HomeDashboard() {
     </>
   );
 
-  // Once today's reading is done: where to take it next
+  // Once today's reading is done, the one thing offered is talking it over with Sophia
   const afterReading = data.today.done && data.day.place
     ? [
-        { label: 'Study it', onClick: data.studyToday },
-        { label: 'Write about it', onClick: openTodaysJournal },
         { label: 'Talk it over with Sophia', onClick: () => window.dispatchEvent(new CustomEvent('home:ask-sophia', { detail: `I just read ${data.day.place}. Ask me what stood out to me, then help me see what it shows about God.` })) },
       ]
     : undefined;
@@ -409,7 +397,7 @@ export function HomeDashboard() {
       ) : discovery ? (
         <DiscoveryHero theme={theme} discovery={discovery} name={name} />
       ) : (
-        <TodaysReading theme={theme} reading={data.today} onStart={data.startReading} after={afterReading} />
+        <TodaysReading theme={theme} reading={data.today} onStart={data.startReading} onStudy={data.studyToday} after={afterReading} />
       )}
       <div className="flex w-full flex-col" style={{ gap: theme.cardsGap }}>
         {discovery && !discoveryDone && <DiscoveryThread theme={theme} discovery={discovery} />}
