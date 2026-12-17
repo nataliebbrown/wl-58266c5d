@@ -8,6 +8,9 @@ import { BibleNavigator } from '@/components/bible/BibleNavigator';
 import { ReadingView, type BibleMode } from '@/components/bible/ReadingView';
 import { StudyPanel, type StudyTab } from '@/components/bible/StudyPanel';
 import { usePageTour } from '@/components/onboarding-tour/PageTour';
+import { PrayerPause } from '@/components/bible/PrayerPause';
+import { prayerDue } from '@/lib/prayerPause';
+import { peekTour } from '@/lib/tours';
 import { lightPassage } from '@/lib/constellation/light';
 import { BehindTheText, type ReaderFocus, type StudyToolId } from '@/components/teaching/BehindTheText';
 import { WideTip } from '@/components/teaching/WideTip';
@@ -674,6 +677,10 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   // A tour queued by "where to begin" (a guided study, or a first discovery): once the page has settled
   const pageTour = usePageTour(['guided-study', 'deep-dive'], 1600);
 
+  // A pause to pray before opening the Word (once a day by default; they choose how often). Not over a
+  // tour that's about to show the page, and not when the Bible is shown inside another page.
+  const [praying, setPraying] = useState(() => !embedded && prayerDue() && !peekTour(['guided-study', 'deep-dive']));
+
   // Behind the Text draws on the page like a Discovery: this stop's verses in focus, its phrases marked
   const teachAnnotation = useMemo<Discovery | null>(() => {
     if (mode !== 'study' || !teaching?.verses || !teachFocus || reference?.book !== teaching.book || reference?.chapter !== teaching.chapter) return null;
@@ -753,6 +760,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
     <div className="h-full flex flex-col relative overflow-hidden">
       {/* Arrived from "where to begin": Sophia's tour of the page */}
       {pageTour}
+      {praying && <PrayerPause onClose={() => setPraying(false)} />}
       {/* Mobile navigator toggle (hidden when embedded) */}
       {!embedded && (
         <div className="flex items-center gap-2 px-4 py-2 md:hidden flex-shrink-0">
@@ -897,6 +905,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               onVisibleChapterChange={handleVisibleChapter}
               // Phones only: the study sheet's way in (on desktop the pane is always there in study mode)
               onOpenStudyPanel={!isDesktop ? () => setStudySheetOpen(true) : undefined}
+              onPray={embedded ? undefined : () => setPraying(true)}
               // The "connects to" hint on a verse: where it reaches, in the Threads tool
               onShowThreads={(chapter, verse) => {
                 setFocusVerse({ chapter, verse });

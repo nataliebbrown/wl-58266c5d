@@ -6,6 +6,7 @@ import { getQuizData, resetOnboarding, clearQuizData } from '@/lib/onboardingSta
 import { getReadingHistory } from '@/lib/bibleApi';
 import { getInsightCount } from '@/lib/insights';
 import { useTheme, type Theme } from '@/lib/theme';
+import { getPrayerPause, REMINDER_OPTIONS, setPrayerReminder, type PrayerReminder } from '@/lib/prayerPause';
 
 // ============ Label maps ============
 
@@ -179,6 +180,12 @@ export default function Settings() {
             <ThemeRow />
           </div>
 
+          {/* Prayer */}
+          <SectionHeader label="Before Scripture" />
+          <div className="rounded-2xl border border-foreground/[0.06] dark:border-wl-olive-300/10 mb-8 overflow-hidden">
+            <PrayerPauseRow />
+          </div>
+
           {/* Your constellation */}
           <SectionHeader label="Your constellation" />
           <div className="rounded-2xl border border-foreground/[0.06] dark:border-wl-olive-300/10 mb-8 overflow-hidden">
@@ -279,6 +286,35 @@ function NoticingRow() {
             className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${on === v ? 'bg-foreground text-background' : 'text-foreground/60 hover:text-foreground'}`}
           >
             {v ? 'On' : 'Off'}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** How often to pause and pray before opening the Word */
+function PrayerPauseRow() {
+  const [reminder, setReminder] = useState<PrayerReminder>(() => getPrayerPause().reminder);
+  return (
+    <div className="px-4 py-3.5">
+      <p className="text-sm font-medium text-foreground">A pause to pray</p>
+      <p className="text-xs text-muted-foreground">A quiet moment to be still and ask God to speak before you read. You can always start one from the prayer button above the Bible.</p>
+      <div role="radiogroup" aria-label="When to pause to pray" className="mt-3 flex flex-col gap-1">
+        {REMINDER_OPTIONS.map(o => (
+          <button
+            key={o.id}
+            type="button"
+            role="radio"
+            aria-checked={reminder === o.id}
+            onClick={() => {
+              setReminder(o.id);
+              setPrayerReminder(o.id);
+            }}
+            className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[13px] transition-colors ${reminder === o.id ? 'bg-foreground/[0.06] text-foreground' : 'text-foreground/60 hover:bg-foreground/[0.03]'}`}
+          >
+            <span className={`size-3.5 shrink-0 rounded-full border ${reminder === o.id ? 'border-[5px] border-foreground' : 'border-foreground/30'}`} />
+            {o.label}
           </button>
         ))}
       </div>

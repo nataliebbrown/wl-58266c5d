@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef, useLayoutEffect } from 'react
 import { syncPlanWithReading } from '@/lib/readingPlan';
 import { getConnections, strongVerses } from '@/lib/patterns/data';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, ChevronDown, Type, Sparkles, NotebookText } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronDown, Type, Sparkles, NotebookText, HandHeart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { VerseText } from './VerseText';
 import { SectionHeading } from './SectionHeading';
@@ -54,6 +54,8 @@ interface ReadingViewProps {
   clearSelection?: number;
   /** Mobile: open the study panel */
   onOpenStudyPanel?: () => void;
+  /** Pause to pray before reading */
+  onPray?: () => void;
   /** Study mode: open the Threads tool on a verse (from the reader's "connects to" hint) */
   onShowThreads?: (chapter: number, verse: number) => void;
   compact?: boolean;
@@ -439,6 +441,7 @@ export function ReadingView({
   onVerseFocus,
   onVisibleChapterChange,
   onOpenStudyPanel,
+  onPray,
   onShowThreads,
   clearSelection,
   studyVerse,
@@ -1054,6 +1057,11 @@ export function ReadingView({
                 aria-label="Open study notes"
               >
                 <NotebookText className="w-4 h-4" />
+              </Button>
+            )}
+            {onPray && (
+              <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" onClick={onPray} title="Pause to pray" aria-label="Pause to pray">
+                <HandHeart className="w-4 h-4" />
               </Button>
             )}
             <Button
