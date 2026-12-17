@@ -585,3 +585,7 @@
 .dark .wl-spoken-on { background-color: rgba(121, 164, 216, 0.2); }
 [data-verse][data-spoken-verse="1"] { background-color: rgba(57, 119, 196, 0.1); border-radius: 6px; box-shadow: 0 0 0 4px rgba(57, 119, 196, 0.1); transition: background-color .4s ease, box-shadow .4s ease; }
 .dark [data-verse][data-spoken-verse="1"] { background-color: rgba(121, 164, 216, 0.14); box-shadow: 0 0 0 4px rgba(121, 164, 216, 0.14); }
+[data-verse][data-spoken-verse="read"] { background-color: rgba(57, 119, 196, 0.2); border-radius: 6px; box-shadow: 0 0 0 4px rgba(57, 119, 196, 0.2); transition: background-color .4s ease, box-shadow .4s ease; }
+.dark [data-verse][data-spoken-verse="read"] { background-color: rgba(121, 164, 216, 0.24); box-shadow: 0 0 0 4px rgba(121, 164, 216, 0.24); }
+.wl-spoken-para { background-color: rgba(57, 119, 196, 0.08); }
+.dark .wl-spoken-para { background-color: rgba(121, 164, 216, 0.12); }

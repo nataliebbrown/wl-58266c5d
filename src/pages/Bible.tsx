@@ -333,11 +333,13 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   const [teachPending, setTeachPending] = useState<{ req: TeachingRequest; label: string; error?: string } | null>(null);
   const [teachFocus, setTeachFocus] = useState<ReaderFocus>(null);
   // While Sophia reads aloud: the verses she's talking about, lit softly in the reader
-  const [spokenVerses, setSpokenVerses] = useState<number[] | null>(null);
+  const [spokenVerses, setSpokenVerses] = useState<{ verses: number[]; reading: boolean } | null>(null);
+  const onSpeaking = useCallback((verses: number[] | null, reading = false) => setSpokenVerses(verses?.length ? { verses, reading } : null), []);
   useEffect(() => {
-    if (!spokenVerses?.length || !teaching) return;
-    const els = spokenVerses.flatMap(v => [...document.querySelectorAll<HTMLElement>(`[data-chapter="${teaching.chapter}"] [data-verse="${v}"]`)]);
-    els.forEach(el => (el.dataset.spokenVerse = '1'));
+    if (!spokenVerses || !teaching) return;
+    const els = spokenVerses.verses.flatMap(v => [...document.querySelectorAll<HTMLElement>(`[data-chapter="${teaching.chapter}"] [data-verse="${v}"]`)]);
+    // Being read aloud: a stronger light; being taught on: a soft one
+    els.forEach(el => (el.dataset.spokenVerse = spokenVerses.reading ? 'read' : '1'));
     return () => els.forEach(el => delete el.dataset.spokenVerse);
   }, [spokenVerses, teaching]);
   /** Behind the Text's notes: laid out open around the passage, or one at a time on tap (remembered) */
@@ -708,7 +710,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
       onRetry={() => teachPending && startTeaching(teachPending.req)}
       onClose={endTeaching}
       onFocus={setTeachFocus}
-      onSpeaking={setSpokenVerses}
+      onSpeaking={onSpeaking}
       onGoTo={ref => {
         setReference(ref);
         if (!isDesktop) setStudySheetOpen(false);

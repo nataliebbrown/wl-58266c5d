@@ -15,9 +15,11 @@ export function Spoken({ text, para, offset = 0 }: { text: string; para?: string
   const now = useContext(SpokenContext);
   const ref = useRef<HTMLSpanElement>(null);
   const live = !!now && norm(now.para) === norm(para ?? text);
-  const sentences = live ? splitSentences(text) : [];
-  const at = live ? now!.sentence - offset : -1;
-  const on = at >= 0 && at < sentences.length;
+  // sentence -1: the whole paragraph (she's teaching from it, not reading it word for word)
+  const whole = live && now!.sentence === -1;
+  const sentences = live && !whole ? splitSentences(text) : [];
+  const at = live && !whole ? now!.sentence - offset : -1;
+  const on = whole || (at >= 0 && at < sentences.length);
 
   // Keep the sentence being read in view
   useEffect(() => {
@@ -31,6 +33,14 @@ export function Spoken({ text, para, offset = 0 }: { text: string; para?: string
   }, [on, at]);
 
   if (!live) return <>{text}</>;
+  if (whole)
+    return (
+      <span ref={ref}>
+        <span data-spoken="1" className="wl-spoken wl-spoken-on wl-spoken-para rounded-[4px] [box-decoration-break:clone]">
+          {text}
+        </span>
+      </span>
+    );
   return (
     <span ref={ref}>
       {sentences.map((s, i) => (

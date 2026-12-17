@@ -40,6 +40,7 @@ import { externalLinks } from '@/lib/teaching/generate';
 import { getNarration, type NarrationStep } from '@/lib/teaching/narration';
 import { loadSpoken, spokenAt, versesSpoken, type SpokenSentence } from '@/lib/teaching/spokenTiming';
 import { norm, Spoken, SpokenContext } from './Spoken';
+import { cardParas, getSermon, partAt, type Sermon } from '@/lib/teaching/sermon';
 import {
   chapterRecapData,
   chapterSessionId,
@@ -120,7 +121,7 @@ export function BehindTheText({
   /** Light up these verses in the reader, with their drawings */
   onFocus: (focus: ReaderFocus) => void;
   /** While Sophia reads aloud: the verses the sentence she's saying is about (empty when general; null when quiet) */
-  onSpeaking?: (verses: number[] | null) => void;
+  onSpeaking?: (verses: number[] | null, reading?: boolean) => void;
   onGoTo: (ref: BibleReference) => void;
   onOpenTool: (tool: StudyToolId, verse?: number) => void;
   /** The next block of the chapter */
@@ -252,7 +253,7 @@ function Teacher({
   teaching: Teaching;
   onClose: () => void;
   onFocus: (focus: ReaderFocus) => void;
-  onSpeaking?: (verses: number[] | null) => void;
+  onSpeaking?: (verses: number[] | null, reading?: boolean) => void;
   onGoTo: (ref: BibleReference) => void;
   onOpenTool: (tool: StudyToolId, verse?: number) => void;
   next: { label: string; go: () => void } | null;
@@ -346,6 +347,15 @@ function Teacher({
     audio.dataset.step = mark;
     return true;
   };
+  /** The step taught aloud: Sophia reads a verse or two, then expounds (with when each part starts) */
+  const [sermon, setSermon] = useState<{ mark: string; data: Sermon } | null>(null);
+  const takeSermon = (audio: HTMLAudioElement, mark: string, data: Sermon) => {
+    if (stepMark.current !== mark) return false;
+    audio.src = data.url;
+    audio.dataset.step = mark;
+    setSermon({ mark, data });
+    return true;
+  };
   if (!audioRef.current && typeof Audio !== 'undefined') audioRef.current = new Audio();
 
   const playStep = async () => {
@@ -356,8 +366,17 @@ function Teacher({
       if (audio.dataset.step !== `${t.id}:${narrationStep}`) {
         setLoadingAudio(true);
         const mark = `${t.id}:${narrationStep}`;
-        const { url, text } = await getNarration(t, narrationStep);
-        if (!(await loadInto(audio, mark, url, text))) return;
+        // Taught aloud, verse by verse; if that can't be had, the card read aloud
+        const taught = await getSermon(t, narrationStep).catch(e => {
+          if ((e as { status?: number }).status === 429) throw e;
+          return null;
+        });
+        if (taught) {
+          if (!takeSermon(audio, mark, taught)) return;
+        } else {
+          const { url, text } = await getNarration(t, narrationStep);
+          if (!(await loadInto(audio, mark, url, text))) return;
+        }
       }
       audio.playbackRate = speed;
       await audio.play();
@@ -394,17 +413,26 @@ function Teacher({
       if (audio && narrationStep) {
         const mark = `${t.id}:${narrationStep}`;
         // Only if it's already recorded (free); nothing is recorded until they press play
-        getNarration(t, narrationStep, { peek: true })
-          .then(async ({ url, text }) => {
+        getSermon(t, narrationStep, { peek: true })
+          .then(data => {
             if (audio.dataset.step || stepMark.current !== mark) return;
             audio.preload = 'auto';
-            if (await loadInto(audio, mark, url, text)) audio.load();
+            if (takeSermon(audio, mark, data)) audio.load();
           })
           .catch(() => null);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [at]);
+
+  // While listening, have the next part written and recorded so it carries straight on
+  useEffect(() => {
+    if (!playing) return;
+    const n = steps[at + 1];
+    if (!n || at + 1 >= teachSteps) return;
+    const nextStep: NarrationStep | null = n.kind === 'intro' ? 'intro' : n.kind === 'stop' ? (t.stops[n.index].id as NarrationStep) : n.kind === 'thread' ? 'thread' : n.kind === 'god' ? 'god' : null;
+    if (nextStep) getSermon(t, nextStep).catch(() => null);
+  }, [playing, at]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Follow the recording: time, length, and what happens at its end
   useEffect(() => {
@@ -445,14 +473,26 @@ function Teacher({
   const sentences = timing && timing.mark === stepMark.current ? timing.sentences : null;
   const said = sentences && (playing || elapsed > 0) ? spokenAt(sentences, elapsed) : null;
   const saidPara = said ? sentences!.filter(x => x.para === said.para).map(x => x.text).join(' ') : '';
-  const spoken = said ? { para: saidPara, sentence: said.sentence } : null;
+  // Taught aloud: the part playing now (a reading, or teaching on some verses and a card paragraph)
+  const parts = sermon && sermon.mark === stepMark.current ? sermon.data.segments : null;
+  const part = parts && (playing || elapsed > 0) ? partAt(parts, elapsed) : null;
+  const partPara = part && part.kind === 'teach' && part.para >= 0 && narrationStep ? (cardParas(t, narrationStep)[part.para] ?? '') : '';
+  const spoken = parts ? (partPara ? { para: partPara, sentence: -1 } : null) : said ? { para: saidPara, sentence: said.sentence } : null;
   // The paragraph on screen it belongs to (a thread row is read as "Name. Note"; titles match none)
-  const current = sentences ? (said ? narrated.findIndex(n => norm(n) === norm(saidPara) || norm(saidPara).endsWith(norm(n))) : -1) : estimated;
+  const current = parts ? -1 : sentences ? (said ? narrated.findIndex(n => norm(n) === norm(saidPara) || norm(saidPara).endsWith(norm(n))) : -1) : estimated;
+  const threadRow = parts ? (step.kind === 'thread' && part?.para && part.para >= 1 ? part.para - 1 : -1) : current > 0 ? current - 1 : -1;
+  /** What she's doing, in a word, for the player */
+  const doing = part ? (part.kind === 'read' ? `Reading ${part.from === part.to ? `verse ${part.from}` : `verses ${part.from}–${part.to}`}` : part.from ? `On ${part.from === part.to ? `verse ${part.from}` : `verses ${part.from}–${part.to}`}` : '') : '';
 
-  // The verses that sentence is about, lit in the reader
-  const saidKey = said ? `${stepMark.current}:${said.para}:${said.sentence}` : '';
+  // The verses she's reading or talking about, lit in the reader
+  const saidKey = part ? `${stepMark.current}:p${part.start}` : said ? `${stepMark.current}:${said.para}:${said.sentence}` : '';
   useEffect(() => {
     if (!onSpeaking) return;
+    if (part) {
+      const mk = part.mark && step.kind === 'stop' ? t.stops[step.index].marks?.find(m => m.phrase === part.mark) : undefined;
+      const vs = part.from ? Array.from({ length: part.to - part.from + 1 }, (_, i) => part.from + i) : mk ? [mk.verse] : [];
+      return onSpeaking(vs, part.kind === 'read');
+    }
     if (!said) return onSpeaking(null);
     onSpeaking(versesSpoken(said.text, { book: t.book, chapter: t.chapter, verses: t.verses ?? [], marks: step.kind === 'stop' ? t.stops[step.index].marks : undefined }));
   }, [saidKey]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -473,7 +513,7 @@ function Teacher({
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="shrink-0 px-5 pt-4 pb-3">
         <Header
-          label={`${t.label} · about ${Math.max(4, Math.round(steps.slice(0, teachSteps).length * 1.5))} minutes`}
+          label={`${t.label} · about ${Math.round(2 + t.stops.length * 3.5 + (t.thread ? 3 : 0) + 2.5)} minutes`}
           onClose={onClose}
           progress={{ at: Math.min(at, steps.length - 1), of: steps.length }}
           notes={onToggleNotes && t.stops.some(x => x.marks?.length) ? { open: !!notesOpen, onToggle: onToggleNotes } : undefined}
@@ -550,7 +590,7 @@ function Teacher({
               <BibleLine
                 ink="current"
                 positions={t.thread.rows.map(r => biblePosition(r.cite.ref))}
-                active={current > 0 ? current - 1 : undefined}
+                active={threadRow >= 0 ? threadRow : undefined}
                 onSelect={i => onGoTo(t.thread!.rows[i].cite.ref)}
               />
             </div>
@@ -679,6 +719,7 @@ function Teacher({
       <div className="shrink-0 border-t border-foreground/[0.08] px-4 py-3">
         {at < teachSteps && (
           <AudioBar
+            doing={doing}
             playing={playing}
             loading={loadingAudio}
             error={audioError}
@@ -835,6 +876,7 @@ function Question({ question, initial, onSave }: { question: string; initial: st
 
 /** Podcast-style controls for Sophia's narration */
 function AudioBar({
+  doing,
   playing,
   loading,
   error,
@@ -847,6 +889,8 @@ function AudioBar({
   onForward,
   canBack,
 }: {
+  /** What Sophia is doing right now ("Reading verse 5") */
+  doing?: string;
   playing: boolean;
   loading?: boolean;
   error?: string | null;
@@ -892,7 +936,7 @@ function AudioBar({
         </button>
       </div>
       <p className="text-[11px] text-foreground/40">
-        {error ? error : loading ? 'Sophia is recording this step (the first time takes a few seconds)…' : 'Listen as Sophia teaches. The text follows along.'}
+        {error ? error : loading ? 'Sophia is preparing this part of the teaching (the first time takes about half a minute)…' : doing ? <span className="text-foreground/60">{doing}</span> : 'Listen as Sophia teaches, verse by verse. What she’s on lights up.'}
       </p>
     </div>
   );
