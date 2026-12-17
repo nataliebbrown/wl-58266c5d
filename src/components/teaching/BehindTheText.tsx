@@ -13,6 +13,8 @@
 
 import { getExperience } from '@/lib/experience';
 import { getTerms, type Term } from '@/lib/teaching/terms';
+import { getGroupQuestions, type GroupStep } from '@/lib/teaching/group';
+import { GroupQuestions } from './GroupQuestions';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -363,6 +365,19 @@ function Teacher({
     return true;
   };
   if (!audioRef.current && typeof Audio !== 'undefined') audioRef.current = new Audio();
+
+  // In a small group or leading one: three questions for each step to bring to the group
+  const [group, setGroup] = useState<Record<string, GroupStep> | null>(null);
+  useEffect(() => {
+    if (!getExperience().bible.groupQuestions) return;
+    let live = true;
+    getGroupQuestions(t).then(x => live && setGroup(x)).catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [t.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const groupStepId = step.kind === 'intro' ? 'intro' : step.kind === 'stop' ? t.stops[step.index].id : step.kind === 'thread' ? 'thread' : step.kind === 'god' ? 'god' : null;
+  const groupPart = step.kind === 'stop' ? `Verses ${t.stops[step.index].verses[0]}–${t.stops[step.index].verses[1]}` : step.kind === 'intro' ? 'Getting started' : step.kind === 'thread' ? 'Across the Bible' : 'What it shows about God';
 
   // New readers and explorers: the terms they may not know, explained where they appear
   const [terms, setTerms] = useState<Term[]>([]);
@@ -771,6 +786,10 @@ function Teacher({
               )}
             </div>
           </div>
+        )}
+        {/* In a group, or leading one: questions to bring to it */}
+        {group && groupStepId && group[groupStepId] && (
+          <GroupQuestions group={group[groupStepId]} label={t.label} part={groupPart} leading={getExperience().sharing === 'lead'} />
         )}
       </div>
 
