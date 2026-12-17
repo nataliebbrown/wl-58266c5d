@@ -546,3 +546,22 @@
 
 .wl-journal-prose a[href^='#journal/'] { color: #3977C4; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 4px; cursor: pointer; }
 .dark .wl-journal-prose a[href^='#journal/'] { color: #79A4D8; }
+
+/* ---- TimeWalk's living map ---- */
+.tw-stage-map { position: absolute; inset: 0; }
+.tw-stage-map .maplibregl-ctrl-attrib { background: rgb(0 0 0 / 0.45); color: rgb(255 255 255 / 0.6); font-size: 10px; }
+.tw-stage-map .maplibregl-ctrl-attrib a { color: rgb(255 255 255 / 0.7); }
+/* (no transition on transform: the map positions pins with it, and animating it makes them lag behind the camera) */
+/* (no position here: the map places each pin with position: absolute, which also anchors the photo) */
+.tw-pin { display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: opacity .5s; }
+.tw-pin[data-lit="0"] { opacity: .45; }
+.tw-pin-dot { width: 10px; height: 10px; border-radius: 9999px; background: #f5dfb8; box-shadow: 0 0 0 3px rgb(245 223 184 / .18), 0 0 12px rgb(245 223 184 / .5); transition: transform .4s, box-shadow .4s; }
+.tw-pin[data-lit="0"] .tw-pin-dot { background: #a8957a; box-shadow: none; transform: scale(.75); }
+.tw-pin[data-active="1"] .tw-pin-dot { transform: scale(1.5); box-shadow: 0 0 0 6px rgb(245 223 184 / .22), 0 0 24px rgb(245 223 184 / .8); }
+/* Places the story hasn't reached yet: a dot, with the name on hover */
+.tw-pin[data-lit="0"]:not(:hover) .tw-pin-label { display: none; }
+.tw-pin-label { order: -1; margin-bottom: 6px; padding: 2px 8px; border-radius: 9999px; background: rgb(12 10 8 / .7); color: #f3e7d3; font: 500 11px/1.4 Inter, system-ui, sans-serif; white-space: nowrap; letter-spacing: .01em; }
+.tw-pin[data-active="1"] .tw-pin-label { background: #f5dfb8; color: #1a140e; font-size: 12px; }
+.tw-pin-photo { display: none; position: absolute; bottom: calc(100% + 30px); width: 180px; height: 110px; object-fit: cover; border-radius: 12px; border: 1px solid rgb(255 255 255 / .2); box-shadow: 0 12px 32px rgb(0 0 0 / .5); }
+.tw-pin:hover .tw-pin-photo[src] { display: block; }
+.tw-pin:hover { z-index: 5; }

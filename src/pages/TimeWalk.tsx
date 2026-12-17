@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { BookOpen, Loader2, Search, X } from 'lucide-react';
+import { BookOpen, Footprints, Loader2, Search, X } from 'lucide-react';
 import type { BibleReference } from '@/lib/bibleApi';
 import { ERAS, WORLD_EVENTS, WORLD_POWERS, type Era } from '@/lib/timewalk/eras';
 import { FINDS } from '@/lib/timewalk/archaeology';
@@ -28,6 +28,8 @@ import { PersonCard } from '@/components/timewalk/PersonCard';
 import { ArtGallery } from '@/components/timewalk/ArtGallery';
 import { useArt } from '@/components/timewalk/useArt';
 import { useDateSystem, useDraftPreview } from '@/components/timewalk/useDateSystem';
+import { EraWalk } from '@/components/timewalk/stage/EraWalk';
+import { stageFor } from '@/lib/timewalk/stage';
 
 type Tab = 'timeline' | 'people' | 'finds' | 'life';
 
@@ -41,6 +43,8 @@ export default function TimeWalk() {
   const [eraId, setEraId] = useState<string>(initialEra && ERAS.some(e => e.id === initialEra) ? initialEra : 'patriarchs');
   const [events, setEvents] = useState<TimelineEvent[] | null>(null);
   const [images, setImages] = useState<Record<string, Photo>>({});
+  // Walking through an era (the immersive view); everything on this page stays as it is
+  const [walking, setWalking] = useState(false);
 
   useEffect(() => {
     getEvents().then(setEvents);
@@ -86,7 +90,7 @@ export default function TimeWalk() {
         </div>
 
         {tab === 'timeline' && (
-          <TimelineTab era={era} onSelectEra={setEraId} system={system} events={events} images={images} preview={preview} onOpenBible={openBible} />
+          <TimelineTab era={era} onSelectEra={setEraId} system={system} events={events} images={images} preview={preview} onOpenBible={openBible} onWalk={stageFor(era.id) ? () => setWalking(true) : undefined} />
         )}
         {tab === 'people' && <PeopleTab onOpenBible={openBible} />}
         {tab === 'finds' && (
@@ -106,6 +110,8 @@ export default function TimeWalk() {
           </div>
         )}
 
+        {walking && <EraWalk era={era} system={system} preview={preview} findImages={images} onClose={() => setWalking(false)} onOpenBible={ref => (setWalking(false), openBible(ref))} />}
+
         <p className="mt-10 text-[11px] leading-relaxed text-foreground/35">
           {TIMEWALK_ATTRIBUTION.people}. {TIMEWALK_ATTRIBUTION.photos}. Traditional dates follow Archbishop James Ussher (1650); scholarly dates are approximate.
         </p>
@@ -124,7 +130,10 @@ function TimelineTab({
   images,
   preview,
   onOpenBible,
+  onWalk,
 }: {
+  /** Step into the era (when it has a living map) */
+  onWalk?: () => void;
   era: Era;
   onSelectEra: (id: string) => void;
   system: 'scholarly' | 'traditional';
@@ -205,6 +214,15 @@ function TimelineTab({
         <p className="text-foreground/75 mt-1">{system === 'scholarly' ? era.scholarly : era.traditional}</p>
         <p className="text-xs text-foreground/45">{system === 'scholarly' ? `Traditional: ${era.traditional}` : `Scholarly: ${era.scholarly}`}</p>
         <p className="text-[15px] leading-relaxed text-foreground/70 mt-3 max-w-2xl">{era.summary}</p>
+        {onWalk && (
+          <button
+            type="button"
+            onClick={onWalk}
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
+          >
+            <Footprints className="h-4 w-4" /> Step into this era
+          </button>
+        )}
         <div className="mt-4 rounded-2xl border border-hl-green/30 bg-hl-green/[0.07] px-4 py-4 max-w-2xl">
           <p className="text-[11px] uppercase tracking-[0.18em] text-foreground/50 mb-1">What God was doing</p>
           <p className="font-serif text-lg leading-relaxed text-foreground/85">{era.godAtWork}</p>
