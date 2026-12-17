@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { BIBLE_BOOKS, type BibleReference } from '../bibleApi';
@@ -127,5 +127,31 @@ describe('today’s connection', () => {
     expect(morning).toEqual(evening);
     expect(morning).not.toEqual(tomorrow);
     for (const l of [morning, tomorrow]) expect(data.chapters[l.a][0]).not.toBe(data.chapters[l.b][0]);
+  });
+});
+
+describe('threads Sophia traces', () => {
+  beforeEach(() => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k) });
+  });
+  it('turns her stops into a walkable thread, keeps it, and asks only once', async () => {
+    const { traceThread, getSophiaThreads } = await import('./sophiaThreads');
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ thread: { title: 'The vine', summary: 's', aboutGod: 'g', points: [{ book: 'Psalms', chapter: 80, verse: 8, note: 'n' }, { book: 'Isaiah', chapter: 5, verse: 1, endVerse: 2, note: 'n' }, { book: 'John', chapter: 15, verse: 1, note: 'n' }] } }),
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+    const r = await traceThread('The Vine');
+    expect('thread' in r && r.thread.points.map(p => p.label)).toEqual(['Psalm 80:8', 'Isaiah 5:1–2', 'John 15:1']);
+    expect('thread' in r && r.thread.by).toBe('sophia');
+    await traceThread('the vine');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(getSophiaThreads()).toHaveLength(1);
+  });
+  it('passes on her honest answer when it isn’t a real thread', async () => {
+    const { traceThread } = await import('./sophiaThreads');
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ notFound: 'Not a thread.' }) })));
+    expect(await traceThread('cats')).toEqual({ notFound: 'Not a thread.' });
   });
 });

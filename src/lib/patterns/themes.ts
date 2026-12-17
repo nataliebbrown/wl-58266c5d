@@ -18,6 +18,8 @@ export interface Theme {
   aboutGod: string;
   points: ThreadPoint[];
   reviewed: boolean;
+  /** Traced by Sophia on request (checked as real verses, not hand-reviewed) */
+  by?: 'sophia';
 }
 
 const p = (label: string, book: string, chapter: number, verse: number, note: string): ThreadPoint => ({ label, ref: { book, chapter, verse }, note });

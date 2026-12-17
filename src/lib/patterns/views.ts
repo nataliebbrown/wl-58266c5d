@@ -5,7 +5,6 @@
 // reviewed (see docs/patterns-review.md); the data-driven ones are always available.
 
 import { BIBLE_BOOKS, type BibleReference } from '@/lib/bibleApi';
-import { THEMES } from './themes';
 import { PROMISES } from './promises';
 import { COVENANTS, NAMES_OF_GOD, REPEATED_PATTERNS, STORY_PLACES } from './stories';
 
@@ -25,7 +24,8 @@ export const VIEWS: ViewDef[] = [
   { id: 'line', lens: 'story', label: 'Promised line', blurb: 'The family line from Adam to Jesus, through which God kept His promise.' },
   { id: 'covenants', lens: 'story', label: 'Covenants', blurb: 'The great promises God bound Himself to, and how they meet in Christ.', items: COVENANTS },
   { id: 'promises', lens: 'story', label: 'Promises', blurb: 'Old Testament promises and pictures, and how they are fulfilled in Christ.', items: PROMISES },
-  { id: 'themes', lens: 'threads', label: 'Threads', blurb: 'Images that run from Genesis to Revelation. Pick one and walk it from start to finish.', items: THEMES },
+  // Always open: Sophia can trace a thread on request, even before the hand-written ones are reviewed
+  { id: 'themes', lens: 'threads', label: 'Threads', blurb: 'Images that run from Genesis to Revelation. Pick one and walk it from start to finish, or ask Sophia to trace one.' },
   { id: 'repeated', lens: 'threads', label: 'Patterns', blurb: 'Things God does again and again across the story.', items: REPEATED_PATTERNS },
   { id: 'quotes', lens: 'threads', label: 'OT in the NT', blurb: 'Where the New Testament quotes the Old, and which books it quotes most.' },
   { id: 'names', lens: 'threads', label: 'Names of God', blurb: 'The names God is known by, each revealing something about Him.', items: NAMES_OF_GOD },

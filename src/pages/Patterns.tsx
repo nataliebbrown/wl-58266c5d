@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, BookOpen, Handshake, Loader2, Mountain, Play, Search, Waypoints } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Handshake, Loader2, Mountain, Play, Search, Sparkles, Waypoints, X } from 'lucide-react';
 import type { BibleReference } from '@/lib/bibleApi';
 import { THEMES } from '@/lib/patterns/themes';
 import { PROMISES, type PromisePair } from '@/lib/patterns/promises';
@@ -14,6 +14,7 @@ import {
   STORY_PLACES,
 } from '@/lib/patterns/stories';
 import { PATTERNS_ATTRIBUTION, getLine, getQuotes, type LinePerson, type QuoteEntry } from '@/lib/patterns/data';
+import { forgetSophiaThread, getSophiaThreads, traceThread } from '@/lib/patterns/sophiaThreads';
 import { DOORS, LENSES, biblePosition, doorSub, doorTarget, getView, isAvailable, viewsIn, type ViewId } from '@/lib/patterns/views';
 import { KEY_WORDS } from '@/lib/translationBridge/keyWords';
 import { bookFromStep, displayStrong, formatTranslit, getOccurrences, searchLexicon, stepCode, type LexiconHit, type Occurrences } from '@/lib/originalLanguage';
@@ -104,11 +105,11 @@ export default function Patterns() {
           </>
         ) : (
           <>
-            <button type="button" onClick={() => go({})} className="inline-flex items-center gap-1.5 text-sm text-foreground/55 transition-colors hover:text-foreground">
-              <ArrowLeft className="h-3.5 w-3.5" /> Pattern Explorer
-            </button>
             {threadId ? null : (
               <>
+                <button type="button" onClick={() => go({})} className="inline-flex items-center gap-1.5 text-sm text-foreground/55 transition-colors hover:text-foreground">
+                  <ArrowLeft className="h-3.5 w-3.5" /> Pattern Explorer
+                </button>
                 <p className="mt-5 text-[11px] font-medium uppercase tracking-[0.18em] text-foreground/45">{LENSES.find(l => l.id === current!.lens)!.title}</p>
                 <div className="flex items-center gap-0 border-b border-border/20 mt-2 mb-2 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
                   {viewsIn(current!.lens, preview).map(t => (
@@ -274,38 +275,124 @@ const visible = <T extends { reviewed: boolean }>(items: T[], preview: boolean) 
 
 function ThemesTab({ preview, threadId, onThread, onOpen }: { preview: boolean; threadId: string | null; onThread: (id: string | null) => void } & Opener) {
   const themes = visible(THEMES, preview);
-  if (!themes.length) return <Pending />;
-  const open = themes.find(t => t.id === threadId);
+  const [traced, setTraced] = useState(() => getSophiaThreads());
+  const all = [...traced, ...themes];
+  const open = all.find(t => t.id === threadId);
   if (open) {
-    const next = themes[(themes.indexOf(open) + 1) % themes.length];
-    return <ThreadJourney theme={open} next={next.id !== open.id ? next : undefined} onBack={() => onThread(null)} onNext={onThread} onOpen={onOpen} />;
+    const list = open.by === 'sophia' ? traced : themes;
+    const next = list[(list.indexOf(open as never) + 1) % list.length];
+    return <ThreadJourney theme={open} next={next && next.id !== open.id ? next : undefined} onBack={() => onThread(null)} onNext={onThread} onOpen={onOpen} />;
   }
-  return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      {themes.map(t => (
-        <button
-          key={t.id}
-          type="button"
-          onClick={() => onThread(t.id)}
-          className="group flex flex-col rounded-3xl border border-border/30 bg-foreground/[0.02] px-5 pb-4 pt-5 text-left transition-colors hover:border-foreground/25 hover:bg-foreground/[0.05]"
-        >
-          <span className="font-serif text-xl text-foreground/90">
-            {t.title}
-            {!t.reviewed && <DraftBadge />}
+  const card = (t: (typeof all)[number], onForget?: () => void) => (
+    <div key={t.id} className="group relative flex flex-col rounded-3xl border border-border/30 bg-foreground/[0.02] transition-colors hover:border-foreground/25 hover:bg-foreground/[0.05]">
+      <button type="button" onClick={() => onThread(t.id)} className="flex flex-col px-5 pb-4 pt-5 text-left">
+        <span className="pr-6 font-serif text-xl text-foreground/90">
+          {t.title}
+          {!t.reviewed && <DraftBadge />}
+        </span>
+        <span className="mt-1 line-clamp-2 text-sm leading-relaxed text-foreground/60">{t.summary}</span>
+        <span className="mt-4 block">
+          <BibleLine positions={t.points.map(p => biblePosition(p.ref))} compact />
+        </span>
+        <span className="mt-2 flex items-center justify-between text-xs text-foreground/45">
+          {t.points.length} stops · {t.points[0].label} to {t.points[t.points.length - 1].label}
+          <span className="inline-flex items-center gap-1 text-foreground/60 group-hover:text-foreground">
+            Walk it <ArrowRight className="h-3.5 w-3.5" />
           </span>
-          <span className="mt-1 line-clamp-2 text-sm leading-relaxed text-foreground/60">{t.summary}</span>
-          <span className="mt-4 block">
-            <BibleLine positions={t.points.map(p => biblePosition(p.ref))} compact />
-          </span>
-          <span className="mt-2 flex items-center justify-between text-xs text-foreground/45">
-            {t.points.length} stops · {t.points[0].label} to {t.points[t.points.length - 1].label}
-            <span className="inline-flex items-center gap-1 text-foreground/60 group-hover:text-foreground">
-              Walk it <ArrowRight className="h-3.5 w-3.5" />
-            </span>
-          </span>
+        </span>
+      </button>
+      {onForget && (
+        <button type="button" onClick={onForget} aria-label={`Remove ${t.title}`} title="Remove" className="absolute right-3 top-3 flex size-7 items-center justify-center rounded-full text-foreground/35 opacity-0 transition-opacity hover:bg-foreground/[0.06] hover:text-foreground group-hover:opacity-100">
+          <X className="h-3.5 w-3.5" />
         </button>
-      ))}
+      )}
     </div>
+  );
+  return (
+    <div>
+      <TraceBox onTraced={id => (setTraced(getSophiaThreads()), onThread(id))} />
+      {traced.length > 0 && (
+        <>
+          <h3 className="mt-8 text-[11px] font-medium uppercase tracking-[0.18em] text-foreground/45">Threads you asked Sophia to trace</h3>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            {traced.map(t =>
+              card(t, () => {
+                forgetSophiaThread(t.id);
+                setTraced(getSophiaThreads());
+              })
+            )}
+          </div>
+        </>
+      )}
+      {themes.length > 0 && (
+        <>
+          <h3 className="mt-8 text-[11px] font-medium uppercase tracking-[0.18em] text-foreground/45">Threads to walk</h3>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">{themes.map(t => card(t))}</div>
+        </>
+      )}
+    </div>
+  );
+}
+
+const TRACE_IDEAS = ['water', 'the temple', 'the vine', 'fire', 'the city of God', 'the cup'];
+
+/** Ask Sophia to trace any image or idea (she says so when it isn't a real thread) */
+function TraceBox({ onTraced }: { onTraced: (id: string) => void }) {
+  const [topic, setTopic] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const trace = async (t: string) => {
+    const q = t.trim();
+    if (!q || busy) return;
+    setBusy(true);
+    setNote(null);
+    try {
+      const r = await traceThread(q);
+      if ('thread' in r) onTraced(r.thread.id);
+      else setNote(r.notFound);
+    } catch (e) {
+      setNote((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="rounded-3xl border border-border/30 bg-foreground/[0.03] px-5 py-5">
+      <p className="flex items-center gap-2 font-serif text-xl text-foreground/90">
+        <Sparkles className="h-4 w-4 text-foreground/55" /> Ask Sophia to trace a thread
+      </p>
+      <p className="mt-1 text-sm text-foreground/55">Name an image or idea and she’ll follow it through the Bible, checking every stop is a real verse. If it isn’t really there, she’ll say so.</p>
+      <form
+        className="mt-4 flex gap-2"
+        onSubmit={e => {
+          e.preventDefault();
+          trace(topic);
+        }}
+      >
+        <input
+          value={topic}
+          onChange={e => setTopic(e.target.value)}
+          placeholder="e.g. the shepherd, bread, the mountain"
+          maxLength={80}
+          disabled={busy}
+          className="min-w-0 flex-1 rounded-full border border-border/50 bg-transparent px-4 py-2 text-sm outline-none focus:border-foreground/40 disabled:opacity-60"
+        />
+        <button type="submit" disabled={busy || !topic.trim()} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-50">
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {busy ? 'Tracing…' : 'Trace it'}
+        </button>
+      </form>
+      {!busy && (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {TRACE_IDEAS.map(i => (
+            <button key={i} type="button" onClick={() => (setTopic(i), trace(i))} className="rounded-full border border-border/50 px-2.5 py-1 text-xs text-foreground/60 transition-colors hover:text-foreground">
+              {i}
+            </button>
+          ))}
+        </div>
+      )}
+      {busy && <p className="mt-3 text-xs text-foreground/50">Sophia is tracing “{topic}” and checking each passage. This takes about half a minute.</p>}
+      {note && <p className="mt-3 rounded-2xl bg-foreground/[0.04] px-4 py-3 text-sm leading-relaxed text-foreground/75">{note}</p>}
+    </section>
   );
 }
 

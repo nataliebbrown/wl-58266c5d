@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Bookmark, Check, MessageCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bookmark, Check, Link2, MessageCircle, Sparkles } from 'lucide-react';
 import { fetchPassage, type BibleReference } from '@/lib/bibleApi';
 import type { Theme } from '@/lib/patterns/themes';
 import { biblePosition, endVerseFromLabel } from '@/lib/patterns/views';
+import { getConnections } from '@/lib/patterns/data';
 import { saveInsight } from '@/lib/insights';
 import { DraftBadge } from '@/components/timewalk/FindCard';
 import { BibleLine } from './BibleLine';
@@ -86,6 +87,24 @@ export function ThreadJourney({ theme, next, onBack, onNext, onOpen }: { theme: 
     return () => io.disconnect();
   }, [theme.id]);
 
+  // Where readers link one stop to the next (the cross-reference data, either direction)
+  const [linked, setLinked] = useState<boolean[]>([]);
+  useEffect(() => {
+    let live = true;
+    setLinked([]);
+    const pts = theme.points;
+    Promise.all(
+      pts.slice(1).map(async (p, i) => {
+        const a = pts[i].ref;
+        const [fromA, fromB] = await Promise.all([getConnections(a.book, a.chapter), getConnections(p.ref.book, p.ref.chapter)]);
+        return fromA.some(c => c.ref.book === p.ref.book && c.ref.chapter === p.ref.chapter) || fromB.some(c => c.ref.book === a.book && c.ref.chapter === a.chapter);
+      })
+    ).then(r => live && setLinked(r));
+    return () => {
+      live = false;
+    };
+  }, [theme.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const goTo = (i: number) => stops.current[i]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   const first = theme.points[0];
   const last = theme.points[theme.points.length - 1];
@@ -99,6 +118,11 @@ export function ThreadJourney({ theme, next, onBack, onNext, onOpen }: { theme: 
         {theme.title}
         {!theme.reviewed && <DraftBadge />}
       </h2>
+      {theme.by === 'sophia' && (
+        <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-foreground/50">
+          <Sparkles className="h-3.5 w-3.5" /> Traced by Sophia · every stop checked as a real verse
+        </p>
+      )}
       <p className="mt-3 max-w-2xl text-lg leading-relaxed text-foreground/65">{theme.summary}</p>
       <p className="mt-2 text-sm text-foreground/45">
         {theme.points.length} stops · {first.label} to {last.label}
@@ -115,7 +139,14 @@ export function ThreadJourney({ theme, next, onBack, onNext, onOpen }: { theme: 
 
       <div>
         {theme.points.map((p, i) => (
-          <Stop key={`${theme.id}-${i}`} index={i} total={theme.points.length} point={p} active={i === active} onOpen={onOpen} refEl={el => (stops.current[i] = el)} />
+          <div key={`${theme.id}-${i}`}>
+            <Stop index={i} total={theme.points.length} point={p} active={i === active} onOpen={onOpen} refEl={el => (stops.current[i] = el)} />
+            {linked[i] && (
+              <p className="-mt-4 mb-2 inline-flex items-center gap-1.5 text-xs text-foreground/45">
+                <Link2 className="h-3.5 w-3.5" /> Readers link this passage to the next stop
+              </p>
+            )}
+          </div>
         ))}
       </div>
 
