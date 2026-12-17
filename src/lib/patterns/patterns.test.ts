@@ -165,3 +165,29 @@ describe('the thread a Learn lesson is about', () => {
     expect(threadForLesson('A shepherd once.', 'The Good Shepherd')).toBeNull();
   });
 });
+
+describe('how two people are connected', () => {
+  const person = (id: string, name: string, gender: 'm' | 'f' | '') => ({ id, name, title: '', born: null, died: null, verseCount: 0, gender });
+  const detail = (d: Partial<{ father: string[]; mother: string[]; siblings: string[]; children: string[]; partners: string[]; refs: string[] }>) => ({ father: [], mother: [], siblings: [], children: [], partners: [], events: [], refs: [], ...d });
+  it('names the family tie from either side, and finds the verses that name both', async () => {
+    const { connectionBetween } = await import('./people');
+    const david = person('david_994', 'David', 'm');
+    const jesse = person('jesse_1', 'Jesse', 'm');
+    const c = connectionBetween(
+      { id: 'david_994', summary: david, detail: detail({ father: ['jesse_1'], refs: ['1Sa.16.19', '1Sa.17.12', 'Rut.4.22'] }) },
+      { id: 'jesse_1', summary: jesse, detail: detail({ refs: ['Rut.4.22', '1Sa.16.19'] }) },
+      p => p.name
+    );
+    expect(c.tie).toBe('Jesse is David’s father');
+    expect(c.shared.map(s => s.label)).toEqual(['1 Samuel 16:19', 'Ruth 4:22']);
+    // From the other side, read off David's lists
+    const back = connectionBetween({ id: 'jesse_1', summary: jesse, detail: detail({}) }, { id: 'david_994', summary: david, detail: detail({ father: ['jesse_1'] }) }, p => p.name);
+    expect(back.tie).toBe('Jesse is David’s father');
+  });
+  it('says nothing about a tie the data doesn’t record', async () => {
+    const { connectionBetween } = await import('./people');
+    const c = connectionBetween({ id: 'a', summary: person('a', 'Salome', 'f'), detail: detail({ refs: ['Mrk.15.40'] }) }, { id: 'b', summary: person('b', 'James', 'm'), detail: detail({ refs: ['Mrk.15.40'] }) }, p => p.name);
+    expect(c.tie).toBeNull();
+    expect(c.shared.map(s => s.label)).toEqual(['Mark 15:40']);
+  });
+});
