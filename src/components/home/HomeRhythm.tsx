@@ -7,10 +7,9 @@ import { ChevronRight } from 'lucide-react';
 import { useTimePeriod } from '@/lib/timeAwareness';
 import { dateKey, getActivities, removeActivity } from '@/lib/activityLog';
 import { formatDay, getActivePlan, getPlanDay, getTodayPlanDay, type PlanDayState } from '@/lib/readingPlan';
-import { PRACTICES, checkIn, getRhythm, isPracticeDone, orderForTime, saveRhythm, type Practice } from '@/lib/today/practices';
+import { PRACTICES, checkIn, getPractice, getRhythm, isPracticeDone, orderForTime, saveRhythm, type Practice } from '@/lib/today/practices';
 import { getGuidedPractice, type GuidedPractice } from '@/lib/today/guided';
-import { PlantArt } from '@/components/rhythm/PlantArt';
-import { STAGE_WORDS, growthOf, plantFor, reachOf } from '@/lib/today/garden';
+import { formatTime, getTimes, nextUp, rhythmByTime, timeOf } from '@/lib/today/rhythmTimes';
 import { GuidedPracticePlayer } from '@/components/today/GuidedPracticePlayer';
 import { Check } from './homeIcons';
 import { TYPE, type HomeTheme } from './homeTheme';
@@ -87,7 +86,11 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
   const plan = useMemo(() => getActivePlan(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
   // Today's plan day (a day finished today stays today's until tomorrow)
   const todayDay = plan ? getPlanDay(plan.planId, getTodayPlanDay(plan).day) : undefined;
-  const practices = orderForTime(rhythmIds, period);
+  // With times set on the clock, their rhythm runs in the order of their day; otherwise by time of day
+  const times = useMemo(() => getTimes(), [version, rhythmIds]); // eslint-disable-line react-hooks/exhaustive-deps
+  const timed = Object.keys(times).length > 0;
+  const practices = timed ? rhythmByTime(rhythmIds, times).map(x => getPractice(x.id)).filter((p): p is Practice => !!p) : orderForTime(rhythmIds, period);
+  const next = useMemo(() => nextUp(rhythmIds, times), [version, rhythmIds, times]); // eslint-disable-line react-hooks/exhaustive-deps
   const doneCount = practices.filter(p => isPracticeDone(p, undefined, events)).length;
   // A hard season: no counting
   const { gentle } = useExperience();
@@ -117,6 +120,10 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
   };
 
   const detail = (p: Practice) => {
+    const at = timed ? `${formatTime(timeOf(p.id, times))} · ` : '';
+    return at + baseDetail(p);
+  };
+  const baseDetail = (p: Practice) => {
     // Any chapter read in the Bible counts; the plan's passage is the suggestion
     if (p.id === 'scripture') return todayDay ? `Day ${todayDay.day} · ${formatDay(todayDay)}` : firstReading ? `Your first reading · ${firstReading.book === 'Psalms' ? 'Psalm' : firstReading.book} ${firstReading.chapter}` : 'Any chapter of the Bible counts';
     return p.description;
@@ -140,28 +147,17 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
             </span>
           )}
         </p>
-        <button type="button" data-tour-id="rhythm-edit" onClick={() => setEditing(e => !e)} className={`font-medium text-white/75 hover:text-white ${TYPE.body}`}>
-          {editing ? 'Done' : 'Edit'}
-        </button>
+        <span className="flex items-center gap-4">
+          {!editing && (
+            <button type="button" onClick={() => navigate('/rhythm', { state: { adjust: true } })} className={`font-medium text-white/75 hover:text-white ${TYPE.body}`}>
+              Times
+            </button>
+          )}
+          <button type="button" data-tour-id="rhythm-edit" onClick={() => setEditing(e => !e)} className={`font-medium text-white/75 hover:text-white ${TYPE.body}`}>
+            {editing ? 'Done' : 'Edit'}
+          </button>
+        </span>
       </div>
-
-      {/* Their garden: a plant for each practice, grown with the days they've come (nothing wilts) */}
-      {!editing && practices.length > 0 && (
-        <div data-tour-id="rhythm-garden" className="-mx-2 -my-1 flex shrink-0 items-end justify-around rounded-2xl px-2 pt-2" style={{ background: 'linear-gradient(to bottom, transparent 55%, rgba(74,53,38,0.28))' }}>
-          {practices.map((p, _i, all) => {
-            const g = growthOf(p.id, events);
-            // Only as tall as the tallest plant needs
-            const crop = Math.max(...all.map(x => reachOf(growthOf(x.id, events).stage)));
-            const plant = plantFor(p.id);
-            const words = `${p.name} · ${plant.name}: ${STAGE_WORDS[g.stage].toLowerCase()}${gentle || !g.days ? '' : ` (${g.days} ${g.days === 1 ? 'day' : 'days'})`}`;
-            return (
-              <span key={p.id} title={words}>
-                <PlantArt plant={plant} stage={g.stage} size={104} crop={crop} title={words} />
-              </span>
-            );
-          })}
-        </div>
-      )}
 
       {/* The header stays put; the practices scroll under it, fading at the edges when there's more */}
       <div ref={listRef} onScroll={updateFade} className="home-scroll -mx-8 -mb-8 min-h-0 flex-1 overflow-y-auto px-8 pb-8" style={fadeMask}>
@@ -202,7 +198,12 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
                 <button type="button" onClick={() => startPractice(p)} className="group flex w-full items-start gap-3.5 text-left">
                   {box(done)}
                   <span className="flex min-w-0 flex-1 flex-col gap-px text-white">
-                    <span className={`font-medium ${TYPE.bodyL} ${done ? 'opacity-70' : ''}`}>{p.name}</span>
+                    <span className={`flex items-center gap-2 font-medium ${TYPE.bodyL} ${done ? 'opacity-70' : ''}`}>
+                      {p.name}
+                      {next?.id === p.id && !done && (
+                        <span className={`rounded-full bg-white/15 px-2 py-px ${TYPE.label} font-semibold text-white/90`}>Next</span>
+                      )}
+                    </span>
                     <span className={`truncate ${TYPE.small} opacity-90`}>{detail(p)}</span>
                   </span>
                   {p.kind === 'check' ? (

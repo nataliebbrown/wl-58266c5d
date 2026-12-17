@@ -17,9 +17,9 @@ import { getInsightCount, getTopThemes } from '@/lib/insights';
 import { getBookFocus, getDayVerse, parseFocusRef } from '@/lib/home/bookFocus';
 import { beginnerPlanFor, forPassage, isBeginner, personaFor } from '@/lib/home/beginner';
 import { getActivities } from '@/lib/activityLog';
-import { chaptersReadToday, getRhythm, isPracticeDone, orderForTime, scriptureReadToday, weekDots } from '@/lib/today/practices';
+import { chaptersReadToday, getPractice, getRhythm, isPracticeDone, orderForTime, scriptureReadToday, weekDots } from '@/lib/today/practices';
 import { TASTES, clearRhythmTour, peekRhythmTour } from '@/lib/today/rhythmStart';
-import { plantFor } from '@/lib/today/garden';
+import { formatTime, nextUp as nextByTime } from '@/lib/today/rhythmTimes';
 import { HomeHeader } from './HomeHeader';
 import { HomeSophia, type SophiaReflection } from './HomeSophia';
 import { HomeRhythm } from './HomeRhythm';
@@ -377,12 +377,13 @@ export function HomeDashboard() {
   const rhythmTourParts = useMemo(() => {
     if (!rhythmTour) return null;
     const did = rhythmTour.practiceId;
+    const nextTimed = nextByTime();
     const nextUp = orderForTime(getRhythm(), getTimePeriod()).find(p => p.id !== did && !isPracticeDone(p) && (p.kind === 'guided' || p.id === 'scripture' || p.id === 'meditate'));
     return {
       messages: {
         'rhythm-card': did
-          ? `${TASTES[did]?.done ?? 'Done.'} Your ${plantFor(did).name.toLowerCase()} sprouted: here it is in your garden, and it’s checked off below. Every day you come back, your garden grows a little, and nothing wilts if you miss a day. Tap any practice to start it, or Edit to change them.`
-          : 'This is your rhythm, and your garden: a plant for each practice. Every day you come back, it grows a little, and nothing wilts if you miss a day. Tap any practice to start it, or Edit to change them.',
+          ? `${TASTES[did]?.done ?? 'Done.'} It’s checked off here, and your rhythm is in the order of your day now, each at its time${nextTimed ? `: next is ${getPractice(nextTimed.id)?.name} at ${formatTime(nextTimed.at)}` : ''}. Tap any practice to start it, Times to move them, or Edit to change them. No streaks here, just time with Him.`
+          : 'This is your rhythm, in the order of your day. Tap any practice to start it, Times to move them, or Edit to change them. No streaks here, just time with Him.',
       },
       ending: {
         at: 'sophia-panel' as const,
@@ -436,7 +437,7 @@ export function HomeDashboard() {
         setTourOffer('done');
         return window.setTimeout(() => setHomeTour('home'), 600);
       case 'rhythm':
-        // Their garden: plant practices, tend one, then back here for the tour
+        // Their day with God: set each practice's time on a clock, do one, then back here for the tour
         return navigate('/rhythm');
     }
   };

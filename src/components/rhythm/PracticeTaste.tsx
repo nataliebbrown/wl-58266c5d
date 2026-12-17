@@ -1,6 +1,6 @@
 // ============ Doing a practice, in place ============
 //
-// Used by "Build a daily rhythm" (the garden): a taste of each practice that they can do right
+// Used by "Build a daily rhythm" (the clock face): a taste of each practice that they can do right
 // there, and the pieces the panels are made of. (usePracticeRunner opens the full players.)
 
 import { useEffect, useMemo, useState } from 'react';
@@ -216,7 +216,7 @@ function GratitudeTaste({ onDone, onGuided, onGift }: { onDone: () => void; onGu
           )}
         </>
       ) : (
-        <p className={`${TYPE.bodyL} text-white/90`}>Three gifts, three blooms. “Every good and perfect gift is from above.” (James 1:17)</p>
+        <p className={`${TYPE.bodyL} text-white/90`}>Three gifts, each one from Him. “Every good and perfect gift is from above.” (James 1:17)</p>
       )}
     </div>
   );

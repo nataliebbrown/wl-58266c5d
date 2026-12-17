@@ -1,4 +1,4 @@
-// ============ Running a practice from the garden ============
+// ============ Running a practice from the rhythm clock ============
 
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';

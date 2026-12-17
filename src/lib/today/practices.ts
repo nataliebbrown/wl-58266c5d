@@ -87,12 +87,6 @@ export function daysPracticedThisWeek(practice: Practice, events = getActivities
   return lastNDays(7).filter(k => days.has(k)).length;
 }
 
-/** On how many different days has this ever been practiced? (The garden grows with it; it never goes down.) */
-export function daysPracticedEver(practice: Practice, events = getActivities()): number {
-  const onPlan = practice.id === 'scripture' && !!getActivePlan();
-  return new Set(events.filter(e => matches(practice, e, onPlan)).map(e => dateKey(e.at))).size;
-}
-
 /** For each of the last 7 days: was anything practiced? */
 export function weekDots(events = getActivities()): { key: string; active: boolean }[] {
   const days = new Set(events.filter(e => e.type !== 'portrait').map(e => dateKey(e.at)));

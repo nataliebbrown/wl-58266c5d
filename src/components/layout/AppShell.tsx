@@ -14,6 +14,7 @@ import { useTheme } from '@/lib/theme';
 import { useAuth } from '@/contexts/AuthContext';
 import { useConstellationSync } from '@/lib/constellation/sync';
 import { AuthGateModal } from '@/components/auth/AuthGateModal';
+import { useRhythmReminders } from '@/components/rhythm/useRhythmReminders';
 
 /** The sign-up prompt on every page except Home and Terms. Off for now. */
 const AUTH_GATE_ON = false;
@@ -89,6 +90,8 @@ export function AppShell() {
   const hideSophiaOrb = ['/dashboard', '/chat'].some(
     p => location.pathname === p || location.pathname.startsWith(p + '/')
   );
+  // Their rhythm's times, if they asked to be reminded
+  useRhythmReminders();
   const showGlobalSophia = !hideSophiaOrb && !isFirstTimeUser();
 
   // Home is a full-screen landscape with its own floating header

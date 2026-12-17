@@ -5,6 +5,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { navItems } from '@/components/layout/navItems';
 import { Monogram } from './homeIcons';
+import { getPractice, isPracticeDone } from '@/lib/today/practices';
+import { formatTime, remindersOn, rhythmByTime } from '@/lib/today/rhythmTimes';
 
 const NAV = [
   { label: 'Home', path: '/dashboard' },
@@ -160,7 +162,7 @@ export function HomeHeader({ look, onSearch, navClassName = 'xl:gap-[28px]' }: {
             </button>
           </PopoverTrigger>
           <PopoverContent align="end" className={`w-64 rounded-2xl border p-4 text-sm ${textColor}`} style={menuStyle}>
-            You’re all caught up. Nothing new right now.
+            <BellContents />
           </PopoverContent>
         </Popover>
         <button type="button" data-tour-id="nav-profile" className={iconButton} aria-label="Your profile and settings" onClick={() => navigate('/settings')}>
@@ -187,5 +189,32 @@ export function HomeHeader({ look, onSearch, navClassName = 'xl:gap-[28px]' }: {
 
       </div>
     </header>
+  );
+}
+
+/** The bell: their rhythm's times today, once they've set them on the clock */
+function BellContents() {
+  const navigate = useNavigate();
+  const today = rhythmByTime().filter(x => x.at !== null);
+  if (!today.length) return <>You’re all caught up. Nothing new right now.</>;
+  return (
+    <div>
+      <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.1em] opacity-60">Your day</p>
+      <ul className="flex flex-col gap-1.5">
+        {today.map(({ id, at }) => {
+          const p = getPractice(id);
+          const done = p ? isPracticeDone(p) : false;
+          return (
+            <li key={id} className={`flex items-center justify-between gap-3 ${done ? 'opacity-50 line-through' : ''}`}>
+              <span>{p?.name}</span>
+              <span className="tabular-nums opacity-70">{formatTime(at!)}</span>
+            </li>
+          );
+        })}
+      </ul>
+      <button type="button" onClick={() => navigate('/rhythm', { state: { adjust: true } })} className="mt-3 text-[13px] underline-offset-4 opacity-75 hover:underline hover:opacity-100">
+        {remindersOn() ? 'Reminders on · change times' : 'Change times or turn on reminders'}
+      </button>
+    </div>
   );
 }

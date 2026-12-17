@@ -1,8 +1,8 @@
 // ============ Build a daily rhythm: where it begins ============
 //
-// "Build a daily rhythm" (where to begin) opens the garden: each practice is a seed they plant, they
-// tend one right there, and land on Home with it checked off and Sophia showing them around.
-// This holds what the garden and Home share: when in the day each practice fits, Sophia's pick,
+// "Build a daily rhythm" (where to begin) opens a clock face of their day: they set each practice's
+// time, do one right there, and land on Home with it checked off and Sophia showing them around.
+// This holds what the clock and Home share: when in the day each practice fits, Sophia's pick,
 // what each practice says about itself, and the hand-off to Home's tour.
 
 import type { Experience } from '@/lib/experience';
@@ -49,7 +49,7 @@ export const TASTES: Record<string, Taste> = {
   serve: { when: 'Through the day', line: 'Love one person in a practical way, as an act of worship.', begin: 'I’ll do it today', done: 'You chose to serve today.', next: 'Serve next' },
   share: { when: 'Through the day', line: 'Tell someone something God has done for you.', begin: 'I’ll share today', done: 'You chose to share your faith today.', next: 'Share next' },
   rest: { when: 'In the afternoon', line: 'Stop for a while. Rest is a way of trusting God with what isn’t done.', begin: 'I’ll rest today', done: 'You made room to rest today.', next: 'Rest next' },
-  gratitude: { when: 'As the light fades', line: 'Name three gifts from today. Each one blooms as you name it.', begin: 'Name them here', done: 'You thanked God today.', next: 'Gratitude next' },
+  gratitude: { when: 'As the light fades', line: 'Name three gifts from today, small or large.', begin: 'Name them here', done: 'You thanked God today.', next: 'Gratitude next' },
   examen: { when: 'At night', line: 'Look back on the day with God: where you noticed Him, and where you missed Him.', begin: 'Look back with me', done: 'You looked back on your day with God.', next: 'Evening Examen next' },
 };
 

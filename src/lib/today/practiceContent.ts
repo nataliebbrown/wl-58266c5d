@@ -1,7 +1,7 @@
 // ============ What a practice uses today ============
 //
 // Today's passage to read (their plan's day, or the passage Home offers them) and today's verse to
-// breathe with, for the garden's practices.
+// breathe with, for the rhythm clock's practices.
 
 import { getExperience } from '@/lib/experience';
 import { getQuizData } from '@/lib/onboardingState';
