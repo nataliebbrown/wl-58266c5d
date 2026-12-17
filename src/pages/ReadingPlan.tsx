@@ -1,3 +1,4 @@
+import { getExperience } from '@/lib/experience';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ReadingLine } from '@/components/patterns/ReadingLine';
@@ -23,6 +24,7 @@ import { passageLabel } from '@/lib/studyMethods/sessions';
 import { usePageTour } from '@/components/onboarding-tour/PageTour';
 
 export default function ReadingPlan() {
+  const suggested = getExperience().plan;
   // Arrived from "where to begin": Sophia's tour of the plans
   const pageTour = usePageTour(['plan']);
   const navigate = useNavigate();
@@ -51,8 +53,9 @@ export default function ReadingPlan() {
           <p className="text-foreground/55 leading-relaxed max-w-xl mb-8">
             At your own pace. There are no dates and no deadlines — each time you sit down, you simply pick up with the next day’s reading.
           </p>
+          {/* The plan that suits them first (chronological for those wanting to understand the story) */}
           <div data-tour-id="plan-choices" className="grid gap-3 sm:grid-cols-2">
-            {READING_PLANS.map(plan => {
+            {[...READING_PLANS].sort((a, b) => Number(b.id === suggested) - Number(a.id === suggested)).map(plan => {
               const isCurrent = progress?.planId === plan.id;
               return (
                 <button
@@ -68,6 +71,8 @@ export default function ReadingPlan() {
                     <p className="font-serif text-xl text-foreground/90">{plan.name}</p>
                     {isCurrent ? (
                       <span className="text-xs text-foreground/45">Current plan</span>
+                    ) : plan.id === suggested && !progress ? (
+                      <span className="rounded-full bg-foreground/[0.07] px-2 py-0.5 text-[11px] text-foreground/60">Suits you</span>
                     ) : (
                       <ChevronRight className="w-4 h-4 text-foreground/35" />
                     )}

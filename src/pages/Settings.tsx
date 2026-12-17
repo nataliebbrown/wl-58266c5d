@@ -2,7 +2,7 @@ import { readingConsent, setReadingConsent } from '@/lib/constellation/notice';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { User, Moon, Sun, RotateCcw, ChevronRight, BookOpen, Heart, GraduationCap, Users, Compass, FileText } from 'lucide-react';
-import { getQuizData, resetOnboarding, clearQuizData } from '@/lib/onboardingState';
+import { getQuizData, resetOnboarding, clearQuizData, setQuizData } from '@/lib/onboardingState';
 import { getReadingHistory } from '@/lib/bibleApi';
 import { getInsightCount } from '@/lib/insights';
 import { useTheme, type Theme } from '@/lib/theme';
@@ -50,6 +50,24 @@ function SectionHeader({ label }: { label: string }) {
     <p className="text-[10px] font-medium uppercase tracking-[0.3em] text-foreground/35 dark:text-wl-olive-300/50 px-1 mb-3">
       {label}
     </p>
+  );
+}
+
+/** One onboarding answer, changeable */
+function AnswerRow({ icon: Icon, label, value, options, onChange }: { icon: typeof User; label: string; value: string | null; options: Record<string, string>; onChange: (v: string) => void }) {
+  return (
+    <label className="flex items-center gap-3 border-t border-foreground/[0.06] px-4 py-3 dark:border-wl-olive-300/10">
+      <Icon className="h-4 w-4 shrink-0 text-foreground/40" />
+      <span className="min-w-0 flex-1 text-sm text-foreground/80">{label}</span>
+      <select value={value ?? ''} onChange={e => onChange(e.target.value)} className="max-w-[60%] truncate rounded-lg border border-foreground/12 bg-transparent px-2 py-1.5 text-[13px] text-foreground/75">
+        {!value && <option value="">Choose…</option>}
+        {Object.entries(options).map(([k, l]) => (
+          <option key={k} value={k}>
+            {l}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 
@@ -116,7 +134,12 @@ function SettingsRow({
 
 export default function Settings() {
   const navigate = useNavigate();
-  const quizData = getQuizData();
+  const [quiz, setQuiz] = useState(getQuizData);
+  const answer = (change: Partial<ReturnType<typeof getQuizData>>) => {
+    const next = { ...quiz, ...change };
+    setQuizData(next);
+    setQuiz(next);
+  };
   const readingHistory = getReadingHistory();
   const insightCount = getInsightCount();
   const [showResetConfirm, setShowResetConfirm] = useState(false);
@@ -142,37 +165,17 @@ export default function Settings() {
           {/* Profile */}
           <SectionHeader label="Profile" />
           <div className="rounded-2xl border border-foreground/[0.06] dark:border-wl-olive-300/10 mb-8 overflow-hidden">
-            <SettingsRow
-              icon={User}
-              label={quizData.name || 'No name set'}
-              value={
-                quizData.spiritualBackground
-                  ? BACKGROUND_LABELS[quizData.spiritualBackground] ?? quizData.spiritualBackground
-                  : 'No background selected'
-              }
-            />
-            {quizData.learningStyle && (
-              <SettingsRow
-                icon={GraduationCap}
-                label="Learning Style"
-                value={LEARNING_LABELS[quizData.learningStyle] ?? quizData.learningStyle}
-              />
-            )}
-            {quizData.communityPreference && (
-              <SettingsRow
-                icon={Users}
-                label="Community"
-                value={COMMUNITY_LABELS[quizData.communityPreference] ?? quizData.communityPreference}
-              />
-            )}
-            {quizData.currentSeason && (
-              <SettingsRow
-                icon={Compass}
-                label="Current Season"
-                value={SEASON_LABELS[quizData.currentSeason] ?? quizData.currentSeason}
-              />
-            )}
+            <SettingsRow icon={User} label={quiz.name || 'No name set'} value="Your name" />
+            {/* Your answers: change one and the app adapts (src/lib/experience.ts) */}
+            <AnswerRow icon={User} label="Background" value={quiz.spiritualBackground} options={BACKGROUND_LABELS} onChange={v => answer({ spiritualBackground: v })} />
+            <AnswerRow icon={GraduationCap} label="How you learn" value={quiz.learningStyle} options={LEARNING_LABELS} onChange={v => answer({ learningStyle: v })} />
+            <AnswerRow icon={Users} label="Community" value={quiz.communityPreference} options={COMMUNITY_LABELS} onChange={v => answer({ communityPreference: v })} />
+            <AnswerRow icon={Compass} label="This season" value={quiz.currentSeason} options={SEASON_LABELS} onChange={v => answer({ currentSeason: v })} />
           </div>
+
+          <p className="-mt-6 mb-8 px-1 text-[12px] leading-relaxed text-foreground/45">
+            Wholelicity adapts to these: what Home shows first, how Sophia speaks with you, the pause before Scripture, and more. Change one whenever your season changes.
+          </p>
 
           {/* Appearance */}
           <SectionHeader label="Appearance" />

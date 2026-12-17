@@ -9,6 +9,7 @@ import type { Editor } from '@tiptap/react';
 import { BookOpen, Check, Highlighter, List, ListChecks, ListOrdered, Quote, Share, Table2 } from 'lucide-react';
 import { PrayingHands } from '@/components/icons/PrayingHands';
 import { insertBlock } from './removable';
+import { getExperience } from '@/lib/experience';
 
 /** Re-render as the selection and marks change */
 function useEditorTick(editor: Editor | null) {
@@ -164,11 +165,14 @@ export function FormatToolbar({ editor, onVerse, shareText }: { editor: Editor; 
         </button>
       </div>
 
+      {/* Sharing is offered unless they study alone (src/lib/experience.ts) */}
+      {getExperience().journal.share && (
       <div className="flex items-center rounded-full border border-foreground/10 bg-foreground/[0.02] p-0.5">
         <button type="button" onClick={share} aria-label="Share" title={copied ? 'Copied' : 'Share'} className={btn()}>
           {copied ? <Check className="size-[18px]" /> : <Share className="size-[18px]" />}
         </button>
       </div>
+      )}
       {copied && <span className="text-[11px] text-foreground/50">Copied</span>}
     </div>
   );

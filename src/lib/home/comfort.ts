@@ -40,3 +40,26 @@ export function breathForToday(now = new Date()): string {
   const d = Math.floor(now.getTime() / 86_400_000);
   return BREATHE_IDS[d % BREATHE_IDS.length];
 }
+
+// ============ For honest questions (a season of questions or doubts) ============
+//
+// Scripture that asks the hard questions itself: laments, Job, John the Baptist in prison, Thomas.
+// Titles are the passage's own words (Berean Standard Bible, checked).
+
+export const QUESTIONS: ComfortPassage[] = [
+  { title: 'How long, O LORD? Will You forget me forever?', book: 'Psalms', chapter: 13, verse: 1, label: 'Psalm 13' },
+  { title: 'Are You the One who was to come?', book: 'Matthew', chapter: 11, verse: 2, label: 'Matthew 11:2–6' },
+  { title: 'Stop doubting and believe', book: 'John', chapter: 20, verse: 24, label: 'John 20:24–29' },
+  { title: 'I do believe; help my unbelief!', book: 'Mark', chapter: 9, verse: 17, label: 'Mark 9:17–27' },
+  { title: 'Why are you downcast, O my soul?', book: 'Psalms', chapter: 42, verse: 1, label: 'Psalm 42' },
+  { title: 'God is the strength of my heart', book: 'Psalms', chapter: 73, verse: 1, label: 'Psalm 73' },
+  { title: 'How long, O LORD, must I call for help?', book: 'Habakkuk', chapter: 1, verse: 1, label: 'Habakkuk 1' },
+  { title: 'Where were you when I laid the foundations of the earth?', book: 'Job', chapter: 38, verse: 1, label: 'Job 38' },
+];
+
+export function questionsForToday(now = new Date()): ComfortPassage {
+  const k = dateKey(now);
+  let h = 7;
+  for (const ch of k) h = (h * 33 + ch.charCodeAt(0)) >>> 0;
+  return QUESTIONS[h % QUESTIONS.length];
+}

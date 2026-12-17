@@ -18,7 +18,7 @@ export type Sharing = 'quiet' | 'group' | 'lead' | 'seeking' | 'both';
 /** Which written prayer the pause before Scripture offers */
 export type PrayerVariant = 'standard' | 'hard-days' | 'doubt' | 'exploring';
 /** Home's optional cards, in the order they're shown */
-export type HomeCard = 'breathe' | 'study' | 'continue' | 'timewalk' | 'constellation' | 'week' | 'journal' | 'deeper';
+export type HomeCard = 'breathe' | 'study' | 'continue' | 'timewalk' | 'constellation' | 'week' | 'journal' | 'deeper' | 'lead' | 'community';
 
 export interface Experience {
   background: SpiritualBackground | null;
@@ -71,7 +71,15 @@ export interface Experience {
   journal: {
     /** Page templates offered with "New" (leaders: sermon notes, a pastoral conversation) */
     templates: ('sermon' | 'care')[];
+    /** Offer sharing (the share button); kept out of the way for those who study alone */
+    share: boolean;
   };
+  /** The day's reading when there's no plan: a passage to rest in, or one that asks honest questions */
+  dailyPassage: 'comfort' | 'questions' | null;
+  /** The rhythm they start with (until they choose their own) */
+  rhythm: string[];
+  /** The reading plan to suggest */
+  plan: 'canonical' | 'chronological';
   /** How Sophia speaks to them (added to her instructions in every conversation) */
   sophiaNotes: string[];
 }
@@ -105,7 +113,7 @@ const HOME_ORDER: Record<Format, HomeCard[]> = {
   text: ['study', 'continue', 'journal', 'constellation', 'timewalk', 'week'],
   visual: ['study', 'timewalk', 'continue', 'constellation', 'week', 'journal'],
   talk: ['study', 'continue', 'constellation', 'timewalk', 'journal', 'week'],
-  'hands-on': ['study', 'continue', 'timewalk', 'week', 'constellation', 'journal'],
+  'hands-on': ['study', 'continue', 'breathe', 'timewalk', 'week', 'constellation', 'journal'],
   patterns: ['study', 'constellation', 'continue', 'timewalk', 'week', 'journal'],
 };
 
@@ -131,9 +139,14 @@ export function experienceFor(quiz: Pick<QuizData, 'spiritualBackground' | 'lear
 
   // Season's tone wins: a hard season keeps Home quiet whatever the format
   const order = [...HOME_ORDER[format]];
+  // Leaders: this week's passage to prepare; those seeking community: a way toward it
+  if (sharing === 'lead' && !gentle) order.unshift('lead');
+  if (sharing === 'seeking' && !gentle) order.splice(order.indexOf('continue') + 1, 0, 'community');
+  // Visual learners wanting to understand the Bible: TimeWalk is the way in
+  if (format === 'visual' && season === 'understand_bible') order.splice(0, order.length, 'timewalk', ...order.filter(c => c !== 'timewalk'));
   // Long-time believers: a way further in (Threads and Pattern Explorer), after their reading
   if (depth === 'deep' || depth === 'academic') order.splice(order.indexOf('continue') + 1, 0, 'deeper');
-  const home = { order: gentle ? (['breathe', ...order.filter(c => c !== 'week')] as HomeCard[]) : order, breatheFirst: gentle };
+  const home = { order: gentle ? (['breathe', ...order.filter(c => c !== 'week' && c !== 'breathe')] as HomeCard[]) : order, breatheFirst: gentle };
 
   const notes: string[] = [];
   if (gentle) notes.push('They are walking through a difficult situation. Be especially gentle and unhurried. Listen first; comfort before teaching. Keep answers short. If they mention being unsafe or in crisis, point them to real help.');
@@ -183,14 +196,30 @@ export function experienceFor(quiz: Pick<QuizData, 'spiritualBackground' | 'lear
       studyTab: depth === 'academic' ? 'original' : ({ text: 'tools', visual: 'places', talk: 'sophia', 'hands-on': 'guided', patterns: 'threads' } as const)[format],
       methodsFirst:
         depth === 'academic'
-          ? ['inductive', 'word']
+          ? format === 'patterns'
+            ? ['word', 'inductive']
+            : ['inductive', 'word']
           : ({ text: ['lectio', 'soap'], visual: ['character', 'inductive'], talk: ['discovery', 'soap'], 'hands-on': ['soap', 'discovery'], patterns: ['word', 'inductive'] } as const)[format].slice(),
     },
     timewalk: {
       era: depth === 'plain' && !doubting ? 'jesus' : null,
       tab: exploring || doubting ? 'finds' : 'timeline',
     },
-    journal: { templates: background === 'pastor_leader' || leads ? ['sermon', 'care'] : [] },
+    journal: { templates: background === 'pastor_leader' || leads ? ['sermon', 'care'] : [], share: sharing !== 'quiet' },
+    dailyPassage: gentle ? 'comfort' : doubting ? 'questions' : null,
+    // Season first (a hard season is gentlest), then an explorer's (nothing that assumes faith)
+    rhythm: gentle
+      ? ['scripture', 'meditate', 'pray', 'rest']
+      : exploring
+        ? ['scripture', 'gratitude', 'meditate']
+        : season === 'deeper_relationship'
+          ? ['scripture', 'pray', 'meditate', 'gratitude']
+          : season === 'ministry_preparation'
+            ? ['scripture', 'pray', 'study', 'serve']
+            : season === 'understand_bible'
+              ? ['scripture', 'study', 'pray', 'examen']
+              : ['scripture', 'pray', 'gratitude', 'examen'],
+    plan: season === 'understand_bible' || format === 'visual' || format === 'patterns' ? 'chronological' : 'canonical',
     learn: {
       tabs:
         format === 'hands-on'

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { experienceFor } from './experience';
+import { getPractice } from './today/practices';
+import { BREATHE_IDS, COMFORT, QUESTIONS } from './home/comfort';
+import { MEDITATION_CATALOG } from './meditation/catalog';
 
 const B = ['new_to_faith', 'believer_going_deeper', 'pastor_leader', 'seminary_student', 'exploring_faith'];
 const L = ['reading_reflection', 'visual_learner', 'conversation_discussion', 'hands_on_interactive', 'connections_patterns'];
@@ -31,6 +34,14 @@ describe('experience', () => {
   it('explorers get plain words, no assumed faith, and prayer only when they ask', () => {
     const x = experienceFor({ spiritualBackground: 'exploring_faith', learningStyle: 'reading_reflection', communityPreference: 'individual_study', currentSeason: 'questions_doubts' });
     expect(x).toMatchObject({ plainWords: true, assumesFaith: false, doubting: true, prayer: { defaultReminder: 'ask', variant: 'doubt' } });
+  });
+
+  it('every persona starts with real practices, and the hard-day verses are in the catalog', () => {
+    for (const q of ALL) expect(experienceFor(q).rhythm.every(id => !!getPractice(id))).toBe(true);
+    const ids = new Set(MEDITATION_CATALOG.flatMap(c => c.verses.map(v => v.id)));
+    expect(BREATHE_IDS.every(id => ids.has(id))).toBe(true);
+    expect(COMFORT.length).toBeGreaterThan(5);
+    expect(QUESTIONS.length).toBeGreaterThan(5);
   });
 
   it('missing answers fall back to a sensible default', () => {

@@ -3,6 +3,7 @@
 import { type ActivityEvent, type ActivityType, activitiesOn, dateKey, getActivities, lastNDays, logActivity } from '@/lib/activityLog';
 import type { TimePeriod } from '@/lib/timeAwareness';
 import { getActivePlan, getTodayPlanDay } from '@/lib/readingPlan';
+import { getExperience } from '@/lib/experience';
 
 export type PracticeKind = 'linked' | 'guided' | 'check';
 
@@ -131,7 +132,8 @@ export function getRhythm(): string[] {
   } catch {
     /* fall through */
   }
-  return DEFAULT_RHYTHM;
+  // Until they choose: the rhythm that suits their season (src/lib/experience.ts)
+  return getExperience().rhythm.filter(id => !!getPractice(id));
 }
 
 export function saveRhythm(ids: string[]) {
