@@ -420,6 +420,7 @@ export function HomeDashboard() {
           onStart={data.startReading}
           onStudy={data.studyToday}
           after={afterReading}
+          stepIn={data.chapters?.[0]}
           echo={echo ? { from: echo.fromLabel, to: echo.to.label, onOpen: () => navigate('/bible', { state: { initialReference: echo.from, studyTool: 'threads' } }) } : undefined}
         />
       )}

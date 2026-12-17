@@ -53,6 +53,7 @@ import {
 import type { SourceKind, Teaching, TeachingMark, TeachingSource } from '@/lib/teaching/types';
 import { ThreadIcon } from '@/components/discovery/ThreadIcon';
 import { BibleLine } from '@/components/patterns/BibleLine';
+import { StepIntoMoment } from '@/components/timewalk/StepIntoMoment';
 import { biblePosition } from '@/lib/patterns/views';
 import { useNavigate } from 'react-router-dom';
 import { QuestionCard, useScholarNotes } from '@/components/scholars/ScholarQuestions';
@@ -446,6 +447,7 @@ function Teacher({
           <div className="flex flex-col gap-3">
             <h2 className={`font-playfair text-[26px] leading-[1.15] text-foreground transition-opacity ${current === 0 || current === -1 ? '' : 'opacity-60'}`}>{t.title}</h2>
             <p className={`font-scripture text-[17px] italic leading-8 text-foreground/75 transition-opacity ${current === 1 || current === -1 ? '' : 'opacity-60'}`}>{t.intro}</p>
+            <StepIntoMoment book={t.book} chapter={t.chapter} label="Step into this moment in TimeWalk" className={`self-start text-[13px] ${ACCENT} underline-offset-2 hover:underline`} />
             {t.context && (
               <div className="mt-1 flex flex-col gap-2 border-t border-foreground/[0.08] pt-4">
                 <p className={LABEL}>For context</p>

@@ -15,6 +15,7 @@ import { TeachingError, blockFor, requestTeaching, teachingId } from '@/lib/teac
 import { chapterProgress } from '@/lib/teaching/session';
 import type { Teaching, TeachingRequest } from '@/lib/teaching/types';
 import { GuidedStudyPane, activeGuidedStudyContext, activeGuidedStudyVerse, type GuidedLaunch, type StudyVerseRef } from '@/components/study/GuidedStudyPane';
+import { StepIntoMoment } from '@/components/timewalk/StepIntoMoment';
 import { PlanDayBar } from '@/components/bible/PlanDayBar';
 import type { PlanDayState } from '@/lib/readingPlan';
 import type { OriginalWord } from '@/lib/originalLanguage';
@@ -837,6 +838,14 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               currentChapter={visibleChapter ?? reference?.chapter}
               onGoTo={setReference}
               onDismiss={() => setPlanDay(null)}
+            />
+          )}
+          {reference && !embedded && (
+            <StepIntoMoment
+              book={reference.book}
+              chapter={visibleChapter ?? reference.chapter}
+              label="Step into this moment in TimeWalk"
+              className="mx-4 mt-2 self-start rounded-full border border-border/40 px-3 py-1 text-xs text-foreground/65 transition-colors hover:bg-foreground/[0.04] hover:text-foreground sm:mx-6"
             />
           )}
           <div className="flex-1 min-h-0">

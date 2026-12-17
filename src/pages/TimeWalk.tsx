@@ -46,14 +46,17 @@ export default function TimeWalk() {
   const navigate = useNavigate();
   const location = useLocation();
   const initialEra = (location.state as { eraId?: string } | null)?.eraId;
+  // "Step into this moment" from elsewhere in the app: straight into the walk, on that scene
+  const initialMoment = (location.state as { moment?: { eraId: string; stepKey: string } } | null)?.moment;
   const [tab, setTab] = useState<Tab>('timeline');
   const [system, setSystem] = useDateSystem();
   const preview = useDraftPreview();
-  const [eraId, setEraId] = useState<string>(initialEra && ERAS.some(e => e.id === initialEra) ? initialEra : 'patriarchs');
+  const [eraId, setEraId] = useState<string>(initialMoment?.eraId ?? (initialEra && ERAS.some(e => e.id === initialEra) ? initialEra : 'patriarchs'));
   const [events, setEvents] = useState<TimelineEvent[] | null>(null);
   const [images, setImages] = useState<Record<string, Photo>>({});
   // Walking through an era (the immersive view); everything on this page stays as it is
-  const [walking, setWalking] = useState(false);
+  const [walking, setWalking] = useState(!!initialMoment);
+  const [openStep, setOpenStep] = useState<string | undefined>(initialMoment?.stepKey);
 
   useEffect(() => {
     getEvents().then(setEvents);
@@ -119,7 +122,7 @@ export default function TimeWalk() {
           </div>
         )}
 
-        {walking && <EraWalk era={era} system={system} preview={preview} findImages={images} onClose={() => setWalking(false)} onOpenBible={ref => (setWalking(false), openBible(ref))} />}
+        {walking && <EraWalk era={era} system={system} preview={preview} findImages={images} openStep={openStep} onClose={() => (setWalking(false), setOpenStep(undefined))} onOpenBible={ref => (setWalking(false), openBible(ref))} />}
 
         <p className="mt-10 text-[11px] leading-relaxed text-foreground/35">
           {TIMEWALK_ATTRIBUTION.people}. {TIMEWALK_ATTRIBUTION.photos}. Traditional dates follow Archbishop James Ussher (1650); scholarly dates are approximate.

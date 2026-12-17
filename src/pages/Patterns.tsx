@@ -26,6 +26,7 @@ import { PeopleWeb } from '@/components/patterns/PeopleWeb';
 import { StoryIntro } from '@/components/patterns/StoryIntro';
 import { ThreadJourney } from '@/components/patterns/ThreadJourney';
 import { TodaysConnection } from '@/components/patterns/TodaysConnection';
+import { StepIntoMoment } from '@/components/timewalk/StepIntoMoment';
 import { LexiconCard } from '@/components/original/LexiconCard';
 import { PersonCard } from '@/components/timewalk/PersonCard';
 import { PhotoCredit, PhotoThumb } from '@/components/timewalk/PhotoViewer';
@@ -685,6 +686,7 @@ function PlacesTab({ preview, onOpen }: { preview: boolean } & Opener) {
                 ))}
               </ol>
               <AboutGod>{p.aboutGod}</AboutGod>
+              <StepIntoMoment placeId={p.placeId} label="Step into it in TimeWalk" className="mt-3 text-xs text-foreground/60 hover:text-foreground" />
               {photo && <PhotoCredit photo={photo} className="mt-2" />}
             </div>
           </article>

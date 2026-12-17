@@ -3,6 +3,7 @@ import { markRecapSeen, recapToOffer } from '@/lib/constellation/story';
 import { getStar } from '@/lib/constellation/stars';
 import { firstMet, getMoments, noticings } from '@/lib/constellation/light';
 import { BookIcon, ConstellationArt, Sparkle } from './homeIcons';
+import { StepIntoMoment } from '@/components/timewalk/StepIntoMoment';
 import { TYPE, type HomeTheme } from './homeTheme';
 
 type T = { theme: HomeTheme };
@@ -147,7 +148,10 @@ export function TodaysReading({
   onStudy,
   after,
   echo,
+  stepIn,
 }: T & {
+  /** Today's first chapter, for "Step into this moment" in TimeWalk */
+  stepIn?: { book: string; chapter: number };
   reading: TodayReading;
   onStart: () => void;
   /** Open today's passage in Study (offered beside Read until it's read) */
@@ -189,6 +193,12 @@ export function TodaysReading({
           <p className={`whitespace-pre-wrap font-medium ${TYPE.body}`} style={{ color: t.text }}>
             {reading.passages}
           </p>
+          {stepIn && (
+            <>
+              <span className="h-2" />
+              <StepIntoMoment book={stepIn.book} chapter={stepIn.chapter} className={`opacity-80 underline-offset-4 hover:underline hover:opacity-100 ${TYPE.small}`} style={{ color: t.text }} />
+            </>
+          )}
         </>
       )}
       {reading.verse && (

@@ -78,7 +78,10 @@ export function EraWalk({
   onClose,
   onOpenBible,
   findImages,
+  openStep,
 }: {
+  /** Open right on this step's scene (from "Step into this moment" elsewhere in the app) */
+  openStep?: string;
   era: Era;
   system: 'scholarly' | 'traditional';
   preview: boolean;
@@ -113,7 +116,7 @@ export function EraWalk({
 
   // ---- Arriving: back through time, then down into the land ----
   const target = era.range ? Math.round((era.range[0] + era.range[1]) / 2) : era.sort;
-  const [phase, setPhase] = useState<'counting' | 'backdrop' | 'map'>(() => (prefersReducedMotion() ? 'map' : 'counting'));
+  const [phase, setPhase] = useState<'counting' | 'backdrop' | 'map'>(() => (prefersReducedMotion() || openStep ? 'map' : 'counting'));
   const [year, setYear] = useState(new Date().getFullYear());
   useEffect(() => {
     if (phase !== 'counting') return;
@@ -194,6 +197,18 @@ export function EraWalk({
       cancelAnimationFrame(raf);
     };
   }, [steps.length, places, phase]);
+
+  // Arriving for one moment: scroll to it and step straight into its scene
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!openStep || opened.current || !places || !steps.length) return;
+    const i = steps.findIndex(s => s.key === openStep);
+    if (i < 0) return;
+    opened.current = true;
+    const s = steps[i];
+    window.setTimeout(() => storyRef.current?.querySelector(`[data-step="${i}"]`)?.scrollIntoView({ block: 'center' }), 300);
+    if (s.ref) setScene({ placeId: s.placeId, title: s.title, ref: s.ref, feel: s.feel ?? {} });
+  }, [openStep, places, steps]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const step = active >= 0 ? steps[active] : undefined;
   const place = step && places?.get(step.placeId);
