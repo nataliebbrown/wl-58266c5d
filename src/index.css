@@ -565,3 +565,7 @@
 .tw-pin-photo { display: none; position: absolute; bottom: calc(100% + 30px); width: 180px; height: 110px; object-fit: cover; border-radius: 12px; border: 1px solid rgb(255 255 255 / .2); box-shadow: 0 12px 32px rgb(0 0 0 / .5); }
 .tw-pin:hover .tw-pin-photo[src] { display: block; }
 .tw-pin:hover { z-index: 5; }
+
+/* You, on a journey walked with your reading */
+.tw-pin[data-you="1"] .tw-pin-dot { background: #fcd34d; box-shadow: 0 0 0 5px rgb(252 211 77 / .25), 0 0 22px rgb(252 211 77 / .9); }
+.tw-pin[data-you="1"] .tw-pin-label { background: #fcd34d; color: #1a140e; }

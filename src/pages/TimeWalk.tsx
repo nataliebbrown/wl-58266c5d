@@ -35,6 +35,7 @@ import { voicesFor } from '@/lib/timewalk/voices';
 import { VoiceCard } from '@/components/timewalk/VoiceCard';
 import { TimeScrubber } from '@/components/timewalk/TimeScrubber';
 import { ScaleCards } from '@/components/timewalk/ScaleCards';
+import { JourneyCard } from '@/components/timewalk/JourneyCard';
 import { DayInLife } from '@/components/timewalk/DayInLife';
 import { daysFor, scaleFor, type DayInTheLife } from '@/lib/timewalk/scale';
 import { getPlacePhotos } from '@/lib/timewalk/data';
@@ -199,6 +200,9 @@ function TimelineTab({
 
   return (
     <div>
+      {/* The journey you're walking with your reading */}
+      <JourneyCard onOpenEra={onWalkEra} onOpenBible={onOpenBible} />
+
       {/* Through time: drag from Abraham to the church */}
       {people && events && (
         <TimeScrubber eraId={era.id} system={system} people={[...people.values()]} events={events} preview={preview} onSelectEra={onSelectEra} onWalk={onWalkEra} onOpenBible={onOpenBible} />

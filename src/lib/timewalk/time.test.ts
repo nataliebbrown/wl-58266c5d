@@ -28,3 +28,24 @@ describe('moving through time', () => {
     expect(yearText(30)).toBe('AD 30');
   });
 });
+
+describe('walking a journey with your reading', () => {
+  it('moves a day’s walk per reading day, and finds where you are on the road', async () => {
+    const { daysWalked, progressAlong } = await import('./journey');
+    const walk = { routeId: 'x', startedAt: '2026-12-01T09:00:00Z' };
+    const ev = (at: string) => ({ id: at, type: 'reading' as const, label: '', at });
+    // three days of reading since setting out (two readings on one day count once; earlier ones don't count)
+    expect(daysWalked(walk, [ev('2026-11-30T10:00:00Z'), ev('2026-12-01T10:00:00Z'), ev('2026-12-01T20:00:00Z'), ev('2026-12-03T10:00:00Z'), ev('2026-12-05T10:00:00Z')])).toBe(3);
+    const places = new Map([
+      ['a', { id: 'a', name: 'A', lng: 35, lat: 31, type: '', confidence: 1000 }],
+      ['b', { id: 'b', name: 'B', lng: 35, lat: 32, type: '', confidence: 1000 }],
+    ]);
+    const route = { id: 'r', eraId: 'x', title: '', who: '', reviewed: true, stops: [{ placeId: 'a', label: '', ref: { book: 'Genesis', chapter: 1, label: '' } }, { placeId: 'b', label: '', ref: { book: 'Genesis', chapter: 1, label: '' } }] };
+    const p = progressAlong(route, places, 50)!;
+    // 1° of latitude ≈ 111 km, × 1.2 for the road ≈ 133 km
+    expect(Math.round(p.totalKm)).toBeGreaterThan(130);
+    expect(p.t).toBeCloseTo(50 / p.totalKm, 5);
+    expect(p.done).toBe(false);
+    expect(progressAlong(route, places, 500)!.done).toBe(true);
+  });
+});

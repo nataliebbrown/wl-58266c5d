@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, Headphones, Loader2, Pause, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, BookmarkPlus, BookOpen, Check, Headphones, Loader2, Pause, Share2, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { saveMoment, shareMoment } from '@/lib/timewalk/moment';
 import { fetchPassage, type BibleReference } from '@/lib/bibleApi';
 import type { Era } from '@/lib/timewalk/eras';
 import type { Find } from '@/lib/timewalk/archaeology';
@@ -92,6 +93,8 @@ export function SceneView({
   const [sound, setSound] = useState(soundOn());
   const [voice, setVoice] = useState<'idle' | 'loading' | 'playing' | 'paused' | 'error'>('idle');
   const audio = useRef<HTMLAudioElement | null>(null);
+  const [kept, setKept] = useState<'saved' | 'shared' | 'downloaded' | 'busy' | null>(null);
+  const moment = () => ({ title, place: placeName(place.name), era: era.scholarly, verseLabel: verseRef.label, verse: text ?? '', setting: scene?.setting, photoUrl: photo?.large, photoCredit: photo ? `Photo: ${photo.author} · ${photo.license} · Wikimedia Commons` : undefined, night: time === 'night' });
 
   // The verse
   useEffect(() => {
@@ -217,6 +220,33 @@ export function SceneView({
             <button type="button" onClick={() => onOpenBible(verseRef)} className="mt-3 inline-flex items-center gap-1.5 text-sm text-[#f5dfb8]/85 underline-offset-4 hover:underline">
               <BookOpen className="h-3.5 w-3.5" /> {verseRef.label} · read it in context
             </button>
+            {/* Keep this moment */}
+            <div className="mt-5 flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={!text || kept === 'saved'}
+                onClick={() => (saveMoment(moment()), setKept('saved'))}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 text-xs hover:bg-white/20 disabled:opacity-60"
+              >
+                {kept === 'saved' ? <Check className="h-3.5 w-3.5" /> : <BookmarkPlus className="h-3.5 w-3.5" />} {kept === 'saved' ? 'Saved to your journal' : 'Save to journal'}
+              </button>
+              <button
+                type="button"
+                disabled={!text || kept === 'busy'}
+                onClick={async () => {
+                  setKept('busy');
+                  try {
+                    setKept(await shareMoment(moment()));
+                  } catch {
+                    setKept(null);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 text-xs hover:bg-white/20 disabled:opacity-60"
+              >
+                {kept === 'busy' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Share2 className="h-3.5 w-3.5" />}
+                {kept === 'downloaded' ? 'Card downloaded' : kept === 'shared' ? 'Shared' : 'Share as a card'}
+              </button>
+            </div>
 
           </div>
 

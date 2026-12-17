@@ -18,6 +18,7 @@ import { SceneView } from './SceneView';
 import { VoiceCard } from '@/components/timewalk/VoiceCard';
 import { voicesFor, voicesForRef } from '@/lib/timewalk/voices';
 import { daysFor, scaleFor, type DayInTheLife } from '@/lib/timewalk/scale';
+import { KM_PER_DAY, daysWalked, getWalk, progressAlong, startWalk } from '@/lib/timewalk/journey';
 import { ScaleCards } from '@/components/timewalk/ScaleCards';
 import { DayInLife } from '@/components/timewalk/DayInLife';
 import judeanWilderness from '@/assets/timewalk/Judean-Wilderness.jpg';
@@ -95,6 +96,8 @@ export function EraWalk({
   const [people, setPeople] = useState<Map<string, PersonSummary> | null>(null);
   const [active, setActive] = useState(-1);
   const [sound, setSound] = useState(soundOn());
+  // A journey you're walking with your reading
+  const [walk, setWalkState] = useState(() => getWalk());
   // A day in the life, hour by hour
   const [day, setDay] = useState<DayInTheLife | null>(null);
   // "Be there": one moment, full screen
@@ -233,8 +236,15 @@ export function EraWalk({
       const lit = i <= active || (prev?.lit ?? false);
       seen.set(p.id, { id: p.id, lng: p.lng, lat: p.lat, label: placeName(p.name), lit, active: step?.placeId === p.id, photo: photos[p.id]?.thumb });
     });
-    return [...seen.values()];
-  }, [places, steps, active, step, photos]);
+    const out = [...seen.values()];
+    const rt = walk && routes.find(r => r.id === walk.routeId);
+    if (rt) {
+      const days = daysWalked(walk);
+      const prog = progressAlong(rt, places, days * KM_PER_DAY);
+      if (prog) out.push({ id: 'you', lng: prog.at[0], lat: prog.at[1], label: `You · ${Math.round(prog.km)} km`, lit: true, you: true });
+    }
+    return out;
+  }, [places, steps, active, step, photos, walk, routes]);
 
   const powers = preview ? powersFor(era.id) : [];
   const world = era.range
@@ -398,10 +408,22 @@ export function EraWalk({
             return (
               <section key={s.key} data-step={i} className={`mt-[30vh] rounded-3xl border bg-[#120e0a]/90 p-5 shadow-2xl transition-[opacity,border-color] duration-500 ${i === active ? 'border-[#f5dfb8]/40 opacity-100' : 'border-white/10 opacity-60'}`}>
                 {newRoute && s.who && (
-                  <p className="mb-3 text-[11px] uppercase tracking-[0.22em] text-[#d9ae7a]">
-                    {s.who}
-                    {s.draft && <DraftBadge />}
-                  </p>
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-[11px] uppercase tracking-[0.22em] text-[#d9ae7a]">
+                      {s.who}
+                      {s.draft && <DraftBadge />}
+                    </p>
+                    {s.routeId &&
+                      (walk?.routeId === s.routeId ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] text-amber-300">
+                          <Footprints className="h-3.5 w-3.5" /> You’re walking this
+                        </span>
+                      ) : (
+                        <button type="button" onClick={() => (startWalk(s.routeId!), setWalkState(getWalk()))} className="inline-flex items-center gap-1 rounded-full border border-amber-300/40 px-2.5 py-1 text-[11px] text-amber-200 hover:bg-amber-300/10">
+                          <Footprints className="h-3.5 w-3.5" /> Walk this with your reading
+                        </button>
+                      ))}
+                  </div>
                 )}
                 {photo && (
                   <figure className="-mx-5 -mt-5 mb-4 overflow-hidden rounded-t-3xl">

@@ -30,6 +30,8 @@ export interface StagePin {
   active?: boolean;
   /** Shown on hover: the place today */
   photo?: string;
+  /** "You" on a journey you're walking with your reading */
+  you?: boolean;
 }
 
 export interface StagePower {
@@ -229,6 +231,8 @@ export const StageMap = forwardRef<StageMapHandle, Props>(function StageMap({ ce
       if (img && p.photo && img.dataset.src !== p.photo) img.dataset.src = p.photo;
       el.dataset.lit = p.lit ? '1' : '0';
       el.dataset.active = p.active ? '1' : '0';
+      el.dataset.you = p.you ? '1' : '0';
+      if (p.you) entry.m.setLngLat([p.lng, p.lat]);
       el.onmouseenter = () => img && !img.src && img.dataset.src && (img.src = img.dataset.src);
     }
   }, [ready, pins]);
