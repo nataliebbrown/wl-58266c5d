@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback, useRef, useLayoutEffect } from 'react';
-import { syncPlanWithReading } from '@/lib/readingPlan';
 import { getConnections, strongVerses } from '@/lib/patterns/data';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, ChevronDown, Type, Sparkles, NotebookText, NotebookPen } from 'lucide-react';
@@ -22,8 +21,7 @@ import { PortraitCaptureForm } from '@/components/portraits/PortraitCaptureForm'
 import { useNavigate } from 'react-router-dom';
 import type { MeditateLocationState } from '@/lib/meditation/storage';
 import type { Discovery } from '@/lib/home/discoveries';
-import { dateKey, getActivities, logActivity } from '@/lib/activityLog';
-import { lightPassage } from '@/lib/constellation/light';
+import { markChapterRead } from '@/lib/today/readChapter';
 import { PrayingHands } from '@/components/icons/PrayingHands';
 import {
   AnnotationOverlay,
@@ -835,13 +833,7 @@ export function ReadingView({
     const chapter = visibleChapter;
     const timer = window.setTimeout(() => {
       if (document.visibilityState !== 'visible') return;
-      const refId = `read:${book}:${chapter}:${dateKey(new Date())}`;
-      if (getActivities().some(e => e.refId === refId)) return;
-      logActivity({ type: 'reading', label: `${book === 'Psalms' ? 'Psalm' : book} ${chapter}`, refId });
-      lightPassage(book, chapter, 'reading', { refId });
-      // Reading the last of a plan day's chapters marks that day read
-      syncPlanWithReading();
-      window.dispatchEvent(new Event('home:progress'));
+      markChapterRead(book, chapter);
     }, READ_COUNTS_AFTER_MS);
     return () => window.clearTimeout(timer);
   }, [visibleChapter, reference.book, chapters.length]);

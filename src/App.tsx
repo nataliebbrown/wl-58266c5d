@@ -11,6 +11,7 @@ import Dashboard from "./pages/Dashboard";
 import Chat from "./pages/Chat";
 import Bible from "./pages/Bible";
 import OrbTest from "./pages/OrbTest";
+import RhythmSky from "./pages/RhythmSky";
 import Learn from "./pages/Learn";
 import Horizon from "./pages/Horizon";
 import Constellation from "./pages/Constellation";
@@ -93,6 +94,8 @@ function AppContent() {
         <Route path="/privacy" element={<Privacy />} />
       </Route>
 
+      {/* Full-screen: "Build a daily rhythm" from the welcome */}
+      <Route path="/rhythm" element={<RhythmSky />} />
       <Route path="/orb-test" element={<OrbTest />} />
       {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
       <Route path="*" element={<NotFound />} />

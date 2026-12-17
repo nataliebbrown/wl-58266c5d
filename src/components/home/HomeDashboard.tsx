@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useTimePeriod } from '@/lib/timeAwareness';
+import { getTimePeriod, useTimePeriod } from '@/lib/timeAwareness';
 import { SearchOverlay } from '@/components/search/SearchOverlay';
 import { DashboardTour } from '@/components/onboarding-tour/DashboardTour';
 import { getQuizData, markFullyOnboarded, shouldShowWelcomeDashboard } from '@/lib/onboardingState';
@@ -17,21 +17,22 @@ import { getInsightCount, getTopThemes } from '@/lib/insights';
 import { getBookFocus, getDayVerse, parseFocusRef } from '@/lib/home/bookFocus';
 import { beginnerPlanFor, forPassage, isBeginner, personaFor } from '@/lib/home/beginner';
 import { getActivities } from '@/lib/activityLog';
-import { chaptersReadToday, scriptureReadToday, weekDots } from '@/lib/today/practices';
+import { chaptersReadToday, getRhythm, isPracticeDone, orderForTime, scriptureReadToday, weekDots } from '@/lib/today/practices';
+import { TASTES, clearRhythmTour, peekRhythmTour } from '@/lib/today/rhythmSky';
 import { HomeHeader } from './HomeHeader';
 import { HomeSophia, type SophiaReflection } from './HomeSophia';
 import { HomeRhythm } from './HomeRhythm';
 import { HomeIntention } from './HomeIntention';
 import { HomeBackdrop } from './HomeBackdrop';
 import { HomeWeek } from './HomeWeek';
-import { HomeStartHere } from './HomeStartHere';
+import { HomeStartHere, homeEvent } from './HomeStartHere';
 import { HomeJournal } from './HomeJournal';
 import { HomeTimeWalk } from './HomeTimeWalk';
 import { HomeBreathe } from './HomeBreathe';
 import { HomeDeeper } from './HomeDeeper';
 import { HomeCommunity, HomeLead } from './HomeLead';
 import { experienceFor, useExperience } from '@/lib/experience';
-import { comfortForToday, questionsForToday, type ComfortPassage } from '@/lib/home/comfort';
+import { breathForToday, comfortForToday, questionsForToday, type ComfortPassage } from '@/lib/home/comfort';
 import { DiscoveryHero, DiscoveryJourney, DiscoveryTeach, DiscoveryThread } from './HomeDiscovery';
 import { DISCOVERIES, discoveryById, getFirstPassage, journeyDay, pickedFirstPassageToday, setFirstPassage, wantsTeaching } from '@/lib/home/discoveries';
 import { HomeNextSteps } from './HomeNextSteps';
@@ -365,6 +366,34 @@ export function HomeDashboard() {
     writeTourOffer(v);
   };
   const [tourRunning, setTourRunning] = useState(false);
+  // Back from "Build a daily rhythm": the tour starts on their rhythm and ends with Sophia asking what's next
+  const [rhythmTour, setRhythmTour] = useState(() => peekRhythmTour());
+  useEffect(() => {
+    if (!rhythmTour) return;
+    clearRhythmTour();
+    setTourOffer('done');
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const rhythmTourParts = useMemo(() => {
+    if (!rhythmTour) return null;
+    const did = rhythmTour.practiceId;
+    const nextUp = orderForTime(getRhythm(), getTimePeriod()).find(p => p.id !== did && !isPracticeDone(p) && (p.kind === 'guided' || p.id === 'scripture' || p.id === 'meditate'));
+    return {
+      messages: {
+        'rhythm-card': did
+          ? `${TASTES[did]?.done ?? 'Done.'} It’s checked off here, in your rhythm. The rest are ready whenever you are today: tap one to start it, or Edit to change them. No streaks here, just time with Him.`
+          : 'This is your rhythm: the practices you chose, in their place in the day. Tap one to start it, or Edit to change them. No streaks here, just time with Him.',
+      },
+      ending: {
+        at: 'sophia-panel' as const,
+        text: did ? 'That’s a good start to your day. What would you like to do next?' : 'That’s Home. What would you like to do first?',
+        choices: [
+          ...(nextUp ? [{ label: TASTES[nextUp.id]?.next ?? nextUp.name, action: `practice:${nextUp.id}` }] : []),
+          { label: 'Ask me something', action: 'sophia' },
+          { label: 'Just look around', action: 'close' },
+        ],
+      },
+    };
+  }, [rhythmTour]);
   /** The welcome is over: Home from here on, with the tour offered */
   const finishWelcome = () => {
     markFullyOnboarded();
@@ -406,8 +435,8 @@ export function HomeDashboard() {
         setTourOffer('done');
         return window.setTimeout(() => setHomeTour('home'), 600);
       case 'rhythm':
-        setTourOffer('done');
-        return window.setTimeout(() => setHomeTour('rhythm'), 600);
+        // Their day with God: a sky to choose a practice in, then back here for the tour
+        return navigate('/rhythm');
     }
   };
 
@@ -636,6 +665,27 @@ export function HomeDashboard() {
         />
       )}
       {homeTour && <PageTour steps={TOURS[homeTour]} onDone={() => setHomeTour(null)} />}
+      {rhythmTour && rhythmTourParts && !tourActive && !showWelcome && (
+        <DashboardTour
+          skipIntro
+          userName={data.quiz.name || ''}
+          spiritualBackground={data.quiz.spiritualBackground || ''}
+          order={['rhythm-card', 'scripture-card', 'curriculum-card', 'sophia-panel']}
+          messages={rhythmTourParts.messages}
+          ending={rhythmTourParts.ending}
+          onComplete={action => {
+            setRhythmTour(null);
+            if (action.startsWith('practice:')) {
+              const id = action.slice('practice:'.length);
+              if (id === 'scripture') return data.startReading();
+              if (id === 'meditate') return navigate('/meditate', { state: { catalogId: breathForToday() } });
+              return homeEvent('home:start-practice', id);
+            }
+            if (action === 'sophia') homeEvent('home:focus-sophia');
+          }}
+          onSkip={() => setRhythmTour(null)}
+        />
+      )}
       {tourRunning && (
         <DashboardTour
           skipIntro

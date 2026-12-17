@@ -29,16 +29,17 @@ interface DashboardTourProps {
   chooser?: React.ReactNode;
   /** The chooser is showing the persona view: it takes the whole screen */
   chooserFull?: boolean;
+  /** The cards to visit, in order (cards not on the page are skipped) */
+  order?: readonly TourStepId[];
+  /** Sophia's words for a card, in place of her usual ones */
+  messages?: Partial<Record<TourStepId, string>>;
+  /** How it ends: Sophia, beside a card, asking what's next (the first choice is the main one) */
+  ending?: { at: TourStepId; text: string; choices: { label: string; action: string }[] };
 }
 
 // step: -1 = welcome overlay, 0–2 = tour steps, 3 = closing
 /** -1 = welcome, 0…n-1 = the card steps, n = closing */
 type TourStep = number;
-const CLOSING_STEP = TOUR_STEP_ORDER.length;
-
-function isCardStep(step: TourStep): boolean {
-  return step >= 0 && step < CLOSING_STEP;
-}
 
 // ============ Helpers ============
 
@@ -204,6 +205,9 @@ export function DashboardTour({
   skipIntro = false,
   chooser,
   chooserFull = false,
+  order = TOUR_STEP_ORDER,
+  messages,
+  ending,
 }: DashboardTourProps) {
   const [step, setStep] = useState<TourStep>(skipIntro ? 0 : -1);
   const [showActions, setShowActions] = useState(false);
@@ -225,6 +229,17 @@ export function DashboardTour({
   const tourPromptText = chooser ? 'I’ve picked a few places to begin that I think will fit you.' : greeting.tourPrompt;
   const fullGreeting = `${introText} ${tourPromptText}`;
   const finale = getFinale(spiritualBackground);
+  // The cards this tour visits: only those on the page (checked once Home has drawn them)
+  const [steps, setSteps] = useState<TourStepId[]>(() => [...order]);
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      const present = order.filter(s => document.querySelector(`[data-tour="${s}"]`));
+      if (present.length && present.length !== order.length) setSteps(present);
+    }, 50);
+    return () => window.clearTimeout(id);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const CLOSING_STEP = steps.length;
+  const isCardStep = useCallback((n: TourStep) => n >= 0 && n < CLOSING_STEP, [CLOSING_STEP]);
 
   const [showTourPrompt, setShowTourPrompt] = useState(false);
   const [clipWelcome, setClipWelcome] = useState(false);
@@ -256,11 +271,11 @@ export function DashboardTour({
   // ---- Card glow/dim management ----
 
   // Selector for the finale card (based on persona recommendation)
-  const finaleSelector = ACTION_TO_SELECTOR[finale.action] ?? 'sophia-panel';
+  const finaleSelector = ending?.at ?? ACTION_TO_SELECTOR[finale.action] ?? 'sophia-panel';
 
   useEffect(() => {
     if (isCardStep(step)) {
-      const stepId = TOUR_STEP_ORDER[step];
+      const stepId = steps[step];
       applyCardClasses(stepId);
       // On smaller layouts a card can be below the fold; bring it into view first
       const el = document.querySelector(`[data-tour="${stepId}"]`);
@@ -302,7 +317,7 @@ export function DashboardTour({
     return () => {
       clearCardClasses();
     };
-  }, [step, finaleSelector]);
+  }, [step, finaleSelector, steps, isCardStep, CLOSING_STEP]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Reposition bubble on resize
   useEffect(() => {
@@ -312,7 +327,7 @@ export function DashboardTour({
       if (resizeTimerRef.current) clearTimeout(resizeTimerRef.current);
       resizeTimerRef.current = setTimeout(() => {
         if (isCardStep(step)) {
-          setBubblePos(getBubblePosition(TOUR_STEP_ORDER[step]));
+          setBubblePos(getBubblePosition(steps[step]));
         } else if (step === CLOSING_STEP) {
           setBubblePos(getBubblePosition(finaleSelector));
         }
@@ -324,7 +339,7 @@ export function DashboardTour({
       window.removeEventListener('resize', handleResize);
       if (resizeTimerRef.current) clearTimeout(resizeTimerRef.current);
     };
-  }, [step, finaleSelector]);
+  }, [step, finaleSelector, steps, isCardStep, CLOSING_STEP]);
 
   // Lock body scroll during tour (release during closing step)
   useEffect(() => {
@@ -336,7 +351,7 @@ export function DashboardTour({
     return () => {
       document.body.style.overflow = '';
     };
-  }, [step]);
+  }, [step, CLOSING_STEP]);
 
   // ---- Handlers ----
 
@@ -366,7 +381,7 @@ export function DashboardTour({
       // Move to closing
       setStep(CLOSING_STEP);
     }
-  }, [step]);
+  }, [step, CLOSING_STEP]);
 
   const handleDotClick = useCallback((index: number) => {
     setShowActions(false);
@@ -390,7 +405,7 @@ export function DashboardTour({
   // ---- Current step message ----
   const currentMessage =
     isCardStep(step)
-      ? getStepMessage(spiritualBackground, TOUR_STEP_ORDER[step])
+      ? (messages?.[steps[step]] ?? getStepMessage(spiritualBackground, steps[step]))
       : '';
 
   if (!portalTarget) return null;
@@ -580,7 +595,7 @@ export function DashboardTour({
 
             <ProgressDots
               current={step}
-              total={TOUR_STEP_ORDER.length}
+              total={steps.length}
               onPrev={handlePrev}
               onNext={handleNext}
               onDotClick={handleDotClick}
@@ -597,18 +612,22 @@ export function DashboardTour({
             <div style={{ pointerEvents: 'auto' }}>
               <SophiaBubble
                 key="closing-bubble"
-                message={finale.text}
+                message={ending?.text ?? finale.text}
                 position={bubblePos}
                 arrow={bubblePos.arrow}
                 showActions={showActions}
                 onTypingComplete={handleTypingComplete}
-                actions={[
-                  {
-                    label: finale.cta,
-                    onClick: () => handleFinale(finale.action),
-                    variant: 'primary',
-                  },
-                ]}
+                actions={
+                  ending
+                    ? ending.choices.map((c, i) => ({ label: c.label, onClick: () => handleFinale(c.action), variant: i === 0 ? ('primary' as const) : ('secondary' as const) }))
+                    : [
+                        {
+                          label: finale.cta,
+                          onClick: () => handleFinale(finale.action),
+                          variant: 'primary' as const,
+                        },
+                      ]
+                }
                 dismissButton={
                   <button
                     onClick={handleSkip}
