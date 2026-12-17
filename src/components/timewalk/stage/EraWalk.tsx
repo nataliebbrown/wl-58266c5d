@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { recordVisit } from '@/lib/timewalk/visits';
 import { ArrowLeft, BookOpen, Eye, Footprints, Landmark, Moon, Sunrise, Volume2, VolumeX, X } from 'lucide-react';
 import type { BibleReference } from '@/lib/bibleApi';
 import { WORLD_EVENTS, WORLD_POWERS, type Era } from '@/lib/timewalk/eras';
@@ -81,9 +82,12 @@ export function EraWalk({
   onOpenBible,
   findImages,
   openStep,
+  openScene = true,
 }: {
   /** Open right on this step's scene (from "Step into this moment" elsewhere in the app) */
   openStep?: string;
+  /** Step into its scene (a new moment), or just land on it (picking up a visit) */
+  openScene?: boolean;
   era: Era;
   system: 'scholarly' | 'traditional';
   preview: boolean;
@@ -209,10 +213,26 @@ export function EraWalk({
     opened.current = true;
     const s = steps[i];
     window.setTimeout(() => storyRef.current?.querySelector(`[data-step="${i}"]`)?.scrollIntoView({ block: 'center' }), 300);
-    if (s.ref) setScene({ placeId: s.placeId, title: s.title, ref: s.ref, feel: s.feel ?? {} });
+    if (s.ref && openScene) setScene({ placeId: s.placeId, title: s.title, ref: s.ref, feel: s.feel ?? {} });
   }, [openStep, places, steps]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const step = active >= 0 ? steps[active] : undefined;
+
+  // Remember where you are (a moment you stop on for a little while), so Home can bring you back
+  useEffect(() => {
+    if (!step || phase !== 'map') return;
+    const after = steps[active + 1];
+    const t = window.setTimeout(() => recordVisit(era.id, { key: step.key, title: step.title, placeId: step.placeId }, steps.length, false, after && { key: after.key, title: after.title, placeId: after.placeId }), 1500);
+    return () => window.clearTimeout(t);
+  }, [step?.key, phase]); // eslint-disable-line react-hooks/exhaustive-deps
+  // …and the scenes you step into
+  useEffect(() => {
+    if (!scene) return;
+    const s = steps.find(x => x.placeId === scene.placeId && (x.title === scene.title || x.extra?.some(e => e.title === scene.title)));
+    const i = s ? steps.indexOf(s) : -1;
+    const after = steps[i + 1];
+    if (s) recordVisit(era.id, { key: s.key, title: s.title, placeId: s.placeId }, steps.length, true, after && { key: after.key, title: after.title, placeId: after.placeId });
+  }, [scene]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Clicking a pin on the map: go to that place's moment (again for the next one there), and light it up
   const [pinVisit, setPinVisit] = useState<{ placeId: string; index: number; at: number } | null>(null);

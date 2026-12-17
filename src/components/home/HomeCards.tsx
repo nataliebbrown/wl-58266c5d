@@ -279,7 +279,7 @@ export function TodaysReading({
 
 // ============ Card heading ============
 
-function CardHeading({ theme, icon, title, pill, gap = 15 }: T & { icon?: React.ReactNode; title: string; pill?: string; gap?: number }) {
+export function CardHeading({ theme, icon, title, pill, gap = 15 }: T & { icon?: React.ReactNode; title: string; pill?: string; gap?: number }) {
   return (
     <div className="flex w-full flex-col" style={{ gap }}>
       <div className="flex w-full items-center gap-3">

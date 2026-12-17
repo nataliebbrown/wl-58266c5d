@@ -49,7 +49,7 @@ export default function TimeWalk() {
   const location = useLocation();
   const initialEra = (location.state as { eraId?: string } | null)?.eraId;
   // "Step into this moment" from elsewhere in the app: straight into the walk, on that scene
-  const initialMoment = (location.state as { moment?: { eraId: string; stepKey: string } } | null)?.moment;
+  const initialMoment = (location.state as { moment?: { eraId: string; stepKey: string; scene?: boolean } } | null)?.moment;
   const [tab, setTab] = useState<Tab>('timeline');
   const [system, setSystem] = useDateSystem();
   const preview = useDraftPreview();
@@ -124,7 +124,7 @@ export default function TimeWalk() {
           </div>
         )}
 
-        {walking && <EraWalk era={era} system={system} preview={preview} findImages={images} openStep={openStep} onClose={() => (setWalking(false), setOpenStep(undefined))} onOpenBible={ref => (setWalking(false), openBible(ref))} />}
+        {walking && <EraWalk era={era} system={system} preview={preview} findImages={images} openStep={openStep} openScene={initialMoment?.scene !== false || openStep !== initialMoment?.stepKey} onClose={() => (setWalking(false), setOpenStep(undefined))} onOpenBible={ref => (setWalking(false), openBible(ref))} />}
 
         <p className="mt-10 text-[11px] leading-relaxed text-foreground/35">
           {TIMEWALK_ATTRIBUTION.people}. {TIMEWALK_ATTRIBUTION.photos}. Traditional dates follow Archbishop James Ussher (1650); scholarly dates are approximate.
