@@ -228,7 +228,9 @@ export function CalendarStrip({ items, day, onDay }: { items: JournalItem[]; day
 export function PageToolbar({ itemKey, pinned, folder, folders }: { itemKey: string; pinned: boolean; folder?: string; folders: Folder[] }) {
   const tree = folderTree(folders);
   return (
-    <div className="flex items-center justify-end gap-2 px-4 pt-3">
+    <div className="sticky top-0 z-20 flex items-center gap-2 bg-[var(--module-bg)] px-4 py-2.5 [background-attachment:fixed]">
+      {/* The formatting bar (filled in by the editor, when the entry has one) */}
+      <div id="journal-toolbar-slot" className="flex min-w-0 flex-1 items-center" />
       <label className="flex items-center gap-1.5 text-[12px] text-foreground/55">
         <FolderIcon className="size-3.5" />
         <select

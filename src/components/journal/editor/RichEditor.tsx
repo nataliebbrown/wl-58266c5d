@@ -13,6 +13,9 @@ import Highlight from '@tiptap/extension-highlight';
 import TaskList from '@tiptap/extension-task-list';
 import TaskItem from '@tiptap/extension-task-item';
 import { Markdown } from '@tiptap/markdown';
+import { TableKit } from '@tiptap/extension-table';
+import { createPortal } from 'react-dom';
+import { FormatToolbar } from './FormatToolbar';
 import { Bold, BookOpen, Heading2, Heading3, Highlighter, Italic, List, ListChecks, ListOrdered, Loader2, Minus, Quote, HandHeart, Strikethrough, Type } from 'lucide-react';
 import { fetchPassage } from '@/lib/bibleApi';
 import { Prayer, ScriptureAndTags, VerseQuote } from './blocks';
@@ -53,11 +56,14 @@ export function RichEditor({
   onChange,
   placeholder = 'Start writing… (type “/” for more)',
   autoFocus,
+  title,
 }: {
   value: string;
   onChange: (markdown: string) => void;
   placeholder?: string;
   autoFocus?: boolean;
+  /** The entry's title, for sharing */
+  title?: string;
 }) {
   const navigate = useNavigate();
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -77,6 +83,7 @@ export function RichEditor({
       Highlight.configure({ multicolor: false }),
       TaskList,
       TaskItem.configure({ nested: true }),
+      TableKit.configure({ table: { resizable: false } }),
       Prayer,
       VerseQuote,
       ScriptureAndTags,
@@ -194,8 +201,20 @@ export function RichEditor({
     if (r) navigate('/bible', { state: { initialReference: { book: r.book, chapter: r.chapter, verse: r.verse } } });
   };
 
+  // The formatting bar lives in the page's header (a slot the page leaves for it)
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => setSlot(document.getElementById('journal-toolbar-slot')), []);
+  const titleRef = useRef(title);
+  titleRef.current = title;
+
   return (
     <div ref={wrapRef} className="relative" onClick={onClick}>
+      {editor &&
+        slot &&
+        createPortal(
+          <FormatToolbar editor={editor} onVerse={() => setVerseAsk({ x: 0, y: 0 })} shareText={() => ({ title: titleRef.current ?? '', text: editor.getMarkdown() })} />,
+          slot
+        )}
       <EditorContent editor={editor} />
 
       {/* Formatting, over a selection */}

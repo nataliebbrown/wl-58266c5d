@@ -83,7 +83,7 @@ export function NoteEditor({ id, defaultTitle, onChanged, onDeleted, autoFocus }
         className="mt-5 w-full bg-transparent font-playfair text-[30px] leading-tight text-foreground outline-none placeholder:text-foreground/25"
       />
       <div className="mt-4">
-        <RichEditor value={initial} onChange={md => setText(md.replace(/&nbsp;/g, ' ').trimEnd() === '' ? '' : md)} autoFocus={autoFocus && !!title} />
+        <RichEditor value={initial} title={title} onChange={md => setText(md.replace(/&nbsp;/g, ' ').trimEnd() === '' ? '' : md)} autoFocus={autoFocus && !!title} />
       </div>
     </div>
       {/* Saved status and Delete: quiet, in the page's bottom-left corner, once there's something written */}

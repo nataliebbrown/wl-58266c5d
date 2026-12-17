@@ -54,6 +54,13 @@ export function plainText(md: string): string {
   return md
     .replace(/^:::(prayer|verse)\b.*$/gm, '')
     .replace(/^:::\s*$/gm, '')
+    // Tables: drop the divider rows, keep the cells' words
+    .replace(/^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/gm, '')
+    .replace(/^\s*\|(.*)\|\s*$/gm, (_, cells: string) => cells.split('|').map(c => c.trim()).filter(Boolean).join(' · '))
+    // Code blocks and underline
+    .replace(/^```.*$/gm, '')
+    .replace(/<\/?u>/g, '')
+    .replace(/~~(.*?)~~/g, '$1')
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/^>\s?/gm, '')
     .replace(/^\s*[-*+]\s+\[[ xX]\]\s+/gm, '')
