@@ -15,10 +15,12 @@ import TaskItem from '@tiptap/extension-task-item';
 import { Markdown } from '@tiptap/markdown';
 import { TableKit } from '@tiptap/extension-table';
 import { createPortal } from 'react-dom';
+import { NodeSelection } from '@tiptap/pm/state';
 import { FormatToolbar } from './FormatToolbar';
-import { Bold, BookOpen, Heading2, Heading3, Highlighter, Italic, List, ListChecks, ListOrdered, Loader2, Minus, Quote, HandHeart, Strikethrough, Type } from 'lucide-react';
+import { Trash2, Bold, BookOpen, Heading2, Heading3, Highlighter, Italic, List, ListChecks, ListOrdered, Loader2, Minus, Quote, HandHeart, Strikethrough, Type } from 'lucide-react';
 import { fetchPassage } from '@/lib/bibleApi';
 import { Prayer, ScriptureAndTags, VerseQuote } from './blocks';
+import { insertBlock, RemoveEmptyBlocks, removableAt, removableAtSelection, removeBlock, type Removable } from './removable';
 import { parseRef } from './refs';
 import { keyFromHref, linkHref, useJournalLinks } from './links';
 
@@ -45,7 +47,7 @@ const SLASH: SlashItem[] = [
     label: 'Prayer',
     hint: 'Mark it answered later',
     icon: HandHeart,
-    run: e => e.chain().focus().insertContent({ type: 'prayer', content: [{ type: 'paragraph' }] }).run(),
+    run: e => insertBlock(e, { type: 'prayer', content: [{ type: 'paragraph' }] }),
   },
   { id: 'verse', label: 'Bible verse', hint: 'Quote a passage', icon: BookOpen, run: () => undefined },
   { id: 'divider', label: 'Divider', hint: 'A line between thoughts', icon: Minus, run: e => e.chain().focus().setHorizontalRule().run() },
@@ -87,6 +89,7 @@ export function RichEditor({
       Prayer,
       VerseQuote,
       ScriptureAndTags,
+      RemoveEmptyBlocks,
       Markdown,
     ],
     content: value,
@@ -204,11 +207,44 @@ export function RichEditor({
   // The formatting bar lives in the page's header (a slot the page leaves for it)
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   useEffect(() => setSlot(document.getElementById('journal-toolbar-slot')), []);
+
+  // ---- Remove: the element under the pointer, or else the one the cursor is in ----
+  const [hovered, setHovered] = useState<Removable | null>(null);
+  const [current, setCurrent] = useState<Removable | null>(null);
+  const overButton = useRef(false);
+  useEffect(() => {
+    if (!editor) return;
+    const sync = () => setCurrent(editor.isFocused || editor.state.selection instanceof NodeSelection ? removableAtSelection(editor) : null);
+    editor.on('selectionUpdate', sync);
+    editor.on('update', sync);
+    editor.on('focus', sync);
+    return () => {
+      editor.off('selectionUpdate', sync);
+      editor.off('update', sync);
+      editor.off('focus', sync);
+    };
+  }, [editor]);
+  const onPointer = (e: React.MouseEvent) => {
+    if (!editor || overButton.current) return;
+    const r = removableAt(editor, e.target as Element);
+    setHovered(h => (h?.pos === r?.pos && h?.node === r?.node ? h : r));
+  };
+  const target = hovered ?? current;
+  const targetBox = (() => {
+    if (!target || !wrapRef.current || !target.dom.isConnected) return null;
+    const a = target.dom.getBoundingClientRect();
+    const box = wrapRef.current.getBoundingClientRect();
+    const thin = a.height < 24;
+    // In the margin beside it when there's room (never over its words); otherwise just above its corner
+    const room = window.innerWidth - a.right > 40;
+    if (room) return { left: a.right - box.left + 36, top: thin ? a.top - box.top + a.height / 2 - 14 : a.top - box.top };
+    return { left: a.right - box.left, top: a.top - box.top - 32 };
+  })();
   const titleRef = useRef(title);
   titleRef.current = title;
 
   return (
-    <div ref={wrapRef} className="relative" onClick={onClick}>
+    <div ref={wrapRef} className="relative" onClick={onClick} onMouseMove={onPointer} onMouseLeave={() => !overButton.current && setHovered(null)}>
       {editor &&
         slot &&
         createPortal(
@@ -216,6 +252,28 @@ export function RichEditor({
           slot
         )}
       <EditorContent editor={editor} />
+
+      {/* Remove the element (table, prayer, verse, divider, quote, code, checklist) */}
+      {editor && editor.isEditable && target && targetBox && (
+        <button
+          type="button"
+          onMouseDown={e => e.preventDefault()}
+          onMouseEnter={() => (overButton.current = true)}
+          onMouseLeave={() => (overButton.current = false)}
+          onClick={() => {
+            removeBlock(editor, target);
+            overButton.current = false;
+            setHovered(null);
+            setCurrent(null);
+          }}
+          aria-label={`Remove ${target.label}`}
+          title={`Remove ${target.label}`}
+          className="absolute z-10 flex size-7 -translate-x-full items-center justify-center rounded-full border border-foreground/12 bg-background text-foreground/55 shadow-sm transition-colors hover:border-red-500/30 hover:bg-red-500/[0.08] hover:text-red-600 dark:hover:text-red-400"
+          style={{ left: targetBox.left, top: targetBox.top }}
+        >
+          <Trash2 className="size-3.5" />
+        </button>
+      )}
 
       {/* Formatting, over a selection */}
       {editor && bubble && (
@@ -336,7 +394,7 @@ function VerseAsk({ at, editor, onDone }: { at: { x: number; y: number }; editor
         .join(' ');
       if (!text) throw new Error('empty');
       const label = `${r.book === 'Psalms' ? 'Psalm' : r.book} ${r.chapter}${r.verse ? `:${r.verse}${r.endVerse ? `–${r.endVerse}` : ''}` : ''}`;
-      editor.chain().focus().insertContent([{ type: 'verse', attrs: { ref: label }, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] }, { type: 'paragraph' }]).run();
+      insertBlock(editor, [{ type: 'verse', attrs: { ref: label }, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] }, { type: 'paragraph' }]);
       onDone();
     } catch {
       setError('Couldn’t load that passage. Check the reference and try again.');

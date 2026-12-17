@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Editor } from '@tiptap/react';
 import { BookOpen, Check, Highlighter, List, ListChecks, ListOrdered, Quote, Share, Table2 } from 'lucide-react';
 import { PrayingHands } from '@/components/icons/PrayingHands';
+import { insertBlock } from './removable';
 
 /** Re-render as the selection and marks change */
 function useEditorTick(editor: Editor | null) {
@@ -77,7 +78,8 @@ export function FormatToolbar({ editor, onVerse, shareText }: { editor: Editor; 
   };
 
   return (
-    <div className="flex items-center gap-2" role="toolbar" aria-label="Formatting">
+    // Pressing a button never takes focus from the page, so you keep typing where you were
+    <div className="flex items-center gap-2" role="toolbar" aria-label="Formatting" onMouseDown={e => e.preventDefault()}>
       <div className="relative flex items-center gap-0.5 rounded-full border border-foreground/10 bg-foreground/[0.02] p-0.5">
         {/* Aa: text styles and formatting */}
         <div className="relative">
@@ -157,7 +159,7 @@ export function FormatToolbar({ editor, onVerse, shareText }: { editor: Editor; 
         <button type="button" onClick={onVerse} aria-label="Insert a Bible verse" title="Bible verse" className={btn()}>
           <BookOpen className="size-[18px]" />
         </button>
-        <button type="button" onClick={() => c().insertContent({ type: 'prayer', content: [{ type: 'paragraph' }] }).run()} aria-label="Insert a prayer" title="Prayer" className={btn()}>
+        <button type="button" onClick={() => insertBlock(editor, { type: 'prayer', content: [{ type: 'paragraph' }] })} aria-label="Insert a prayer" title="Prayer" className={btn()}>
           <PrayingHands className="size-[18px]" />
         </button>
       </div>
