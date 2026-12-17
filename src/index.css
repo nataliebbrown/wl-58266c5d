@@ -578,3 +578,10 @@
 }
 .tw-step-flash { animation: tw-step-flash 1.8s ease-out; }
 @media (prefers-reduced-motion: reduce) { .tw-step-flash { animation: none; outline: 2px solid rgba(245, 223, 184, 0.6); } }
+
+/* Behind the Text: the sentence Sophia is reading, and the verse she's talking about */
+.wl-spoken { transition: background-color .35s ease, color .35s ease; padding: 1px 2px; margin: 0 -2px; }
+.wl-spoken-on { background-color: rgba(57, 119, 196, 0.14); color: hsl(var(--foreground)); }
+.dark .wl-spoken-on { background-color: rgba(121, 164, 216, 0.2); }
+[data-verse][data-spoken-verse="1"] { background-color: rgba(57, 119, 196, 0.1); border-radius: 6px; box-shadow: 0 0 0 4px rgba(57, 119, 196, 0.1); transition: background-color .4s ease, box-shadow .4s ease; }
+.dark [data-verse][data-spoken-verse="1"] { background-color: rgba(121, 164, 216, 0.14); box-shadow: 0 0 0 4px rgba(121, 164, 216, 0.14); }

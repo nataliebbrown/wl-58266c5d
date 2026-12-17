@@ -7,8 +7,9 @@
 // passage shows about God, then a short debrief you can skip. Everything you
 // write is saved to this teaching's own journal page.
 //
-// Audio: the player is here and works like a podcast (play, pause, speed, skip,
-// the text following along), but it isn't connected to a narrator voice yet.
+// Audio: Sophia's recorded voice, played like a podcast (play, pause, speed, skip). The sentence she's
+// saying lights up as she says it (timed from the recording's own pauses), and the verses she names or
+// quotes light up in the reader.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -37,6 +38,8 @@ import {
 import type { BibleReference } from '@/lib/bibleApi';
 import { externalLinks } from '@/lib/teaching/generate';
 import { getNarration, type NarrationStep } from '@/lib/teaching/narration';
+import { loadSpoken, spokenAt, versesSpoken, type SpokenSentence } from '@/lib/teaching/spokenTiming';
+import { norm, Spoken, SpokenContext } from './Spoken';
 import {
   chapterRecapData,
   chapterSessionId,
@@ -101,6 +104,7 @@ export function BehindTheText({
   onRetry,
   onClose,
   onFocus,
+  onSpeaking,
   onGoTo,
   onOpenTool,
   next,
@@ -115,6 +119,8 @@ export function BehindTheText({
   onClose: () => void;
   /** Light up these verses in the reader, with their drawings */
   onFocus: (focus: ReaderFocus) => void;
+  /** While Sophia reads aloud: the verses the sentence she's saying is about (empty when general; null when quiet) */
+  onSpeaking?: (verses: number[] | null) => void;
   onGoTo: (ref: BibleReference) => void;
   onOpenTool: (tool: StudyToolId, verse?: number) => void;
   /** The next block of the chapter */
@@ -152,7 +158,7 @@ export function BehindTheText({
       </div>
     );
   }
-  return <Teacher key={teaching.id} {...{ teaching, onClose, onFocus, onGoTo, onOpenTool, next, chapterLastVerse, chapterComplete, onOpenJournal, onProgress, notesOpen, onToggleNotes }} />;
+  return <Teacher key={teaching.id} {...{ teaching, onClose, onFocus, onSpeaking, onGoTo, onOpenTool, next, chapterLastVerse, chapterComplete, onOpenJournal, onProgress, notesOpen, onToggleNotes }} />;
 }
 
 /** The first time a passage is taught, Sophia writes it (usually 10–30 seconds) */
@@ -232,6 +238,7 @@ function Teacher({
   teaching: t,
   onClose,
   onFocus,
+  onSpeaking,
   onGoTo,
   onOpenTool,
   next,
@@ -245,6 +252,7 @@ function Teacher({
   teaching: Teaching;
   onClose: () => void;
   onFocus: (focus: ReaderFocus) => void;
+  onSpeaking?: (verses: number[] | null) => void;
   onGoTo: (ref: BibleReference) => void;
   onOpenTool: (tool: StudyToolId, verse?: number) => void;
   next: { label: string; go: () => void } | null;
@@ -322,6 +330,22 @@ function Teacher({
   /** The step the player is on now (a late load for an earlier step is ignored) */
   const stepMark = useRef('');
   const duration = audioDuration || secondsFor(narrated);
+  /** When each sentence of this step's recording is spoken (worked out from the recording itself) */
+  const [timing, setTiming] = useState<{ mark: string; sentences: SpokenSentence[] } | null>(null);
+  /** One download for the player and the timing; the plain recording if that fails */
+  const loadInto = async (audio: HTMLAudioElement, mark: string, url: string, text: string) => {
+    try {
+      const { src, timing: sentences } = await loadSpoken(url, text);
+      if (stepMark.current !== mark) return false;
+      audio.src = src;
+      setTiming({ mark, sentences });
+    } catch {
+      if (stepMark.current !== mark) return false;
+      audio.src = url;
+    }
+    audio.dataset.step = mark;
+    return true;
+  };
   if (!audioRef.current && typeof Audio !== 'undefined') audioRef.current = new Audio();
 
   const playStep = async () => {
@@ -331,9 +355,9 @@ function Teacher({
     try {
       if (audio.dataset.step !== `${t.id}:${narrationStep}`) {
         setLoadingAudio(true);
-        const { url } = await getNarration(t, narrationStep);
-        audio.src = url;
-        audio.dataset.step = `${t.id}:${narrationStep}`;
+        const mark = `${t.id}:${narrationStep}`;
+        const { url, text } = await getNarration(t, narrationStep);
+        if (!(await loadInto(audio, mark, url, text))) return;
       }
       audio.playbackRate = speed;
       await audio.play();
@@ -371,12 +395,10 @@ function Teacher({
         const mark = `${t.id}:${narrationStep}`;
         // Only if it's already recorded (free); nothing is recorded until they press play
         getNarration(t, narrationStep, { peek: true })
-          .then(({ url }) => {
+          .then(async ({ url, text }) => {
             if (audio.dataset.step || stepMark.current !== mark) return;
             audio.preload = 'auto';
-            audio.src = url;
-            audio.dataset.step = mark;
-            audio.load();
+            if (await loadInto(audio, mark, url, text)) audio.load();
           })
           .catch(() => null);
       }
@@ -418,7 +440,23 @@ function Teacher({
   const total = counts.reduce((a, b) => a + b, 0) || 1;
   let acc = 0;
   const navigate = useNavigate();
-  const current = elapsed > 0 ? counts.findIndex(c => (acc += c) / total >= elapsed / duration) : -1;
+  const estimated = elapsed > 0 ? counts.findIndex(c => (acc += c) / total >= elapsed / duration) : -1;
+  // The sentence being spoken, from the recording's own pauses (once it has loaded)
+  const sentences = timing && timing.mark === stepMark.current ? timing.sentences : null;
+  const said = sentences && (playing || elapsed > 0) ? spokenAt(sentences, elapsed) : null;
+  const saidPara = said ? sentences!.filter(x => x.para === said.para).map(x => x.text).join(' ') : '';
+  const spoken = said ? { para: saidPara, sentence: said.sentence } : null;
+  // The paragraph on screen it belongs to (a thread row is read as "Name. Note"; titles match none)
+  const current = sentences ? (said ? narrated.findIndex(n => norm(n) === norm(saidPara) || norm(saidPara).endsWith(norm(n))) : -1) : estimated;
+
+  // The verses that sentence is about, lit in the reader
+  const saidKey = said ? `${stepMark.current}:${said.para}:${said.sentence}` : '';
+  useEffect(() => {
+    if (!onSpeaking) return;
+    if (!said) return onSpeaking(null);
+    onSpeaking(versesSpoken(said.text, { book: t.book, chapter: t.chapter, verses: t.verses ?? [], marks: step.kind === 'stop' ? t.stops[step.index].marks : undefined }));
+  }, [saidKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => onSpeaking?.(null), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const go = (i: number) => {
     // Moving on while it plays keeps it playing (except into the debrief)
@@ -442,11 +480,16 @@ function Teacher({
         />
       </div>
 
+      <SpokenContext.Provider value={spoken}>
       <div className="home-scroll min-h-0 flex-1 overflow-y-auto border-t border-foreground/[0.08] px-5 py-5">
         {step.kind === 'intro' && (
           <div className="flex flex-col gap-3">
-            <h2 className={`font-playfair text-[26px] leading-[1.15] text-foreground transition-opacity ${current === 0 || current === -1 ? '' : 'opacity-60'}`}>{t.title}</h2>
-            <p className={`font-scripture text-[17px] italic leading-8 text-foreground/75 transition-opacity ${current === 1 || current === -1 ? '' : 'opacity-60'}`}>{t.intro}</p>
+            <h2 className={`font-playfair text-[26px] leading-[1.15] text-foreground transition-opacity ${current === 0 || current === -1 ? '' : 'opacity-60'}`}>
+              <Spoken text={t.title} />
+            </h2>
+            <p className={`font-scripture text-[17px] italic leading-8 text-foreground/75 transition-opacity ${current === 1 || current === -1 ? '' : 'opacity-60'}`}>
+              <Spoken text={t.intro} />
+            </p>
             <StepIntoMoment book={t.book} chapter={t.chapter} label="Step into this moment in TimeWalk" className={`self-start text-[13px] ${ACCENT} underline-offset-2 hover:underline`} />
             {t.context && (
               <div className="mt-1 flex flex-col gap-2 border-t border-foreground/[0.08] pt-4">
@@ -457,14 +500,16 @@ function Teacher({
                     {t.context.parts.map((part, i) => (
                       <div key={part.label} className={`transition-opacity ${current === -1 || current === i + 2 ? '' : 'opacity-55'}`}>
                         <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/50">{part.label}</dt>
-                        <dd className="mt-0.5 font-scripture text-[16px] leading-7 text-foreground/85">{part.text}</dd>
+                        <dd className="mt-0.5 font-scripture text-[16px] leading-7 text-foreground/85">
+                          <Spoken text={part.text} />
+                        </dd>
                       </div>
                     ))}
                   </dl>
                 ) : (
                   t.context.paragraphs.map((p, i) => (
                     <p key={i} className={`font-scripture text-[16px] leading-7 text-foreground/80 transition-opacity ${current === -1 || current === i + 2 ? '' : 'opacity-55'}`}>
-                      {p}
+                      <Spoken text={p} />
                     </p>
                   ))
                 )}
@@ -492,8 +537,14 @@ function Teacher({
         {step.kind === 'thread' && t.thread && (
           <div className="flex flex-col gap-3">
             <p className={LABEL}>Follow the thread</p>
-            <h2 className="font-playfair text-[24px] leading-snug text-foreground">{t.thread.title}</h2>
-            {t.thread.sub && <p className="text-[15px] leading-relaxed text-foreground/70">{t.thread.sub}</p>}
+            <h2 className="font-playfair text-[24px] leading-snug text-foreground">
+              <Spoken text={t.thread.title} />
+            </h2>
+            {t.thread.sub && (
+              <p className="text-[15px] leading-relaxed text-foreground/70">
+                <Spoken text={t.thread.sub} />
+              </p>
+            )}
             {/* The thread drawn across the whole Bible, stop by stop (the one being read aloud is highlighted) */}
             <div className={`mt-1 ${ACCENT}`}>
               <BibleLine
@@ -511,8 +562,12 @@ function Teacher({
                     <ThreadIcon name={r.icon} size={20} />
                   </span>
                   <div className="flex min-w-0 flex-col gap-0.5 pt-0.5">
-                    <span className="font-playfair text-[17px] leading-tight text-foreground">{r.to}</span>
-                    <span className="font-scripture text-[15px] leading-7 text-foreground/80">{r.note}</span>
+                    <span className="font-playfair text-[17px] leading-tight text-foreground">
+                      <Spoken text={r.to} para={`${r.to}. ${r.note}`} />
+                    </span>
+                    <span className="font-scripture text-[15px] leading-7 text-foreground/80">
+                      <Spoken text={r.note} para={`${r.to}. ${r.note}`} offset={1} />
+                    </span>
                     <button type="button" onClick={() => onGoTo(r.cite.ref)} className={`self-start text-[12px] ${ACCENT} underline-offset-2 hover:underline`}>
                       {r.cite.label}
                     </button>
@@ -521,8 +576,14 @@ function Teacher({
               ))}
             </ol>
             <div className="rounded-2xl border border-[#3977C4]/40 bg-[#3977C4]/[0.08] px-4 py-3.5">
-              <p className="font-playfair text-[18px] leading-snug text-foreground">{t.thread.end.title}</p>
-              {t.thread.end.finale && <p className="mt-1 font-scripture text-[15px] leading-7 text-foreground/80">{t.thread.end.finale}</p>}
+              <p className="font-playfair text-[18px] leading-snug text-foreground">
+                <Spoken text={t.thread.end.title} />
+              </p>
+              {t.thread.end.finale && (
+                <p className="mt-1 font-scripture text-[15px] leading-7 text-foreground/80">
+                  <Spoken text={t.thread.end.finale} />
+                </p>
+              )}
             </div>
             <a href="/patterns?view=themes" onClick={e => (e.preventDefault(), navigate('/patterns?view=themes'))} className={`self-start text-[13px] ${ACCENT} underline-offset-2 hover:underline`}>
               Walk more threads in Pattern Explorer →
@@ -546,10 +607,12 @@ function Teacher({
         {step.kind === 'god' && (
           <div className="flex flex-col gap-3">
             <p className={LABEL}>What this shows you about God</p>
-            <h2 className="font-playfair text-[24px] leading-snug text-foreground">{t.god.title}</h2>
+            <h2 className="font-playfair text-[24px] leading-snug text-foreground">
+              <Spoken text={t.god.title} />
+            </h2>
             {t.god.paragraphs.map((p, i) => (
               <p key={i} className={`font-scripture text-[17px] leading-8 text-foreground/85 transition-opacity ${current === -1 || current === i ? '' : 'opacity-55'}`}>
-                {p}
+                <Spoken text={p} />
               </p>
             ))}
           </div>
@@ -609,6 +672,8 @@ function Teacher({
           </div>
         )}
       </div>
+
+      </SpokenContext.Provider>
 
       {/* The player, and stepping through */}
       <div className="shrink-0 border-t border-foreground/[0.08] px-4 py-3">
@@ -674,10 +739,12 @@ function StopView({
       <p className={LABEL}>
         Stop {number} · {a === b ? `verse ${a}` : `verses ${a}–${b}`}
       </p>
-      <h2 className="font-playfair text-[24px] leading-snug text-foreground">{stop.title}</h2>
+      <h2 className="font-playfair text-[24px] leading-snug text-foreground">
+        <Spoken text={stop.title} />
+      </h2>
       {stop.paragraphs.map((p, i) => (
         <p key={i} className={`font-scripture text-[17px] leading-8 text-foreground/85 transition-opacity ${current === -1 || current === i ? '' : 'opacity-55'}`}>
-          {p}
+          <Spoken text={p} />
         </p>
       ))}
       {(stop.marks?.length ?? 0) > 0 && (
@@ -766,7 +833,7 @@ function Question({ question, initial, onSave }: { question: string; initial: st
   );
 }
 
-/** Podcast-style controls. The narrator voice isn't connected yet: it keeps time and moves the text along. */
+/** Podcast-style controls for Sophia's narration */
 function AudioBar({
   playing,
   loading,
