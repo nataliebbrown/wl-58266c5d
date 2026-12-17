@@ -139,6 +139,8 @@ export interface TodayReading {
   /** Beginner view: a line under the title, and a button that opens the reading */
   invite?: string;
   cta?: string;
+  /** Read today without a plan: what was read (in place of "Day N is ready tomorrow") */
+  doneNote?: string;
 }
 
 export function TodaysReading({
@@ -173,13 +175,13 @@ export function TodaysReading({
       )}
       <span className="h-[23px]" />
       <p className={TYPE.label} style={{ color: t.text }}>
-        {reading.label ?? (reading.done ? 'TODAY’S READING  ·  DONE' : 'TODAY’S READING')}
+        {reading.label ? (reading.done ? `${reading.label}  ·  DONE` : reading.label) : reading.done ? 'TODAY’S READING  ·  DONE' : 'TODAY’S READING'}
       </p>
       <span className="h-2" />
       <h2 className={TYPE.display} style={{ color: t.text }}>
         {reading.title}
       </h2>
-      {reading.invite && (
+      {reading.invite && !reading.done && (
         <>
           <span className="h-1.5" />
           <p className={TYPE.bodyL} style={{ color: t.text }}>
@@ -224,7 +226,7 @@ export function TodaysReading({
         <>
           <span className="h-3.5" />
           <p className={TYPE.small} style={{ color: t.soft }}>
-            You’ve read today’s passage. Day {(reading.day ?? 0) + 1} is ready tomorrow.
+            {reading.doneNote ?? `You’ve read today’s passage. Day ${(reading.day ?? 0) + 1} is ready tomorrow.`}
           </p>
           {echo && (
             <button type="button" onClick={echo.onOpen} className={`group mt-2 inline-flex items-center gap-1.5 ${TYPE.small}`} style={{ color: t.text }}>

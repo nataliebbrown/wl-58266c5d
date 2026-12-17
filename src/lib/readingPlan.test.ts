@@ -13,7 +13,7 @@ import {
   type ReadingPlanId,
 } from './readingPlan';
 import { dateKey, logActivity } from './activityLog';
-import { getPractice, isPracticeDone } from './today/practices';
+import { chaptersReadToday, getPractice, isPracticeDone, scriptureReadToday } from './today/practices';
 
 const TOTAL = BIBLE_BOOKS.reduce((n, b) => n + b.chapters, 0);
 
@@ -120,5 +120,24 @@ describe('the plan keeps up with reading', () => {
     expect(syncPlanWithReading()).toBe(false);
     expect(getActivePlan()!.completedDays).toEqual([]);
     expect(isPracticeDone(getPractice('scripture')!)).toBe(false);
+  });
+  it('without a plan, any chapter read today counts, and Home can say which', () => {
+    expect(scriptureReadToday()).toBe(false);
+    read('John', 1, new Date());
+    read('John', 2, new Date());
+    expect(scriptureReadToday()).toBe(true);
+    expect(isPracticeDone(getPractice('scripture')!)).toBe(true);
+    expect(chaptersReadToday().map(c => c.label)).toEqual(['John 1', 'John 2']);
+  });
+
+  it('with a plan, only today’s plan day counts, for both', () => {
+    choosePlan('canonical');
+    read('Psalms', 23, new Date());
+    syncPlanWithReading();
+    expect(scriptureReadToday()).toBe(false);
+    expect(isPracticeDone(getPractice('scripture')!)).toBe(false);
+    setDayComplete('canonical', 1, true);
+    expect(scriptureReadToday()).toBe(true);
+    expect(isPracticeDone(getPractice('scripture')!)).toBe(true);
   });
 });

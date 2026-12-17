@@ -2,7 +2,7 @@
 
 import { type ActivityEvent, type ActivityType, activitiesOn, dateKey, getActivities, lastNDays, logActivity } from '@/lib/activityLog';
 import type { TimePeriod } from '@/lib/timeAwareness';
-import { getActivePlan } from '@/lib/readingPlan';
+import { getActivePlan, getTodayPlanDay } from '@/lib/readingPlan';
 
 export type PracticeKind = 'linked' | 'guided' | 'check';
 
@@ -43,8 +43,38 @@ function matches(practice: Practice, e: ActivityEvent, onPlan = false): boolean 
   return practice.kind === 'check' ? e.practiceId === practice.id : true;
 }
 
+/**
+ * Has Scripture been read today? The one answer Home's reading card and the rhythm both use:
+ * on a reading plan, today's plan day is read; without one, any chapter read in the Bible today.
+ */
+export function scriptureReadToday(events = getActivities(), now = new Date()): boolean {
+  const plan = getActivePlan();
+  if (plan) return getTodayPlanDay(plan, now).doneToday;
+  const key = dateKey(now);
+  return events.some(e => e.type === 'reading' && dateKey(e.at) === key);
+}
+
+/** The chapters read in the Bible today, in the order read ("John 3", "John 4") */
+export function chaptersReadToday(events = getActivities(), now = new Date()): { label: string; book: string; chapter: number }[] {
+  const key = dateKey(now);
+  const seen = new Set<string>();
+  // The log keeps the newest first: oldest first here, so reads at the same moment keep their order
+  return [...events]
+    .reverse()
+    .filter(e => e.refId?.startsWith('read:') && dateKey(e.at) === key)
+    .sort((a, b) => a.at.localeCompare(b.at))
+    .flatMap(e => {
+      const [, book, chapter] = e.refId!.split(':');
+      const k = `${book}:${chapter}`;
+      if (seen.has(k)) return [];
+      seen.add(k);
+      return [{ label: e.label, book, chapter: Number(chapter) }];
+    });
+}
+
 /** Was this practice done on the given day? */
 export function isPracticeDone(practice: Practice, key = dateKey(new Date()), events = getActivities()): boolean {
+  if (practice.id === 'scripture' && key === dateKey(new Date())) return scriptureReadToday(events);
   const onPlan = practice.id === 'scripture' && !!getActivePlan();
   return activitiesOn(key, events).some(e => matches(practice, e, onPlan));
 }

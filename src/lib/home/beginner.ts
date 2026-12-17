@@ -165,7 +165,8 @@ export const graduateHome = () => setFlag(GRADUATED_KEY);
 export function isStepDone(step: BeginnerStep): boolean {
   switch (step.kind) {
     case 'read':
-      return getReadingHistory().length > 0;
+      // Read, not just opened: the same signal as Read Scripture in the rhythm and Home's reading card
+      return getActivities().some(e => e.type === 'reading');
     case 'sophia':
       return flag(ASKED_SOPHIA_KEY);
     case 'practice':

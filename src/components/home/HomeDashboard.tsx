@@ -17,7 +17,7 @@ import { getInsightCount, getTopThemes } from '@/lib/insights';
 import { getBookFocus, getDayVerse, parseFocusRef } from '@/lib/home/bookFocus';
 import { beginnerPlanFor, isBeginner, personaFor } from '@/lib/home/beginner';
 import { getActivities } from '@/lib/activityLog';
-import { weekDots } from '@/lib/today/practices';
+import { chaptersReadToday, scriptureReadToday, weekDots } from '@/lib/today/practices';
 import { HomeHeader } from './HomeHeader';
 import { HomeSophia, type SophiaReflection } from './HomeSophia';
 import { HomeRhythm } from './HomeRhythm';
@@ -122,6 +122,22 @@ function useHomeData(night: boolean, beginner: boolean, previewPersona: string |
   // The title is about God in this very passage (not the whole book)
   const todayTitle = firstChapter ? passageTitle(firstChapter.book, firstChapter.chapter, lastChapter?.book, lastChapter?.chapter) : undefined;
   const verse = getDayVerse(night);
+  // Read today? The same answer the rhythm's "Read Scripture" gives
+  const readChapters = chaptersReadToday();
+  const readNow = scriptureReadToday();
+  const names = readChapters.map(c => c.label);
+  const readList = names.length > 3 ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more` : names.length === 3 ? `${names[0]}, ${names[1]}, and ${names[2]}` : names.join(' and ');
+  const doneNote = readChapters.length ? `You read ${readList} today.` : 'You’ve read Scripture today.';
+  // After reading without a plan: on to the chapter after the last one read
+  const lastRead = readChapters.at(-1);
+  const nextChapter = lastRead
+    ? (() => {
+        const b = BIBLE_BOOKS.find(x => x.name === lastRead.book);
+        if (b && lastRead.chapter < b.chapters) return { book: lastRead.book, chapter: lastRead.chapter + 1 };
+        const nb = BIBLE_BOOKS[BIBLE_BOOKS.findIndex(x => x.name === lastRead.book) + 1];
+        return nb ? { book: nb.name, chapter: 1 } : { book: lastRead.book, chapter: lastRead.chapter };
+      })()
+    : null;
   const today: TodayReading = planDay
     ? {
         day: planDay.day,
@@ -138,10 +154,16 @@ function useHomeData(night: boolean, beginner: boolean, previewPersona: string |
             title: starter.firstReading.title,
             invite: starter.firstReading.invite,
             passages: `${short(starter.firstReading.book)} ${starter.firstReading.chapter}`,
-            cta: 'Start reading',
+            ...(readNow && nextChapter
+              ? { done: true, doneNote, cta: `Keep reading: ${short(nextChapter.book)} ${nextChapter.chapter}` }
+              : { cta: 'Start reading' }),
           }
-        : { title: 'The God who speaks', verse };
+        : readNow
+          ? { title: 'The God who speaks', verse, done: true, doneNote, ...(nextChapter ? { cta: `Keep reading: ${short(nextChapter.book)} ${nextChapter.chapter}` } : {}) }
+          : { title: 'The God who speaks', verse };
   const startReading = () => {
+    // Read today without a plan: carry on from the last chapter
+    if (!plan && readNow && nextChapter) return navigate('/bible', { state: { initialReference: nextChapter } });
     if (!plan && beginner) return navigate('/bible', { state: { initialReference: { book: starter.firstReading.book, chapter: starter.firstReading.chapter } } });
     if (!plan || !planDay) return navigate('/reading');
     const state: PlanDayState = { planId: plan.planId, day: planDay.day };
