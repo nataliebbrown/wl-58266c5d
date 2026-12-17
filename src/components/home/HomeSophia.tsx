@@ -11,7 +11,7 @@ import { saveInsight } from '@/lib/insights';
 import { renderSophiaMarkdown } from '@/lib/sophiaMarkdown';
 import type { BibleReference } from '@/lib/bibleApi';
 import sophiaOrb from '@/assets/home/sophia-orb.png';
-import { ArrowUp, BookIcon, Bookmark, Expand, Mic, Plus } from './homeIcons';
+import { ArrowUp, BookIcon, Bookmark, Expand, Mic, NewChat, Plus } from './homeIcons';
 import { TYPE, type HomeTheme } from './homeTheme';
 
 /** Where they are in their day, so Sophia can meet them there */
@@ -77,7 +77,7 @@ export function HomeSophia({
   ]
     .filter(Boolean)
     .join('\n\n');
-  const { messages, isTyping, sendMessage, loadMessages } = useSophiaChat({ conversationId: convIdRef.current, systemContext });
+  const { messages, isTyping, sendMessage, loadMessages, clearMessages, cancelRequest } = useSophiaChat({ conversationId: convIdRef.current, systemContext });
   // Their last Home conversation (to pick back up)
   const [lastId] = useState<string | null>(() => {
     try {
@@ -188,8 +188,28 @@ export function HomeSophia({
               </p>
             </div>
           </div>
+          <div className="flex shrink-0 items-center gap-3">
+          {/* A fresh conversation (the last one stays in Chat's history) */}
           <button
             type="button"
+            onClick={() => {
+              cancelRequest();
+              convIdRef.current = null;
+              clearMessages();
+              setValue('');
+              setSaved(false);
+              inputRef.current?.focus();
+            }}
+            disabled={!hasMessages}
+            aria-label="New chat"
+            title="New chat"
+            className="p-0.5 transition-opacity disabled:cursor-default disabled:opacity-40"
+          >
+            <NewChat color={sp.accent} />
+          </button>
+          <button
+            type="button"
+            title="Open in Chat"
             // The conversation so far carries over to the full Chat page
             onClick={() => navigate('/chat', convIdRef.current ? { state: { conversationId: convIdRef.current } } : undefined)}
             aria-label="Open the full conversation"
@@ -197,6 +217,7 @@ export function HomeSophia({
           >
             <Expand color={sp.accent} />
           </button>
+          </div>
         </div>
       </div>
 

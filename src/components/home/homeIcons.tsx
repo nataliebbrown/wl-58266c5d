@@ -42,6 +42,14 @@ export const Expand = ({ color }: P) => (
   </svg>
 );
 
+/** A pencil on a page: start a new conversation */
+export const NewChat = ({ color }: P) => (
+  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden>
+    <path d="M8.25 3H4.5C3.67 3 3 3.67 3 4.5V13.5C3 14.33 3.67 15 4.5 15H13.5C14.33 15 15 14.33 15 13.5V9.75" stroke={color} strokeWidth="1.6" {...s} />
+    <path d="M13.69 2.06C14.27 1.48 15.21 1.48 15.79 2.06C16.37 2.64 16.37 3.58 15.79 4.16L9.38 10.57L6.75 11.25L7.43 8.62L13.69 2.06Z" stroke={color} strokeWidth="1.6" {...s} />
+  </svg>
+);
+
 export const Bookmark = ({ color }: P) => (
   <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden>
     <path d="M3.75 1.875H11.25V13.75L7.5 11.25L3.75 13.75V1.875Z" stroke={color} strokeWidth="1.6" {...s} />
