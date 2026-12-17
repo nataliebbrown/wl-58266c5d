@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
@@ -54,6 +54,32 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
     };
   }, []);
 
+  // Fade the list's top or bottom edge only when there's more to scroll that way
+  const listRef = useRef<HTMLDivElement>(null);
+  const [fade, setFade] = useState({ top: false, bottom: false });
+  const updateFade = useCallback(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const top = el.scrollTop > 2;
+    const bottom = el.scrollTop + el.clientHeight < el.scrollHeight - 2;
+    setFade(f => (f.top === top && f.bottom === bottom ? f : { top, bottom }));
+  }, []);
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    updateFade();
+    const ro = new ResizeObserver(updateFade);
+    ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
+    return () => ro.disconnect();
+  }, [updateFade, editing, rhythmIds]);
+  const fadeMask = fade.top || fade.bottom
+    ? (() => {
+        const m = `linear-gradient(to bottom, ${fade.top ? 'transparent 0, #000 24px' : '#000 0'}, ${fade.bottom ? '#000 calc(100% - 56px), transparent calc(100% - 8px)' : '#000 100%'})`;
+        return { maskImage: m, WebkitMaskImage: m };
+      })()
+    : undefined;
+
   const events = useMemo(() => getActivities(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
   const plan = useMemo(() => getActivePlan(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
   // Today's plan day (a day finished today stays today's until tomorrow)
@@ -98,8 +124,8 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
   );
 
   return (
-    <section data-tour="rhythm-card" className="home-scroll flex w-full flex-col gap-6 overflow-hidden rounded-[28px] border p-8 lg:min-h-0 lg:overflow-y-auto" style={{ background: r.bg, borderColor: r.border, backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)' }}>
-      <div className="flex items-center justify-between gap-3">
+    <section data-tour="rhythm-card" className="flex w-full flex-[0_1_auto] flex-col gap-6 overflow-hidden rounded-[28px] border p-8 lg:min-h-0" style={{ background: r.bg, borderColor: r.border, backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)' }}>
+      <div className="flex shrink-0 items-center justify-between gap-3">
         <p className={`${TYPE.label} text-white`}>
           YOUR RHYTHM
           {practices.length > 0 && !editing && (
@@ -114,6 +140,8 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
         </button>
       </div>
 
+      {/* The header stays put; the practices scroll under it, fading at the edges when there's more */}
+      <div ref={listRef} onScroll={updateFade} className="home-scroll -mx-8 -mb-8 min-h-0 flex-1 overflow-y-auto px-8 pb-8" style={fadeMask}>
       {editing ? (
         <ul className="flex flex-col gap-4">
           {PRACTICES.map(p => {
@@ -165,6 +193,7 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
           })}
         </ul>
       )}
+      </div>
 
       {/* Portal: the Home canvas is scaled, so the full-screen player renders outside it */}
       {createPortal(

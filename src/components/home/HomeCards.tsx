@@ -11,34 +11,42 @@ type T = { theme: HomeTheme };
 
 const ARC = 'M9.89922 115.2C110.099 -21.5996 210.299 -21.5996 310.499 115.2';
 
+/** The arc's box in its own units (cropped to the curve, with room for the dot) */
+const ARC_VIEW = { x: 0, y: 8, w: 320.4, h: 117 };
+/** The arc never gets wider than this, and below MIN_ARC the card switches to a single progress row */
+const MAX_ARC = 280;
+const MIN_ARC = 170;
+
 export function CurriculumGauge({ theme, title, percent, onClick, resume, onResume }: T & { title: string; percent: number; onClick: () => void; /** The lesson to pick up (when started) */ resume?: string | null; onResume: () => void }) {
   const pathRef = useRef<SVGPathElement>(null);
+  const areaRef = useRef<HTMLSpanElement>(null);
   const [dot, setDot] = useState<{ x: number; y: number } | null>(null);
+  // The arc takes whatever room the card has left, so the header and button always show
+  const [arcW, setArcW] = useState(MAX_ARC);
   const fraction = Math.max(0, Math.min(1, percent / 100));
+  const compact = arcW < MIN_ARC;
+
+  useLayoutEffect(() => {
+    const el = areaRef.current;
+    if (!el) return;
+    const measure = () => setArcW(Math.floor(Math.min(el.clientWidth, MAX_ARC, (el.clientHeight * ARC_VIEW.w) / ARC_VIEW.h)));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   useLayoutEffect(() => {
     const path = pathRef.current;
     if (!path || typeof path.getTotalLength !== 'function') return;
     const pt = path.getPointAtLength(path.getTotalLength() * fraction);
     setDot({ x: pt.x, y: pt.y });
-  }, [fraction]);
+  }, [fraction, compact]);
 
   const p = theme.path;
-  // Start, or pick up the lesson they were on
-  const cta = (
-    <button
-      type="button"
-      onClick={e => {
-        e.stopPropagation();
-        onResume();
-      }}
-      className={`flex h-11 w-full shrink-0 items-center justify-center gap-1.5 rounded-[22px] px-5 font-medium transition-opacity hover:opacity-90 ${TYPE.body}`}
-      style={{ background: theme.reading.cta, color: theme.reading.ctaText }}
-    >
-      <span className="truncate">{resume ? `Continue: ${resume}` : 'Start your first lesson'}</span>
-      <span aria-hidden>↗</span>
-    </button>
-  );
+  const arcH = (arcW * ARC_VIEW.h) / ARC_VIEW.w;
+  // Where the arc's ends sit, from the top of its box
+  const baseY = ((115.2 - ARC_VIEW.y) / ARC_VIEW.h) * arcH;
   return (
     <div
       role="link"
@@ -48,7 +56,7 @@ export function CurriculumGauge({ theme, title, percent, onClick, resume, onResu
         if (e.key === 'Enter') onClick();
       }}
       data-tour="curriculum-card"
-      className="flex min-h-[250px] w-full shrink cursor-pointer flex-col overflow-hidden rounded-[27px] border p-5 text-left"
+      className="flex h-[340px] w-full cursor-pointer [.home-left_&]:h-auto [.home-left_&]:max-h-[360px] [.home-left_&]:min-h-[200px] [.home-left_&]:flex-[1_1_0] flex-col gap-4 overflow-hidden rounded-[27px] border p-5 text-left"
       style={{ background: theme.glass.bg, borderColor: theme.glass.border, color: theme.glass.text }}
       aria-label={percent > 0 ? `${title}, your learning path: ${percent}% complete` : `${title}, your learning path: start your first lesson`}
     >
@@ -67,25 +75,47 @@ export function CurriculumGauge({ theme, title, percent, onClick, resume, onResu
         </span>
       </span>
 
-      {/* Gauge */}
-      <span className="relative flex h-[200px] w-full shrink-0 flex-col items-center justify-end gap-1 pb-3">
-        <svg className="absolute bottom-[78px] left-1/2 -translate-x-1/2" width="240" height="95.7" viewBox="0 0 320.4 127.8" fill="none" aria-hidden>
-          <path ref={pathRef} d={ARC} stroke={theme.gauge.track} strokeOpacity="0.38" strokeWidth="1.8" />
-          {fraction > 0 && <path d={ARC} pathLength={1} strokeDasharray={`${fraction} 1`} stroke={theme.gauge.fill} strokeWidth="3.6" strokeLinecap="round" />}
-          {dot && <circle cx={dot.x} cy={dot.y} r="3.6" fill={theme.gauge.fill} />}
-        </svg>
-        {percent > 0 ? (
-          <>
-            <span className={`text-center ${TYPE.stat}`}>{percent}%</span>
-            <span className={`text-center ${TYPE.heading}`}>Your curriculum</span>
-          </>
+      {/* Progress: an arc with the percentage inside it, or one row when the card is short */}
+      <span ref={areaRef} className="relative flex min-h-0 w-full flex-1 items-center justify-center">
+        {compact ? (
+          <span className="flex w-full items-center gap-3">
+            <span className="relative h-1 flex-1 overflow-hidden rounded-full" style={{ background: theme.gauge.track, opacity: 0.9 }}>
+              <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.max(fraction * 100, 2)}%`, background: theme.gauge.fill }} />
+            </span>
+            <span className={`shrink-0 font-medium tabular-nums ${TYPE.bodyL}`}>{percent}%</span>
+          </span>
         ) : (
-          // Nothing to measure yet: the way in, right where the number will be
-          cta
+          <span className="relative block" style={{ width: arcW, height: arcH }}>
+            <svg className="absolute inset-0" width={arcW} height={arcH} viewBox={`${ARC_VIEW.x} ${ARC_VIEW.y} ${ARC_VIEW.w} ${ARC_VIEW.h}`} fill="none" aria-hidden>
+              <path ref={pathRef} d={ARC} stroke={theme.gauge.track} strokeOpacity="0.38" strokeWidth="1.8" />
+              {fraction > 0 && <path d={ARC} pathLength={1} strokeDasharray={`${fraction} 1`} stroke={theme.gauge.fill} strokeWidth="3.6" strokeLinecap="round" />}
+              {dot && <circle cx={dot.x} cy={dot.y} r="3.6" fill={theme.gauge.fill} />}
+            </svg>
+            {percent > 0 && (
+              <span
+                className="absolute left-1/2 -translate-x-1/2 text-center leading-none tracking-[-0.04em] tabular-nums"
+                style={{ fontSize: Math.round(arcH * 0.46), top: baseY - arcH * 0.46 }}
+              >
+                {percent}%
+              </span>
+            )}
+          </span>
         )}
       </span>
 
-      {percent > 0 && cta}
+      {/* Start, or pick up the lesson they were on */}
+      <button
+        type="button"
+        onClick={e => {
+          e.stopPropagation();
+          onResume();
+        }}
+        className={`flex h-11 w-full shrink-0 items-center justify-center gap-1.5 rounded-[22px] px-5 font-medium transition-opacity hover:opacity-90 ${TYPE.body}`}
+        style={{ background: theme.reading.cta, color: theme.reading.ctaText }}
+      >
+        <span className="truncate">{resume ? `Continue: ${resume}` : 'Start your first lesson'}</span>
+        <span aria-hidden>↗</span>
+      </button>
     </div>
   );
 }
