@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, HandHeart } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { fetchPassage } from '@/lib/bibleApi';
 import { getPrayerPause, logPrayed, markPrayerShown, PAUSE, PRAYER, REMINDER_OPTIONS, setPrayerReminder, type PrayerReminder } from '@/lib/prayerPause';
+import { PrayingHands } from '@/components/icons/PrayingHands';
 
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -131,7 +132,7 @@ export function PrayerPause({ onClose }: { onClose: () => void }) {
                 I’ve prayed, open the Word <ArrowRight className="h-4 w-4" />
               </button>
               <button type="button" onClick={() => setPraying(true)} className="inline-flex items-center gap-2 rounded-full border border-foreground/20 px-5 py-2.5 text-sm hover:bg-foreground/[0.05]">
-                <HandHeart className="h-4 w-4" /> Pray with me
+                <PrayingHands className="h-4 w-4" /> Pray with me
               </button>
             </div>
           </>
@@ -177,7 +178,7 @@ export function PrayerPause({ onClose }: { onClose: () => void }) {
                 </button>
               ))}
             </div>
-            <p className="mt-2 text-[11px] text-foreground/40">You can always pause to pray from the <HandHeart className="inline h-3 w-3" /> button above the Bible, and change this in Settings.</p>
+            <p className="mt-2 text-[11px] text-foreground/40">You can always pause to pray from the <PrayingHands className="inline h-3 w-3" /> button above the Bible, and change this in Settings.</p>
           </div>
         ) : first ? null : (
           <div className="mt-10 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[12px] text-foreground/45">

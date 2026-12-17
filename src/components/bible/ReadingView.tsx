@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef, useLayoutEffect } from 'react
 import { syncPlanWithReading } from '@/lib/readingPlan';
 import { getConnections, strongVerses } from '@/lib/patterns/data';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, ChevronDown, Type, Sparkles, NotebookText, HandHeart } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronDown, Type, Sparkles, NotebookText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { VerseText } from './VerseText';
 import { SectionHeading } from './SectionHeading';
@@ -24,6 +24,7 @@ import type { MeditateLocationState } from '@/lib/meditation/storage';
 import type { Discovery } from '@/lib/home/discoveries';
 import { dateKey, getActivities, logActivity } from '@/lib/activityLog';
 import { lightPassage } from '@/lib/constellation/light';
+import { PrayingHands } from '@/components/icons/PrayingHands';
 import {
   AnnotationOverlay,
   DiscoveryGuide,
@@ -1061,7 +1062,7 @@ export function ReadingView({
             )}
             {onPray && (
               <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" onClick={onPray} title="Pause to pray" aria-label="Pause to pray">
-                <HandHeart className="w-4 h-4" />
+                <PrayingHands className="w-4 h-4" />
               </Button>
             )}
             <Button

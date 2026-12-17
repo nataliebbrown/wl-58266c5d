@@ -30,6 +30,10 @@ import {
   NotebookText,
   Pause,
   Play,
+  RotateCcw,
+  RotateCw,
+  ChevronLeft,
+  ChevronRight,
   SkipBack,
   SkipForward,
   Sparkles,
@@ -484,6 +488,39 @@ function Teacher({
   /** What she's doing, in a word, for the player */
   const doing = part ? (part.kind === 'read' ? `Reading ${part.from === part.to ? `verse ${part.from}` : `verses ${part.from}–${part.to}`}` : part.from ? `On ${part.from === part.to ? `verse ${part.from}` : `verses ${part.from}–${part.to}`}` : '') : '';
 
+  /** Move to a moment in the recording */
+  const seek = (time: number) => {
+    const audio = audioRef.current;
+    if (!audio || !audioDuration) return;
+    audio.currentTime = Math.max(0, Math.min(audioDuration - 0.1, time));
+    setElapsed(audio.currentTime);
+  };
+  const audioParts = useMemo(() => {
+    if (!parts) return [];
+    const span = (p: { from: number; to: number }) => (p.from === p.to ? `verse ${p.from}` : `verses ${p.from}–${p.to}`);
+    let teach = 0;
+    const words = (t: string, n: number) => {
+      const w = t.replace(/^[“"']+/, '').split(/\s+/);
+      return w.slice(0, n).join(' ') + (w.length > n ? '…' : '');
+    };
+    return parts.map((p, i) => ({
+      start: p.start,
+      end: p.end,
+      reading: p.kind === 'read',
+      label:
+        p.kind === 'read'
+          ? `Reading ${span(p)}`
+          : i === parts.length - 1 && question
+            ? 'A question to sit with'
+            : p.from
+              ? `On ${span(p)}`
+              : teach++ === 0
+                ? 'Opening'
+                : 'Teaching',
+      hint: words(p.text, 7),
+    }));
+  }, [parts, question]);
+
   // The verses she's reading or talking about, lit in the reader
   const saidKey = part ? `${stepMark.current}:p${part.start}` : said ? `${stepMark.current}:${said.para}:${said.sentence}` : '';
   useEffect(() => {
@@ -726,6 +763,9 @@ function Teacher({
             onToggle={() => (playing ? pause() : playStep())}
             elapsed={elapsed}
             duration={duration}
+            canSeek={audioDuration > 0}
+            onSeek={seek}
+            parts={audioParts}
             speed={speed}
             onSpeed={setSpeed}
             onBack={() => go(at - 1)}
@@ -875,6 +915,9 @@ function Question({ question, initial, onSave }: { question: string; initial: st
 }
 
 /** Podcast-style controls for Sophia's narration */
+type AudioPart = { start: number; end: number; label: string; reading: boolean; /** Its first few words */ hint?: string };
+
+/** Podcast-style controls for Sophia's narration: scrub anywhere, skip 15 seconds, jump between parts */
 function AudioBar({
   doing,
   playing,
@@ -883,6 +926,9 @@ function AudioBar({
   onToggle,
   elapsed,
   duration,
+  canSeek,
+  onSeek,
+  parts,
   speed,
   onSpeed,
   onBack,
@@ -897,47 +943,164 @@ function AudioBar({
   onToggle: () => void;
   elapsed: number;
   duration: number;
+  /** The recording is loaded, so it can be moved through */
+  canSeek: boolean;
+  onSeek: (t: number) => void;
+  /** The readings and teaching in this step's recording */
+  parts: AudioPart[];
   speed: number;
   onSpeed: (s: number) => void;
   onBack: () => void;
   onForward: () => void;
   canBack: boolean;
 }) {
-  const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-  const speeds = [1, 1.25, 1.5, 2];
+  const fmt = (s: number) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
+  const speeds = [0.75, 1, 1.25, 1.5, 2];
+  const track = useRef<HTMLDivElement>(null);
+  const [hover, setHover] = useState<number | null>(null);
+  const [dragging, setDragging] = useState<number | null>(null);
+  const [showParts, setShowParts] = useState(false);
+  const shown = dragging ?? elapsed;
+  const pct = (t: number) => `${Math.max(0, Math.min(100, (t / (duration || 1)) * 100))}%`;
+  const timeAt = (clientX: number) => {
+    const r = track.current!.getBoundingClientRect();
+    return Math.max(0, Math.min(1, (clientX - r.left) / r.width)) * duration;
+  };
+  const partAtTime = (t: number) => [...parts].reverse().find(p => p.start <= t + 0.05);
+  const current = partAtTime(elapsed);
+  const skip = (d: number) => onSeek(Math.max(0, Math.min(duration - 0.5, elapsed + d)));
+  const idx = current ? parts.indexOf(current) : -1;
+
   return (
-    <div className="flex flex-col gap-1.5" data-tour-id="teaching-audio">
-      <div className="flex items-center gap-2">
-        <button type="button" onClick={onBack} disabled={!canBack} aria-label="Previous stop" className="flex size-8 items-center justify-center rounded-full text-foreground/60 hover:text-foreground disabled:opacity-30">
+    <div className="relative flex flex-col gap-1.5" data-tour-id="teaching-audio">
+      <div className="flex items-center gap-1">
+        <button type="button" onClick={onBack} disabled={!canBack} aria-label="Previous stop" title="Previous stop" className="flex size-8 items-center justify-center rounded-full text-foreground/55 hover:text-foreground disabled:opacity-30">
           <SkipBack className="size-4" />
         </button>
-        <button type="button" onClick={onToggle} disabled={loading} aria-label={playing ? 'Pause' : 'Play'} className="flex size-10 items-center justify-center rounded-full bg-foreground text-background hover:opacity-90 disabled:opacity-70">
+        <button type="button" onClick={() => skip(-15)} disabled={!canSeek} aria-label="Back 15 seconds" title="Back 15 seconds" className="relative flex size-8 items-center justify-center rounded-full text-foreground/70 hover:text-foreground disabled:opacity-30">
+          <RotateCcw className="size-[18px]" />
+          <span className="absolute text-[7px] font-semibold tabular-nums">15</span>
+        </button>
+        <button type="button" onClick={onToggle} disabled={loading} aria-label={playing ? 'Pause' : 'Play'} className="mx-0.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-foreground text-background hover:opacity-90 disabled:opacity-70">
           {loading ? <Loader2 className="size-4 animate-spin" /> : playing ? <Pause className="size-4" /> : <Play className="ml-0.5 size-4" />}
         </button>
-        <button type="button" onClick={onForward} aria-label="Next stop" className="flex size-8 items-center justify-center rounded-full text-foreground/60 hover:text-foreground">
+        <button type="button" onClick={() => skip(15)} disabled={!canSeek} aria-label="Forward 15 seconds" title="Forward 15 seconds" className="relative flex size-8 items-center justify-center rounded-full text-foreground/70 hover:text-foreground disabled:opacity-30">
+          <RotateCw className="size-[18px]" />
+          <span className="absolute text-[7px] font-semibold tabular-nums">15</span>
+        </button>
+        <button type="button" onClick={onForward} aria-label="Next stop" title="Next stop" className="flex size-8 items-center justify-center rounded-full text-foreground/55 hover:text-foreground">
           <SkipForward className="size-4" />
         </button>
-        <div className="mx-1 flex min-w-0 flex-1 flex-col gap-1">
-          <div className="h-1 overflow-hidden rounded-full bg-foreground/15" role="progressbar" aria-valuemin={0} aria-valuemax={Math.round(duration)} aria-valuenow={Math.round(elapsed)}>
-            <div className="h-full rounded-full bg-foreground/70 transition-[width] duration-200" style={{ width: `${Math.min(100, (elapsed / duration) * 100)}%` }} />
+
+        {/* The scrubber: click or drag anywhere; the verse readings are marked along it */}
+        <div className="mx-2 flex min-w-0 flex-1 flex-col gap-1">
+          <div
+            ref={track}
+            role="slider"
+            tabIndex={canSeek ? 0 : -1}
+            aria-label="Position in Sophia's teaching"
+            aria-valuemin={0}
+            aria-valuemax={Math.round(duration)}
+            aria-valuenow={Math.round(shown)}
+            aria-valuetext={`${fmt(shown)} of ${fmt(duration)}${current ? `, ${current.label}` : ''}`}
+            aria-disabled={!canSeek}
+            onPointerDown={e => {
+              if (!canSeek) return;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              setDragging(timeAt(e.clientX));
+            }}
+            onPointerMove={e => {
+              if (!canSeek) return;
+              const t = timeAt(e.clientX);
+              setHover(t);
+              if (dragging !== null) setDragging(t);
+            }}
+            onPointerUp={e => {
+              if (dragging === null) return;
+              onSeek(timeAt(e.clientX));
+              setDragging(null);
+            }}
+            onPointerLeave={() => setHover(null)}
+            onKeyDown={e => {
+              if (!canSeek) return;
+              const d = e.key === 'ArrowRight' ? 5 : e.key === 'ArrowLeft' ? -5 : e.key === 'PageUp' ? 30 : e.key === 'PageDown' ? -30 : 0;
+              if (d) (e.preventDefault(), skip(d));
+              if (e.key === 'Home') (e.preventDefault(), onSeek(0));
+              if (e.key === 'End') (e.preventDefault(), onSeek(Math.max(0, duration - 1)));
+            }}
+            className={`group relative flex h-4 items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#3977C4]/50 ${canSeek ? 'cursor-pointer' : 'cursor-default'}`}
+          >
+            <div className="relative h-1 w-full overflow-hidden rounded-full bg-foreground/15 transition-[height] group-hover:h-1.5">
+              {parts
+                .filter(p => p.reading)
+                .map(p => (
+                  <span key={p.start} className="absolute inset-y-0 bg-[#3977C4]/45 dark:bg-[#79A4D8]/45" style={{ left: pct(p.start), width: `calc(${pct(p.end)} - ${pct(p.start)})` }} />
+                ))}
+              <div className="absolute inset-y-0 left-0 bg-foreground/70" style={{ width: pct(shown) }} />
+            </div>
+            {canSeek && <span className="pointer-events-none absolute size-3 -translate-x-1/2 rounded-full bg-foreground opacity-0 shadow transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" style={{ left: pct(shown), opacity: dragging !== null ? 1 : undefined }} />}
+            {canSeek && hover !== null && (
+              <span className="pointer-events-none absolute bottom-5 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-[11px] text-background shadow" style={{ left: pct(dragging ?? hover) }}>
+                {fmt(dragging ?? hover)}
+                {partAtTime(dragging ?? hover)?.label ? ` · ${partAtTime(dragging ?? hover)!.label}` : ''}
+              </span>
+            )}
           </div>
           <div className="flex justify-between text-[11px] tabular-nums text-foreground/45">
-            <span>{fmt(elapsed)}</span>
-            <span>{fmt(duration)}</span>
+            <span>{fmt(shown)}</span>
+            <span>-{fmt(duration - shown)}</span>
           </div>
         </div>
         <button
           type="button"
           onClick={() => onSpeed(speeds[(speeds.indexOf(speed) + 1) % speeds.length])}
           aria-label={`Playback speed ${speed}x`}
+          title="Playback speed"
           className="h-7 shrink-0 rounded-full border border-foreground/20 px-2 text-[12px] tabular-nums text-foreground/75 hover:bg-foreground/[0.05]"
         >
           {speed}×
         </button>
       </div>
-      <p className="text-[11px] text-foreground/40">
-        {error ? error : loading ? 'Sophia is preparing this part of the teaching (the first time takes about half a minute)…' : doing ? <span className="text-foreground/60">{doing}</span> : 'Listen as Sophia teaches, verse by verse. What she’s on lights up.'}
-      </p>
+
+      <div className="flex items-center justify-between gap-2">
+        <p className="min-w-0 truncate text-[11px] text-foreground/40">
+          {error ? error : loading ? 'Sophia is preparing this part of the teaching (the first time takes about half a minute)…' : doing ? <span className="text-foreground/60">{doing}</span> : 'Listen as Sophia teaches, verse by verse. What she’s on lights up.'}
+        </p>
+        {canSeek && parts.length > 1 && (
+          <div className="flex shrink-0 items-center gap-0.5 text-[11px] text-foreground/55">
+            <button type="button" onClick={() => onSeek(idx > 0 && elapsed - parts[idx].start < 2 ? parts[idx - 1].start : (current?.start ?? 0))} aria-label="Previous part" title="Previous part" className="flex size-6 items-center justify-center rounded-full hover:bg-foreground/[0.06] hover:text-foreground">
+              <ChevronLeft className="size-3.5" />
+            </button>
+            <button type="button" onClick={() => setShowParts(o => !o)} aria-expanded={showParts} className="rounded-full px-2 py-0.5 hover:bg-foreground/[0.06] hover:text-foreground">
+              Parts {idx >= 0 ? `${idx + 1}/${parts.length}` : ''}
+            </button>
+            <button type="button" onClick={() => idx < parts.length - 1 && onSeek(parts[idx + 1].start)} disabled={idx >= parts.length - 1} aria-label="Next part" title="Next part" className="flex size-6 items-center justify-center rounded-full hover:bg-foreground/[0.06] hover:text-foreground disabled:opacity-30">
+              <ChevronRight className="size-3.5" />
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Every reading and teaching part, to jump straight to */}
+      {showParts && (
+        <div className="absolute bottom-full right-0 z-20 mb-2 max-h-80 w-80 overflow-y-auto rounded-2xl border border-foreground/10 bg-background p-1.5 shadow-xl">
+          {parts.map((p, i) => (
+            <button
+              key={p.start}
+              type="button"
+              onClick={() => (onSeek(p.start), setShowParts(false))}
+              className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[12px] hover:bg-foreground/[0.05] ${i === idx ? 'bg-foreground/[0.06] text-foreground' : 'text-foreground/70'}`}
+            >
+              {p.reading ? <BookOpen className="size-3.5 shrink-0 text-[#3977C4] dark:text-[#79A4D8]" /> : <MessageSquareText className="size-3.5 shrink-0 text-foreground/40" />}
+              <span className="min-w-0 flex-1">
+                <span className="block">{p.label}</span>
+                {p.hint && <span className="block truncate text-[11px] text-foreground/40">{p.hint}</span>}
+              </span>
+              <span className="tabular-nums text-foreground/40">{fmt(p.start)}</span>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
