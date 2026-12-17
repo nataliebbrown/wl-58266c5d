@@ -41,7 +41,7 @@ export const FINDS: Find[] = [
     refs: [ref('Judges 2:6–10', 'Judges', 2, 6), ref('Joshua 24:1', 'Joshua', 24, 1)],
     chapters: [{ book: 'Judges', from: 1, to: 21 }, { book: 'Joshua', from: 1, to: 24 }],
     commonsSearch: 'Merneptah Stele',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'tel-dan-stele',
@@ -56,7 +56,7 @@ export const FINDS: Find[] = [
     refs: [ref('2 Samuel 7:16', '2 Samuel', 7, 16), ref('2 Kings 8:28', '2 Kings', 8, 28)],
     chapters: [{ book: '2 Kings', from: 8, to: 10 }, { book: '2 Samuel', from: 7, to: 7 }],
     commonsSearch: 'Tel Dan Stele',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'mesha-stele',
@@ -71,7 +71,7 @@ export const FINDS: Find[] = [
     refs: [ref('2 Kings 3:4–5', '2 Kings', 3, 4), ref('1 Kings 16:23', '1 Kings', 16, 23)],
     chapters: [{ book: '2 Kings', from: 3, to: 3 }, { book: '1 Kings', from: 16, to: 16 }],
     commonsSearch: 'Mesha Stele Louvre',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'black-obelisk',
@@ -86,7 +86,7 @@ export const FINDS: Find[] = [
     refs: [ref('2 Kings 9:1–13', '2 Kings', 9, 1), ref('2 Kings 10:28', '2 Kings', 10, 28)],
     chapters: [{ book: '2 Kings', from: 9, to: 10 }],
     commonsSearch: 'Black Obelisk Shalmaneser III Jehu',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'siloam-inscription',
@@ -101,7 +101,7 @@ export const FINDS: Find[] = [
     refs: [ref('2 Kings 20:20', '2 Kings', 20, 20), ref('2 Chronicles 32:30', '2 Chronicles', 32, 30)],
     chapters: [{ book: '2 Kings', from: 18, to: 20 }, { book: '2 Chronicles', from: 32, to: 32 }],
     commonsSearch: 'Siloam inscription',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'sennacherib-prism',
@@ -116,7 +116,7 @@ export const FINDS: Find[] = [
     refs: [ref('2 Kings 19:32–36', '2 Kings', 19, 32), ref('Isaiah 37:36–37', 'Isaiah', 37, 36)],
     chapters: [{ book: '2 Kings', from: 18, to: 19 }, { book: 'Isaiah', from: 36, to: 37 }, { book: '2 Chronicles', from: 32, to: 32 }],
     commonsSearch: 'Taylor Prism Sennacherib',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'lachish-reliefs',
@@ -131,7 +131,7 @@ export const FINDS: Find[] = [
     refs: [ref('2 Kings 18:14', '2 Kings', 18, 14), ref('2 Chronicles 32:9', '2 Chronicles', 32, 9)],
     chapters: [{ book: '2 Kings', from: 18, to: 19 }, { book: '2 Chronicles', from: 32, to: 32 }],
     commonsSearch: 'Lachish relief British Museum',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'hezekiah-bulla',
@@ -146,7 +146,7 @@ export const FINDS: Find[] = [
     chapters: [{ book: '2 Kings', from: 18, to: 20 }, { book: '2 Chronicles', from: 29, to: 32 }, { book: 'Isaiah', from: 36, to: 39 }],
     // No openly licensed photo of this bulla is known; leave blank rather than show a different seal
     commonsSearch: '',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'ketef-hinnom',
@@ -161,7 +161,7 @@ export const FINDS: Find[] = [
     refs: [ref('Numbers 6:24–26', 'Numbers', 6, 24)],
     chapters: [{ book: 'Numbers', from: 6, to: 6 }],
     commonsSearch: 'Ketef Hinnom silver scroll',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'lachish-letters',
@@ -176,7 +176,7 @@ export const FINDS: Find[] = [
     refs: [ref('Jeremiah 34:7', 'Jeremiah', 34, 7)],
     chapters: [{ book: 'Jeremiah', from: 34, to: 34 }],
     commonsSearch: 'Lachish letters ostracon',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'babylonian-chronicle',
@@ -191,7 +191,7 @@ export const FINDS: Find[] = [
     refs: [ref('2 Kings 24:10–17', '2 Kings', 24, 10)],
     chapters: [{ book: '2 Kings', from: 24, to: 24 }],
     commonsSearch: 'Babylonian Chronicle Nebuchadnezzar Jerusalem tablet',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'jehoiachin-tablets',
@@ -205,7 +205,7 @@ export const FINDS: Find[] = [
     refs: [ref('2 Kings 25:27–30', '2 Kings', 25, 27)],
     chapters: [{ book: '2 Kings', from: 25, to: 25 }, { book: 'Jeremiah', from: 52, to: 52 }],
     commonsSearch: 'Jehoiachin ration tablets',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'ishtar-gate',
@@ -219,7 +219,7 @@ export const FINDS: Find[] = [
     refs: [ref('Daniel 4:30', 'Daniel', 4, 30)],
     chapters: [{ book: 'Daniel', from: 1, to: 5 }],
     commonsSearch: 'Ishtar Gate Pergamon Museum',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'nabonidus-cylinder',
@@ -234,7 +234,7 @@ export const FINDS: Find[] = [
     refs: [ref('Daniel 5:29', 'Daniel', 5, 29)],
     chapters: [{ book: 'Daniel', from: 5, to: 5 }],
     commonsSearch: 'Nabonidus Cylinder',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'cyrus-cylinder',
@@ -249,7 +249,7 @@ export const FINDS: Find[] = [
     refs: [ref('Ezra 1:1–4', 'Ezra', 1, 1), ref('Isaiah 44:28', 'Isaiah', 44, 28)],
     chapters: [{ book: 'Ezra', from: 1, to: 1 }, { book: 'Isaiah', from: 44, to: 45 }, { book: '2 Chronicles', from: 36, to: 36 }],
     commonsSearch: 'Cyrus Cylinder British Museum',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'dead-sea-scrolls',
@@ -264,7 +264,7 @@ export const FINDS: Find[] = [
     refs: [ref('Isaiah 40:8', 'Isaiah', 40, 8), ref('Isaiah 53:5', 'Isaiah', 53, 5)],
     chapters: [{ book: 'Isaiah', from: 1, to: 66 }],
     commonsSearch: 'Great Isaiah Scroll',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'pool-of-bethesda',
@@ -279,7 +279,7 @@ export const FINDS: Find[] = [
     refs: [ref('John 5:2', 'John', 5, 2)],
     chapters: [{ book: 'John', from: 5, to: 5 }],
     commonsSearch: 'Pool of Bethesda Jerusalem',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'pool-of-siloam',
@@ -293,7 +293,7 @@ export const FINDS: Find[] = [
     refs: [ref('John 9:7', 'John', 9, 7)],
     chapters: [{ book: 'John', from: 9, to: 9 }],
     commonsSearch: 'Pool of Siloam steps',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'galilee-boat',
@@ -307,7 +307,7 @@ export const FINDS: Find[] = [
     refs: [ref('Mark 4:35–41', 'Mark', 4, 35), ref('Luke 5:1–11', 'Luke', 5, 1)],
     chapters: [{ book: 'Mark', from: 4, to: 4 }, { book: 'Luke', from: 5, to: 5 }, { book: 'Matthew', from: 8, to: 8 }, { book: 'John', from: 21, to: 21 }],
     commonsSearch: 'Ancient Galilee Boat Ginosar',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'capernaum-synagogue',
@@ -321,7 +321,7 @@ export const FINDS: Find[] = [
     refs: [ref('Mark 1:21', 'Mark', 1, 21), ref('Luke 7:5', 'Luke', 7, 5)],
     chapters: [{ book: 'Mark', from: 1, to: 2 }, { book: 'Luke', from: 4, to: 7 }, { book: 'John', from: 6, to: 6 }],
     commonsSearch: 'Capernaum synagogue',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'pilate-stone',
@@ -335,7 +335,7 @@ export const FINDS: Find[] = [
     refs: [ref('Luke 3:1', 'Luke', 3, 1), ref('Matthew 27:2', 'Matthew', 27, 2)],
     chapters: [{ book: 'Matthew', from: 27, to: 27 }, { book: 'Mark', from: 15, to: 15 }, { book: 'Luke', from: 23, to: 23 }, { book: 'John', from: 18, to: 19 }],
     commonsSearch: 'Pilate stone Caesarea',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'caiaphas-ossuary',
@@ -349,7 +349,7 @@ export const FINDS: Find[] = [
     refs: [ref('Matthew 26:57', 'Matthew', 26, 57), ref('John 18:13–14', 'John', 18, 13)],
     chapters: [{ book: 'Matthew', from: 26, to: 26 }, { book: 'John', from: 11, to: 11 }, { book: 'John', from: 18, to: 18 }],
     commonsSearch: 'Caiaphas ossuary',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'temple-warning',
@@ -364,7 +364,7 @@ export const FINDS: Find[] = [
     refs: [ref('Acts 21:28–29', 'Acts', 21, 28), ref('Ephesians 2:14', 'Ephesians', 2, 14)],
     chapters: [{ book: 'Acts', from: 21, to: 21 }, { book: 'Ephesians', from: 2, to: 2 }],
     commonsSearch: 'Temple warning inscription Istanbul',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'gallio-inscription',
@@ -378,7 +378,7 @@ export const FINDS: Find[] = [
     refs: [ref('Acts 18:12–17', 'Acts', 18, 12)],
     chapters: [{ book: 'Acts', from: 18, to: 18 }],
     commonsSearch: 'Gallio inscription Delphi',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'erastus-inscription',
@@ -393,7 +393,7 @@ export const FINDS: Find[] = [
     refs: [ref('Romans 16:23', 'Romans', 16, 23)],
     chapters: [{ book: 'Romans', from: 16, to: 16 }, { book: 'Acts', from: 19, to: 19 }],
     commonsSearch: 'Erastus inscription Corinth',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'arch-of-titus',
@@ -408,7 +408,7 @@ export const FINDS: Find[] = [
     refs: [ref('Luke 21:5–6', 'Luke', 21, 5), ref('Matthew 24:1–2', 'Matthew', 24, 1)],
     chapters: [{ book: 'Matthew', from: 24, to: 24 }, { book: 'Mark', from: 13, to: 13 }, { book: 'Luke', from: 21, to: 21 }],
     commonsSearch: 'Arch of Titus menorah relief',
-    reviewed: false,
+    reviewed: true,
   },
 ];
 

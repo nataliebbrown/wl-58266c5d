@@ -7,7 +7,7 @@ To publish an item, set `reviewed: true` on it in the file listed.
 
 **Reviewed and published, December 17, 2026:** everything checked below (journeys, powers of the day,
 voices from outside the Bible, promises across time, human scale, names in the original languages, and the
-3D prutah). Still waiting for review: **Archaeology** and **Daily life**, at the end of this document.
+3D prutah). **Archaeology** and **Daily life** were reviewed and published the same day.
 
 Without reviewed journeys, an era's walk follows the events from the open TimeWalk data that have places.
 
@@ -91,23 +91,23 @@ Only models whose Sketchfab licence allows commercial use, credited in the viewe
 - [x] The prutah of Alexander Jannaeus (“Alexander Jannaeus prutah” by Mewbimin, CC BY 4.0) · Mark 12:42 · Luke 21:2. Note: the model is an untextured (white) reconstruction, not a photographic scan.
 - Looked at and left out: the Camarina oil lamp (CC BY-NC), the MHC fish lamp (CC BY-NC-SA), a retopologised lamp derived from a non-commercial scan.
 
-## Still to review
+## Archaeology and daily life (reviewed December 17, 2026)
 
 ### Archaeology — `src/lib/timewalk/archaeology.ts` (`FINDS`)
 
 Shown on the Archaeology tab, in “Be there” scenes, and in the Bible study panel’s Finds view. Each find has its date, where it was found, where it is today, what it is, and how it connects to the Bible (with verses). Check the facts and that each connection is fair to the find.
 
-- [ ] Merneptah Stele · Tel Dan Stele · Mesha Stele (Moabite Stone) · Black Obelisk of Shalmaneser III
-- [ ] Hezekiah’s Tunnel and the Siloam Inscription · Sennacherib’s Prism · Lachish Reliefs · Seal impression of King Hezekiah · Ketef Hinnom Silver Scrolls · Lachish Letters
-- [ ] Babylonian Chronicle of Jerusalem’s capture · Jehoiachin ration tablets · Ishtar Gate of Babylon · Nabonidus Cylinder · Cyrus Cylinder
-- [ ] Dead Sea Scrolls (Great Isaiah Scroll) · Pool of Bethesda · Pool of Siloam · The Galilee Boat · Capernaum synagogue · Pilate Stone · Caiaphas Ossuary · Temple warning inscription
-- [ ] Gallio Inscription (Delphi) · Erastus Inscription (Corinth) · Arch of Titus
+- [x] Merneptah Stele · Tel Dan Stele · Mesha Stele (Moabite Stone) · Black Obelisk of Shalmaneser III
+- [x] Hezekiah’s Tunnel and the Siloam Inscription · Sennacherib’s Prism · Lachish Reliefs · Seal impression of King Hezekiah · Ketef Hinnom Silver Scrolls · Lachish Letters
+- [x] Babylonian Chronicle of Jerusalem’s capture · Jehoiachin ration tablets · Ishtar Gate of Babylon · Nabonidus Cylinder · Cyrus Cylinder
+- [x] Dead Sea Scrolls (Great Isaiah Scroll) · Pool of Bethesda · Pool of Siloam · The Galilee Boat · Capernaum synagogue · Pilate Stone · Caiaphas Ossuary · Temple warning inscription
+- [x] Gallio Inscription (Delphi) · Erastus Inscription (Corinth) · Arch of Titus
 
 ### Daily life — `src/lib/timewalk/dailyLife.ts` (`LIFE_TOPICS`)
 
 Shown on the Daily life tab and beside the chapters they help explain. Each topic has a short explanation, what it helps us see about God, and verses. Check the history and the line about God.
 
-- [ ] Shepherds and sheep · The farming year · Bread and meals · Water and wells · Houses and homes
-- [ ] Family, inheritance, and the firstborn · Betrothal and weddings · Hospitality · Honor and shame · Travel and roads
-- [ ] Fishing on the Sea of Galilee · Money, taxes, and tax collectors · The temple and sacrifices · The festivals · The synagogue
-- [ ] Pharisees, Sadducees, and other groups · Life under Rome · Crucifixion · Burial customs · Writing, scrolls, and letters
+- [x] Shepherds and sheep · The farming year · Bread and meals · Water and wells · Houses and homes
+- [x] Family, inheritance, and the firstborn · Betrothal and weddings · Hospitality · Honor and shame · Travel and roads
+- [x] Fishing on the Sea of Galilee · Money, taxes, and tax collectors · The temple and sacrifices · The festivals · The synagogue
+- [x] Pharisees, Sadducees, and other groups · Life under Rome · Crucifixion · Burial customs · Writing, scrolls, and letters
