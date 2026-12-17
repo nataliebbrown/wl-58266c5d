@@ -213,6 +213,27 @@ export function EraWalk({
   }, [openStep, places, steps]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const step = active >= 0 ? steps[active] : undefined;
+
+  // Clicking a pin on the map: go to that place's moment (again for the next one there), and light it up
+  const [pinVisit, setPinVisit] = useState<{ placeId: string; index: number; at: number } | null>(null);
+  const goToStep = (i: number) => {
+    const s = steps[i];
+    if (!s) return;
+    storyRef.current?.querySelector(`[data-step="${i}"]`)?.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    setPinVisit({ placeId: s.placeId, index: i, at: Date.now() });
+  };
+  const onPin = (placeId: string) => {
+    if (placeId === 'you') return;
+    const here = steps.map((s, i) => (s.placeId === placeId ? i : -1)).filter(i => i >= 0);
+    if (!here.length) return;
+    const from = pinVisit?.placeId === placeId ? pinVisit.index : active;
+    goToStep(here.find(i => i > from) ?? here[0]);
+  };
+  useEffect(() => {
+    if (!pinVisit) return;
+    const t = window.setTimeout(() => setPinVisit(v => (v && v.at === pinVisit.at ? { ...v, at: 0 } : v)), 1800);
+    return () => window.clearTimeout(t);
+  }, [pinVisit]);
   const place = step && places?.get(step.placeId);
   useEffect(() => {
     if (phase !== 'map') return;
@@ -285,7 +306,7 @@ export function EraWalk({
     <div className="fixed inset-0 z-[60] overflow-hidden bg-[#07090c] font-sans text-[#f3e7d3]" role="dialog" aria-label={`Walk through ${era.name}`}>
       {/* The land */}
       <div className={`absolute inset-0 z-0 isolate transition-opacity duration-1000 ${phase === 'map' ? 'opacity-100' : 'opacity-0'} max-lg:bottom-[58vh]`}>
-        <StageMap ref={mapRef} center={[35, 31]} zoom={1.6} pitch={0} bearing={0} terrain3d={desktop} routes={stageRoutes} pins={pins} powers={powers} />
+        <StageMap ref={mapRef} center={[35, 31]} zoom={1.6} pitch={0} bearing={0} terrain3d={desktop} routes={stageRoutes} pins={pins} powers={powers} onPin={onPin} />
       </div>
 
       {/* Arriving */}
@@ -423,7 +444,7 @@ export function EraWalk({
             const painting = artFor(s.ref);
             const newRoute = i === 0 || steps[i - 1].routeId !== s.routeId;
             return (
-              <section key={s.key} data-step={i} className={`mt-[30vh] rounded-3xl border bg-[#120e0a]/90 p-5 shadow-2xl transition-[opacity,border-color] duration-500 ${i === active ? 'border-[#f5dfb8]/40 opacity-100' : 'border-white/10 opacity-60'}`}>
+              <section key={s.key} data-step={i} className={`mt-[30vh] rounded-3xl border bg-[#120e0a]/90 p-5 shadow-2xl transition-[opacity,border-color] duration-500 ${i === active ? 'border-[#f5dfb8]/40 opacity-100' : 'border-white/10 opacity-60'} ${pinVisit?.index === i && pinVisit.at ? 'tw-step-flash' : ''}`}>
                 {newRoute && s.who && (
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <p className="text-[11px] uppercase tracking-[0.22em] text-[#d9ae7a]">
@@ -474,6 +495,19 @@ export function EraWalk({
                   </figure>
                 )}
                 {s.caveat && <p className="mt-4 border-l-2 border-[#d9ae7a]/50 pl-3 text-xs leading-relaxed text-[#f3e7d3]/60">{s.caveat}</p>}
+                {pinVisit?.index === i && (() => {
+                  const here = steps.map((x, j) => (x.placeId === s.placeId ? j : -1)).filter(j => j >= 0);
+                  if (here.length < 2) return null;
+                  const n = here.indexOf(i);
+                  return (
+                    <p className="mt-4 flex items-center gap-2 text-[11px] text-[#f3e7d3]/55">
+                      Moment {n + 1} of {here.length} here
+                      <button type="button" onClick={() => goToStep(here[(n + 1) % here.length])} className="rounded-full border border-white/20 px-2 py-0.5 hover:bg-white/10">
+                        {n + 1 < here.length ? 'Next here' : 'Back to the first'}
+                      </button>
+                    </p>
+                  );
+                })()}
                 {s.ref && p && (
                   <div className="mt-5 flex flex-wrap gap-2">
                     <button
