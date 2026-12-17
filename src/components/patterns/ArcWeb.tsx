@@ -5,6 +5,7 @@ import { bookFromStep } from '@/lib/originalLanguage';
 import { getArcs, versePairs, type ArcData, type VersePair } from '@/lib/patterns/data';
 import { chapterKey, readChapters } from '@/lib/patterns/personal';
 import { useVerseText } from './ThreadJourney';
+import { ArcCanvas } from './ArcCanvas';
 
 const W = 1000;
 const H = 300;
@@ -178,11 +179,29 @@ export function ArcWeb({ onOpen }: { onOpen: (ref: BibleReference) => void }) {
         </div>
       )}
       <div className="module-wash rounded-2xl border border-border/30 bg-card/40 p-3 sm:p-4 overflow-x-auto">
-        <div className="relative min-w-[640px]" style={{ transform: 'translateZ(0)' }}>
+        <div className="relative min-w-[640px]">
+          <div className="relative">
+          {/* Every arc on one canvas (thousands of SVG paths flickered on some graphics cards) */}
+          <div className="text-foreground">
+            <ArcCanvas
+              arcs={geo.paths}
+              W={W}
+              H={H}
+              base={BASE}
+              redrawKey={`${active ?? ''}|${showRead}`}
+              styleFor={i => {
+                const p = geo.paths[i];
+                const on = touches(p);
+                const glow = lit(p);
+                if (active !== null) return { alpha: on ? 0.25 + p.w * 0.6 : 0.02, width: on ? 0.9 : 0.5 };
+                return glow ? { alpha: 0.35 + p.w * 0.4, width: 0.8, color: 'rgb(253, 230, 138)' } : { alpha: 0.05 + p.w * 0.25, width: 0.5 };
+              }}
+            />
+          </div>
           <svg
             ref={svgRef}
             viewBox={`0 0 ${W} ${H}`}
-            className="w-full h-auto"
+            className="absolute inset-0 h-full w-full"
             role="img"
             aria-label="Arc diagram of cross-references between chapters of the Bible"
             onMouseMove={e => setHoverArc(findArc(e))}
@@ -193,21 +212,6 @@ export function ArcWeb({ onOpen }: { onOpen: (ref: BibleReference) => void }) {
             }}
             style={{ cursor: hoverArc ? 'pointer' : undefined }}
           >
-            <g fill="none" className="stroke-foreground">
-              {geo.paths.map((p, i) => {
-                const on = touches(p);
-                const glow = lit(p);
-                return (
-                  <path
-                    key={i}
-                    d={p.d}
-                    strokeWidth={on ? 0.9 : glow ? 0.8 : 0.5}
-                    strokeOpacity={active === null ? (glow ? 0.35 + p.w * 0.4 : 0.05 + p.w * 0.25) : on ? 0.25 + p.w * 0.6 : 0.02}
-                    className={glow && active === null ? 'stroke-amber-200' : undefined}
-                  />
-                );
-              })}
-            </g>
             {/* The arc under the pointer, and the one picked */}
             {pickedPath && <path d={pickedPath.d} fill="none" className="stroke-foreground" strokeWidth={2.2} />}
             {hp && <path d={hp.d} fill="none" className="stroke-foreground" strokeWidth={1.8} pointerEvents="none" />}
@@ -238,6 +242,7 @@ export function ArcWeb({ onOpen }: { onOpen: (ref: BibleReference) => void }) {
               {chName(hp.a)} ↔ {chName(hp.b)} <span className="text-foreground/50">· tap to see why</span>
             </div>
           )}
+          </div>
           <div className="relative h-4 text-[10px] text-foreground/40 mt-1">
             <span className="absolute left-0">Genesis</span>
             <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: `${(geo.x(geo.spans[data.books.indexOf('Mat')].start) / W) * 100}%` }}>

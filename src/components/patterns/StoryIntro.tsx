@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { fetchPassage } from '@/lib/bibleApi';
 import { stepCode } from '@/lib/originalLanguage';
 import { getArcs, type ArcData } from '@/lib/patterns/data';
+import { ArcCanvas } from './ArcCanvas';
 
 const W = 1000;
 const H = 300;
@@ -40,6 +41,21 @@ export function StoryIntro({ onDone }: { onDone: () => void }) {
     Promise.all([verse(FROM), verse(TO)]).then(([from, to]) => setVerses(v => ({ from: from || v.from, to: to || v.to })));
   }, []);
 
+  // Every connection sweeps in from Genesis to Revelation (drawn on a canvas, frame by frame)
+  const [reveal, setReveal] = useState(() => (reducedMotion() ? 1 : 0));
+  useEffect(() => {
+    if (!data || reducedMotion()) return setReveal(1);
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / 2200);
+      setReveal(1 - Math.pow(1 - t, 2));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [data]);
+
   // The story plays on its own once the arcs are there
   useEffect(() => {
     if (!data || reducedMotion()) return;
@@ -52,12 +68,10 @@ export function StoryIntro({ onDone }: { onDone: () => void }) {
     const n = data.chapters.length;
     const x = (i: number) => (i / (n - 1)) * W;
     const maxW = Math.max(...data.links.map(l => l[2]));
-    const paths = data.links.map(([a, b, w]) => {
+    const arcs = data.links.map(([a, b, w]) => {
       const x1 = x(Math.min(a, b));
-      const x2 = x(Math.max(a, b));
-      const rx = (x2 - x1) / 2;
-      const ry = Math.min(BASE - 6, rx * 0.55);
-      return { d: `M${x1.toFixed(1)} ${BASE}A${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 1 ${x2.toFixed(1)} ${BASE}`, x1, w: w / maxW };
+      const rx = (x(Math.max(a, b)) - x1) / 2;
+      return { x1, rx, ry: Math.min(BASE - 6, rx * 0.55), w: w / maxW };
     });
     const at = (book: string, chapter: number) => {
       const b = data.books.indexOf(stepCode(book) ?? '');
@@ -68,7 +82,7 @@ export function StoryIntro({ onDone }: { onDone: () => void }) {
     const tx = at(TO.book, TO.chapter);
     const rx = (tx - fx) / 2;
     const promise = `M${fx.toFixed(1)} ${BASE}A${rx.toFixed(1)} ${Math.min(BASE - 6, rx * 0.55).toFixed(1)} 0 0 1 ${tx.toFixed(1)} ${BASE}`;
-    return { paths, fx, tx, promise, nt: at('Matthew', 1) };
+    return { arcs, fx, tx, promise, nt: at('Matthew', 1) };
   }, [data]);
 
   const captions = [
@@ -90,25 +104,21 @@ export function StoryIntro({ onDone }: { onDone: () => void }) {
       </button>
 
       <div>
-        <div>
-          <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" style={{ transform: 'translateZ(0)' }} role="img" aria-label="Arcs joining connected chapters of the Bible">
+        <div className="relative">
+          {/* Every connection, on one canvas; it steps back once the promise is followed */}
+          {geo ? (
+            <div className="text-foreground transition-opacity duration-1000 ease-out" style={{ opacity: step >= 1 ? 0.2 : 1 }}>
+              <ArcCanvas arcs={geo.arcs} W={W} H={H} base={BASE} reveal={reveal} styleFor={i => ({ alpha: 0.07 + geo.arcs[i].w * 0.3, width: 0.55 })} />
+            </div>
+          ) : (
+            <div style={{ aspectRatio: `${W} / ${H}` }} />
+          )}
+          {/* The line, the promise and where Paul says it leads (a few shapes, drawn over the canvas) */}
+          <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" role="img" aria-label="Arcs joining connected chapters of the Bible">
             {geo && (
               <>
-                {/* Every connection, sweeping in from Genesis to Revelation, then stepping back */}
-                <g fill="none" className="stroke-foreground" style={{ opacity: step >= 1 ? 0.18 : 1, transition: 'opacity 1.2s ease' }}>
-                  {geo.paths.map((p, i) => (
-                    <path
-                      key={i}
-                      d={p.d}
-                      strokeWidth={0.5}
-                      strokeOpacity={0.05 + p.w * 0.25}
-                      style={reducedMotion() ? undefined : { opacity: 0, animation: `wl-arc-in .8s ease-out ${(0.1 + (p.x1 / W) * 1.8).toFixed(2)}s forwards` }}
-                    />
-                  ))}
-                </g>
                 <rect x={0} y={BASE + 2} width={geo.nt - 2} height={8} rx={2} className="fill-foreground/25" />
                 <rect x={geo.nt + 2} y={BASE + 2} width={W - geo.nt - 2} height={8} rx={2} className="fill-foreground/40" />
-                {/* The promise, and where Paul says it leads */}
                 {step >= 1 && (
                   <g>
                     <circle cx={geo.fx} cy={BASE} r={16} className="fill-foreground" style={{ animation: 'wl-glow 2.4s ease-in-out infinite' }} />
@@ -124,6 +134,8 @@ export function StoryIntro({ onDone }: { onDone: () => void }) {
               </>
             )}
           </svg>
+        </div>
+        <div>
           <div className="relative mt-1 h-4 text-[10px] uppercase tracking-[0.14em] text-foreground/40">
             <span className="absolute left-0">Genesis</span>
             <span className="absolute right-0">Revelation</span>
