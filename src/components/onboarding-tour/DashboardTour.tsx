@@ -8,6 +8,9 @@ import { getGreeting, getStepMessage, getFinale, TOUR_STEP_ORDER } from './tourC
 import type { TourStepId } from './tourContent';
 import { useVoiceOutput } from '@/hooks/useVoiceOutput';
 import { useDarkMode } from '@/components/layout/DarkModeContext';
+
+/** Sophia reads the welcome aloud. Off for now; set to true to bring it back. */
+const SPEAK_GREETING = false;
 import { WELCOME_BACKDROP } from '@/components/home/homeTheme';
 
 const NoiseOrb = lazy(() => import('@/components/NoiseOrb'));
@@ -230,13 +233,13 @@ export function DashboardTour({
   const hasSpokeRef = useRef(false);
 
   const triggerSpeech = useCallback(() => {
-    if (!hasSpokeRef.current) {
+    if (SPEAK_GREETING && !hasSpokeRef.current) {
       speak(fullGreeting);
       hasSpokeRef.current = true;
     }
   }, [speak, fullGreeting]);
 
-  // Attempt auto-play on mount
+  // Attempt auto-play on mount (paused for now, with the click fallback: see SPEAK_GREETING)
   useEffect(() => {
     if (step === -1) {
       triggerSpeech();
