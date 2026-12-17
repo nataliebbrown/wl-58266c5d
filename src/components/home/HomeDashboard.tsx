@@ -6,7 +6,7 @@ import { DashboardTour } from '@/components/onboarding-tour/DashboardTour';
 import { getQuizData, markFullyOnboarded, shouldShowWelcomeDashboard } from '@/lib/onboardingState';
 import { getCurriculumForUser } from '@/lib/curriculum/composeCurriculum';
 import { findLessonPosition, getCurrentOrFirstLessonId, getCurriculumProgress, getProgressPercentage } from '@/lib/curriculum/curriculumProgress';
-import { formatDay, getActivePlan, getPlanDay, getTodayPlanDay, isPlanFinished, type PlanDayState } from '@/lib/readingPlan';
+import { formatDay, getActivePlan, getPlanDay, getTodayPlanDay, isPlanFinished, syncPlanWithReading, type PlanDayState } from '@/lib/readingPlan';
 import { passageTitle } from '@/lib/home/passageFocus';
 import { getSessions, passageLabel } from '@/lib/studyMethods/sessions';
 import { getMethod } from '@/lib/studyMethods/methods';
@@ -105,7 +105,8 @@ function useHomeData(night: boolean, beginner: boolean, previewPersona: string |
 
   // Today's reading
   // ?beginner=1 previews a brand-new reader, so any saved reading plan is ignored
-  const plan = previewFresh ? null : getActivePlan();
+  // Chapters read in the Bible count toward the plan (a day is read once all its chapters are)
+  const plan = previewFresh ? null : (syncPlanWithReading(), getActivePlan());
   // A day finished today stays today's (done) until tomorrow
   const todayPlan = plan ? getTodayPlanDay(plan) : undefined;
   const planDay = plan && todayPlan && (!isPlanFinished(plan) || todayPlan.doneToday) ? getPlanDay(plan.planId, todayPlan.day) : undefined;

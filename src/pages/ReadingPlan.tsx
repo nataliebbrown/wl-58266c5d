@@ -9,6 +9,7 @@ import {
   choosePlan,
   formatDay,
   getActivePlan,
+  syncPlanWithReading,
   getCurrentDay,
   getPlanDay,
   getPlanDays,
@@ -24,7 +25,7 @@ export default function ReadingPlan() {
   // Arrived from "where to begin": Sophia's tour of the plans
   const pageTour = usePageTour(['plan']);
   const navigate = useNavigate();
-  const [progress, setProgress] = useState<PlanProgress | null>(() => getActivePlan());
+  const [progress, setProgress] = useState<PlanProgress | null>(() => (syncPlanWithReading(), getActivePlan()));
   const [changing, setChanging] = useState(false);
 
   const openDay = (day: ReadingDay, index = 0) => {
@@ -90,7 +91,7 @@ export default function ReadingPlan() {
   const plan = READING_PLANS.find(p => p.id === progress.planId)!;
   const finished = isPlanFinished(progress);
   // Today's day stays today's (done) until tomorrow
-  const currentDay = getTodayPlanDay(progress).day;
+  const { day: currentDay, doneToday: todayDone } = getTodayPlanDay(progress);
   const today = getPlanDay(progress.planId, currentDay);
   const upcoming = Array.from({ length: 4 }, (_, i) => getPlanDay(progress.planId, currentDay + 1 + i)).filter(
     (d): d is ReadingDay => !!d && !progress.completedDays.includes(d.day)
@@ -133,7 +134,7 @@ export default function ReadingPlan() {
           </div>
         ) : (
           <div className="rounded-3xl border border-border/40 bg-foreground/[0.025] px-6 py-7 mb-10">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-foreground/45 mb-1">Today’s reading</p>
+            <p className="text-[11px] uppercase tracking-[0.2em] text-foreground/45 mb-1">Today’s reading{todayDone ? ' · Done' : ''}</p>
             <p className="font-serif text-5xl text-foreground/90 leading-none mb-3">Day {today.day}</p>
             <p className="font-serif text-xl text-foreground/75 mb-5">{formatDay(today)}</p>
             <div className="flex flex-wrap gap-1.5 mb-6">
@@ -163,13 +164,24 @@ export default function ReadingPlan() {
               >
                 <BookOpenCheck className="w-4 h-4" /> Study
               </button>
-              <button
-                type="button"
-                onClick={() => toggle(today.day, true)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border/60 px-4 py-2 text-sm text-foreground/75 hover:bg-foreground/[0.04]"
-              >
-                <Check className="w-4 h-4" /> Mark as read
-              </button>
+              {todayDone ? (
+                <button
+                  type="button"
+                  onClick={() => toggle(today.day, false)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border/60 px-4 py-2 text-sm text-foreground/75 hover:bg-foreground/[0.04]"
+                  title="Mark as not read"
+                >
+                  <Check className="w-4 h-4 text-hl-green" /> Read today
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => toggle(today.day, true)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border/60 px-4 py-2 text-sm text-foreground/75 hover:bg-foreground/[0.04]"
+                >
+                  <Check className="w-4 h-4" /> Mark as read
+                </button>
+              )}
             </div>
             <p className="mt-5 text-xs text-foreground/40">As you read, ask: what does this show me about God?</p>
           </div>

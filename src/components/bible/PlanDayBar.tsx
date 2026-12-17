@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, ChevronRight, X } from 'lucide-react';
 import type { BibleReference } from '@/lib/bibleApi';
@@ -17,7 +17,15 @@ interface PlanDayBarProps {
 export function PlanDayBar({ planDay, currentBook, currentChapter, onGoTo, onDismiss }: PlanDayBarProps) {
   const navigate = useNavigate();
   const day = getPlanDay(planDay.planId, planDay.day);
-  const [done, setDone] = useState(() => getActivePlan()?.completedDays.includes(planDay.day) ?? false);
+  const isDone = () => getActivePlan()?.completedDays.includes(planDay.day) ?? false;
+  const [done, setDone] = useState(isDone);
+  // Reading the day's last chapter marks it read from the reader; show that here too
+  useEffect(() => {
+    setDone(isDone());
+    const refresh = () => setDone(isDone());
+    window.addEventListener('home:progress', refresh);
+    return () => window.removeEventListener('home:progress', refresh);
+  }, [planDay.planId, planDay.day]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!day) return null;
 
   return (
@@ -55,6 +63,7 @@ export function PlanDayBar({ planDay, currentBook, currentChapter, onGoTo, onDis
             onClick={() => {
               setDayComplete(planDay.planId, day.day, true);
               setDone(true);
+              window.dispatchEvent(new Event('home:progress'));
             }}
             className="inline-flex items-center gap-1.5 rounded-full bg-foreground text-background px-3 py-1 text-xs font-medium hover:opacity-90"
             title={`Mark ${formatDay(day)} as read`}

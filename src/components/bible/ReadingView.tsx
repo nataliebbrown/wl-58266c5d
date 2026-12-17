@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useLayoutEffect } from 'react';
+import { syncPlanWithReading } from '@/lib/readingPlan';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, ChevronDown, Type, Sparkles, NotebookText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -807,6 +808,8 @@ export function ReadingView({
       if (getActivities().some(e => e.refId === refId)) return;
       logActivity({ type: 'reading', label: `${book === 'Psalms' ? 'Psalm' : book} ${chapter}`, refId });
       lightPassage(book, chapter, 'reading', { refId });
+      // Reading the last of a plan day's chapters marks that day read
+      syncPlanWithReading();
       window.dispatchEvent(new Event('home:progress'));
     }, READ_COUNTS_AFTER_MS);
     return () => window.clearTimeout(timer);

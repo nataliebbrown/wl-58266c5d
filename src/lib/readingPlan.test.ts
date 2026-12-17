@@ -8,8 +8,12 @@ import {
   setDayComplete,
   getCurrentDay,
   getActivePlan,
+  getTodayPlanDay,
+  syncPlanWithReading,
   type ReadingPlanId,
 } from './readingPlan';
+import { dateKey, logActivity } from './activityLog';
+import { getPractice, isPracticeDone } from './today/practices';
 
 const TOTAL = BIBLE_BOOKS.reduce((n, b) => n + b.chapters, 0);
 
@@ -62,5 +66,59 @@ describe('reading plans', () => {
     expect(getCurrentDay(getActivePlan()!)).toBe(1);
     choosePlan('canonical');
     expect(getCurrentDay(getActivePlan()!)).toBe(2);
+  });
+});
+
+describe('the plan keeps up with reading', () => {
+  beforeEach(() => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, String(v)),
+      removeItem: (k: string) => void store.delete(k),
+      clear: () => store.clear(),
+    });
+  });
+  const read = (book: string, chapter: number, at: Date) =>
+    logActivity({ type: 'reading', label: `${book} ${chapter}`, refId: `read:${book}:${chapter}:${dateKey(at)}`, at: at.toISOString() });
+
+  it('marks a day read once all its chapters are read, dated when the last one was', () => {
+    const yesterday = new Date(Date.now() - 86_400_000);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(yesterday.getTime() - 60_000);
+    choosePlan('canonical');
+    vi.useRealTimers();
+    read('Genesis', 1, yesterday);
+    read('Genesis', 2, yesterday);
+    expect(syncPlanWithReading()).toBe(false);
+    read('Genesis', 3, yesterday);
+    expect(syncPlanWithReading()).toBe(true);
+    const plan = getActivePlan()!;
+    expect(plan.completedDays).toEqual([1]);
+    // Read yesterday, so today is Day 2 (not "Day 1, done")
+    expect(getTodayPlanDay(plan)).toEqual({ day: 2, doneToday: false });
+    // And Read Scripture counts for yesterday, not today
+    const scripture = getPractice('scripture')!;
+    expect(isPracticeDone(scripture, dateKey(yesterday))).toBe(true);
+    expect(isPracticeDone(scripture)).toBe(false);
+  });
+
+  it('with a plan, reading other chapters does not check off Read Scripture', () => {
+    choosePlan('canonical');
+    read('Psalms', 23, new Date());
+    syncPlanWithReading();
+    expect(isPracticeDone(getPractice('scripture')!)).toBe(false);
+    setDayComplete('canonical', 1, true);
+    expect(isPracticeDone(getPractice('scripture')!)).toBe(true);
+  });
+
+  it('a day unmarked by hand is not marked again by reading', () => {
+    choosePlan('canonical');
+    [1, 2, 3].forEach(c => read('Genesis', c, new Date()));
+    syncPlanWithReading();
+    setDayComplete('canonical', 1, false);
+    expect(syncPlanWithReading()).toBe(false);
+    expect(getActivePlan()!.completedDays).toEqual([]);
+    expect(isPracticeDone(getPractice('scripture')!)).toBe(false);
   });
 });

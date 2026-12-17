@@ -2,6 +2,7 @@
 
 import { type ActivityEvent, type ActivityType, activitiesOn, dateKey, getActivities, lastNDays, logActivity } from '@/lib/activityLog';
 import type { TimePeriod } from '@/lib/timeAwareness';
+import { getActivePlan } from '@/lib/readingPlan';
 
 export type PracticeKind = 'linked' | 'guided' | 'check';
 
@@ -35,19 +36,23 @@ export function getPractice(id: string): Practice | undefined {
   return PRACTICES.find(p => p.id === id);
 }
 
-function matches(practice: Practice, e: ActivityEvent): boolean {
+function matches(practice: Practice, e: ActivityEvent, onPlan = false): boolean {
   if (!practice.countsAs.includes(e.type)) return false;
+  // With a reading plan, Read Scripture is the plan's day (so the rhythm, Home and the plan always agree)
+  if (practice.id === 'scripture' && onPlan) return !!e.refId?.startsWith('reading:');
   return practice.kind === 'check' ? e.practiceId === practice.id : true;
 }
 
 /** Was this practice done on the given day? */
 export function isPracticeDone(practice: Practice, key = dateKey(new Date()), events = getActivities()): boolean {
-  return activitiesOn(key, events).some(e => matches(practice, e));
+  const onPlan = practice.id === 'scripture' && !!getActivePlan();
+  return activitiesOn(key, events).some(e => matches(practice, e, onPlan));
 }
 
 /** Gentle weekly view: on how many of the last 7 days was this practiced? (No streaks.) */
 export function daysPracticedThisWeek(practice: Practice, events = getActivities()): number {
-  const days = new Set(events.filter(e => matches(practice, e)).map(e => dateKey(e.at)));
+  const onPlan = practice.id === 'scripture' && !!getActivePlan();
+  const days = new Set(events.filter(e => matches(practice, e, onPlan)).map(e => dateKey(e.at)));
   return lastNDays(7).filter(k => days.has(k)).length;
 }
 

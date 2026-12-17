@@ -4,7 +4,7 @@
 // totals — just "Day 37". Missing a day never puts anyone behind.
 
 import { BIBLE_BOOKS } from './bibleApi';
-import { dateKey, logActivity, removeActivity } from './activityLog';
+import { type ActivityEvent, dateKey, getActivities, logActivity, removeActivity } from './activityLog';
 import { lightPassage } from './constellation/light';
 
 export type ReadingPlanId = 'canonical' | 'chronological';
@@ -194,6 +194,8 @@ export interface PlanProgress {
   lastCompletedAt?: string;
   /** The day most recently marked complete (with lastCompletedAt) */
   lastCompletedDay?: number;
+  /** Days they unmarked by hand, so reading never marks them again on its own */
+  unmarkedDays?: number[];
 }
 
 const PROGRESS_KEY = 'wl-reading-plan';
@@ -242,23 +244,31 @@ export function restartPlan(planId: ReadingPlanId): PlanProgress {
   return progress;
 }
 
-export function setDayComplete(planId: ReadingPlanId, day: number, complete: boolean): PlanProgress {
+/** Mark a plan day read (or not). `at` is when it was read (defaults to now). */
+export function setDayComplete(planId: ReadingPlanId, day: number, complete: boolean, at = new Date().toISOString()): PlanProgress {
   const data = load();
   const current = data.plans[planId] ?? { planId, startedAt: new Date().toISOString(), completedDays: [] };
   const set = new Set(current.completedDays);
   if (complete) set.add(day);
   else set.delete(day);
+  const unmarked = new Set(current.unmarkedDays ?? []);
+  if (complete) unmarked.delete(day);
+  else unmarked.add(day);
+  // "Most recent" is by when it was read, so a day caught up on later doesn't become today's
+  const newest = complete && (!current.lastCompletedAt || at >= current.lastCompletedAt);
   const progress: PlanProgress = {
     ...current,
     completedDays: [...set].sort((a, b) => a - b),
-    lastCompletedAt: complete ? new Date().toISOString() : current.lastCompletedAt,
-    lastCompletedDay: complete ? day : current.lastCompletedDay === day ? undefined : current.lastCompletedDay,
+    lastCompletedAt: newest ? at : current.lastCompletedAt,
+    lastCompletedDay: newest ? day : !complete && current.lastCompletedDay === day ? undefined : current.lastCompletedDay,
+    unmarkedDays: unmarked.size ? [...unmarked].sort((a, b) => a - b) : undefined,
   };
+  if (!progress.unmarkedDays) delete progress.unmarkedDays;
   store({ activePlanId: data.activePlanId ?? planId, plans: { ...data.plans, [planId]: progress } });
   const refId = `reading:${planId}:${day}`;
   const readingDay = getPlanDay(planId, day);
   if (complete && readingDay) {
-    logActivity({ type: 'reading', label: `Day ${day} · ${formatDay(readingDay)}`, refId });
+    logActivity({ type: 'reading', label: `Day ${day} · ${formatDay(readingDay)}`, refId, at });
     // The day's chapters light their stars
     const first = readingDay.chapters[0];
     const last = readingDay.chapters[readingDay.chapters.length - 1];
@@ -266,6 +276,35 @@ export function setDayComplete(planId: ReadingPlanId, day: number, complete: boo
   }
   else if (!complete) removeActivity(refId);
   return progress;
+}
+
+/**
+ * Keep the plan in step with what they've actually read: once every chapter of the next
+ * day has been read in the Bible (since the plan began), that day is marked read, dated
+ * when its last chapter was read. Returns true when anything changed.
+ */
+export function syncPlanWithReading(events: ActivityEvent[] = getActivities()): boolean {
+  let changed = false;
+  for (let guard = 0; guard < 2000; guard++) {
+    const progress = getActivePlan();
+    if (!progress) break;
+    const day = getCurrentDay(progress);
+    const reading = getPlanDay(progress.planId, day);
+    if (!reading || progress.unmarkedDays?.includes(day)) break;
+    // When each chapter was last read (chapter reads are logged as "read:<book>:<chapter>:<date>")
+    const readAt = new Map<string, string>(); // (reads from the day the plan began count)
+    for (const e of events) {
+      if (!e.refId?.startsWith('read:') || dateKey(e.at) < dateKey(progress.startedAt)) continue;
+      const parts = e.refId.split(':');
+      const key = `${parts[1]}:${parts[2]}`;
+      if (!readAt.has(key) || e.at > readAt.get(key)!) readAt.set(key, e.at);
+    }
+    const times = reading.chapters.map(c => readAt.get(`${c.book}:${c.chapter}`));
+    if (times.some(t => !t)) break;
+    setDayComplete(progress.planId, day, true, (times as string[]).sort().at(-1));
+    changed = true;
+  }
+  return changed;
 }
 
 /** The next day to read: the first day not yet completed. */
