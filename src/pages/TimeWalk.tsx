@@ -30,6 +30,8 @@ import { useArt } from '@/components/timewalk/useArt';
 import { useDateSystem, useDraftPreview } from '@/components/timewalk/useDateSystem';
 import { EraWalk } from '@/components/timewalk/stage/EraWalk';
 import { stageFor } from '@/lib/timewalk/stage';
+import { voicesFor } from '@/lib/timewalk/voices';
+import { VoiceCard } from '@/components/timewalk/VoiceCard';
 
 type Tab = 'timeline' | 'people' | 'finds' | 'life';
 
@@ -340,6 +342,17 @@ function TimelineTab({
           <div className="grid gap-4 sm:grid-cols-2">
             {finds.map(f => (
               <FindCard key={f.id} find={f} photo={images[f.id]} onGoTo={onOpenBible} compact />
+            ))}
+          </div>
+        </section>
+      )}
+      {voicesFor(era.id, preview).length > 0 && (
+        <section className="mt-10">
+          <h4 className="text-xs uppercase tracking-[0.18em] text-foreground/45 mb-1">Voices from outside the Bible</h4>
+          <p className="text-xs text-foreground/50 mb-3">Ancient inscriptions and historians naming the same people, places and events.</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {voicesFor(era.id, preview).map(v => (
+              <VoiceCard key={v.id} voice={v} photo={v.findId ? images[v.findId] : undefined} onGoTo={onOpenBible} />
             ))}
           </div>
         </section>

@@ -28,3 +28,21 @@ Coarse outlines, always labeled “approximate extent”. Shown only in preview 
 - Places and coordinates: OpenBible.info (CC BY), via `scripts/build-timewalk-stage.mjs` → `public/data/timewalk/stage-places.json`.
 - Terrain: AWS Terrain Tiles (SRTM, GMTED, ETOPO1). Land, lakes, rivers: Natural Earth.
 - Distances “on foot” are worked out from the places (straight line × 1.2, about 25 km a day) and labeled approximate.
+
+## Voices from outside the Bible — `src/lib/timewalk/voices.ts` (`OUTSIDE_VOICES`)
+
+Shown in the era walk, in “Be there” scenes whose passage they speak to, and on the Timeline tab.
+Check each quotation against its translation, and that the note is fair to the artifact.
+
+- [ ] Mari letters (Harran, Nahur) — patriarchs
+- [ ] Merneptah Stele (Breasted 1906) — conquest and judges
+- [ ] Tel Dan Stele (“the House of David”) · Mesha Stele · Black Obelisk — divided kingdom
+- [ ] Siloam Inscription · Sennacherib’s Prism (Luckenbill 1924) · Ketef Hinnom amulets · Lachish Letters — Judah alone
+- [ ] Babylonian Chronicle · Jehoiachin ration tablets — exile
+- [ ] Cyrus Cylinder (Rogers 1912) — return
+- [ ] Josephus on John the Baptist · Pilate Stone · Caiaphas ossuary · Tacitus (Church & Brodribb 1876) — Jesus
+- [ ] Josephus on James · Gallio inscription · Pliny the Younger (1915) — the church
+
+## “Be there” scenes
+
+Sophia writes each scene’s setting once (shown live, labeled “A picture of the setting · by Sophia”, with a note that it imagines the setting and is not part of Scripture). The time of day for a scene comes from the journey stop (`scene: { time, why }`), and is part of the journey’s review above.

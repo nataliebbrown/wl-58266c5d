@@ -10,6 +10,8 @@ import { panAmbient, playAmbient, setSoundOn, soundOn } from '@/lib/sound/ambien
 import { FindCard } from '@/components/timewalk/FindCard';
 import { PhotoCredit } from '@/components/timewalk/PhotoViewer';
 import { NightSky } from './NightSky';
+import { VoiceCard } from '@/components/timewalk/VoiceCard';
+import type { OutsideVoice } from '@/lib/timewalk/voices';
 
 const placeName = (n: string) => n.replace(/\s*\([^)]*\)\s*$/, '');
 
@@ -61,9 +63,12 @@ export function SceneView({
   art,
   finds,
   findImages,
+  voices = [],
   onClose,
   onOpenBible,
 }: {
+  /** Ancient voices outside the Bible that speak to this moment */
+  voices?: OutsideVoice[];
   place: StagePlace;
   title: string;
   verseRef: BibleReference & { label: string };
@@ -269,6 +274,14 @@ export function SceneView({
                   {art.artist ? ` · ${art.artist}${art.date ? `, ${art.date}` : ''}` : ''}
                 </figcaption>
               </figure>
+            )}
+            {voices.length > 0 && (
+              <div className="space-y-3">
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#f3e7d3]/55">Outside the Bible</p>
+                {voices.slice(0, 2).map(v => (
+                  <VoiceCard key={v.id} voice={v} photo={v.findId ? findImages[v.findId] : undefined} onGoTo={onOpenBible} dark />
+                ))}
+              </div>
             )}
             {finds.length > 0 && (
               <div className="space-y-3 text-foreground">

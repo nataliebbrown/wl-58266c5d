@@ -14,6 +14,8 @@ import { PhotoCredit } from '@/components/timewalk/PhotoViewer';
 import { useArt } from '@/components/timewalk/useArt';
 import { StageMap, type StageMapHandle, type StagePin } from './StageMap';
 import { SceneView } from './SceneView';
+import { VoiceCard } from '@/components/timewalk/VoiceCard';
+import { voicesFor, voicesForRef } from '@/lib/timewalk/voices';
 import judeanWilderness from '@/assets/timewalk/Judean-Wilderness.jpg';
 import galilee from '@/assets/timewalk/Galilee.jpg';
 
@@ -292,6 +294,7 @@ export function EraWalk({
           art={artFor(scene.ref)}
           finds={FINDS.filter(f => (preview || f.reviewed) && f.chapters.some(c => c.book === scene.ref.book && scene.ref.chapter >= c.from && scene.ref.chapter <= c.to))}
           findImages={findImages}
+          voices={voicesForRef(scene.ref, preview)}
           onClose={() => {
             setScene(null);
             if (sound) playAmbient(stage.sound);
@@ -506,6 +509,17 @@ export function EraWalk({
               </>
             )}
           </section>
+          {voicesFor(era.id, preview).length > 0 && (
+            <section className="mt-6 rounded-3xl border border-white/10 bg-[#120e0a]/90 p-5">
+              <h3 className="font-serif text-2xl">Voices from outside the Bible</h3>
+              <p className="mt-1 text-xs text-[#f3e7d3]/50">Ancient inscriptions and historians naming the same people, places and events.</p>
+              <div className="mt-3 space-y-3">
+                {voicesFor(era.id, preview).map(v => (
+                  <VoiceCard key={v.id} voice={v} photo={v.findId ? findImages[v.findId] : undefined} onGoTo={onOpenBible} dark />
+                ))}
+              </div>
+            </section>
+          )}
           {(finds.length > 0 || topics.length > 0) && (
             <section className="mt-6 space-y-4 text-foreground">
               {finds.length > 0 && (
