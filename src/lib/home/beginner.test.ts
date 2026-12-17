@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { getPractice, getRhythm, saveRhythm } from '@/lib/today/practices';
-import { BEGINNER_PLANS, activeDayCount, beginnerPlanFor, graduateHome, isBeginner, isStepDone, markAskedSophia, personaFor } from './beginner';
+import { createSession, saveSession } from '@/lib/studyMethods/sessions';
+import { BEGINNER_PLANS, activeDayCount, beginnerPlanFor, forPassage, graduateHome, isBeginner, isStepDone, markAskedSophia, personaFor } from './beginner';
 
 // A plain in-memory store, so the test doesn't depend on the runtime's localStorage
 const store = new Map<string, string>();
@@ -63,5 +64,30 @@ describe('beginner Home', () => {
     localStorage.clear();
     graduateHome();
     expect(isBeginner()).toBe(false);
+  });
+
+  it('ties study steps to the passage in focus, in its own language', () => {
+    const nt = forPassage(BEGINNER_PLANS.seminary_student, { book: 'Romans', chapter: 3 });
+    expect(nt.steps.map(s => s.label)).toEqual(['Try an inductive study of Romans 3', 'Explore a Greek word in Romans 3', 'Save something God showed you']);
+    const ot = forPassage(BEGINNER_PLANS.seminary_student, { book: 'Psalms', chapter: 23 });
+    expect(ot.steps[1].label).toBe('Explore a Hebrew word in Psalm 23');
+    // No placeholder left anywhere
+    for (const plan of Object.values(BEGINNER_PLANS)) forPassage(plan, { book: 'John', chapter: 1 }).steps.forEach(s => expect(s.label + s.detail).not.toMatch(/[{}]/));
+  });
+
+  it('checks off a study only once it is really under way', () => {
+    const [inductive, word] = forPassage(BEGINNER_PLANS.seminary_student, { book: 'Romans', chapter: 3 }).steps;
+    // Opened, nothing done yet
+    const s = createSession('inductive', { book: 'Romans', chapter: 3 });
+    saveSession(s);
+    const w = createSession('word', { book: 'Romans', chapter: 3 });
+    saveSession(w);
+    expect(isStepDone(inductive)).toBe(false);
+    expect(isStepDone(word)).toBe(false);
+    saveSession({ ...s, answers: { observe: 'God is just and the justifier' } });
+    expect(isStepDone(inductive)).toBe(true);
+    expect(isStepDone(word)).toBe(false);
+    saveSession({ ...w, word: 'righteousness', original: { strong: 'G1343', word: 'δικαιοσύνη', translit: 'dikaiosynē', gloss: 'righteousness', verse: 21 } });
+    expect(isStepDone(word)).toBe(true);
   });
 });

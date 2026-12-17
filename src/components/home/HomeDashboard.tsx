@@ -15,7 +15,7 @@ import { dateKey } from '@/lib/activityLog';
 import { BIBLE_BOOKS, getReadingHistory, type BibleReference } from '@/lib/bibleApi';
 import { getInsightCount, getTopThemes } from '@/lib/insights';
 import { getBookFocus, getDayVerse, parseFocusRef } from '@/lib/home/bookFocus';
-import { beginnerPlanFor, isBeginner, personaFor } from '@/lib/home/beginner';
+import { beginnerPlanFor, forPassage, isBeginner, personaFor } from '@/lib/home/beginner';
 import { getActivities } from '@/lib/activityLog';
 import { chaptersReadToday, scriptureReadToday, weekDots } from '@/lib/today/practices';
 import { HomeHeader } from './HomeHeader';
@@ -461,7 +461,8 @@ export function HomeDashboard() {
   const hasLight = getMoments().length > 0;
 
   const sophiaQuestions = beginner ? (data.discovery?.questions ?? data.starter.questions) : undefined;
-  const startHerePlan = data.discovery ? { ...data.starter, steps: data.discovery.steps } : data.starter;
+  // Study steps follow the passage in focus: today's plan reading, or their first reading
+  const startHerePlan = data.discovery ? { ...data.starter, steps: data.discovery.steps } : forPassage(data.starter, data.chapters?.[0] ?? data.starter.firstReading);
   const readingCards = (
     <>
       {discoveryDone ? (

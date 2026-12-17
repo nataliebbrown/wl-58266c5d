@@ -3,6 +3,7 @@ import { useExperience } from '@/lib/experience';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { graduateHome, isStepDone, markVisited, type BeginnerPlan, type BeginnerStep } from '@/lib/home/beginner';
+import { getSessions } from '@/lib/studyMethods/sessions';
 import { Check } from './homeIcons';
 import { TYPE, type HomeTheme } from './homeTheme';
 
@@ -44,9 +45,13 @@ export function HomeStartHere({ theme, plan, onGraduate }: { theme: HomeTheme; p
         return homeEvent('home:start-practice', step.practiceId);
       case 'plan':
         return navigate('/reading');
-      case 'study':
-        // Guided study opens in the Bible's study pane
-        return navigate('/bible', { state: { guided: {} } });
+      case 'study': {
+        // Guided study opens in the Bible's study pane, on the step's passage; a study already started there reopens
+        const at = step.book && step.chapter ? { book: step.book, chapter: step.chapter } : undefined;
+        const started = step.methodId && at ? getSessions().find(s => s.methodId === step.methodId && s.status === 'in-progress' && s.passage.book === at.book && s.passage.chapter === at.chapter) : undefined;
+        const guided = started ? { sessionId: started.id } : step.methodId ? { methodId: step.methodId } : {};
+        return navigate('/bible', { state: { ...(at ? { initialReference: at } : {}), guided } });
+      }
       case 'intention':
         return homeEvent('home:edit-intention');
       case 'insight':
@@ -60,6 +65,10 @@ export function HomeStartHere({ theme, plan, onGraduate }: { theme: HomeTheme; p
   return (
     <section className="flex w-full flex-col gap-5 overflow-hidden rounded-[28px] border px-[30px] py-7 max-sm:px-5" style={{ background: theme.constellation.bg, borderColor: theme.card.border }}>
       <div className="flex w-full flex-col gap-[15px]">
+        {/* Says what this card is: a few first steps, gone once they've settled in */}
+        <span className={`-mb-2 ${TYPE.label}`} style={{ color: theme.portraits.desc, opacity: 0.8 }}>
+          First steps
+        </span>
         <div className="flex items-baseline justify-between gap-3">
           <h3 className={TYPE.heading} style={{ color: theme.card.title }}>
             {allDone ? 'You’ve found your footing' : plan.title}

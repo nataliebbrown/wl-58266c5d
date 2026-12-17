@@ -11,6 +11,8 @@ import { getActivePlan } from '@/lib/readingPlan';
 import { getIntention, getRhythm } from '@/lib/today/practices';
 import { getInsightCount } from '@/lib/insights';
 import { getPortraitEntries } from '@/lib/portraits';
+import { getSessions } from '@/lib/studyMethods/sessions';
+import { isOldTestament } from '@/lib/originalLanguage';
 import { FIRSTBORN, type Discovery } from './discoveries';
 
 export type PersonaId = 'new_to_faith' | 'exploring_faith' | 'believer_going_deeper' | 'pastor_leader' | 'seminary_student' | 'default';
@@ -30,7 +32,8 @@ export type BeginnerStep = StepBase &
     | { kind: 'sophia'; prompt?: string }
     | { kind: 'practice'; practiceId: string; activity: ActivityType }
     | { kind: 'plan' }
-    | { kind: 'study' }
+    /** A guided study (this method, or their choice) on the passage in focus; {passage} and {language} fill in on Home */
+    | { kind: 'study'; methodId?: string; book?: string; chapter?: number }
     | { kind: 'intention' }
     | { kind: 'insight' }
     | { kind: 'visit'; path: string; state?: Record<string, unknown> }
@@ -94,7 +97,7 @@ export const BEGINNER_PLANS: Record<PersonaId, BeginnerPlan> = {
     intro: 'Before you pour out, a few ways to be filled.',
     steps: [
       { id: 'intention', kind: 'intention', label: 'Set an intention for your own soul', detail: 'Not for your ministry. For you, with Him.' },
-      { id: 'study', kind: 'study', label: 'Study a passage in depth', detail: 'Observation, interpretation, application' },
+      { id: 'study', kind: 'study', methodId: 'inductive', label: 'Study {passage} in depth', detail: 'Observe, interpret, apply' },
       { id: 'sophia', kind: 'sophia', label: 'Prepare to teach with Sophia', detail: 'Think through a passage for this week', prompt: 'Help me prepare to teach a passage this week. Start by asking me which passage.' },
     ],
     firstReading: { book: 'Psalms', chapter: 23, title: 'The Lord is your shepherd', invite: 'Before you shepherd anyone, let Him shepherd you' },
@@ -107,8 +110,8 @@ export const BEGINNER_PLANS: Record<PersonaId, BeginnerPlan> = {
     title: 'Study with devotion',
     intro: 'Three ways to begin, for your mind and your heart.',
     steps: [
-      { id: 'study', kind: 'study', label: 'Try an inductive study', detail: 'Observe, interpret, apply' },
-      { id: 'word', kind: 'visit', label: 'Explore a Greek or Hebrew word', detail: 'See what the original language holds', path: '/translation' },
+      { id: 'study', kind: 'study', methodId: 'inductive', label: 'Try an inductive study of {passage}', detail: 'Observe, interpret, apply' },
+      { id: 'word', kind: 'study', methodId: 'word', label: 'Explore a {language} word in {passage}', detail: 'Pick a word and see what the original holds' },
       saveInsight,
     ],
     firstReading: { book: 'Romans', chapter: 3, title: 'The God who justifies', invite: 'Righteousness from God, through faith in Jesus Christ' },
@@ -125,6 +128,17 @@ export const BEGINNER_PLANS: Record<PersonaId, BeginnerPlan> = {
     questions: [],
   },
 };
+
+/** Ties the study steps to the passage in focus (today's plan reading, or their first reading) */
+export function forPassage(plan: BeginnerPlan, ref: { book: string; chapter: number }): BeginnerPlan {
+  const passage = `${ref.book === 'Psalms' ? 'Psalm' : ref.book} ${ref.chapter}`;
+  const language = isOldTestament(ref.book) ? 'Hebrew' : 'Greek';
+  const fill = (t: string) => t.replace(/\{passage\}/g, passage).replace(/\{language\}/g, language);
+  return {
+    ...plan,
+    steps: plan.steps.map(st => (st.kind === 'study' ? { ...st, label: fill(st.label), detail: fill(st.detail), book: ref.book, chapter: ref.chapter } : st)),
+  };
+}
 
 export function personaFor(spiritualBackground: string | null | undefined): PersonaId {
   return spiritualBackground && spiritualBackground in BEGINNER_PLANS ? (spiritualBackground as PersonaId) : 'default';
@@ -174,7 +188,12 @@ export function isStepDone(step: BeginnerStep): boolean {
     case 'plan':
       return !!getActivePlan();
     case 'study':
-      return getActivities().some(e => e.type === 'study');
+      // Opening a study isn't doing one: a word chosen (word study), an answer written, or a study finished
+      return (
+        getSessions().some(
+          s => (!step.methodId || s.methodId === step.methodId) && (s.status === 'complete' || (s.methodId === 'word' ? !!s.original : Object.values(s.answers).some(a => a?.trim())))
+        ) || (!step.methodId && getActivities().some(e => e.type === 'study'))
+      );
     case 'intention':
       return !!getIntention();
     case 'insight':

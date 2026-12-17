@@ -440,8 +440,13 @@ export function Constellation({ theme, onExplore }: T & { onExplore: (state?: { 
               </button>
             </div>
           )}
-          <button type="button" onClick={() => onExplore()} className={`self-start whitespace-nowrap font-medium hover:underline ${TYPE.body}`} style={{ color: c.link }}>
-            Open your constellation ↗
+          <button
+            type="button"
+            onClick={() => onExplore()}
+            className={`mt-1 flex h-11 items-center gap-1.5 self-start whitespace-nowrap rounded-[22px] px-6 font-medium transition-opacity hover:opacity-90 ${TYPE.body}`}
+            style={{ background: theme.reading.cta, color: theme.reading.ctaText }}
+          >
+            Open your constellation <span aria-hidden>↗</span>
           </button>
         </div>
         {/* The star they met most recently: its name and where Scripture shows Him this way */}
