@@ -9,6 +9,7 @@ import { ReadingView, type BibleMode } from '@/components/bible/ReadingView';
 import { StudyPanel, type StudyTab } from '@/components/bible/StudyPanel';
 import { usePageTour } from '@/components/onboarding-tour/PageTour';
 import { PrayerPause } from '@/components/bible/PrayerPause';
+import { FloatingPassageJournal, useFloatingJournal } from '@/components/journal/FloatingJournal';
 import { prayerDue } from '@/lib/prayerPause';
 import { peekTour } from '@/lib/tours';
 import { lightPassage } from '@/lib/constellation/light';
@@ -680,6 +681,8 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   // A pause to pray before opening the Word (once a day by default; they choose how often). Not over a
   // tour that's about to show the page, and not when the Bible is shown inside another page.
   const [praying, setPraying] = useState(() => !embedded && prayerDue() && !peekTour(['guided-study', 'deep-dive']));
+  // Notes on the chapter, floating over the page while studying
+  const [notesFloating, setNotesFloating] = useFloatingJournal('bible');
 
   // Behind the Text draws on the page like a Discovery: this stop's verses in focus, its phrases marked
   const teachAnnotation = useMemo<Discovery | null>(() => {
@@ -761,6 +764,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
       {/* Arrived from "where to begin": Sophia's tour of the page */}
       {pageTour}
       {praying && <PrayerPause onClose={() => setPraying(false)} />}
+      {notesFloating && mode === 'study' && !embedded && reference && <FloatingPassageJournal book={reference.book} chapter={reference.chapter} onClose={() => setNotesFloating(false)} />}
       {/* Mobile navigator toggle (hidden when embedded) */}
       {!embedded && (
         <div className="flex items-center gap-2 px-4 py-2 md:hidden flex-shrink-0">
@@ -906,6 +910,8 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               // Phones only: the study sheet's way in (on desktop the pane is always there in study mode)
               onOpenStudyPanel={!isDesktop ? () => setStudySheetOpen(true) : undefined}
               onPray={embedded ? undefined : () => setPraying(true)}
+              onToggleNotes={embedded ? undefined : () => setNotesFloating(!notesFloating)}
+              notesOpen={notesFloating}
               // The "connects to" hint on a verse: where it reaches, in the Threads tool
               onShowThreads={(chapter, verse) => {
                 setFocusVerse({ chapter, verse });

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { Lightbulb, BookOpen, MessageCircle } from 'lucide-react';
+import { Lightbulb, BookOpen, MessageCircle, PictureInPicture2 } from 'lucide-react';
+import { FloatingLessonJournal, useFloatingJournal } from '@/components/journal/FloatingJournal';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { renderSophiaMarkdown } from '@/lib/sophiaMarkdown';
 import type { Lesson } from '@/types/curriculum';
@@ -58,6 +59,9 @@ export function LessonContentTabs({ lesson, lessonId, onScriptureClick, onAskSop
     lesson.reflectionQuestions ?? []
   );
 
+  // The journal popped out of its tab, floating over the lesson (stays open from lesson to lesson)
+  const [floating, setFloating] = useFloatingJournal('learn');
+
   const tabs = useMemo(() => {
     const list: { value: string; label: string }[] = [
       { value: 'lesson', label: 'Lesson' },
@@ -71,7 +75,9 @@ export function LessonContentTabs({ lesson, lessonId, onScriptureClick, onAskSop
 
   return (
     <Tabs defaultValue="lesson" className="w-full">
-      <TabsList className="bg-transparent border-b border-border/20 rounded-none h-auto p-0 gap-0 w-full justify-start">
+      {floating && <FloatingLessonJournal lessonId={lessonId} lessonTitle={lesson.title} onClose={() => setFloating(false)} />}
+      <div className="flex items-end border-b border-border/20">
+      <TabsList className="bg-transparent rounded-none h-auto p-0 gap-0 flex-1 justify-start overflow-x-auto">
         {tabs.map((tab) => (
           <TabsTrigger
             key={tab.value}
@@ -82,6 +88,16 @@ export function LessonContentTabs({ lesson, lessonId, onScriptureClick, onAskSop
           </TabsTrigger>
         ))}
       </TabsList>
+        <button
+          type="button"
+          onClick={() => setFloating(!floating)}
+          aria-pressed={floating}
+          title={floating ? 'Put the journal away' : 'Pop out the journal to take notes as you go'}
+          className={`mb-1.5 ml-2 inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs transition-colors ${floating ? 'bg-foreground/[0.08] text-foreground' : 'text-foreground/50 hover:bg-foreground/[0.05] hover:text-foreground/80'}`}
+        >
+          <PictureInPicture2 className="h-3.5 w-3.5" /> {floating ? 'Journal is open' : 'Pop out journal'}
+        </button>
+      </div>
 
       {/* Lesson Tab */}
       <TabsContent value="lesson" className="mt-4">
@@ -281,7 +297,16 @@ export function LessonContentTabs({ lesson, lessonId, onScriptureClick, onAskSop
 
       {/* Journal Tab */}
       <TabsContent value="journal" className="mt-4">
-        <JournalTabContent lessonId={lessonId} reflectionQuestions={lesson.reflectionQuestions} />
+        {floating ? (
+          <div className="rounded-xl border border-dashed border-border/40 p-6 text-center">
+            <p className="text-sm text-foreground/60">Your journal is floating on the screen, so you can take notes as you go.</p>
+            <button type="button" onClick={() => setFloating(false)} className="mt-3 text-xs text-foreground/50 underline-offset-2 hover:text-foreground hover:underline">
+              Bring it back here
+            </button>
+          </div>
+        ) : (
+          <JournalTabContent lessonId={lessonId} reflectionQuestions={lesson.reflectionQuestions} />
+        )}
       </TabsContent>
     </Tabs>
   );

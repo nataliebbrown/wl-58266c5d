@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef, useLayoutEffect } from 'react
 import { syncPlanWithReading } from '@/lib/readingPlan';
 import { getConnections, strongVerses } from '@/lib/patterns/data';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, ChevronDown, Type, Sparkles, NotebookText } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronDown, Type, Sparkles, NotebookText, NotebookPen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { VerseText } from './VerseText';
 import { SectionHeading } from './SectionHeading';
@@ -57,6 +57,9 @@ interface ReadingViewProps {
   onOpenStudyPanel?: () => void;
   /** Pause to pray before reading */
   onPray?: () => void;
+  /** Notes on this chapter, floating over the page (study mode) */
+  onToggleNotes?: () => void;
+  notesOpen?: boolean;
   /** Study mode: open the Threads tool on a verse (from the reader's "connects to" hint) */
   onShowThreads?: (chapter: number, verse: number) => void;
   compact?: boolean;
@@ -443,6 +446,8 @@ export function ReadingView({
   onVisibleChapterChange,
   onOpenStudyPanel,
   onPray,
+  onToggleNotes,
+  notesOpen,
   onShowThreads,
   clearSelection,
   studyVerse,
@@ -1058,6 +1063,19 @@ export function ReadingView({
                 aria-label="Open study notes"
               >
                 <NotebookText className="w-4 h-4" />
+              </Button>
+            )}
+            {mode === 'study' && onToggleNotes && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className={`h-8 w-8 ${notesOpen ? 'bg-foreground/[0.08] text-foreground' : 'text-muted-foreground'}`}
+                onClick={onToggleNotes}
+                title={notesOpen ? 'Close your notes' : 'Take notes on this chapter'}
+                aria-label="Notes on this chapter"
+                aria-pressed={!!notesOpen}
+              >
+                <NotebookPen className="w-4 h-4" />
               </Button>
             )}
             {onPray && (
