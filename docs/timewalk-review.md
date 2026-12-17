@@ -73,3 +73,16 @@ Ages and “alive now” use the lifespans in the open data (traditional dates).
 
 - [ ] Scale comparisons (`SCALE_FACTS`): Abram at 75 · the ark · the tabernacle courtyard · Goliath (with the shorter reading in some ancient copies) · Solomon’s temple · Nineveh · the road to Babylon · Nehemiah’s 52 days · a denarius · Bethany to Jerusalem · the Sea of Galilee · Jericho up to Jerusalem · Paul’s journeys (an estimate).
 - [ ] A day in the life (`DAYS`): Jerusalem around AD 30 (before dawn → night, keyed to the hours the Bible names) · a fisherman’s day on the Sea of Galilee.
+
+## Names in the original languages — `src/lib/timewalk/originals.ts` (`ORIGINAL_NAMES`)
+
+Each name has the original letters (with vowel points), a transliteration, a plain sound-out (stressed syllable in capitals), its meaning and a verse. Check the spelling and pointing, the sound-out and the meaning. The speak button uses the device’s own Hebrew or Greek voice (Aramaic is read with the Hebrew voice), labeled as modern pronunciation, and is hidden when the device has no such voice.
+
+- [ ] Abraham · Isaac · Israel · Moses · “I AM WHO I AM” · Joshua · David · Jerusalem · Elijah · Immanuel · Bethlehem · Yeshua · Golgotha · Abba · Christos · ekklēsia · Maranatha
+
+## Hold it in 3D — `src/lib/timewalk/originals.ts` (`ARTIFACTS_3D`)
+
+Only models whose Sketchfab licence allows commercial use, credited in the viewer. Check the description and verses; the licence was checked on the model page (December 2026).
+
+- [ ] The prutah of Alexander Jannaeus (“Alexander Jannaeus prutah” by Mewbimin, CC BY 4.0) · Mark 12:42 · Luke 21:2. Note: the model is an untextured (white) reconstruction, not a photographic scan.
+- Looked at and left out: the Camarina oil lamp (CC BY-NC), the MHC fish lamp (CC BY-NC-SA), a retopologised lamp derived from a non-commercial scan.

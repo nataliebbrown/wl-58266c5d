@@ -36,6 +36,8 @@ import { VoiceCard } from '@/components/timewalk/VoiceCard';
 import { TimeScrubber } from '@/components/timewalk/TimeScrubber';
 import { ScaleCards } from '@/components/timewalk/ScaleCards';
 import { JourneyCard } from '@/components/timewalk/JourneyCard';
+import { ArtifactViewer, OriginalNames } from '@/components/timewalk/Originals';
+import { artifactsFor, namesFor } from '@/lib/timewalk/originals';
 import { DayInLife } from '@/components/timewalk/DayInLife';
 import { daysFor, scaleFor, type DayInTheLife } from '@/lib/timewalk/scale';
 import { getPlacePhotos } from '@/lib/timewalk/data';
@@ -381,6 +383,19 @@ function TimelineTab({
               <VoiceCard key={v.id} voice={v} photo={v.findId ? images[v.findId] : undefined} onGoTo={onOpenBible} />
             ))}
           </div>
+        </section>
+      )}
+      {namesFor(era.id, preview).length > 0 && (
+        <section className="mt-10">
+          <h4 className="text-xs uppercase tracking-[0.18em] text-foreground/45 mb-3">Names in the original languages</h4>
+          <OriginalNames names={namesFor(era.id, preview)} onGoTo={onOpenBible} />
+        </section>
+      )}
+      {artifactsFor(era.id, preview).length > 0 && (
+        <section className="mt-10 grid gap-3 sm:grid-cols-2">
+          {artifactsFor(era.id, preview).map(a => (
+            <ArtifactViewer key={a.id} artifact={a} onGoTo={onOpenBible} />
+          ))}
         </section>
       )}
       {(scaleFor(era.id, preview).length > 0 || daysFor(era.id, preview).length > 0) && (

@@ -21,6 +21,8 @@ import { daysFor, scaleFor, type DayInTheLife } from '@/lib/timewalk/scale';
 import { KM_PER_DAY, daysWalked, getWalk, progressAlong, startWalk } from '@/lib/timewalk/journey';
 import { ScaleCards } from '@/components/timewalk/ScaleCards';
 import { DayInLife } from '@/components/timewalk/DayInLife';
+import { ArtifactViewer, OriginalNames } from '@/components/timewalk/Originals';
+import { artifactsFor, namesFor } from '@/lib/timewalk/originals';
 import judeanWilderness from '@/assets/timewalk/Judean-Wilderness.jpg';
 import galilee from '@/assets/timewalk/Galilee.jpg';
 
@@ -573,6 +575,21 @@ export function EraWalk({
                   <ScaleCards facts={scaleFor(era.id, preview)} onGoTo={onOpenBible} dark />
                 </div>
               )}
+            </section>
+          )}
+          {namesFor(era.id, preview).length > 0 && (
+            <section className="mt-6 rounded-3xl border border-white/10 bg-[#120e0a]/90 p-5">
+              <h3 className="font-serif text-2xl">Names in the original languages</h3>
+              <div className="mt-3">
+                <OriginalNames names={namesFor(era.id, preview)} onGoTo={onOpenBible} dark />
+              </div>
+            </section>
+          )}
+          {artifactsFor(era.id, preview).length > 0 && (
+            <section className="mt-6 space-y-3">
+              {artifactsFor(era.id, preview).map(a => (
+                <ArtifactViewer key={a.id} artifact={a} onGoTo={onOpenBible} dark />
+              ))}
             </section>
           )}
           {voicesFor(era.id, preview).length > 0 && (
