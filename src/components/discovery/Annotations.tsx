@@ -115,9 +115,12 @@ export function MarkedText({ verse, text, marks, active, onToggle }: { verse: nu
             aria-label={`${seg.mark.m.phrase}: ${seg.mark.m.note.title}`}
             className="cursor-pointer rounded-[2px] outline-none focus-visible:ring-2 focus-visible:ring-[#D9AE7A]/60"
             style={{
-              background: style === 'highlight' || on ? `linear-gradient(transparent ${on ? 8 : 52}%, ${INK_SOFT} ${on ? 8 : 52}%)` : undefined,
+              backgroundImage: style === 'highlight' || on ? `linear-gradient(transparent ${on ? 8 : 52}%, ${INK_SOFT} ${on ? 8 : 52}%)` : undefined,
+              // Sized so the overlay can sweep a highlight in, like the pen drawing the other marks
+              backgroundRepeat: 'no-repeat',
+              backgroundSize: '100% 100%',
               color: on ? 'hsl(var(--foreground))' : undefined,
-              transition: 'background .3s, color .3s',
+              transition: 'background-image .3s, color .3s',
             }}
           >
             {seg.text}
@@ -129,6 +132,8 @@ export function MarkedText({ verse, text, marks, active, onToggle }: { verse: nu
 }
 
 // ---- Drawing ----
+
+const prefersReducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** A loose, hand-drawn ellipse around a box */
 function roughEllipse(x: number, y: number, w: number, h: number) {
@@ -199,8 +204,10 @@ export function AnnotationOverlay({
     float: { top: number; left: number } | null;
   } | null>(null);
   const [introEl, setIntroEl] = useState<HTMLDivElement | null>(null);
-  // The pen draws once; after that, redraws (resize, text size) appear instantly
-  const [settled, setSettled] = useState(false);
+  // The pen draws each discovery (each Behind the Text stop) once, starting when its marks first appear;
+  // after that, redraws (resize, text size, collapsing the notes) appear instantly
+  const [settledFor, setSettledFor] = useState<string | null>(() => (prefersReducedMotion() ? discovery.id : null));
+  const settled = settledFor === discovery.id || prefersReducedMotion();
 
   const colW = container?.clientWidth ?? 680;
   // Notes fit in the margin when there's room for them beside the column
@@ -444,14 +451,32 @@ export function AnnotationOverlay({
     [container]
   );
 
-  useEffect(() => {
-    const t = window.setTimeout(() => setSettled(true), 2800);
-    return () => window.clearTimeout(t);
-  }, []);
-
   // Pen-stroke animation: each drawing in order, then the line out to its note
   const order = new Map<MarkId, number>(notes.map((n, i) => [n.id, i]));
-  const delay = (id: MarkId, extra = 0) => `${0.5 + (order.get(id) ?? 0) * 0.28 + extra}s`;
+  const delaySec = (id: MarkId, extra = 0) => 0.5 + (order.get(id) ?? 0) * 0.28 + extra;
+  const delay = (id: MarkId, extra = 0) => `${delaySec(id, extra)}s`;
+  const drawn = layout !== null && (drawing.shapes.length > 0 || drawing.lines.length > 0 || notes.length > 0);
+
+  // Once this discovery's marks are on the page: sweep its highlights in, then settle when every stroke is done
+  const sweptFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!drawn || settled || !container) return;
+    if (sweptFor.current !== discovery.id) {
+      sweptFor.current = discovery.id;
+      container.querySelectorAll<HTMLElement>('[data-mark][data-style="highlight"]').forEach(el => {
+        el.animate?.([{ backgroundSize: '0% 100%' }, { backgroundSize: '100% 100%' }], {
+          duration: 700,
+          delay: delaySec(el.dataset.mark!) * 1000,
+          easing: 'ease-out',
+          fill: 'backwards',
+        });
+      });
+    }
+    const total = delaySec(notes[notes.length - 1]?.id ?? '', 1.2 + 0.9) + 0.3;
+    const id = discovery.id;
+    const t = window.setTimeout(() => setSettledFor(id), total * 1000);
+    return () => window.clearTimeout(t);
+  }, [drawn, settled, container, discovery.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const stroke = (id: MarkId, extra = 0): React.CSSProperties =>
     settled ? {} : { strokeDasharray: 1, strokeDashoffset: 1, animation: `wl-draw 0.9s ease-out ${delay(id, extra)} forwards` };
   const shown = layout ? 'visible' : 'hidden';
@@ -462,10 +487,10 @@ export function AnnotationOverlay({
       <style>{`@keyframes wl-draw{to{stroke-dashoffset:0}} @keyframes wl-pop{from{opacity:0}to{opacity:1}}`}</style>
       <svg className="pointer-events-none absolute inset-0 z-[1] h-full w-full overflow-visible" style={{ color: INK }} aria-hidden>
         {drawing.shapes.map((s, i) => (
-          <path key={`s${i}`} d={s.d} pathLength={1} fill="none" stroke="currentColor" strokeWidth={active === s.id ? 2.4 : 1.7} strokeLinecap="round" strokeLinejoin="round" style={stroke(s.id)} />
+          <path key={`${discovery.id}-s${i}`} d={s.d} pathLength={1} fill="none" stroke="currentColor" strokeWidth={active === s.id ? 2.4 : 1.7} strokeLinecap="round" strokeLinejoin="round" style={stroke(s.id)} />
         ))}
         {drawing.lines.map(l => (
-          <g key={`l${l.id}`} opacity={active && active !== l.id ? 0.35 : 1} style={{ transition: 'opacity .3s' }}>
+          <g key={`${discovery.id}-l${l.id}`} opacity={active && active !== l.id ? 0.35 : 1} style={{ transition: 'opacity .3s' }}>
             <circle cx={l.x0} cy={l.y0} r={2.5} fill="currentColor" style={settled ? undefined : { opacity: 0, animation: `wl-pop .2s ${delay(l.id, 0.4)} forwards` }} />
             <path
               d={l.leader}
