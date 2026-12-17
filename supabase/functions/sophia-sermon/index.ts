@@ -16,7 +16,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { generateJson, ModelError } from "../_shared/sophiaModel.ts";
 import { chapterVerses } from "../_shared/bible.ts";
-import { pool, RATE, silence, speak, STYLE, wav } from "../_shared/voice.ts";
+import { RATE, silence, speakLines, STYLE, wav } from "../_shared/voice.ts";
 
 /** Bump when the script rules or the voice change, so steps are written and recorded again */
 const VERSION = "m1";
@@ -235,7 +235,7 @@ serve(async req => {
     // ---- Record it: each segment on its own, joined with real pauses ----
     let clips: Uint8Array[];
     try {
-      clips = await pool(segments.map(s => () => speak(openai, s.text, s.kind === "read" ? READ_STYLE : STYLE)));
+      clips = await speakLines(openai, segments.map(s => ({ text: s.text, instructions: s.kind === "read" ? READ_STYLE : STYLE })));
     } catch (e) {
       const status = (e as { status?: number }).status;
       return json({ error: status === 429 ? "Sophia’s voice is busy right now. Please try again in a moment." : "Couldn’t record this part. Please try again." }, status === 429 ? 429 : 502);

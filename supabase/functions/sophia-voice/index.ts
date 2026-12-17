@@ -8,35 +8,20 @@
 //
 // The words come from the saved teaching on the server, never from the request,
 // so this can only ever read Sophia's own checked teachings. Each step is recorded
-// once with OpenAI's text-to-speech (voice "Sage"), saved to the public
+// once in Sophia's voice (Sage, through OpenAI's Realtime API; see _shared/voice.ts), saved to the public
 // "narration" storage bucket, and served from there to everyone after that.
 // The OpenAI key stays on the server (OPENAI_API_KEY secret).
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { PAUSE_PARAGRAPH, PAUSE_SENTENCE, silence, speakLines, wav } from "../_shared/voice.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const VOICE = "sage";
-const MODEL = "gpt-4o-mini-tts";
-/** Bump when the voice or its style changes, so steps are recorded again */
+/** Bump when the voice or its style changes, so steps are recorded again (new ones are Sage on the Realtime API; older recordings keep playing) */
 const VOICE_VERSION = "v4";
-const STYLE = [
-  "Voice: A warm, smooth, confident adult female voice with a rich, slightly lower-mid vocal register and a subtle natural resonance.",
-  "Accent: Contemporary American English with subtle African American English phonetic and rhythmic characteristics. Keep the accent natural, understated, and authentic.",
-  "Tone: Calm, intelligent, approachable, reassuring, and quietly confident. Maintain a subtle smile in the voice.",
-  "Pacing: Moderately brisk, consistent, and efficient, approximately 155 to 165 words per minute. Use short, natural pauses between phrases, and a clear, brief pause at the end of each sentence.",
-  "Intonation: Controlled and gently melodic, with subtle pitch variation and smooth downward inflections at the end of statements.",
-  "Pronunciation: Crisp, articulate, and precise, with smooth transitions between words and natural vowel sounds. Pronounce Hebrew and Greek words carefully.",
-  "Delivery: A polished, premium digital personal assistant, here teaching the Bible. Maintain consistent vocal energy and clarity throughout.",
-  "Avoid: Excessive enthusiasm, breathiness, vocal fry, exaggerated inflections, theatrical delivery, filler words, and overly emotional expression.",
-].join("\n");
-
-// Real pauses: each sentence is recorded on its own and joined with silence
-const RATE = 24000; // OpenAI's PCM: 24 kHz, 16-bit, mono
-const PAUSE_PARAGRAPH = 0.7;
 
 /** A step's words as paragraphs of sentences */
 function sentences(text: string): string[][] {
@@ -45,66 +30,6 @@ function sentences(text: string): string[][] {
     .map(p => p.trim())
     .filter(Boolean)
     .map(p => p.split(/(?<=[.!?…][”"’']?)\s+(?=[“"‘']?[A-Z0-9])/).map(x => x.trim()).filter(Boolean));
-}
-
-async function speak(key: string, input: string): Promise<Uint8Array> {
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const res = await fetch("https://api.openai.com/v1/audio/speech", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: MODEL, voice: VOICE, input, instructions: STYLE, response_format: "pcm" }),
-    });
-    if (res.ok) return new Uint8Array(await res.arrayBuffer());
-    const detail = await res.text();
-    console.error("OpenAI TTS error:", res.status, detail.slice(0, 300));
-    if (res.status !== 429 && res.status < 500) throw Object.assign(new Error("tts"), { status: res.status });
-    await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
-  }
-  throw Object.assign(new Error("tts"), { status: 429 });
-}
-
-/** Run jobs a few at a time */
-async function pool<T>(jobs: (() => Promise<T>)[], size = 4): Promise<T[]> {
-  const out: T[] = new Array(jobs.length);
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: Math.min(size, jobs.length) }, async () => {
-      while (next < jobs.length) {
-        const i = next++;
-        out[i] = await jobs[i]();
-      }
-    })
-  );
-  return out;
-}
-
-const silence = (seconds: number) => new Uint8Array(Math.round(seconds * RATE) * 2);
-
-/** PCM pieces joined into one WAV file */
-function wav(pieces: Uint8Array[]): Uint8Array {
-  const dataLen = pieces.reduce((n, p) => n + p.length, 0);
-  const out = new Uint8Array(44 + dataLen);
-  const v = new DataView(out.buffer);
-  const str = (o: number, s: string) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
-  str(0, "RIFF");
-  v.setUint32(4, 36 + dataLen, true);
-  str(8, "WAVE");
-  str(12, "fmt ");
-  v.setUint32(16, 16, true);
-  v.setUint16(20, 1, true); // PCM
-  v.setUint16(22, 1, true); // mono
-  v.setUint32(24, RATE, true);
-  v.setUint32(28, RATE * 2, true);
-  v.setUint16(32, 2, true);
-  v.setUint16(34, 16, true);
-  str(36, "data");
-  v.setUint32(40, dataLen, true);
-  let o = 44;
-  for (const p of pieces) {
-    out.set(p, o);
-    o += p.length;
-  }
-  return out;
 }
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -175,14 +100,13 @@ serve(async req => {
 
     const key = Deno.env.get("OPENAI_API_KEY");
     if (!key) return json({ error: "Narration isn't set up yet." }, 500);
-    // Each paragraph recorded on its own (a few at a time), then joined with real pauses
+    // Each sentence recorded on its own (a few at a time), then joined with real pauses: a short one
+    // between sentences and a longer one between paragraphs, which is how the app follows along
     const paras = sentences(text.slice(0, 6000));
-    // One request per paragraph (the voice description is sent with each request, so fewer requests cost less);
-    // the voice pauses between sentences itself, and real silence goes between paragraphs
-    const flat = paras.map((sents, pi) => ({ sent: sents.join(" "), pause: pi === paras.length - 1 ? 0.3 : PAUSE_PARAGRAPH }));
+    const flat = paras.flatMap((sents, pi) => sents.map((sent, si) => ({ sent, pause: si < sents.length - 1 ? PAUSE_SENTENCE : pi === paras.length - 1 ? 0.3 : PAUSE_PARAGRAPH })));
     let clips: Uint8Array[];
     try {
-      clips = await pool(flat.map(x => () => speak(key, x.sent)));
+      clips = await speakLines(key, flat.map(x => ({ text: x.sent })));
     } catch (e) {
       const status = (e as { status?: number }).status;
       return json({ error: status === 429 ? "Sophia’s voice is busy right now. Please try again in a moment." : "Couldn’t record this step. Please try again." }, status === 429 ? 429 : 502);
