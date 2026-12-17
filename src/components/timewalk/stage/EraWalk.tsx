@@ -17,6 +17,9 @@ import { StageMap, type StageMapHandle, type StagePin } from './StageMap';
 import { SceneView } from './SceneView';
 import { VoiceCard } from '@/components/timewalk/VoiceCard';
 import { voicesFor, voicesForRef } from '@/lib/timewalk/voices';
+import { daysFor, scaleFor, type DayInTheLife } from '@/lib/timewalk/scale';
+import { ScaleCards } from '@/components/timewalk/ScaleCards';
+import { DayInLife } from '@/components/timewalk/DayInLife';
 import judeanWilderness from '@/assets/timewalk/Judean-Wilderness.jpg';
 import galilee from '@/assets/timewalk/Galilee.jpg';
 
@@ -92,6 +95,8 @@ export function EraWalk({
   const [people, setPeople] = useState<Map<string, PersonSummary> | null>(null);
   const [active, setActive] = useState(-1);
   const [sound, setSound] = useState(soundOn());
+  // A day in the life, hour by hour
+  const [day, setDay] = useState<DayInTheLife | null>(null);
   // "Be there": one moment, full screen
   const [scene, setScene] = useState<{ placeId: string; title: string; ref: BibleReference & { label: string }; feel: SceneFeel } | null>(null);
   const art = useArt().filter(a => a.era === era.id);
@@ -305,6 +310,8 @@ export function EraWalk({
         />
       )}
 
+      {day && <DayInLife day={day} photo={photos[day.placeId]} onClose={() => (setDay(null), sound && playAmbient(stage.sound))} onOpenBible={onOpenBible} />}
+
       {/* Top bar */}
       <div className="absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-3 bg-gradient-to-b from-black/70 to-transparent px-5 pb-8 pt-4">
         <button type="button" onClick={onClose} className="inline-flex items-center gap-2 rounded-full bg-black/40 px-4 py-2 text-sm text-[#f3e7d3]/85 hover:bg-black/60">
@@ -512,6 +519,25 @@ export function EraWalk({
               </>
             )}
           </section>
+          {(scaleFor(era.id, preview).length > 0 || daysFor(era.id, preview).length > 0) && (
+            <section className="mt-6 rounded-3xl border border-white/10 bg-[#120e0a]/90 p-5">
+              <h3 className="font-serif text-2xl">At human scale</h3>
+              {daysFor(era.id, preview).length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {daysFor(era.id, preview).map(d => (
+                    <button key={d.id} type="button" onClick={() => setDay(d)} className="inline-flex items-center gap-2 rounded-full bg-[#f5dfb8] px-4 py-2 text-sm font-medium text-[#1a140e] hover:opacity-90">
+                      <Sunrise className="h-4 w-4" /> {d.title}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {scaleFor(era.id, preview).length > 0 && (
+                <div className="mt-4">
+                  <ScaleCards facts={scaleFor(era.id, preview)} onGoTo={onOpenBible} dark />
+                </div>
+              )}
+            </section>
+          )}
           {voicesFor(era.id, preview).length > 0 && (
             <section className="mt-6 rounded-3xl border border-white/10 bg-[#120e0a]/90 p-5">
               <h3 className="font-serif text-2xl">Voices from outside the Bible</h3>

@@ -34,6 +34,10 @@ import { stageFor } from '@/lib/timewalk/stage';
 import { voicesFor } from '@/lib/timewalk/voices';
 import { VoiceCard } from '@/components/timewalk/VoiceCard';
 import { TimeScrubber } from '@/components/timewalk/TimeScrubber';
+import { ScaleCards } from '@/components/timewalk/ScaleCards';
+import { DayInLife } from '@/components/timewalk/DayInLife';
+import { daysFor, scaleFor, type DayInTheLife } from '@/lib/timewalk/scale';
+import { getPlacePhotos } from '@/lib/timewalk/data';
 
 type Tab = 'timeline' | 'people' | 'finds' | 'life';
 
@@ -150,6 +154,11 @@ function TimelineTab({
 }) {
   const stripRef = useRef<HTMLDivElement>(null);
   const [people, setPeople] = useState<Map<string, PersonSummary> | null>(null);
+  const [day, setDay] = useState<DayInTheLife | null>(null);
+  const [placePhotos, setPlacePhotos] = useState<Record<string, Photo>>({});
+  useEffect(() => {
+    getPlacePhotos().then(setPlacePhotos);
+  }, []);
   const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
@@ -365,6 +374,22 @@ function TimelineTab({
               <VoiceCard key={v.id} voice={v} photo={v.findId ? images[v.findId] : undefined} onGoTo={onOpenBible} />
             ))}
           </div>
+        </section>
+      )}
+      {(scaleFor(era.id, preview).length > 0 || daysFor(era.id, preview).length > 0) && (
+        <section className="mt-10">
+          <h4 className="text-xs uppercase tracking-[0.18em] text-foreground/45 mb-3">At human scale</h4>
+          {daysFor(era.id, preview).length > 0 && (
+            <div className="mb-4 flex flex-wrap gap-2">
+              {daysFor(era.id, preview).map(d => (
+                <button key={d.id} type="button" onClick={() => setDay(d)} className="rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background hover:opacity-90">
+                  Spend {d.title.replace(/^A /, 'a ')}
+                </button>
+              ))}
+            </div>
+          )}
+          <ScaleCards facts={scaleFor(era.id, preview)} onGoTo={onOpenBible} />
+          {day && <DayInLife day={day} photo={placePhotos[day.placeId]} onClose={() => setDay(null)} onOpenBible={ref => (setDay(null), onOpenBible(ref))} />}
         </section>
       )}
       {topics.length > 0 && (

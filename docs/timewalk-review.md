@@ -68,3 +68,8 @@ Arcs on the time scrubber between a promise and its fulfillment, with the years 
 ## The time scrubber (no review needed)
 
 Ages and “alive now” use the lifespans in the open data (traditional dates). A scholarly year is matched to the traditional one through shared moments (`ANCHORS` in `time.ts`: Abraham’s call, the exodus, Saul, David, the division, the falls of Samaria and Jerusalem, the return, Jesus’ birth), so Moses is 80 at the exodus in either reckoning.
+
+## At human scale — `src/lib/timewalk/scale.ts`
+
+- [ ] Scale comparisons (`SCALE_FACTS`): Abram at 75 · the ark · the tabernacle courtyard · Goliath (with the shorter reading in some ancient copies) · Solomon’s temple · Nineveh · the road to Babylon · Nehemiah’s 52 days · a denarius · Bethany to Jerusalem · the Sea of Galilee · Jericho up to Jerusalem · Paul’s journeys (an estimate).
+- [ ] A day in the life (`DAYS`): Jerusalem around AD 30 (before dawn → night, keyed to the hours the Bible names) · a fisherman’s day on the Sea of Galilee.
