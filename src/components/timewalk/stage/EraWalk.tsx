@@ -20,7 +20,7 @@ import judeanWilderness from '@/assets/timewalk/Judean-Wilderness.jpg';
 import galilee from '@/assets/timewalk/Galilee.jpg';
 
 /** Your own art for an era's arrival (falls back to its best place photo) */
-const BACKDROPS: Record<string, string> = { patriarchs: judeanWilderness, gospels: galilee };
+const BACKDROPS: Record<string, string> = { patriarchs: judeanWilderness, jesus: galilee };
 
 interface Step {
   key: string;

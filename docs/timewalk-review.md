@@ -16,12 +16,24 @@ Check each stop's place, its label, and its verse.
 - [ ] Jacob’s journey (`jacob`): Beersheba → Bethel → Haran → Mahanaim → Peniel → Succoth → Shechem → Bethel → Ephrath → Hebron → Egypt.
   Caveat shown: the sites east of the Jordan are debated.
 - [ ] Joseph sold into Egypt (`joseph`): Hebron → Shechem → Dothan → Egypt.
+- [ ] After the flood (`after-flood`): Ararat → Shinar → Babel → Ur. Caveat: Ararat as a region; Eden unknown.
+- [ ] Out of Egypt (`exodus`): Rameses → Succoth → Etham → the sea → Marah → Elim → Sin → Rephidim → Sinai → Kadesh → Nebo. Caveat: the route and Sinai are debated; yam suph.
+- [ ] Joshua (`joshua`): Shittim → Gilgal → Jericho → Ai → Ebal → Gibeon → Hazor → Shiloh. Caveat: Jericho and Ai dates; Ai and Gilgal sites.
+- [ ] The judges (`judges`): Tabor → Harod → Zorah → Gaza.
+- [ ] David (`david`): Bethlehem → Elah → Engedi → Ziklag → Hebron → Jerusalem (+ Solomon’s temple).
+- [ ] Elijah (`elijah`) and Jonah (`jonah`).
+- [ ] Judah’s last kings and prophets (`judah-last`): Lachish → Siloam → Megiddo → Anathoth → the fall of Jerusalem.
+- [ ] The road to Babylon (`to-babylon`) and the road home (`return`).
+- [ ] The life of Jesus (`jesus`): Bethlehem → Egypt → Nazareth → the Jordan → Cana → Capernaum → the lake → Caesarea Philippi → Jericho → Bethany → Jerusalem → Gethsemane → Golgotha → the empty tomb → Emmaus. Caveat: debated sites.
+- [ ] Paul (`damascus`, `first-journey`, `second-journey`, `to-rome`).
+- [ ] The seven churches (`seven-churches`): Patmos → Ephesus → Smyrna → Pergamum → Thyatira → Sardis → Philadelphia → Laodicea.
+- Each stop’s scene time (`scene: { time, why }`) quotes the verse it comes from.
 
 ## Powers of the day — `src/lib/timewalk/stage.ts` (`POWERS`)
 
 Coarse outlines, always labeled “approximate extent”. Shown only in preview until reviewed with the journeys.
 
-- [ ] Middle Kingdom Egypt; city-states of Mesopotamia (the Patriarchs).
+- [ ] Middle Kingdom Egypt; city-states of Mesopotamia; New Kingdom Egypt; the Philistine cities; Assyria; Babylon; Persia; the Ptolemaic and Seleucid kingdoms; Rome.
 
 ## Always live (open data, no review needed)
 

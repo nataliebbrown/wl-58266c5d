@@ -30,3 +30,14 @@ describe('voices from outside the Bible', () => {
     }
   });
 });
+
+describe('every journey stop is on the map', () => {
+  it('each place id exists in stage-places.json, and every era has a stage', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const places = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../../public/data/timewalk/stage-places.json'), 'utf8'));
+    const { ERA_STAGES } = await import('./stage');
+    for (const rt of ROUTES) for (const st of rt.stops) expect(places[st.placeId], `${rt.id}: ${st.label}`).toBeDefined();
+    for (const e of ERAS) expect(ERA_STAGES.some(s => s.eraId === e.id), `stage for ${e.id}`).toBe(true);
+  });
+});
