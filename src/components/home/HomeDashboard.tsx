@@ -6,6 +6,7 @@ import { DashboardTour } from '@/components/onboarding-tour/DashboardTour';
 import { getQuizData, markFullyOnboarded, shouldShowWelcomeDashboard } from '@/lib/onboardingState';
 import { getCurriculumForUser } from '@/lib/curriculum/composeCurriculum';
 import { findLessonPosition, getCurrentOrFirstLessonId, getCurriculumProgress, getProgressPercentage } from '@/lib/curriculum/curriculumProgress';
+import { bestEcho, type Echo } from '@/lib/patterns/data';
 import { formatDay, getActivePlan, getPlanDay, getTodayPlanDay, isPlanFinished, syncPlanWithReading, type PlanDayState } from '@/lib/readingPlan';
 import { passageTitle } from '@/lib/home/passageFocus';
 import { getSessions, passageLabel } from '@/lib/studyMethods/sessions';
@@ -231,7 +232,7 @@ function useHomeData(night: boolean, beginner: boolean, previewPersona: string |
     week: weekDots(getActivities()).some(d => d.active),
   };
 
-  return { quiz, starter, firstReading, discovery, has, curriculum, percent, resumeLesson, today, startReading, continueInfo, resume, reflection, insightCount, topTheme, study, day, studyToday };
+  return { quiz, starter, firstReading, discovery, has, curriculum, percent, resumeLesson, today, startReading, continueInfo, resume, reflection, insightCount, topTheme, study, day, studyToday, chapters: planDay?.chapters };
 }
 
 // ============ Page ============
@@ -253,6 +254,17 @@ export function HomeDashboard() {
   const forcedBeginner = params.get('beginner');
   const beginner = !graduated && (forcedBeginner === '1' || (forcedBeginner !== '0' && isBeginner()));
   const data = useHomeData(night, beginner, params.get('persona'), forcedBeginner === '1');
+  // Once today's reading is done: where it connects across the Bible
+  const [echo, setEcho] = useState<Echo | null>(null);
+  const echoKey = data.today.done && data.chapters ? data.chapters.map(c => `${c.book}${c.chapter}`).join(',') : '';
+  useEffect(() => {
+    if (!echoKey || !data.chapters) return setEcho(null);
+    let live = true;
+    bestEcho(data.chapters).then(e => live && setEcho(e));
+    return () => {
+      live = false;
+    };
+  }, [echoKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const headerLook = { underline: theme.navUnderline, blur: theme.headerBlur, menuBg: theme.sophia.composerBg, menuBorder: theme.sophia.border };
 
   // The persona view takes over the whole welcome (Sophia's greeting steps aside)
@@ -402,7 +414,14 @@ export function HomeDashboard() {
       ) : discovery ? (
         <DiscoveryHero theme={theme} discovery={discovery} name={name} />
       ) : (
-        <TodaysReading theme={theme} reading={data.today} onStart={data.startReading} onStudy={data.studyToday} after={afterReading} />
+        <TodaysReading
+          theme={theme}
+          reading={data.today}
+          onStart={data.startReading}
+          onStudy={data.studyToday}
+          after={afterReading}
+          echo={echo ? { from: echo.fromLabel, to: echo.to.label, onOpen: () => navigate('/bible', { state: { initialReference: echo.from, studyTool: 'threads' } }) } : undefined}
+        />
       )}
       <div className="flex w-full flex-col" style={{ gap: theme.cardsGap }}>
         {discovery && !discoveryDone && <DiscoveryThread theme={theme} discovery={discovery} />}

@@ -103,3 +103,15 @@ describe('pattern data', () => {
     for (const q of quotes) expect(nt.has(q.nt.split('.')[0])).toBe(true);
   });
 });
+
+describe('the reader’s "connects to" hint', () => {
+  const c = (fromVerse: number, votes: number) => ({ fromVerse, votes, ref: { book: 'John', chapter: 1, verse: 1 }, label: 'John 1:1' });
+  it('keeps the few verses with the most strongly voted links', async () => {
+    const { strongVerses } = await import('./data');
+    const conns = [c(1, 40), c(1, 30), c(1, 20), c(2, 90), c(2, 5), c(5, 9), c(5, 8), c(5, 7), c(7, 3), c(7, 3), c(7, 3), c(9, 1), c(9, 1), c(9, 1)];
+    const m = strongVerses(conns);
+    // v2 has only 2 links; the top three by votes with 3+ links are v1, v5, v7 (v9 is fourth)
+    expect([...m.keys()]).toEqual([1, 5, 7]);
+    expect(m.get(1)).toBe(3);
+  });
+});

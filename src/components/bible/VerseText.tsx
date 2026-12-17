@@ -16,9 +16,12 @@ interface VerseTextProps {
   onMarkToggle?: (id: MarkId) => void;
   /** First discovery: verses around the passage fade and blur (clear on hover) */
   dimmed?: boolean;
+  /** Study mode: this verse links strongly elsewhere (how many places); tapping the hint shows where */
+  links?: number;
+  onLinks?: () => void;
 }
 
-export function VerseText({ verse, highlight, isSelected, isHighlighted, onSelect, isDropCap, marks, activeMark = null, onMarkToggle, dimmed }: VerseTextProps) {
+export function VerseText({ verse, highlight, isSelected, isHighlighted, onSelect, isDropCap, marks, activeMark = null, onMarkToggle, dimmed, links, onLinks }: VerseTextProps) {
   const bgStyle = highlight
     ? { backgroundColor: HIGHLIGHT_COLORS[highlight.color].bg }
     : isHighlighted
@@ -50,7 +53,25 @@ export function VerseText({ verse, highlight, isSelected, isHighlighted, onSelec
         </sup>
       )}
       <span className="text-foreground/90">
-        {marks?.length && onMarkToggle ? <MarkedText verse={verse.number} text={verse.text} marks={marks} active={activeMark} onToggle={onMarkToggle} /> : verse.text}{' '}
+        {marks?.length && onMarkToggle ? <MarkedText verse={verse.number} text={verse.text} marks={marks} active={activeMark} onToggle={onMarkToggle} /> : verse.text}
+        {links && onLinks ? (
+          <button
+            type="button"
+            onClick={e => {
+              e.stopPropagation(); // shows where it reaches, not the verse menu
+              onLinks();
+            }}
+            title={`Connects to ${links} places across the Bible`}
+            aria-label={`Verse ${verse.number} connects to ${links} places across the Bible`}
+            className="ml-1 inline-flex -translate-y-[0.35em] items-center gap-0.5 rounded-full px-1 align-baseline font-sans text-[10px] leading-none text-[#3977C4]/70 transition-colors hover:bg-[#3977C4]/10 hover:text-[#3977C4] dark:text-[#79A4D8]/70 dark:hover:text-[#79A4D8]"
+          >
+            <svg width="11" height="7" viewBox="0 0 11 7" fill="none" aria-hidden>
+              <path d="M1 6.5A4.5 4.5 0 0 1 10 6.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+              <path d="M3.5 6.5A2 2 0 0 1 7.5 6.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+            </svg>
+            {links}
+          </button>
+        ) : null}{' '}
       </span>
     </span>
   );

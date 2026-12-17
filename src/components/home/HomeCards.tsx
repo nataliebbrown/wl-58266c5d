@@ -146,7 +146,16 @@ export function TodaysReading({
   onStart,
   onStudy,
   after,
-}: T & { reading: TodayReading; onStart: () => void; /** Open today's passage in Study (offered beside Read until it's read) */ onStudy?: () => void; after?: { label: string; onClick: () => void }[] }) {
+  echo,
+}: T & {
+  reading: TodayReading;
+  onStart: () => void;
+  /** Open today's passage in Study (offered beside Read until it's read) */
+  onStudy?: () => void;
+  after?: { label: string; onClick: () => void }[];
+  /** Once read: today's strongest link across the Bible, and the way to see where it reaches */
+  echo?: { from: string; to: string; onOpen: () => void };
+}) {
   const t = theme.today;
   const secondary = `h-11 rounded-[22px] border px-7 font-medium transition-colors hover:bg-white/10 ${TYPE.body}`;
   // A plan day not read yet: the way in is Read or Study (the title isn't a link)
@@ -207,6 +216,18 @@ export function TodaysReading({
           <p className={TYPE.small} style={{ color: t.soft }}>
             You’ve read today’s passage. Day {(reading.day ?? 0) + 1} is ready tomorrow.
           </p>
+          {echo && (
+            <button type="button" onClick={echo.onOpen} className={`group mt-2 inline-flex items-center gap-1.5 ${TYPE.small}`} style={{ color: t.text }}>
+              <svg width="15" height="9" viewBox="0 0 15 9" fill="none" aria-hidden>
+                <path d="M1 8.5A6.5 6.5 0 0 1 14 8.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+                <circle cx="1.2" cy="8" r="1" fill="currentColor" />
+                <circle cx="13.8" cy="8" r="1" fill="currentColor" />
+              </svg>
+              <span>
+                {echo.from} connects to {echo.to}. <span className="underline decoration-1 underline-offset-4 opacity-90 group-hover:opacity-100">See where it goes</span>
+              </span>
+            </button>
+          )}
           {after && after.length > 0 && (
             <>
               <span className="h-4" />

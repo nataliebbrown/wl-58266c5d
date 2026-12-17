@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useLayoutEffect } from 'react';
 import { syncPlanWithReading } from '@/lib/readingPlan';
+import { getConnections, strongVerses } from '@/lib/patterns/data';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, ChevronDown, Type, Sparkles, NotebookText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -53,6 +54,8 @@ interface ReadingViewProps {
   clearSelection?: number;
   /** Mobile: open the study panel */
   onOpenStudyPanel?: () => void;
+  /** Study mode: open the Threads tool on a verse (from the reader's "connects to" hint) */
+  onShowThreads?: (chapter: number, verse: number) => void;
   compact?: boolean;
   /** First discovery: drawn on top of this chapter (read in the BSB) */
   annotation?: ReaderAnnotation;
@@ -111,7 +114,10 @@ function ChapterBlock({
   dimAll,
   pending,
   studyVerse,
+  onShowThreads,
 }: {
+  /** Study mode: verses that link strongly elsewhere get a quiet hint that opens where they reach */
+  onShowThreads?: (chapter: number, verse: number) => void;
   /** A guided study's chosen verse in this chapter: stays marked after its menu closes */
   studyVerse?: number | null;
   annot?: ChapterAnnotation;
@@ -127,6 +133,19 @@ function ChapterBlock({
   onReflectOnChapter?: (book: string, chapter: number) => void;
 }) {
   const { passage } = chapter;
+
+  // The few verses here that reach furthest (only fetched in Study mode)
+  const [linked, setLinked] = useState<Map<number, number>>(new Map());
+  const wantLinks = !!onShowThreads;
+  useEffect(() => {
+    if (!wantLinks) return setLinked(new Map());
+    let live = true;
+    getConnections(chapter.book, chapter.chapter).then(c => live && setLinked(strongVerses(c)));
+    return () => {
+      live = false;
+    };
+  }, [wantLinks, chapter.book, chapter.chapter]);
+  const linkProps = (n: number) => (onShowThreads && linked.has(n) ? { links: linked.get(n), onLinks: () => onShowThreads(chapter.chapter, n) } : {});
 
   const getHighlight = (verseNumber: number) =>
     chapter.highlights.find(h => h.verse === verseNumber);
@@ -202,6 +221,7 @@ function ChapterBlock({
                     activeMark={annot?.active}
                     onMarkToggle={annot?.onToggle}
                     dimmed={dimAll || (!!annot && !inFocus) || pendingOut}
+                    {...(annot || dimAll ? {} : linkProps(verse.number))}
                   />
                 );
               })}
@@ -218,6 +238,7 @@ function ChapterBlock({
             isHighlighted={isInHighlightedRange(verse.number)}
             onSelect={() => onVerseSelect(chapter.chapter, verse.number)}
             dimmed={dimAll}
+            {...(dimAll ? {} : linkProps(verse.number))}
           />
         ))
       )}
@@ -418,6 +439,7 @@ export function ReadingView({
   onVerseFocus,
   onVisibleChapterChange,
   onOpenStudyPanel,
+  onShowThreads,
   clearSelection,
   studyVerse,
   compact,
@@ -1138,6 +1160,7 @@ export function ReadingView({
                   highlightedRange={highlightedRange}
                   onVerseSelect={handleVerseSelect}
                   onReflectOnChapter={onReflectOnChapter}
+                  onShowThreads={mode === 'study' && !annotation && !pendingFocus ? onShowThreads : undefined}
                 />
               ))}
 

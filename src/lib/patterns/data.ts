@@ -103,6 +103,46 @@ export async function getConnections(book: string, chapter: number): Promise<Con
   });
 }
 
+/**
+ * The verses in a chapter that connect most strongly elsewhere: at most `max` of them, each with at
+ * least `minLinks` strong links. Verse number -> how many places it links to. (The reader's quiet hint.)
+ */
+export function strongVerses(conns: Connection[], max = 3, minLinks = 3): Map<number, number> {
+  const by = new Map<number, { n: number; votes: number }>();
+  for (const c of conns) {
+    const e = by.get(c.fromVerse) ?? { n: 0, votes: 0 };
+    e.n++;
+    e.votes += c.votes;
+    by.set(c.fromVerse, e);
+  }
+  const ranked = [...by.entries()].filter(([, e]) => e.n >= minLinks).sort((a, b) => b[1].votes - a[1].votes).slice(0, max);
+  return new Map(ranked.map(([v, e]) => [v, e.n]));
+}
+
+export interface Echo {
+  from: BibleReference;
+  fromLabel: string;
+  to: Connection;
+}
+
+/**
+ * The strongest link out of a passage (a reading-plan day), preferring one that crosses
+ * between the Testaments. Used for Home's "connects to" line once the reading is done.
+ */
+export async function bestEcho(chapters: { book: string; chapter: number }[]): Promise<Echo | null> {
+  const all = (await Promise.all(chapters.map(async c => (await getConnections(c.book, c.chapter)).map(x => ({ ...x, book: c.book, chapter: c.chapter }))))).flat();
+  if (!all.length) return null;
+  const across = all.filter(x => isOldTestament(x.book) !== isOldTestament(x.ref.book));
+  const elsewhere = all.filter(x => x.ref.book !== x.book);
+  const pool = across.length ? across : elsewhere.length ? elsewhere : all;
+  const best = pool.reduce((a, b) => (b.votes > a.votes ? b : a));
+  return {
+    from: { book: best.book, chapter: best.chapter, verse: best.fromVerse },
+    fromLabel: `${short(best.book)} ${best.chapter}:${best.fromVerse}`,
+    to: { fromVerse: best.fromVerse, ref: best.ref, label: best.label, votes: best.votes },
+  };
+}
+
 export async function getQuotes(): Promise<QuoteEntry[]> {
   const data = await load<{ nt: string; ot: string[] }[]>('quotes.json');
   return (data ?? []).flatMap(q => {

@@ -53,7 +53,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const locationState = !embedded
-    ? (location.state as { initialReference?: BibleReference; conversationId?: string; planDay?: PlanDayState; walkthrough?: string; discover?: DiscoveryRequest; guided?: GuidedLaunch; teach?: { book: string; chapter: number; start: number; end: number } } | null)
+    ? (location.state as { initialReference?: BibleReference; conversationId?: string; planDay?: PlanDayState; walkthrough?: string; discover?: DiscoveryRequest; guided?: GuidedLaunch; teach?: { book: string; chapter: number; start: number; end: number }; studyTool?: StudyTab } | null)
     : null;
   const stateRef = locationState?.initialReference;
   const incomingConversationId = locationState?.conversationId ?? null;
@@ -92,7 +92,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
 
   // ---- Read / study mode ----
   const [mode, setMode] = useState<BibleMode>(() => {
-    if (walkthrough || locationState?.guided) return 'study';
+    if (walkthrough || locationState?.guided || locationState?.studyTool) return 'study';
     try {
       return localStorage.getItem('wl-bible-mode') === 'study' ? 'study' : 'read';
     } catch {
@@ -100,10 +100,13 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
     }
   });
   // Arriving with a guided study to open (from Home, a reading plan, the dictionary…): the study pane opens on it
-  const [studyTab, setStudyTab] = useState<StudyTab>(() => (locationState?.guided ? 'guided' : 'tools'));
+  // Or with a study tool to open (e.g. Threads, from Home's "see where it goes")
+  const [studyTab, setStudyTab] = useState<StudyTab>(() => (locationState?.guided ? 'guided' : locationState?.studyTool ?? 'tools'));
   const [guidedLaunch, setGuidedLaunch] = useState<GuidedLaunch | null>(() => locationState?.guided ?? null);
-  const [studySheetOpen, setStudySheetOpen] = useState(() => !!locationState?.guided && !window.matchMedia('(min-width: 1024px)').matches);
-  const [focusVerse, setFocusVerse] = useState<{ chapter: number; verse: number } | null>(null);
+  const [studySheetOpen, setStudySheetOpen] = useState(() => !!(locationState?.guided || locationState?.studyTool) && !window.matchMedia('(min-width: 1024px)').matches);
+  const [focusVerse, setFocusVerse] = useState<{ chapter: number; verse: number } | null>(() =>
+    locationState?.studyTool && locationState.initialReference?.verse ? { chapter: locationState.initialReference.chapter, verse: locationState.initialReference.verse } : null
+  );
   const [visibleChapter, setVisibleChapter] = useState<number | null>(reference?.chapter ?? null);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   /** On desktop the navigator and right pane are floating card columns */
@@ -206,7 +209,14 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
     setReference(ref);
   }, []);
 
+  // Arriving on a verse for a study tool (Home's "see where it goes"): the reader's first "nothing selected" keeps it
+  const keepArrivalFocus = useRef(!!(locationState?.studyTool && locationState.initialReference?.verse));
   const handleVerseFocus = useCallback((chapter: number, verse: number | null) => {
+    if (!verse && keepArrivalFocus.current) {
+      keepArrivalFocus.current = false;
+      return;
+    }
+    keepArrivalFocus.current = false;
     setFocusVerse(verse ? { chapter, verse } : null);
   }, []);
 
@@ -867,6 +877,12 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
               onVisibleChapterChange={handleVisibleChapter}
               // Phones only: the study sheet's way in (on desktop the pane is always there in study mode)
               onOpenStudyPanel={!isDesktop ? () => setStudySheetOpen(true) : undefined}
+              // The "connects to" hint on a verse: where it reaches, in the Threads tool
+              onShowThreads={(chapter, verse) => {
+                setFocusVerse({ chapter, verse });
+                setStudyTab('threads');
+                if (!isDesktop) setStudySheetOpen(true);
+              }}
               onDiscover={embedded ? undefined : startDiscovery}
               pendingFocus={
                 shownPending
