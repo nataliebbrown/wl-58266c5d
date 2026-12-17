@@ -19,6 +19,8 @@ export interface Resource {
   type: ResourceType;
   author?: string;
   description: string;
+  /** Where to find it (a website's address; otherwise a search on Amazon, Spotify, YouTube…) */
+  url?: string;
 }
 
 export interface FlashCard {

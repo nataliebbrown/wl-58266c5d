@@ -1,4 +1,5 @@
-import { Book, FileText, Video, Globe, Headphones } from 'lucide-react';
+import { Book, FileText, Video, Globe, Headphones, ExternalLink } from 'lucide-react';
+import { resourceLink } from '@/lib/curriculum/resourceLinks';
 import type { Resource, ResourceType } from '@/types/curriculum';
 
 const typeIcon: Record<ResourceType, typeof Book> = {
@@ -56,6 +57,14 @@ export function ResourcesTabContent({ resources }: ResourcesTabContentProps) {
                 <p className="text-sm text-foreground/60 leading-relaxed">
                   {resource.description}
                 </p>
+                <a
+                  href={resourceLink(resource).href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-border/40 px-3 py-1 text-xs font-medium text-foreground/70 transition-colors hover:bg-foreground/[0.04] hover:text-foreground"
+                >
+                  {resourceLink(resource).label} <ExternalLink className="h-3 w-3" />
+                </a>
               </div>
             </div>
           </div>
