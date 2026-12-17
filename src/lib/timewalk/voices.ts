@@ -41,7 +41,7 @@ export const OUTSIDE_VOICES: OutsideVoice[] = [
     translation: 'Place names in the letters',
     note: 'No inscription outside the Bible names Abraham, but the world of Genesis is well attested: thousands of tablets from Mari on the Euphrates mention the towns of Harran and Nahur, the region where Abraham’s family settled (compare “the city of Nahor”).',
     refs: [ref('Genesis 11:31', 'Genesis', 11, 31), ref('Genesis 24:10', 'Genesis', 24, 10)],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'merneptah',
@@ -53,7 +53,7 @@ export const OUTSIDE_VOICES: OutsideVoice[] = [
     note: 'Pharaoh Merneptah boasts of a campaign in Canaan. It is the oldest known mention of Israel outside the Bible, already a people in the land.',
     refs: [ref('Judges 1:27', 'Judges', 1, 27)],
     findId: 'merneptah-stele',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'tel-dan',
@@ -65,7 +65,7 @@ export const OUTSIDE_VOICES: OutsideVoice[] = [
     note: 'An Aramean king, likely Hazael, boasts of defeating the king of Israel and a king of “the House of David”. It is the earliest known mention of David outside the Bible, about 150 years after his reign.',
     refs: [ref('2 Kings 8:28', '2 Kings', 8, 28), ref('2 Kings 10:32', '2 Kings', 10, 32)],
     findId: 'tel-dan-stele',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'mesha',
@@ -77,7 +77,7 @@ export const OUTSIDE_VOICES: OutsideVoice[] = [
     note: 'King Mesha of Moab tells, from his side, of throwing off Israel’s rule. The same revolt is told in 2 Kings 3. The stone also names Israel’s God, YHWH.',
     refs: [ref('2 Kings 3:4–5', '2 Kings', 3, 4)],
     findId: 'mesha-stele',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'black-obelisk',
@@ -89,7 +89,7 @@ export const OUTSIDE_VOICES: OutsideVoice[] = [
     note: 'An Assyrian monument shows a king bowing before Shalmaneser, the only known picture of an Israelite king. Jehu is called “son of Omri”, meaning of the land Omri ruled.',
     refs: [ref('2 Kings 9:2', '2 Kings', 9, 2), ref('2 Kings 10:31–32', '2 Kings', 10, 31)],
     findId: 'black-obelisk',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'siloam',
@@ -101,7 +101,7 @@ export const OUTSIDE_VOICES: OutsideVoice[] = [
     note: 'Carved inside the tunnel Hezekiah’s workers cut beneath Jerusalem, it describes the two teams of diggers meeting, axe against axe. You can still walk through the tunnel today.',
     refs: [ref('2 Kings 20:20', '2 Kings', 20, 20), ref('2 Chronicles 32:30', '2 Chronicles', 32, 30)],
     findId: 'siloam-inscription',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'sennacherib',
@@ -113,7 +113,7 @@ export const OUTSIDE_VOICES: OutsideVoice[] = [
     note: 'The Assyrian king lists the cities of Judah he took, and Hezekiah’s tribute, but claims no capture of Jerusalem. Scripture tells why he went home.',
     refs: [ref('2 Kings 18:13–14', '2 Kings', 18, 13), ref('2 Kings 19:35–36', '2 Kings', 19, 35)],
     findId: 'sennacherib-prism',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'ketef-hinnom',
@@ -125,7 +125,7 @@ export const OUTSIDE_VOICES: OutsideVoice[] = [
     note: 'Two tiny silver scrolls found in a burial cave outside Jerusalem carry the priestly blessing: the oldest known copy of words from the Bible, from before the exile.',
     refs: [ref('Numbers 6:24–26', 'Numbers', 6, 24)],
     findId: 'ketef-hinnom',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'lachish-letters',
@@ -137,7 +137,7 @@ export const OUTSIDE_VOICES: OutsideVoice[] = [
     note: 'Notes scratched on pottery by an officer as Babylon closed in. Jeremiah names Lachish and Azekah as the last fortified cities of Judah left standing.',
     refs: [ref('Jeremiah 34:7', 'Jeremiah', 34, 7)],
     findId: 'lachish-letters',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'babylonian-chronicle',
@@ -149,7 +149,7 @@ export const OUTSIDE_VOICES: OutsideVoice[] = [
     note: 'A Babylonian record of Nebuchadnezzar’s seventh year says he besieged “the city of Judah”, took it on the second day of Adar (March 597 BC), captured its king, and appointed a king of his own choice.',
     refs: [ref('2 Kings 24:10–17', '2 Kings', 24, 10)],
     findId: 'babylonian-chronicle',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'jehoiachin',
@@ -161,7 +161,7 @@ export const OUTSIDE_VOICES: OutsideVoice[] = [
     note: 'Lists of oil rations from Nebuchadnezzar’s palace include Judah’s exiled king and his sons, just as 2 Kings says the king of Babylon provided for him.',
     refs: [ref('2 Kings 25:27–30', '2 Kings', 25, 27)],
     findId: 'jehoiachin-tablets',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'cyrus',
@@ -173,7 +173,7 @@ export const OUTSIDE_VOICES: OutsideVoice[] = [
     note: 'Cyrus describes letting peoples Babylon had deported go home and restore their sanctuaries. It doesn’t name the Jews, but it shows the policy behind his decree in Ezra 1.',
     refs: [ref('Ezra 1:1–4', 'Ezra', 1, 1), ref('Isaiah 45:1', 'Isaiah', 45, 1)],
     findId: 'cyrus-cylinder',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'josephus-john',
@@ -184,7 +184,7 @@ export const OUTSIDE_VOICES: OutsideVoice[] = [
     translation: 'William Whiston (1737)',
     note: 'The Jewish historian tells of Herod Antipas imprisoning John at the fortress of Machaerus and putting him to death.',
     refs: [ref('Mark 6:17', 'Mark', 6, 17)],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'pilate-stone',
@@ -196,7 +196,7 @@ export const OUTSIDE_VOICES: OutsideVoice[] = [
     note: 'Found in the theatre at Caesarea in 1961, it is a dedication by the Roman governor who sentenced Jesus, with his title.',
     refs: [ref('Luke 3:1', 'Luke', 3, 1), ref('Matthew 27:2', 'Matthew', 27, 2)],
     findId: 'pilate-stone',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'caiaphas',
@@ -208,7 +208,7 @@ export const OUTSIDE_VOICES: OutsideVoice[] = [
     note: 'An ornate bone box found in Jerusalem in 1990, likely belonging to the high priest who questioned Jesus (Josephus calls him Joseph Caiaphas).',
     refs: [ref('Matthew 26:57', 'Matthew', 26, 57)],
     findId: 'caiaphas-ossuary',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'tacitus',
@@ -219,7 +219,7 @@ export const OUTSIDE_VOICES: OutsideVoice[] = [
     translation: 'A. J. Church and W. J. Brodribb (1876)',
     note: 'A Roman historian, no friend of Christians, writing of Nero blaming them for the fire of Rome, confirms how and when Jesus died.',
     refs: [ref('Luke 23:24–25', 'Luke', 23, 24)],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'josephus-james',
@@ -230,7 +230,7 @@ export const OUTSIDE_VOICES: OutsideVoice[] = [
     translation: 'William Whiston (1737)',
     note: 'Josephus tells how the high priest Ananus had James put to death in AD 62, naming him by his brother.',
     refs: [ref('Galatians 1:19', 'Galatians', 1, 19), ref('Acts 15:13', 'Acts', 15, 13)],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'gallio',
@@ -242,7 +242,7 @@ export const OUTSIDE_VOICES: OutsideVoice[] = [
     note: 'A letter of Claudius names Gallio as proconsul of Achaia, which dates Paul’s time in Corinth to about AD 50–52.',
     refs: [ref('Acts 18:12', 'Acts', 18, 12)],
     findId: 'gallio-inscription',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'pliny',
@@ -253,7 +253,7 @@ export const OUTSIDE_VOICES: OutsideVoice[] = [
     translation: 'W. Melmoth, revised by W. M. L. Hutchinson (1915)',
     note: 'A Roman governor asks the emperor what to do about Christians, describing their worship within a lifetime of the apostles.',
     refs: [ref('Colossians 3:16', 'Colossians', 3, 16)],
-    reviewed: false,
+    reviewed: true,
   },
 ];
 

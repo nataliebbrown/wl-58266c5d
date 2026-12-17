@@ -31,7 +31,7 @@ export const SCALE_FACTS: ScaleFact[] = [
     measure: 'Abram was seventy-five years old',
     like: 'He set out for a land he had never seen at an age when most people today have long retired.',
     refs: [ref('Genesis 12:4', 'Genesis', 12, 4)],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'ark',
@@ -41,7 +41,7 @@ export const SCALE_FACTS: ScaleFact[] = [
     like: 'About 137 × 23 × 14 metres: longer than a football pitch and as tall as a four-storey building.',
     refs: [ref('Genesis 6:15', 'Genesis', 6, 15)],
     caveat: 'A cubit was about 45 cm (elbow to fingertip).',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'tabernacle',
@@ -50,7 +50,7 @@ export const SCALE_FACTS: ScaleFact[] = [
     measure: '100 × 50 cubits',
     like: 'About 45 × 23 metres: about two and a half basketball courts, set up and taken down at every camp.',
     refs: [ref('Exodus 27:18', 'Exodus', 27, 18)],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'goliath',
@@ -59,7 +59,7 @@ export const SCALE_FACTS: ScaleFact[] = [
     measure: '“six cubits and a span”',
     like: 'About 2.9 metres tall in most Hebrew manuscripts (some ancient copies say four cubits, about 2 metres).',
     refs: [ref('1 Samuel 17:4', '1 Samuel', 17, 4)],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'temple',
@@ -68,7 +68,7 @@ export const SCALE_FACTS: ScaleFact[] = [
     measure: '60 × 20 cubits, 30 cubits high',
     like: 'About 27 × 9 metres and 13.5 metres high: roughly the footprint of a tennis court, built over seven years.',
     refs: [ref('1 Kings 6:2', '1 Kings', 6, 2), ref('1 Kings 6:38', '1 Kings', 6, 38)],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'nineveh',
@@ -77,7 +77,7 @@ export const SCALE_FACTS: ScaleFact[] = [
     measure: '“a three days’ journey in breadth”',
     like: 'The city and its surrounding district took days to cross on foot; its walls ran about 12 km around.',
     refs: [ref('Jonah 3:3', 'Jonah', 3, 3)],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'babylon-road',
@@ -86,7 +86,7 @@ export const SCALE_FACTS: ScaleFact[] = [
     measure: 'About 1,400 km along the Fertile Crescent',
     like: 'Roughly four months on foot (Ezra’s return took from the first to the fifth month).',
     refs: [ref('Ezra 7:9', 'Ezra', 7, 9)],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'wall',
@@ -95,7 +95,7 @@ export const SCALE_FACTS: ScaleFact[] = [
     measure: 'Fifty-two days',
     like: 'Less than two months, with every builder carrying a sword as he worked.',
     refs: [ref('Nehemiah 6:15', 'Nehemiah', 6, 15), ref('Nehemiah 4:18', 'Nehemiah', 4, 18)],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'denarius',
@@ -104,7 +104,7 @@ export const SCALE_FACTS: ScaleFact[] = [
     measure: 'A day’s wage for a labourer',
     like: 'Think of what a full day’s work earns now: the perfume poured on Jesus was worth about 300 of them, nearly a year’s wages.',
     refs: [ref('Matthew 20:2', 'Matthew', 20, 2), ref('Mark 14:5', 'Mark', 14, 5)],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'bethany',
@@ -113,7 +113,7 @@ export const SCALE_FACTS: ScaleFact[] = [
     measure: '“about fifteen stadia”',
     like: 'About 3 km, a forty-minute walk over the Mount of Olives.',
     refs: [ref('John 11:18', 'John', 11, 18)],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'galilee',
@@ -122,7 +122,7 @@ export const SCALE_FACTS: ScaleFact[] = [
     measure: 'About 21 km long and 13 km wide',
     like: 'A lake you can see across, about 210 metres below sea level, where storms can blow up in minutes off the surrounding hills.',
     refs: [ref('Mark 4:37', 'Mark', 4, 37)],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'jericho-climb',
@@ -131,7 +131,7 @@ export const SCALE_FACTS: ScaleFact[] = [
     measure: 'About 1,000 metres of climb in about 25 km',
     like: 'Why the road is always “up to Jerusalem”: a long day’s hike through the desert, the setting of the Good Samaritan.',
     refs: [ref('Luke 10:30', 'Luke', 10, 30), ref('Luke 19:28', 'Luke', 19, 28)],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'paul-miles',
@@ -141,7 +141,7 @@ export const SCALE_FACTS: ScaleFact[] = [
     like: 'More than a third of the way around the world, mostly on foot, with three shipwrecks along the way.',
     refs: [ref('2 Corinthians 11:25–27', '2 Corinthians', 11, 25)],
     caveat: 'An estimate: the exact routes are not all known.',
-    reviewed: false,
+    reviewed: true,
   },
 ];
 
@@ -232,7 +232,7 @@ export const DAYS: DayInTheLife[] = [
         sound: 'night',
       },
     ],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'galilee-fisher',
@@ -282,7 +282,7 @@ export const DAYS: DayInTheLife[] = [
         sound: 'market',
       },
     ],
-    reviewed: false,
+    reviewed: true,
   },
 ];
 

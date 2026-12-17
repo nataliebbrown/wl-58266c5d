@@ -126,7 +126,7 @@ export const ROUTES: Route[] = [
     ],
     caveat:
       '“Ur of the Chaldeans” is usually identified with Tell el-Muqayyar in southern Iraq; some scholars propose a northern Ur nearer Haran. The land of Moriah is traditionally linked with Jerusalem’s temple mount (2 Chronicles 3:1).',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'jacob',
@@ -147,7 +147,7 @@ export const ROUTES: Route[] = [
       { placeId: 'af301ca', label: '“Do not be afraid to go down to Egypt”', ref: r('Genesis', 46, 3, 6), scene: { sound: 'water' } },
     ],
     caveat: 'Peniel, Mahanaim and Succoth lie east of the Jordan near the Jabbok; their exact sites are debated.',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'joseph',
@@ -160,7 +160,7 @@ export const ROUTES: Route[] = [
       { placeId: 'ab635e4', label: 'At Dothan they sell him to traders', ref: r('Genesis', 37, 17, 28) },
       { placeId: 'af301ca', label: 'Sold in Egypt, then raised up by God', ref: r('Genesis', 41, 41), scene: { sound: 'market' } },
     ],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'after-flood',
@@ -174,7 +174,7 @@ export const ROUTES: Route[] = [
       { placeId: 'a6cf75c', label: 'Terah’s family in Ur of the Chaldeans', ref: r('Genesis', 11, 28) },
     ],
     caveat: '“The mountains of Ararat” names a region (ancient Urartu), not a single peak. The location of Eden is not known, though Genesis names the Tigris and Euphrates among its rivers.',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'exodus',
@@ -196,7 +196,7 @@ export const ROUTES: Route[] = [
     ],
     caveat:
       'The route of the exodus and the location of Mount Sinai are debated: the traditional site is Jebel Musa in southern Sinai; others propose sites in northern Sinai or in Arabia. The “Red Sea” is in Hebrew yam suph, the “Sea of Reeds”. The places shown follow traditional identifications.',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'joshua',
@@ -214,7 +214,7 @@ export const ROUTES: Route[] = [
       { placeId: 'aa4680a', label: 'The tabernacle set up at Shiloh', ref: r('Joshua', 18, 1) },
     ],
     caveat: 'Archaeologists debate the dates of Jericho’s and Ai’s destructions and how they fit the conquest; the identifications of Ai and Gilgal are uncertain.',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'judges',
@@ -227,7 +227,7 @@ export const ROUTES: Route[] = [
       { placeId: 'a08174b', label: 'Samson is born at Zorah', ref: r('Judges', 13, 2, 24) },
       { placeId: 'aa8edd2', label: 'At Gaza, Samson pulls down the temple of Dagon', ref: r('Judges', 16, 28, 30) },
     ],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'david',
@@ -247,7 +247,7 @@ export const ROUTES: Route[] = [
         extra: [{ title: 'Solomon builds the temple', ref: r('1 Kings', 6, 1, 14), why: 'Built on Mount Moriah, where David had bought the threshing floor (2 Chronicles 3:1).' }],
       },
     ],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'elijah',
@@ -263,7 +263,7 @@ export const ROUTES: Route[] = [
       { placeId: 'a231f80', label: 'Across the Jordan from Jericho, taken up in a whirlwind', ref: r('2 Kings', 2, 4, 11) },
     ],
     caveat: 'Horeb is another name for Mount Sinai; see the exodus for the debate over its location.',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'jonah',
@@ -274,7 +274,7 @@ export const ROUTES: Route[] = [
       { placeId: 'ae023a9', label: 'Running from God, he boards a ship at Joppa', ref: r('Jonah', 1, 3), scene: { sound: 'water' } },
       { placeId: 'a70fd5d', label: 'Nineveh, the great city, repents', ref: r('Jonah', 3, 3, 10) },
     ],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'judah-last',
@@ -288,7 +288,7 @@ export const ROUTES: Route[] = [
       { placeId: 'ab34789', label: 'Jeremiah buys a field at Anathoth: houses and fields will be bought again', ref: r('Jeremiah', 32, 9, 15) },
       { placeId: 'a15257a', label: 'Jerusalem falls', ref: r('Jeremiah', 39, 2, 8), scene: { time: 'night', why: 'King Zedekiah fled the city “by night” (39:4).' } },
     ],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'to-babylon',
@@ -302,7 +302,7 @@ export const ROUTES: Route[] = [
       { placeId: 'a3d2f0a', label: 'By the Chebar canal, Ezekiel sees visions of God', ref: r('Ezekiel', 1, 1, 3) },
       { placeId: 'a217d18', label: 'The writing on the wall', ref: r('Daniel', 5, 5, 30), scene: { time: 'night', why: 'That very night Belshazzar was killed (5:30).' } },
     ],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'return',
@@ -317,7 +317,7 @@ export const ROUTES: Route[] = [
       { placeId: 'a15257a', label: 'The wall is finished in fifty-two days', ref: r('Nehemiah', 6, 15, 16) },
     ],
     caveat: 'Esther’s story is set in Susa in this same era (Esther 1:2).',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'jesus',
@@ -343,7 +343,7 @@ export const ROUTES: Route[] = [
     ],
     caveat:
       'Some places are debated: where John baptized (Bethany beyond the Jordan), the site of Golgotha and the tomb (the Church of the Holy Sepulchre or the Garden Tomb), and Emmaus (several villages are proposed). The places shown follow common identifications.',
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'damascus',
@@ -355,7 +355,7 @@ export const ROUTES: Route[] = [
       { placeId: 'a69c1d4', label: 'A light on the road to Damascus', ref: r('Acts', 9, 3, 6), scene: { why: 'It happened “about noon” (22:6).' } },
       { placeId: 'ae41ab4', label: 'In Antioch the disciples are first called Christians', ref: r('Acts', 11, 25, 26) },
     ],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'first-journey',
@@ -372,7 +372,7 @@ export const ROUTES: Route[] = [
       { placeId: 'af0719d', label: 'Lystra: a lame man walks; Paul is stoned', ref: r('Acts', 14, 8, 19) },
       { placeId: 'aa401a9', label: 'Derbe', ref: r('Acts', 14, 20, 21) },
     ],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'second-journey',
@@ -387,7 +387,7 @@ export const ROUTES: Route[] = [
       { placeId: 'a6f437a', label: 'Corinth: a year and a half', ref: r('Acts', 18, 9, 11) },
       { placeId: 'a5feb15', label: 'Ephesus', ref: r('Acts', 19, 1, 10), scene: { sound: 'market' } },
     ],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'to-rome',
@@ -400,7 +400,7 @@ export const ROUTES: Route[] = [
       { placeId: 'a57835d', label: 'Shipwrecked on Malta', ref: r('Acts', 28, 1, 2), scene: { sound: 'water', why: 'After fourteen nights of storm, it was day when they saw the land (27:27, 39).' } },
       { placeId: 'afc8e7a', label: 'In Rome, preaching the kingdom of God', ref: r('Acts', 28, 30, 31) },
     ],
-    reviewed: false,
+    reviewed: true,
   },
   {
     id: 'seven-churches',
@@ -418,7 +418,7 @@ export const ROUTES: Route[] = [
       { placeId: 'a83fb1e', label: 'Laodicea: “neither cold nor hot”', ref: r('Revelation', 3, 14, 16) },
     ],
     caveat: 'The letters follow the order of a road circuit through the province of Asia, likely the route a messenger would have taken.',
-    reviewed: false,
+    reviewed: true,
   },
 ];
 

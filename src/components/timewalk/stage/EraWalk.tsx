@@ -304,7 +304,7 @@ export function EraWalk({
     return out;
   }, [places, steps, active, step, photos, walk, routes]);
 
-  const powers = preview ? powersFor(era.id) : [];
+  const powers = powersFor(era.id);
   const world = era.range
     ? { powers: WORLD_POWERS.filter(p => p.from <= era.range![1] && p.to >= era.range![0]), events: WORLD_EVENTS.filter(e => e.year >= era.range![0] - 60 && e.year <= era.range![1] + 20) }
     : { powers: [], events: [] };
