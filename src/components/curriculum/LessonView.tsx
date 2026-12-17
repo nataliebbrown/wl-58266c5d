@@ -16,6 +16,7 @@ import {
 import { useSophiaOrbIntercept } from '@/components/sophia/SophiaOrbInterceptContext';
 import { LessonHero } from './LessonHero';
 import { LessonAudioPlayer } from './LessonAudioPlayer';
+import { LessonThread } from '@/components/patterns/LessonThread';
 import { LessonContentTabs } from './LessonContentTabs';
 import { LessonSidebar } from './LessonSidebar';
 import { LessonNavigation } from './LessonNavigation';
@@ -354,6 +355,9 @@ export function LessonView({ curriculum, lessonId, onBack, onBackToOverview, onB
                 onScriptureClick={handleScriptureClick}
                 onAskSophia={(prompt) => handleOpenSophia(prompt)}
               />
+
+              {/* The thread this lesson is about, across the whole Bible */}
+              <LessonThread lesson={lesson} />
 
               {/* Navigation */}
               <div className="mt-8 mb-8">

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpen, Handshake, Loader2, Mountain, Play, Search, Sparkles, Waypoints, X } from 'lucide-react';
 import type { BibleReference } from '@/lib/bibleApi';
@@ -130,7 +130,7 @@ export default function Patterns() {
             )}
 
             {view === 'arcs' && <ArcWeb onOpen={openBible} />}
-            {view === 'themes' && <ThemesTab preview={preview} threadId={threadId} onThread={id => go({ view: 'themes', thread: id })} onOpen={openBible} />}
+            {view === 'themes' && <ThemesTab preview={preview} threadId={threadId} traceTopic={params.get('trace')} onThread={id => go({ view: 'themes', thread: id })} onOpen={openBible} />}
             {view === 'promises' && <PromisesTab preview={preview} onOpen={openBible} />}
             {view === 'repeated' && <RepeatedTab preview={preview} onOpen={openBible} />}
             {view === 'quotes' && <QuotesTab onOpen={openBible} />}
@@ -273,7 +273,7 @@ const visible = <T extends { reviewed: boolean }>(items: T[], preview: boolean) 
 
 // ============ Threads: pick one, then walk it ============
 
-function ThemesTab({ preview, threadId, onThread, onOpen }: { preview: boolean; threadId: string | null; onThread: (id: string | null) => void } & Opener) {
+function ThemesTab({ preview, threadId, traceTopic, onThread, onOpen }: { preview: boolean; threadId: string | null; traceTopic?: string | null; onThread: (id: string | null) => void } & Opener) {
   const themes = visible(THEMES, preview);
   const [traced, setTraced] = useState(() => getSophiaThreads());
   const all = [...traced, ...themes];
@@ -310,7 +310,7 @@ function ThemesTab({ preview, threadId, onThread, onOpen }: { preview: boolean; 
   );
   return (
     <div>
-      <TraceBox onTraced={id => (setTraced(getSophiaThreads()), onThread(id))} />
+      <TraceBox initialTopic={traceTopic} onTraced={id => (setTraced(getSophiaThreads()), onThread(id))} />
       {traced.length > 0 && (
         <>
           <h3 className="mt-8 text-[11px] font-medium uppercase tracking-[0.18em] text-foreground/45">Threads you asked Sophia to trace</h3>
@@ -337,8 +337,8 @@ function ThemesTab({ preview, threadId, onThread, onOpen }: { preview: boolean; 
 const TRACE_IDEAS = ['water', 'the temple', 'the vine', 'fire', 'the city of God', 'the cup'];
 
 /** Ask Sophia to trace any image or idea (she says so when it isn't a real thread) */
-function TraceBox({ onTraced }: { onTraced: (id: string) => void }) {
-  const [topic, setTopic] = useState('');
+function TraceBox({ initialTopic, onTraced }: { initialTopic?: string | null; onTraced: (id: string) => void }) {
+  const [topic, setTopic] = useState(initialTopic ?? '');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const trace = async (t: string) => {
@@ -356,6 +356,14 @@ function TraceBox({ onTraced }: { onTraced: (id: string) => void }) {
       setBusy(false);
     }
   };
+  // Sent here to trace something (e.g. from a Learn lesson): start right away, once
+  const started = useRef(false);
+  useEffect(() => {
+    if (initialTopic && !started.current) {
+      started.current = true;
+      trace(initialTopic);
+    }
+  }, [initialTopic]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <section className="rounded-3xl border border-border/30 bg-foreground/[0.03] px-5 py-5">
       <p className="flex items-center gap-2 font-serif text-xl text-foreground/90">

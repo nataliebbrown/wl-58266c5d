@@ -52,6 +52,9 @@ import {
 } from '@/lib/teaching/session';
 import type { SourceKind, Teaching, TeachingMark, TeachingSource } from '@/lib/teaching/types';
 import { ThreadIcon } from '@/components/discovery/ThreadIcon';
+import { BibleLine } from '@/components/patterns/BibleLine';
+import { biblePosition } from '@/lib/patterns/views';
+import { useNavigate } from 'react-router-dom';
 import { QuestionCard, useScholarNotes } from '@/components/scholars/ScholarQuestions';
 import { questionsFor } from '@/lib/scholars';
 
@@ -413,6 +416,7 @@ function Teacher({
   const counts = narrated.map(words);
   const total = counts.reduce((a, b) => a + b, 0) || 1;
   let acc = 0;
+  const navigate = useNavigate();
   const current = elapsed > 0 ? counts.findIndex(c => (acc += c) / total >= elapsed / duration) : -1;
 
   const go = (i: number) => {
@@ -488,6 +492,15 @@ function Teacher({
             <p className={LABEL}>Follow the thread</p>
             <h2 className="font-playfair text-[24px] leading-snug text-foreground">{t.thread.title}</h2>
             {t.thread.sub && <p className="text-[15px] leading-relaxed text-foreground/70">{t.thread.sub}</p>}
+            {/* The thread drawn across the whole Bible, stop by stop (the one being read aloud is highlighted) */}
+            <div className={`mt-1 ${ACCENT}`}>
+              <BibleLine
+                ink="current"
+                positions={t.thread.rows.map(r => biblePosition(r.cite.ref))}
+                active={current > 0 ? current - 1 : undefined}
+                onSelect={i => onGoTo(t.thread!.rows[i].cite.ref)}
+              />
+            </div>
             <ol className="mt-1 flex flex-col">
               {t.thread.rows.map((r, i) => (
                 <li key={`${r.to}-${i}`} className={`relative flex gap-3.5 pb-5 transition-opacity ${current === -1 || current === i + 1 ? '' : 'opacity-55'}`}>
@@ -509,6 +522,9 @@ function Teacher({
               <p className="font-playfair text-[18px] leading-snug text-foreground">{t.thread.end.title}</p>
               {t.thread.end.finale && <p className="mt-1 font-scripture text-[15px] leading-7 text-foreground/80">{t.thread.end.finale}</p>}
             </div>
+            <a href="/patterns?view=themes" onClick={e => (e.preventDefault(), navigate('/patterns?view=themes'))} className={`self-start text-[13px] ${ACCENT} underline-offset-2 hover:underline`}>
+              Walk more threads in Pattern Explorer →
+            </a>
           </div>
         )}
 

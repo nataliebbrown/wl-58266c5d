@@ -155,3 +155,13 @@ describe('threads Sophia traces', () => {
     expect(await traceThread('cats')).toEqual({ notFound: 'Not a thread.' });
   });
 });
+
+describe('the thread a Learn lesson is about', () => {
+  it('matches only when the lesson is about it (title or description), not a passing word', async () => {
+    const { threadForLesson } = await import('./lessonThreads');
+    const body = 'Jesus is the good shepherd who knows his flock. The shepherd lays down his life.';
+    expect(threadForLesson(body, 'The Good Shepherd: how Jesus cares for His flock')?.theme.id).toBe('shepherd');
+    expect(threadForLesson(body, 'Greek exegesis methods')).toBeNull();
+    expect(threadForLesson('A shepherd once.', 'The Good Shepherd')).toBeNull();
+  });
+});
