@@ -1,0 +1,1252 @@
+{
+ "theo-p1-m1-s1-l1": {
+  "lesson": "Introduction to Biblical Hebrew",
+  "exercises": [
+   {
+    "title": "Alphabet Mastery Drill",
+    "type": "translation",
+    "instructions": "Write out the complete Hebrew alphabet from memory, including the name of each letter, its transliteration, its numerical value, and any final forms. Then practice reading the following pointed Hebrew words aloud: בְּרֵאשִׁית (bereshit), אֱלֹהִים (elohim), הַשָּׁמַיִם (hashamayim), הָאָרֶץ (ha'arets). Verify your pronunciation against the flashcard audio."
+   },
+   {
+    "title": "Genesis 1:1 Parsing Exercise",
+    "type": "analysis",
+    "instructions": "Take Genesis 1:1 in Hebrew and parse every word: identify whether it is a noun, verb, preposition, or other part of speech. For nouns, identify gender, number, and definiteness. For the verb (bara), identify the stem, conjugation, person, gender, and number. Write a short paragraph explaining how the grammar of this single verse contributes to its theological meaning."
+   },
+   {
+    "title": "Vocabulary in Context Reflection",
+    "type": "reflection",
+    "instructions": "Choose five Hebrew words from the Essential Vocabulary flashcard deck that also appear in well-known English translations of the Old Testament. For each word, look up how two different English translations render that word in one specific verse. Write a brief reflection on how understanding the Hebrew word enriches your comprehension of the passage. You can ask Sophia for help identifying which verses contain your chosen words."
+   }
+  ]
+ },
+ "theo-p1-m1-s1-l2": {
+  "lesson": "Greek I & II",
+  "exercises": [
+   {
+    "title": "Alphabet and Pronunciation Mastery",
+    "type": "translation",
+    "instructions": "Write out the complete Greek alphabet in both uppercase and lowercase forms. For each letter, provide its name, transliteration, and pronunciation. Then read aloud the opening verse of the Gospel of John (John 1:1) in Greek: \"En arche en ho logos, kai ho logos en pros ton theon, kai theos en ho logos.\" Record yourself and compare your pronunciation against an audio resource."
+   },
+   {
+    "title": "Case Identification Exercise",
+    "type": "analysis",
+    "instructions": "Using John 3:16 in Greek, identify every noun, pronoun, and article. For each one, determine its case, gender, number, and declension pattern. Then explain how the case usage in this verse contributes to its meaning. Pay particular attention to the accusative and genitive constructions and how they express the objects and scope of God's love."
+   },
+   {
+    "title": "Verbal Aspect Reflection",
+    "type": "reflection",
+    "instructions": "Read 1 John 1:5-10 in Greek (with the aid of a lexicon and parsing guide). Identify each verb, noting its tense-form and aspect (imperfective or perfective). Write a one-page reflection on how the verbal aspect of the Greek verbs in this passage shapes the theological message -- particularly the verbs for \"walking,\" \"sinning,\" \"confessing,\" and \"cleansing.\" Compare your findings with how two English translations render these verbs."
+   }
+  ]
+ },
+ "theo-p1-m1-s1-l3": {
+  "lesson": "Hebrew Exegesis",
+  "exercises": [
+   {
+    "title": "Narrative Exegesis: Genesis 22:1-3",
+    "type": "translation",
+    "instructions": "Translate Genesis 22:1-3 from the Hebrew text. For each verb, identify its stem, conjugation, person, gender, and number. Specifically identify every waw-consecutive form and explain how this verbal chain creates the narrative flow. Then write a short exegetical paragraph (200-300 words) explaining how the grammar of these verses contributes to the dramatic tension of the Akedah (the binding of Isaac)."
+   },
+   {
+    "title": "Poetic Analysis: Psalm 1",
+    "type": "analysis",
+    "instructions": "Read Psalm 1 in Hebrew and identify the type of parallelism in each verse (synonymous, antithetic, or synthetic). Note any significant vocabulary choices that are obscured in English translation. Pay particular attention to the contrast between the \"blessed man\" and the \"wicked\" and how the Hebrew imagery (tree vs. chaff) reinforces the theological message. Write a one-page analysis."
+   },
+   {
+    "title": "Lexical Deep Dive",
+    "type": "research",
+    "instructions": "Select the Hebrew word chesed (often translated \"lovingkindness,\" \"steadfast love,\" or \"mercy\"). Using BDB and HALOT, trace its semantic range. Then find five different Old Testament passages where chesed appears, noting how different English translations render it in each case. Write a 300-word reflection on why this single word is so difficult to translate and what it reveals about the character of God."
+   }
+  ]
+ },
+ "theo-p1-m1-s1-l4": {
+  "lesson": "Greek Exegesis",
+  "exercises": [
+   {
+    "title": "Exegetical Worksheet: Philippians 2:5-11",
+    "type": "analysis",
+    "instructions": "Working with the Greek text of Philippians 2:5-11 (the Carmen Christi), complete the following: (1) Parse every verb and participle, noting tense, voice, mood, person, and number. (2) Identify the case and function of every noun and pronoun. (3) Note any instances of unusual word order and explain the likely reason for the author's arrangement. (4) Identify the central theological claims of the passage and explain how the Greek grammar supports them. Present your findings in a structured worksheet format."
+   },
+   {
+    "title": "Discourse Analysis: Romans 5:1-11",
+    "type": "research",
+    "instructions": "Read Romans 5:1-11 in Greek and map the discourse structure of the passage. Identify every conjunction and particle (gar, de, oun, alla, etc.) and explain how each one connects to the preceding and following clauses. Produce a visual outline or flowchart of Paul's argument. In a 400-word summary, explain how tracking the discourse markers enhances your understanding of Paul's argument about justification, suffering, and hope."
+   },
+   {
+    "title": "Translation Comparison Reflection",
+    "type": "reflection",
+    "instructions": "Choose a theologically significant verse where English translations differ notably (e.g., Romans 3:25, John 1:1c, or Colossians 1:15). Translate the verse yourself from the Greek. Then compare your translation with at least three English versions (e.g., ESV, NIV, NASB, NRSV). Write a reflection of 300-400 words explaining where the translations diverge, what grammatical or lexical factors account for the differences, and which rendering you find most faithful to the Greek."
+   }
+  ]
+ },
+ "theo-p1-m2-s1-l1": {
+  "lesson": "Old Testament Survey",
+  "exercises": [
+   {
+    "title": "Canonical Mapping Exercise",
+    "type": "analysis",
+    "instructions": "Create a visual map or chart of the entire Old Testament canon. For each book, include: (1) its traditional author, (2) its approximate date of composition, (3) its literary genre, (4) its place in the canonical narrative, and (5) one key theological theme. Use different colors or symbols for each of the four major divisions (Pentateuch, Historical Books, Wisdom/Poetry, Prophets). This map will serve as a reference tool throughout your studies."
+   },
+   {
+    "title": "Covenant Tracing Exercise",
+    "type": "research",
+    "instructions": "Trace the five major covenants of the Old Testament (Adamic, Noahic, Abrahamic, Mosaic, Davidic) through the biblical text. For each covenant, identify: (1) the relevant passage(s), (2) the parties involved, (3) the terms and conditions, (4) the sign or seal of the covenant, and (5) how the covenant advances the overall redemptive narrative. Write a 500-word essay explaining how these covenants build upon one another and point forward to the new covenant in Christ."
+   },
+   {
+    "title": "Old Testament in Its Ancient Near Eastern Context",
+    "type": "reflection",
+    "instructions": "Read the Genesis creation account (Genesis 1:1-2:3) alongside a summary of the Babylonian creation epic Enuma Elish (available in most Old Testament survey textbooks). Write a 300-word reflection identifying key similarities and differences between the two accounts. Focus on what is theologically distinctive about the Genesis account: What claims does it make about God, humanity, and the world that contrast sharply with the Babylonian worldview?"
+   }
+  ]
+ },
+ "theo-p1-m2-s1-l2": {
+  "lesson": "New Testament Survey",
+  "exercises": [
+   {
+    "title": "Synoptic Comparison Exercise",
+    "type": "analysis",
+    "instructions": "Select a passage that appears in all three Synoptic Gospels (such as the feeding of the five thousand: Matthew 14:13-21, Mark 6:30-44, Luke 9:10-17). Read all three accounts side by side. Create a three-column chart noting: (1) material common to all three, (2) material unique to each, and (3) differences in wording, order, or emphasis. Write a 300-word analysis explaining what the differences reveal about each author's theological purpose."
+   },
+   {
+    "title": "New Testament Timeline and Geography",
+    "type": "research",
+    "instructions": "Using a study Bible, Bible atlas, or online resource, create a timeline of the major events of the New Testament era (from the birth of Jesus through the writing of Revelation). Include the dates and locations of Paul's missionary journeys. Then create or annotate a map showing the key locations mentioned in the New Testament (Jerusalem, Antioch, Ephesus, Corinth, Rome, etc.). This visual resource will serve you throughout your studies."
+   },
+   {
+    "title": "Genre Identification Reflection",
+    "type": "reflection",
+    "instructions": "Read one chapter from each of the four major New Testament genres: a Gospel narrative (Mark 4), a historical narrative (Acts 2), an epistle (Romans 8), and apocalyptic literature (Revelation 21). For each, write a short paragraph identifying the distinctive literary features of the genre and reflecting on how recognizing the genre affects the way you interpret the passage."
+   }
+  ]
+ },
+ "theo-p1-m2-s1-l3": {
+  "lesson": "Hermeneutics",
+  "exercises": [
+   {
+    "title": "Context in Practice: Jeremiah 29:11",
+    "type": "analysis",
+    "instructions": "Read Jeremiah 29:1-14 in its entirety. Then answer the following questions: (1) Who is the author? (2) Who are the original recipients? (3) What is their historical situation? (4) What is the literary genre of this passage? (5) What does verse 11 mean within this context? (6) How does this contextual reading differ from the way the verse is commonly quoted in popular Christian culture? Write a 400-word analysis demonstrating how context shapes the meaning of a familiar text."
+   },
+   {
+    "title": "Genre Identification Workshop",
+    "type": "application",
+    "instructions": "Read the following passages and identify the literary genre of each: Genesis 1:1-31, Psalm 22:1-31, Proverbs 3:1-12, Amos 5:18-27, Matthew 13:1-23, Romans 3:21-31, and Revelation 12:1-17. For each passage, explain what interpretive rules or expectations the genre carries. For example: Should the passage be read literally, figuratively, or some combination? Is it prescriptive or descriptive? What is the author's primary rhetorical strategy?"
+   },
+   {
+    "title": "Bridging the Gap: Application Exercise",
+    "type": "reflection",
+    "instructions": "Choose a passage from one of Paul's epistles that contains a specific cultural instruction (such as the head covering passage in 1 Corinthians 11:2-16 or the greeting with a holy kiss in Romans 16:16). First, determine what the passage meant in its original context. Then identify the underlying theological principle. Finally, reflect on how that principle might be faithfully applied in a contemporary context. Write a 300-word reflection explaining your reasoning."
+   }
+  ]
+ },
+ "theo-p1-m2-s1-l4": {
+  "lesson": "Biblical Geography and Archaeology",
+  "exercises": [
+   {
+    "title": "Map-Based Narrative Tracing",
+    "type": "application",
+    "instructions": "Using a Bible atlas or an online mapping tool, trace one of the following journeys on a map: (1) Abraham's journey from Ur to Canaan (Genesis 11:31-12:9), (2) the Exodus route from Egypt to Sinai to Canaan, or (3) Paul's second missionary journey (Acts 15:36-18:22). For each major stop along the way, write a sentence or two noting the geographical features of the location and the biblical events that occurred there. Include distances and approximate travel times."
+   },
+   {
+    "title": "Archaeological Discovery Report",
+    "type": "research",
+    "instructions": "Select one major archaeological discovery relevant to the Bible (e.g., the Dead Sea Scrolls, the Moabite Stone, the Siloam Inscription, the Tel Dan Inscription, or the Pilate Stone). Research its discovery, date, content, and significance. Write a 400-word report explaining how this discovery illuminates the biblical text and contributes to our understanding of the ancient world."
+   },
+   {
+    "title": "Geography and Metaphor Reflection",
+    "type": "reflection",
+    "instructions": "Identify three biblical passages in which the imagery or metaphor is rooted in the geography of the land of Israel (e.g., Psalm 23, Matthew 5:14, Isaiah 35:1-2). For each passage, describe the geographical feature being referenced and explain how understanding the geography deepens the theological meaning. Write a one-page reflection."
+   }
+  ]
+ },
+ "theo-p1-m3-s1-l1": {
+  "lesson": "Introduction to Theology",
+  "exercises": [
+   {
+    "title": "Branch Identification Exercise",
+    "type": "analysis",
+    "instructions": "Read the following four brief statements and identify which branch of theology each represents (biblical theology, systematic theology, historical theology, or practical theology): (1) \"The theme of the kingdom of God develops from a physical kingdom in the Old Testament to a spiritual and eschatological reality in Jesus' teaching.\" (2) \"The church has affirmed the full deity and full humanity of Christ since the Council of Chalcedon in AD 451.\" (3) \"The doctrine of justification by faith teaches that sinners are declared righteous before God on the basis of Christ's righteousness, received through faith alone.\" (4) \"Pastors should structure their preaching to move from exegetical exposition to concrete life application.\" Explain your reasoning for each identification."
+   },
+   {
+    "title": "Loci Mapping Exercise",
+    "type": "application",
+    "instructions": "Create a visual diagram or concept map showing the ten major loci of systematic theology and their interrelationships. Draw connecting lines between topics that are closely related (e.g., Christology and Soteriology, Anthropology and Hamartiology, Pneumatology and Ecclesiology) and briefly annotate each connection to explain the relationship. This map will serve as a roadmap for your systematic theology studies in Phase 2."
+   },
+   {
+    "title": "Theological Method Reflection",
+    "type": "reflection",
+    "instructions": "Write a 400-word reflection on the question: \"What is the proper role of tradition, reason, and experience in theological reflection, and how should they relate to the authority of Scripture?\" Draw on your own experience and any theological reading you have done. Be honest about areas where you are still wrestling with the question."
+   }
+  ]
+ },
+ "theo-p1-m3-s1-l2": {
+  "lesson": "Spiritual Formation",
+  "exercises": [
+   {
+    "title": "Personal Rule of Life Design",
+    "type": "application",
+    "instructions": "Draft a personal rule of life using the following template: (1) Daily practices: list 2-3 daily spiritual disciplines with specific times and durations. (2) Weekly practices: list 1-2 weekly disciplines (e.g., Sabbath rest, corporate worship, fellowship). (3) Monthly or seasonal practices: list 1-2 periodic disciplines (e.g., a day of solitude, fasting, spiritual direction). (4) Annual practices: consider an annual retreat or extended time of reflection. For each practice, explain why you have chosen it and how it relates to the demands of theological study. Be honest about what is realistic and sustainable for your current season of life."
+   },
+   {
+    "title": "Lectio Divina Practice and Reflection",
+    "type": "reflection",
+    "instructions": "Practice the ancient discipline of lectio divina with Psalm 139:1-18 using the following four movements: (1) Lectio (Reading): Read the passage slowly and attentively. (2) Meditatio (Meditation): Read it again and notice a word or phrase that captures your attention. Sit with it. (3) Oratio (Prayer): Respond to God in prayer based on what you have noticed. (4) Contemplatio (Contemplation): Rest silently in God's presence. After completing the exercise, write a one-page reflection on the experience: What stood out to you? How did this differ from your normal Bible reading? What did you learn about yourself or about God?"
+   },
+   {
+    "title": "Spiritual Autobiography",
+    "type": "reflection",
+    "instructions": "Write a 500-word spiritual autobiography tracing the major movements of your relationship with God from your earliest memories to the present. Include key turning points, seasons of growth, seasons of struggle, and the people and experiences that shaped your faith. Conclude by articulating your hopes and intentions for spiritual growth during your theological studies. This exercise will serve as a baseline to which you can return throughout the curriculum to track your formation."
+   }
+  ]
+ },
+ "theo-p2-m1-s1-l1": {
+  "lesson": "Pentateuch",
+  "exercises": [
+   {
+    "title": "Covenant Comparison",
+    "type": "analysis",
+    "instructions": "Create a detailed comparison chart of the Abrahamic, Mosaic, and New Covenants, noting their promises, conditions, parties, and signs."
+   },
+   {
+    "title": "Typological Study",
+    "type": "research",
+    "instructions": "Select three major types from the Pentateuch (e.g., Passover lamb, bronze serpent, manna) and trace their New Testament fulfillment with biblical references."
+   }
+  ]
+ },
+ "theo-p2-m1-s1-l2": {
+  "lesson": "Historical Books",
+  "exercises": [
+   {
+    "title": "Kings of Judah and Israel",
+    "type": "research",
+    "instructions": "Create a timeline of all the kings of Judah and Israel, noting which were faithful or unfaithful according to the biblical evaluation, and identify the theological criteria used."
+   },
+   {
+    "title": "Davidic Covenant Trajectory",
+    "type": "analysis",
+    "instructions": "Trace the theme of the Davidic covenant from 2 Samuel 7 through the prophets and into the New Testament, showing how messianic hope develops."
+   }
+  ]
+ },
+ "theo-p2-m1-s1-l3": {
+  "lesson": "Wisdom Literature",
+  "exercises": [
+   {
+    "title": "Psalm Genre Study",
+    "type": "analysis",
+    "instructions": "Categorize ten Psalms by genre (lament, praise, thanksgiving, wisdom, royal, etc.) and identify the common structural elements within each genre."
+   },
+   {
+    "title": "Wisdom and the Gospel",
+    "type": "reflection",
+    "instructions": "Write a theological essay exploring how the personification of Wisdom in Proverbs 8 is fulfilled in Christ, citing New Testament texts that identify Jesus as the wisdom of God."
+   }
+  ]
+ },
+ "theo-p2-m1-s1-l4": {
+  "lesson": "Major Prophets",
+  "exercises": [
+   {
+    "title": "Messianic Prophecy Chart",
+    "type": "research",
+    "instructions": "Create a detailed chart of messianic prophecies from Isaiah, Jeremiah, Ezekiel, and Daniel, listing the Old Testament text, the prophetic content, and the New Testament fulfillment with references."
+   },
+   {
+    "title": "New Covenant Theology",
+    "type": "analysis",
+    "instructions": "Write an exegetical analysis of Jeremiah 31:31-34, explaining the features of the New Covenant and how Hebrews 8 interprets and applies this text."
+   }
+  ]
+ },
+ "theo-p2-m1-s1-l5": {
+  "lesson": "Minor Prophets",
+  "exercises": [
+   {
+    "title": "Timeline of the Twelve",
+    "type": "research",
+    "instructions": "Create a timeline placing each of the twelve Minor Prophets in their historical context relative to the Assyrian threat, Babylonian exile, and post-exilic restoration."
+   },
+   {
+    "title": "Thematic Study",
+    "type": "analysis",
+    "instructions": "Trace the theme of the \"Day of the Lord\" through Joel, Amos, Obadiah, Zephaniah, and Malachi, noting how each prophet develops this concept and how the New Testament interprets it."
+   }
+  ]
+ },
+ "theo-p2-m2-s1-l1": {
+  "lesson": "Synoptic Gospels",
+  "exercises": [
+   {
+    "title": "Synoptic Comparison",
+    "type": "analysis",
+    "instructions": "Select three parallel passages from the Synoptic Gospels (e.g., the Baptism of Jesus, Peter's Confession, the Crucifixion) and create a detailed comparison chart noting similarities, differences, and theological emphases unique to each Gospel."
+   },
+   {
+    "title": "Theological Theme Tracing",
+    "type": "research",
+    "instructions": "Choose one theme (e.g., discipleship, the kingdom of God, or the identity of Jesus) and trace how it develops across one of the Synoptic Gospels, noting key texts and their contribution to the Gospel's overall message."
+   }
+  ]
+ },
+ "theo-p2-m2-s1-l2": {
+  "lesson": "Gospel of John",
+  "exercises": [
+   {
+    "title": "Signs and Christology Analysis",
+    "type": "analysis",
+    "instructions": "Create a chart of the seven signs in John's Gospel. For each sign, identify: (1) the passage reference, (2) the Old Testament background, (3) the specific aspect of Jesus' identity it reveals, and (4) the response it provokes (faith or opposition). Write a 2-page synthesis of how the signs progressively reveal Jesus' glory."
+   },
+   {
+    "title": "Prologue Exegetical Study",
+    "type": "research",
+    "instructions": "Conduct a detailed exegesis of John 1:1-18. Address the meaning of Logos in its Jewish and Hellenistic context, the relationship between the Word and God in v.1, the incarnation statement in v.14, and the theological implications of v.18. Interact with at least two scholarly commentaries. Write 3-4 pages."
+   }
+  ]
+ },
+ "theo-p2-m2-s1-l3": {
+  "lesson": "Acts and Early Church",
+  "exercises": [
+   {
+    "title": "Pentecost Sermon Analysis",
+    "type": "analysis",
+    "instructions": "Conduct a detailed analysis of Peter's Pentecost sermon (Acts 2:14-41). Identify: (1) how Peter uses Joel 2:28-32, (2) his arguments for Jesus' messiahship from Psalm 16 and Psalm 110, (3) the indictment of his hearers, (4) the call to repentance and promise of the Spirit. Write 2-3 pages examining how this sermon models apostolic gospel proclamation."
+   },
+   {
+    "title": "Paul's Missionary Journeys Timeline",
+    "type": "research",
+    "instructions": "Create a comprehensive timeline and map of Paul's three missionary journeys. For each journey, list the cities visited, key events, churches established, opposition encountered, and approximate dates (using scholarly estimates). Write a 3-4 page analysis of Paul's strategic approach to mission and how it shaped the expansion of early Christianity."
+   }
+  ]
+ },
+ "theo-p2-m2-s1-l4": {
+  "lesson": "Pauline Epistles I",
+  "exercises": [
+   {
+    "title": "Romans 3:21-26 Exegesis",
+    "type": "analysis",
+    "instructions": "Conduct a detailed exegesis of Romans 3:21-26, Paul's central statement on justification. Address: (1) the meaning of \"righteousness of God,\" (2) the significance of \"apart from law,\" (3) the role of faith and its object, (4) the concepts of redemption, propitiation, and God's justice in passing over former sins, (5) how God is both just and justifier. Interact with at least two major commentaries. Write 3-4 pages."
+   },
+   {
+    "title": "Galatians Justification Defense",
+    "type": "research",
+    "instructions": "Analyze Paul's arguments for justification by faith in Galatians 2:15-4:31. Trace his use of Abraham (3:6-9), the purpose of the law (3:19-25), the contrast between Hagar and Sarah (4:21-31), and his autobiographical material (2:15-21). Write a 3-4 page paper explaining how Paul defends justification by faith alone against those advocating for works of law."
+   }
+  ]
+ },
+ "theo-p2-m2-s1-l5": {
+  "lesson": "Pauline Epistles II",
+  "exercises": [
+   {
+    "title": "Comparative Christological Analysis",
+    "type": "analysis",
+    "instructions": "Compare and contrast the Christ hymns in Philippians 2:6-11 and Colossians 1:15-20. Analyze their structure, theological emphases, possible liturgical origins, and how each addresses specific concerns in their respective communities. Write a 500-word analysis examining how these texts shaped early Christian worship and doctrine."
+   },
+   {
+    "title": "Authorship Debate Position Paper",
+    "type": "research",
+    "instructions": "Research the arguments for and against Pauline authorship of the Pastoral Epistles. Consult at least three scholarly commentaries representing different positions. Write a 750-word position paper defending either Pauline authorship, pseudonymous authorship, or a mediating position (e.g., secretarial composition), engaging with linguistic, theological, and historical evidence."
+   }
+  ]
+ },
+ "theo-p2-m2-s1-l6": {
+  "lesson": "General Epistles",
+  "exercises": [
+   {
+    "title": "Typological Exegesis in Hebrews",
+    "type": "analysis",
+    "instructions": "Select one of Hebrews' extended Old Testament typologies (Melchizedek, the tabernacle, or the wilderness generation) and trace how the author interprets the Old Testament text to demonstrate Christ's supremacy. Write a 600-word analysis explaining the hermeneutical method and its theological implications for understanding the relationship between the testaments."
+   },
+   {
+    "title": "Faith and Works Synthesis",
+    "type": "discussion",
+    "instructions": "Prepare a 500-word position paper that synthesizes Paul's and James's teaching on faith, works, and justification. Address the apparent contradiction, explain how their different contexts shape their rhetoric, and propose how both perspectives should inform contemporary preaching and discipleship."
+   }
+  ]
+ },
+ "theo-p2-m2-s1-l7": {
+  "lesson": "Revelation and Apocalyptic Literature",
+  "exercises": [
+   {
+    "title": "Comparative Analysis of Interpretive Approaches",
+    "type": "analysis",
+    "instructions": "Select a specific passage from Revelation (such as the Beast from the Sea in chapter 13, Babylon in chapters 17-18, or the Millennium in chapter 20) and analyze how each of the four interpretive approaches (preterist, historicist, idealist, futurist) reads the passage. Write a 700-word comparative analysis evaluating the strengths and weaknesses of each approach for this passage, and defend which approach you find most convincing."
+   },
+   {
+    "title": "Old Testament Source Analysis",
+    "type": "research",
+    "instructions": "Choose one of Revelation's major visions (the throne room in chapters 4-5, the New Jerusalem in chapters 21-22, or the judgment sequence in chapters 6-16) and trace its Old Testament sources. Identify at least five specific allusions or echoes, explain how the original context informs Revelation's use, and analyze what theological purposes the author achieves through this intertextual weaving. Present your findings in a 600-word exegetical essay."
+   }
+  ]
+ },
+ "theo-p2-m3-s1-l1": {
+  "lesson": "Prolegomena and Bibliology",
+  "exercises": [
+   {
+    "title": "Revelation Analysis",
+    "type": "analysis",
+    "instructions": "Read Romans 1:18-32 and Psalm 19. Create a two-column chart identifying what general revelation discloses about God and humanity, and what it cannot reveal. Then write a 300-word reflection on the practical implications of this distinction for Christian witness."
+   },
+   {
+    "title": "Chicago Statement Engagement",
+    "type": "research",
+    "instructions": "Read Articles I-V of the Chicago Statement on Biblical Inerrancy. Select one contemporary challenge to biblical authority (historical criticism, postmodern hermeneutics, scientific naturalism, etc.) and write a 500-word response showing how the Chicago Statement addresses this challenge."
+   }
+  ]
+ },
+ "theo-p2-m3-s1-l2": {
+  "lesson": "Theology Proper",
+  "exercises": [
+   {
+    "title": "Attribute Study",
+    "type": "analysis",
+    "instructions": "Choose one communicable and one incommunicable divine attribute. For each, identify three biblical passages, explain the attribute's meaning, discuss its theological significance, and describe one practical application. Present your findings in a 600-word essay."
+   },
+   {
+    "title": "Theodicy Reflection",
+    "type": "reflection",
+    "instructions": "Read Romans 8:28-39 and reflect on how Paul addresses suffering and God's sovereignty. Write a 400-word personal reflection on a difficult situation in your life, exploring how God's attributes and providence provide hope without minimizing pain."
+   }
+  ]
+ },
+ "theo-p2-m3-s1-l3": {
+  "lesson": "Trinitarianism",
+  "exercises": [
+   {
+    "title": "Nicene Creed Analysis",
+    "type": "analysis",
+    "instructions": "Read the Nicene-Constantinopolitan Creed in its entirety. Identify each Trinitarian affirmation and explain which heresy it refutes. Write a 500-word essay on how the creed's language about the Son (homoousios, begotten not made, etc.) counters Arianism."
+   },
+   {
+    "title": "Biblical Trinitarianism",
+    "type": "research",
+    "instructions": "Compile a list of ten biblical passages that contribute to Trinitarian theology. For each, write 2-3 sentences explaining what it reveals about the Father, Son, or Spirit, and how it supports the doctrine of the Trinity. Consider Old Testament hints and New Testament explicit teachings."
+   }
+  ]
+ },
+ "theo-p2-m3-s1-l4": {
+  "lesson": "Christology",
+  "exercises": [
+   {
+    "title": "Messianic Prophecy Study",
+    "type": "research",
+    "instructions": "Select three messianic prophecies from different sections of the Old Testament (Torah, Prophets, Writings). For each, identify the prophecy, explain its original context, and demonstrate how Jesus fulfills it according to the New Testament. Write a 600-word essay on how these prophecies together reveal God's redemptive plan."
+   },
+   {
+    "title": "Resurrection Evidence Evaluation",
+    "type": "analysis",
+    "instructions": "Read 1 Corinthians 15:1-20 and the resurrection accounts in the four Gospels. List the historical evidences Paul and the Gospel writers provide for the resurrection. Then, evaluate one alternative naturalistic explanation (e.g., hallucination, stolen body) and explain why it fails to account for the evidence. Present your findings in 500 words."
+   }
+  ]
+ },
+ "theo-p2-m3-s1-l5": {
+  "lesson": "Pneumatology",
+  "exercises": [
+   {
+    "title": "Spiritual Gifts Assessment",
+    "type": "application",
+    "instructions": "Read Romans 12:6-8, 1 Corinthians 12:4-11, and Ephesians 4:11-13. List all the spiritual gifts mentioned and write a brief definition of each. Then, prayerfully consider which gifts the Spirit may have given you, seeking input from mature believers who know you well. Write a 400-word reflection on how you can use these gifts to serve the church."
+   },
+   {
+    "title": "Cessationism-Continuationism Analysis",
+    "type": "discussion",
+    "instructions": "Research the cessationist and continuationist positions on spiritual gifts. Read representative arguments from both sides (e.g., cessationist: Thomas R. Schreiner or Nathan Busenitz; continuationist: Wayne Grudem or Sam Storms). Write a 600-word essay presenting the strongest biblical argument for each position, then indicate which view you find more persuasive and why."
+   }
+  ]
+ },
+ "theo-p2-m3-s1-l6": {
+  "lesson": "Angelology and Demonology",
+  "exercises": [
+   {
+    "title": "Biblical Case Study: The Temptation of Christ",
+    "type": "analysis",
+    "instructions": "Read Matthew 4:1-11 and analyze Satan's three temptations of Jesus. For each temptation, identify: (1) the specific strategy Satan employed, (2) how it related to Jesus' identity and mission, (3) the scriptural response Jesus gave, and (4) what this teaches about resisting temptation. Write a 500-word analysis applying these principles to contemporary Christian life."
+   },
+   {
+    "title": "Theological Comparison: Spiritual Warfare Models",
+    "type": "research",
+    "instructions": "Compare and contrast two different evangelical approaches to spiritual warfare: the \"truth encounter\" model (emphasizing objective truth and Christ's victory) and the \"power encounter\" model (emphasizing direct confrontation and deliverance ministry). Examine scriptural support for each, potential strengths and weaknesses, and implications for ministry practice. Develop your own balanced approach with biblical justification."
+   },
+   {
+    "title": "Practical Application: Armor of God Inventory",
+    "type": "application",
+    "instructions": "Conduct a personal spiritual inventory using Ephesians 6:14-18. For each piece of armor, assess: (1) your current strength in this area (1-10 scale), (2) specific vulnerabilities or weak points, (3) concrete practices to strengthen this defense, and (4) accountability measures. Create a one-month action plan focusing on your two weakest areas."
+   }
+  ]
+ },
+ "theo-p2-m3-s1-l7": {
+  "lesson": "Anthropology and Hamartiology",
+  "exercises": [
+   {
+    "title": "Exegetical Study: Romans 5:12-21",
+    "type": "analysis",
+    "instructions": "Conduct a detailed exegesis of Romans 5:12-21, Paul's foundational text on original sin and Christ's redemption. Outline the passage, identify the parallels and contrasts between Adam and Christ, analyze the key phrases (\"in Adam,\" \"because all sinned,\" \"through one man\"), and explain how Paul's argument supports both federal and seminal headship. Write a 750-word paper presenting your findings and theological conclusions."
+   },
+   {
+    "title": "Theological Reflection: Image of God and Human Dignity",
+    "type": "application",
+    "instructions": "Identify three contemporary ethical issues (such as abortion, euthanasia, artificial intelligence, genetic engineering, racial justice, or disability rights) and write a position paper for each explaining how the doctrine of imago Dei should inform Christian ethical reasoning. Address potential objections and demonstrate how this theological foundation provides a consistent framework across diverse issues."
+   },
+   {
+    "title": "Historical Theology: The Pelagian Controversy",
+    "type": "research",
+    "instructions": "Research the early church controversy between Augustine and Pelagius regarding original sin, grace, and free will. Summarize each position, examine the biblical and theological arguments on both sides, explain the church's resolution at the councils of Carthage and Ephesus, and discuss why this controversy remains relevant for contemporary theology. Consider how Semi-Pelagianism attempted a middle position and why it was also rejected."
+   }
+  ]
+ },
+ "theo-p2-m3-s1-l8": {
+  "lesson": "Soteriology",
+  "exercises": [
+   {
+    "title": "Systematic Study: The Ordo Salutis",
+    "type": "analysis",
+    "instructions": "Create a comprehensive chart of the order of salvation (ordo salutis) including: election, calling, regeneration, conversion (repentance and faith), justification, adoption, sanctification, perseverance, and glorification. For each element, provide: (1) biblical definition and key texts, (2) whether it is instantaneous or progressive, (3) whether it is God's work alone or involves human cooperation, (4) how it relates to other elements. Then compare Reformed and Arminian orderings and explain the theological significance of the differences."
+   },
+   {
+    "title": "Theological Debate: Calvinism vs. Arminianism",
+    "type": "discussion",
+    "instructions": "Prepare a balanced presentation of both Calvinist and Arminian soteriology on the five points of TULIP. For each point (total depravity, unconditional election, limited/unlimited atonement, irresistible/resistible grace, perseverance/conditional security), present the strongest biblical and theological arguments for both positions, identify areas of agreement, and explain why Christians in both traditions can affirm salvation by grace through faith. Then articulate your own position with humility and biblical justification."
+   },
+   {
+    "title": "Practical Application: Sanctification Action Plan",
+    "type": "application",
+    "instructions": "Conduct a spiritual audit identifying three areas where you need growth in Christlikeness (character, habits, relationships, thought patterns). For each area: (1) identify the biblical standard, (2) honestly assess your current state, (3) identify root causes (beliefs, desires, fears), (4) develop a specific plan using means of grace, (5) establish accountability, and (6) set markers for measuring progress. Remember that sanctification involves both divine empowerment and human effort (Philippians 2:12-13)."
+   }
+  ]
+ },
+ "theo-p2-m3-s1-l9": {
+  "lesson": "Ecclesiology",
+  "exercises": [
+   {
+    "title": "Biblical Study: Church Government in Acts and the Epistles",
+    "type": "research",
+    "instructions": "Examine all New Testament references to church leadership, decision-making, and authority structures. Create a comprehensive list of relevant texts (Acts, Pastoral Epistles, general epistles). For each of the three government models (episcopal, presbyterian, congregational), identify which texts seem to support that model and how proponents interpret them. Then evaluate which model best fits the overall biblical evidence, or whether the New Testament allows flexibility. Write a 750-word paper defending your conclusion with biblical and practical arguments."
+   },
+   {
+    "title": "Theological Comparison: Views of the Lord's Supper",
+    "type": "analysis",
+    "instructions": "Research the four major views of Christ's presence in the Lord's Supper: transubstantiation, consubstantiation, spiritual presence, and memorial/symbolic. For each view, explain: (1) the precise theological claim about Christ's presence and the elements, (2) key biblical texts used to support it, (3) historical development and major proponents, (4) practical implications for how the Supper is administered and received, and (5) potential strengths and weaknesses. Then articulate your own view with biblical justification."
+   },
+   {
+    "title": "Practical Application: Church Health Assessment",
+    "type": "application",
+    "instructions": "Conduct a comprehensive assessment of your local church using biblical criteria. Evaluate: (1) the Reformers' marks (faithful preaching, proper ordinances, discipline), (2) the purposes (worship, edification, evangelism, service), (3) leadership structure and health, (4) membership expectations and engagement, (5) ordinances practices, and (6) evidence of spiritual fruit. Identify three strengths to celebrate and three areas needing improvement. For each area of concern, suggest specific, biblical, actionable steps toward greater health. Consider how you might share your observations constructively with church leadership."
+   }
+  ]
+ },
+ "theo-p2-m3-s1-l10": {
+  "lesson": "Eschatology",
+  "exercises": [
+   {
+    "title": "Biblical Theology: The Resurrection Through Scripture",
+    "type": "analysis",
+    "instructions": "Trace the development of resurrection hope through Scripture from its earliest hints to its full revelation. Examine: Old Testament passages (Job 19:25-27, Isaiah 26:19, Daniel 12:2, Ezekiel 37), Jesus' teaching and resurrection, apostolic preaching in Acts, and Paul's theology in 1 Corinthians 15 and 1 Thessalonians 4. Analyze how resurrection connects to other doctrines (creation, incarnation, redemption, new creation). Write an 800-word essay showing how bodily resurrection is central to Christian hope and shapes Christian life."
+   },
+   {
+    "title": "Comparative Study: Millennial Views",
+    "type": "research",
+    "instructions": "Create a comprehensive comparison chart of premillennialism (both historic and dispensational), amillennialism, and postmillennialism. For each view, identify: (1) key proponents and historical development, (2) interpretation of Revelation 20, (3) understanding of Old Testament prophecy fulfillment, (4) relationship between Israel and the church, (5) expectations about history's trajectory, (6) primary biblical support, and (7) practical implications for mission, cultural engagement, and suffering. Then defend your own position while showing charitable understanding of alternatives."
+   },
+   {
+    "title": "Personal Application: Living in Light of Eternity",
+    "type": "reflection",
+    "instructions": "Conduct a personal audit of how eschatological hope shapes your life. Reflect on: (1) How does belief in Christ's return affect your daily priorities and long-term plans? (2) How does the reality of judgment shape your pursuit of holiness and your evangelistic urgency? (3) How does resurrection hope affect your response to suffering, loss, and the decay of aging? (4) How does the vision of the new creation inform your work, relationships, and stewardship? Identify three specific areas where you need to align your life more fully with eschatological reality and develop concrete action steps."
+   }
+  ]
+ },
+ "theo-p3-m1-s1-l1": {
+  "lesson": "Patristics",
+  "exercises": [
+   {
+    "title": "Patristic Text Analysis",
+    "type": "analysis",
+    "instructions": "Select a short work or excerpt from one of the Church Fathers (e.g., Ignatius's letters, Irenaeus's *Against Heresies*, or Augustine's *Confessions* Book VIII). Summarize the main argument, identify the historical context and opponents, and evaluate its theological significance."
+   },
+   {
+    "title": "Creedal Reflection",
+    "type": "reflection",
+    "instructions": "Recite the Nicene Creed slowly and prayerfully. Write a one-page reflection on how the theological precision of the creed (e.g., \"begotten, not made,\" \"of one substance with the Father\") addresses ancient heresies and remains vital for Christian confession today."
+   }
+  ]
+ },
+ "theo-p3-m1-s1-l2": {
+  "lesson": "Medieval Theology",
+  "exercises": [
+   {
+    "title": "Aquinas and the Five Ways",
+    "type": "analysis",
+    "instructions": "Study Thomas Aquinas's \"five ways\" for demonstrating God's existence (Summa Theologiae I, Q. 2, Art. 3). Summarize each argument in your own words, identify the philosophical principles at work, and evaluate the relevance of natural theology for contemporary apologetics."
+   },
+   {
+    "title": "Medieval Spirituality and Scholarship",
+    "type": "research",
+    "instructions": "Research one medieval monastic figure (e.g., Bernard of Clairvaux, Hildegard of Bingen, Francis of Assisi) and one scholastic theologian (e.g., Anselm, Bonaventure, Duns Scotus). Compare their approaches to theology, spirituality, and the Christian life. Present your findings in a two-page essay."
+   }
+  ]
+ },
+ "theo-p3-m1-s1-l3": {
+  "lesson": "Reformation Theology",
+  "exercises": [
+   {
+    "title": "Comparative Reformation Theology",
+    "type": "analysis",
+    "instructions": "Compare and contrast the theological emphases of Martin Luther and John Calvin. Focus on their views of justification, predestination, the sacraments, and church-state relations. Write a two-page essay summarizing your findings."
+   },
+   {
+    "title": "The Five Solas",
+    "type": "application",
+    "instructions": "Reflect on the \"five solas\" of the Reformation (sola Scriptura, sola fide, sola gratia, solus Christus, soli Deo gloria). For each, write a paragraph explaining its meaning, biblical basis, and practical implications for the Christian life."
+   }
+  ]
+ },
+ "theo-p3-m1-s1-l4": {
+  "lesson": "Modern Theology",
+  "exercises": [
+   {
+    "title": "Modern Theological Movements",
+    "type": "research",
+    "instructions": "Choose one modern theological movement (liberal Protestantism, neo-orthodoxy, liberation theology, or postliberalism). Research its key figures, central themes, and critiques. Write a three-page essay evaluating its contributions and limitations from an evangelical perspective."
+   },
+   {
+    "title": "Barth and Revelation",
+    "type": "reflection",
+    "instructions": "Read an excerpt from Karl Barth's *Church Dogmatics* or *The Word of God and the Word of Man*. Reflect on Barth's emphasis on divine revelation and the crisis of human religion. How does his theology challenge contemporary assumptions about natural theology and religious experience?"
+   }
+  ]
+ },
+ "theo-p3-m1-s1-l5": {
+  "lesson": "American Religious History",
+  "exercises": [
+   {
+    "title": "The Great Awakenings",
+    "type": "analysis",
+    "instructions": "Compare the First and Second Great Awakenings in terms of their theological emphases, key leaders, methods, and social impact. Write a two-page essay evaluating the legacy of revivalism for contemporary evangelicalism."
+   },
+   {
+    "title": "American Denominational History",
+    "type": "research",
+    "instructions": "Choose one American denomination (e.g., Southern Baptist, Methodist, Presbyterian, Pentecostal). Research its origins, theological distinctives, and historical development. Present your findings in a three-page report."
+   }
+  ]
+ },
+ "theo-p3-m2-s1-l1": {
+  "lesson": "Philosophy of Religion",
+  "exercises": [
+   {
+    "title": "Evaluating Theistic Arguments",
+    "type": "analysis",
+    "instructions": "Select one classical argument for God's existence (cosmological, teleological, ontological, or moral). Present the argument in standard logical form, evaluate common objections, and assess its overall strength. Write a three-page essay."
+   },
+   {
+    "title": "The Problem of Evil",
+    "type": "reflection",
+    "instructions": "Read a theodicy (e.g., Plantinga's free will defense, Hick's soul-making theodicy, or a biblical reflection on Job or Habakkuk). Write a two-page reflection on how it addresses the problem of evil and whether you find it satisfactory."
+   }
+  ]
+ },
+ "theo-p3-m2-s1-l2": {
+  "lesson": "Christian Apologetics",
+  "exercises": [
+   {
+    "title": "The Case for the Resurrection",
+    "type": "application",
+    "instructions": "Research the historical evidence for Jesus' resurrection. Summarize the minimal facts (burial, empty tomb, appearances, transformation) and evaluate alternative explanations. Write a three-page essay presenting a cumulative case for the resurrection."
+   },
+   {
+    "title": "Responding to Objections",
+    "type": "discussion",
+    "instructions": "Identify three common objections to Christianity (e.g., \"the Bible is full of contradictions,\" \"all religions lead to God,\" \"Christianity is a crutch\"). For each, research a thoughtful Christian response and practice articulating it clearly and winsomely."
+   }
+  ]
+ },
+ "theo-p3-m2-s1-l3": {
+  "lesson": "Christianity and World Religions",
+  "exercises": [
+   {
+    "title": "Comparative Religious Study",
+    "type": "research",
+    "instructions": "Choose one major world religion (Judaism, Islam, Hinduism, or Buddhism). Research its core beliefs, sacred texts, and practices. Write a three-page essay comparing and contrasting it with Christianity, identifying both common ground and fundamental differences."
+   },
+   {
+    "title": "Interfaith Dialogue Simulation",
+    "type": "discussion",
+    "instructions": "Imagine you are in conversation with an adherent of another faith. Draft a script for the conversation in which you (1) ask questions to understand their worldview, (2) share the gospel clearly and winsomely, and (3) address likely objections or questions they might raise."
+   }
+  ]
+ },
+ "theo-p3-m2-s1-l4": {
+  "lesson": "Ethics",
+  "exercises": [
+   {
+    "title": "Ethical Theory Analysis",
+    "type": "analysis",
+    "instructions": "Compare and contrast deontological, consequentialist, and virtue ethics. For each, identify its strengths and weaknesses, and assess its compatibility with biblical teaching. Write a three-page essay proposing a Christian synthesis."
+   },
+   {
+    "title": "Case Study Application",
+    "type": "application",
+    "instructions": "Select a contemporary ethical dilemma (e.g., truth-telling in difficult circumstances, balancing justice and mercy, economic stewardship). Analyze it using biblical principles, ethical theory, and practical wisdom. Present your conclusions in a two-page essay."
+   }
+  ]
+ },
+ "theo-p3-m2-s1-l5": {
+  "lesson": "Bioethics",
+  "exercises": [
+   {
+    "title": "Bioethical Case Study",
+    "type": "application",
+    "instructions": "Select one bioethical issue (abortion, IVF, euthanasia, genetic engineering). Research the medical, legal, and ethical dimensions. Write a three-page essay presenting a Christian perspective grounded in biblical principles, ethical theory, and compassion for those affected."
+   },
+   {
+    "title": "The Sanctity of Life",
+    "type": "reflection",
+    "instructions": "Read Genesis 1:26–27, Psalm 139:13–16, and Luke 1:39–45. Reflect on the implications of the image of God and the sanctity of life for contemporary bioethics. Write a two-page theological reflection."
+   }
+  ]
+ },
+ "theo-p3-m3-s1-l1": {
+  "lesson": "Homiletics I",
+  "exercises": [
+   {
+    "title": "Sermon Outline",
+    "type": "application",
+    "instructions": "Choose a preaching text (e.g., Psalm 23, Ephesians 2:1–10, or Mark 2:1–12). Perform exegesis, identify the big idea, and create a detailed sermon outline including introduction, main points, sub-points, illustrations, and application."
+   },
+   {
+    "title": "Big Idea Analysis",
+    "type": "analysis",
+    "instructions": "Listen to three expository sermons from different preachers. For each, identify the big idea (exegetical and homiletical). Evaluate how clearly it was communicated and how effectively it unified the sermon."
+   }
+  ]
+ },
+ "theo-p3-m3-s1-l2": {
+  "lesson": "Homiletics II",
+  "exercises": [
+   {
+    "title": "Sermon Delivery Practice",
+    "type": "application",
+    "instructions": "Prepare and deliver a 15-minute sermon on a biblical text of your choice. Record it (audio or video). Review the recording and write a one-page self-evaluation covering content, structure, delivery, and areas for growth."
+   },
+   {
+    "title": "Christ-Centered Preaching Analysis",
+    "type": "reflection",
+    "instructions": "Select an Old Testament narrative (e.g., David and Goliath, Joseph and his brothers). Identify the Fallen Condition Focus and explain how the text points to Christ and the gospel. Write a two-page reflection."
+   }
+  ]
+ },
+ "theo-p3-m3-s1-l3": {
+  "lesson": "Pastoral Theology",
+  "exercises": [
+   {
+    "title": "Pastoral Care Case Study",
+    "type": "application",
+    "instructions": "Imagine you are a pastor. A member of your congregation has just lost a loved one, is struggling with addiction, or is experiencing a crisis of faith. Write a two-page plan for pastoral care, including initial response, ongoing support, biblical counsel, and when to seek outside help."
+   },
+   {
+    "title": "Church Governance Comparison",
+    "type": "research",
+    "instructions": "Research two different models of church governance (e.g., Presbyterian and Congregational). Compare their biblical rationale, practical strengths and weaknesses, and implications for pastoral authority and accountability. Present findings in a three-page essay."
+   }
+  ]
+ },
+ "theo-p3-m3-s1-l4": {
+  "lesson": "Christian Education",
+  "exercises": [
+   {
+    "title": "Lesson Plan Development",
+    "type": "application",
+    "instructions": "Select a biblical passage or theological topic. Design a detailed lesson plan for a specific audience (children, youth, adults). Include objectives, introduction, teaching content, activities, application, and conclusion."
+   },
+   {
+    "title": "Teaching Philosophy Statement",
+    "type": "reflection",
+    "instructions": "Write a two-page personal teaching philosophy statement. Address the purpose of Christian education, the relationship between faith and learning, your preferred teaching methods, and how you seek to integrate head, heart, and hands."
+   }
+  ]
+ },
+ "theo-p3-m3-s1-l5": {
+  "lesson": "Missions and Cross-Cultural Ministry",
+  "exercises": [
+   {
+    "title": "Missionary Biography",
+    "type": "research",
+    "instructions": "Read a biography of a missionary (e.g., William Carey, Hudson Taylor, Amy Carmichael, Jim Elliot, or a contemporary worker). Write a three-page essay summarizing their life, ministry, challenges, and legacy, and reflect on what you learn for your own life."
+   },
+   {
+    "title": "Contextualization Case Study",
+    "type": "application",
+    "instructions": "Imagine you are a missionary to a specific culture (e.g., Muslim, Hindu, Buddhist, or a tribal group). Identify cultural barriers to the gospel and propose ways to contextualize the message without compromising its truth. Write a two-page plan."
+   }
+  ]
+ },
+ "theo-p3-m3-s1-l6": {
+  "lesson": "Urban Ministry",
+  "exercises": [
+   {
+    "title": "Urban Ministry Case Study",
+    "type": "research",
+    "instructions": "Research an urban church or ministry (e.g., Redeemer Presbyterian in New York, The Village Church in Dallas, or a local urban church). Examine their approach to church planting, community engagement, and cultural contextualization. Write a three-page essay summarizing their model and evaluating its strengths."
+   },
+   {
+    "title": "Justice and Gospel Integration",
+    "type": "reflection",
+    "instructions": "Reflect on the relationship between the gospel and social justice. How does the gospel call Christians to care for the poor, pursue racial reconciliation, and seek the welfare of the city? Write a two-page theological reflection grounded in Scripture."
+   }
+  ]
+ },
+ "theo-p3-m3-s1-l7": {
+  "lesson": "Worship and Liturgy",
+  "exercises": [
+   {
+    "title": "Liturgy Analysis",
+    "type": "analysis",
+    "instructions": "Obtain the order of worship (bulletin or liturgy) from your church or another church. Analyze its structure, biblical grounding, theological coherence, and how it leads the congregation in worship. Write a two-page evaluation."
+   },
+   {
+    "title": "Worship Planning",
+    "type": "application",
+    "instructions": "Design an order of worship for a Sunday morning service. Include call to worship, confession and assurance, songs (with titles or texts), Scripture readings, sermon text and title, sacrament (if applicable), and benediction. Provide a brief rationale for each element."
+   }
+  ]
+ },
+ "theo-p4-m1-s1-l1": {
+  "lesson": "Intertestamental Period",
+  "exercises": [
+   {
+    "title": "Sectarian Comparison Chart",
+    "type": "analysis",
+    "instructions": "Create a detailed comparison chart of the major Jewish groups (Pharisees, Sadducees, Essenes, Zealots) showing their positions on: Scripture and tradition, resurrection and afterlife, ritual purity, political stance toward Rome, and messianic expectations. Then analyze how Jesus' teaching both affirmed and challenged each group."
+   },
+   {
+    "title": "Intertestamental Literary Analysis",
+    "type": "research",
+    "instructions": "Read either Sirach 24, Wisdom of Solomon 7-9, or 1 Enoch 37-71 and write a 3-4 page analysis exploring how the text develops Old Testament themes and anticipates New Testament concepts. Pay particular attention to Christological implications."
+   }
+  ]
+ },
+ "theo-p4-m1-s1-l2": {
+  "lesson": "Dead Sea Scrolls",
+  "exercises": [
+   {
+    "title": "Comparative Theology Analysis",
+    "type": "analysis",
+    "instructions": "Create a detailed theological comparison between the Qumran community and early Christianity, examining: eschatology, messianic expectations, community organization, ritual practices, attitudes toward outsiders, and interpretation of Scripture. Write a 4-5 page analysis exploring both parallels and fundamental differences."
+   },
+   {
+    "title": "Textual Criticism Exercise",
+    "type": "research",
+    "instructions": "Select a biblical passage with significant variants between Qumran manuscripts, the Masoretic Text, and the Septuagint. Compare the different readings and evaluate which seems most original, using criteria from textual criticism. Discuss how the variants might affect interpretation."
+   }
+  ]
+ },
+ "theo-p4-m1-s1-l3": {
+  "lesson": "New Testament Textual Criticism",
+  "exercises": [
+   {
+    "title": "Variant Analysis Project",
+    "type": "analysis",
+    "instructions": "Select three significant textual variants from different parts of the New Testament. For each variant: (1) list the manuscript evidence for each reading, (2) evaluate external evidence (age, distribution, text-type), (3) evaluate internal evidence (transcriptional and intrinsic probability), (4) argue for the most likely original reading, and (5) discuss interpretive implications. Write 5-7 pages."
+   },
+   {
+    "title": "Translation Comparison",
+    "type": "research",
+    "instructions": "Compare how five different English translations handle the longer ending of Mark (16:9-20). Analyze the textual basis each translation uses and how they communicate uncertainty to readers. Reflect on best practices for translation and pastoral teaching regarding disputed texts."
+   }
+  ]
+ },
+ "theo-p4-m1-s1-l4": {
+  "lesson": "Old Testament Textual Criticism",
+  "exercises": [
+   {
+    "title": "Textual Criticism Case Study",
+    "type": "analysis",
+    "instructions": "Select three textually problematic passages from the Old Testament (use BHS apparatus to identify them). For each: (1) describe the variant readings in MT, LXX, Dead Sea Scrolls (if available), and other witnesses; (2) evaluate which reading seems most original based on textual critical principles; (3) discuss how the textual decision affects interpretation. Write 5-6 pages."
+   },
+   {
+    "title": "Septuagint Comparison",
+    "type": "research",
+    "instructions": "Compare a chapter from the MT and LXX (choose from Jeremiah, Job, Proverbs, or Psalms where significant differences exist). Analyze major divergences and consider whether they reflect different Hebrew texts, translation technique, or theological adaptation. Discuss implications for using the LXX in textual criticism."
+   }
+  ]
+ },
+ "theo-p4-m1-s1-l5": {
+  "lesson": "Biblical Theology",
+  "exercises": [
+   {
+    "title": "Thematic Development Paper",
+    "type": "research",
+    "instructions": "Select a major biblical-theological theme (creation, covenant, kingdom, temple, priesthood, sacrifice, exodus, exile and restoration, wisdom, etc.). Trace its development through the major epochs of biblical history, showing progression, typological patterns, and Christological fulfillment. Conclude with implications for Christian theology and practice. Write 7-10 pages."
+   },
+   {
+    "title": "Biblical-Theological Sermon",
+    "type": "application",
+    "instructions": "Prepare a detailed sermon outline or manuscript on an Old Testament text, demonstrating biblical-theological method. Show how the passage fits within its redemptive-historical context, how it participates in larger canonical themes, how it anticipates Christ, and how it applies to the church today."
+   }
+  ]
+ },
+ "theo-p4-m1-s1-l6": {
+  "lesson": "Aramaic",
+  "exercises": [
+   {
+    "title": "Translation and Analysis",
+    "type": "translation",
+    "instructions": "Translate Daniel 2:20-23 (Daniel's prayer) from Aramaic to English. Provide grammatical analysis of verbal forms, identify the function of determined state endings, and write a brief commentary on the theological content of the passage."
+   },
+   {
+    "title": "Comparative Linguistics Study",
+    "type": "research",
+    "instructions": "Compare the Aramaic vocabulary and grammar in one chapter of Daniel (choose from 2-7) with the corresponding Hebrew chapter (choose from 1, 8-12). Analyze similarities and differences in grammar, vocabulary, and style. Discuss what this reveals about the bilingual character of Daniel and potential theological significance of the language division."
+   }
+  ]
+ },
+ "theo-p4-m1-s1-l7": {
+  "lesson": "Septuagint Studies",
+  "exercises": [
+   {
+    "title": "Comparative Translation Analysis",
+    "type": "analysis",
+    "instructions": "Select one chapter from the LXX (choose from Isaiah, Jeremiah, Psalms, or Proverbs) and compare it closely with the MT and a modern English translation. Identify: (1) instances where the LXX reflects a different Hebrew Vorlage, (2) cases of interpretive translation technique, (3) theological or stylistic tendencies, and (4) implications for textual criticism and interpretation. Write 5-6 pages."
+   },
+   {
+    "title": "New Testament Use of the LXX",
+    "type": "research",
+    "instructions": "Choose a New Testament book (Hebrews, Romans, or Matthew) and analyze its use of LXX quotations. For at least five quotations, compare the NT citation with both the LXX and MT, analyzing: (1) how closely the NT follows the LXX, (2) whether departures from the LXX are theologically significant, (3) how the LXX wording serves the NT argument, and (4) what this reveals about the NT author's hermeneutic. Write 6-8 pages."
+   }
+  ]
+ },
+ "theo-p4-m2-s1-l1": {
+  "lesson": "Covenant Theology",
+  "exercises": [
+   {
+    "title": "Covenant Theology Exposition",
+    "type": "analysis",
+    "instructions": "Write a 7-10 page paper expounding covenant theology's threefold structure (covenant of redemption, covenant of works, covenant of grace). For each covenant, provide: (1) biblical support, (2) theological rationale, (3) historical development, (4) relationship to the other covenants, and (5) practical implications for Christian life and thought. Interact with at least one critique of covenant theology."
+   },
+   {
+    "title": "Comparative Framework Analysis",
+    "type": "research",
+    "instructions": "Compare covenant theology and dispensationalism on the following topics: (1) continuity/discontinuity between testaments, (2) relationship between Israel and the church, (3) the role of the law, (4) sacramental theology, and (5) eschatology. Evaluate the strengths and weaknesses of each framework. Write 6-8 pages."
+   }
+  ]
+ },
+ "theo-p4-m2-s1-l2": {
+  "lesson": "Dispensationalism",
+  "exercises": [
+   {
+    "title": "Dispensational System Analysis",
+    "type": "analysis",
+    "instructions": "Write a 6-8 page paper outlining the core tenets of dispensational theology: the literal hermeneutic, the Israel-church distinction, the dispensations, and pretribulational premillennialism. For each, provide biblical support and address major critiques. Conclude with an evaluation of dispensationalism's strengths and weaknesses."
+   },
+   {
+    "title": "Comparative Eschatology Study",
+    "type": "research",
+    "instructions": "Compare dispensational premillennialism with historic premillennialism, amillennialism, and postmillennialism on: (1) the millennium, (2) the rapture and tribulation, (3) Israel's role in end times, and (4) the kingdom of God. Evaluate the biblical case for each position and discuss pastoral implications. Write 7-10 pages."
+   }
+  ]
+ },
+ "theo-p4-m2-s1-l3": {
+  "lesson": "Theology of the Reformers",
+  "exercises": [
+   {
+    "title": "Comparative Analysis of Reformation Theologies",
+    "type": "analysis",
+    "instructions": "Create a detailed comparison chart of Luther, Calvin, and Zwingli's positions on at least four key theological issues (e.g., Eucharist, predestination, church-state relations, sacraments). Include primary source quotations and analyze how their differing contexts influenced their theological development."
+   },
+   {
+    "title": "Five Solas Application Essay",
+    "type": "application",
+    "instructions": "Write a 1000-word essay applying one of the five solas to a contemporary theological or ethical issue facing the church today. Demonstrate how the Reformation principle provides resources for addressing the modern challenge while also considering potential limitations or critiques."
+   }
+  ]
+ },
+ "theo-p4-m2-s1-l4": {
+  "lesson": "Eastern Orthodox Theology",
+  "exercises": [
+   {
+    "title": "Theosis in Patristic Sources",
+    "type": "research",
+    "instructions": "Conduct a research project tracing the development of theosis/deification from the early Church Fathers (Irenaeus, Athanasius, the Cappadocians) through later Byzantine theologians. Compile at least 8-10 primary source quotations with analysis of how the doctrine evolved and its scriptural foundations."
+   },
+   {
+    "title": "Icon Theology Reflection",
+    "type": "reflection",
+    "instructions": "Spend 20-30 minutes in prayerful contemplation before an Orthodox icon (in person or high-quality reproduction). Write a theological reflection on the experience, engaging with John of Damascus's defense of icons and considering Protestant critiques. How does the icon function differently from Western religious art?"
+   }
+  ]
+ },
+ "theo-p4-m2-s1-l5": {
+  "lesson": "Catholic Theology",
+  "exercises": [
+   {
+    "title": "Thomistic Natural Law Analysis",
+    "type": "analysis",
+    "instructions": "Select a contemporary ethical issue (such as bioethics, environmental ethics, or economic justice) and write a 1200-word analysis applying Thomistic natural law methodology. Demonstrate how reason reflecting on human nature and its ends can provide moral guidance, engaging with both Aquinas's original texts and modern Catholic moral theology."
+   },
+   {
+    "title": "Vatican II Document Discussion",
+    "type": "discussion",
+    "instructions": "Lead or participate in a seminar discussion on one of the major Vatican II documents. Prepare a presentation that contextualizes the document historically, analyzes its key theological contributions, and evaluates its impact on contemporary Catholic life. Be prepared to discuss continuity and change in Catholic theology."
+   }
+  ]
+ },
+ "theo-p4-m2-s1-l6": {
+  "lesson": "Liberation Theology",
+  "exercises": [
+   {
+    "title": "Biblical Analysis of the Preferential Option",
+    "type": "analysis",
+    "instructions": "Read Luke 4:14-30, Luke 6:17-26, and Luke 16:19-31. Analyze how Luke presents Jesus's relationship to the poor and wealthy. Does the text support a 'preferential option for the poor'? What qualifications or nuances should be added to this concept? Write a 500-word exegetical analysis."
+   },
+   {
+    "title": "Comparative Theological Reflection",
+    "type": "reflection",
+    "instructions": "Compare Gustavo Gutiérrez's approach to the relationship between salvation and liberation with an evangelical systematic theology text's treatment of salvation (such as Wayne Grudem, Millard Erickson, or Stanley Grenz). What do they share in common? Where do they diverge? What legitimate concerns does each perspective raise about the other?"
+   }
+  ]
+ },
+ "theo-p4-m2-s1-l7": {
+  "lesson": "Feminist and Womanist Theology",
+  "exercises": [
+   {
+    "title": "Exegetical Analysis of Galatians 3:28",
+    "type": "analysis",
+    "instructions": "Read Galatians 3:28 in its full context (Galatians 3:1-4:7). Research how complementarian and egalitarian scholars interpret this verse. What is Paul's primary argument in this passage? Does the verse establish full gender equality in all spheres, or is its scope more limited? Defend your interpretation in a 600-word exegetical paper, engaging at least two scholarly commentaries."
+   },
+   {
+    "title": "Comparative Reading of Feminist Approaches",
+    "type": "research",
+    "instructions": "Read excerpts from both a feminist/womanist theological work and an evangelical complementarian or egalitarian response. Identify three specific points where you find the feminist critique valid or illuminating, and three points where you find it problematic or unpersuasive. Explain your reasoning for each, demonstrating fair engagement with both perspectives."
+   }
+  ]
+ },
+ "theo-p4-m2-s1-l8": {
+  "lesson": "Theology of Suffering",
+  "exercises": [
+   {
+    "title": "Exegetical Study of Job's Dialogue",
+    "type": "analysis",
+    "instructions": "Read Job chapters 3, 10, and 19 (Job's complaints) and chapters 38-42 (God's response and Job's reply). Analyze what theological claims Job makes about God and suffering. How does God's response address (or not address) Job's specific complaints? What does the book teach about proper and improper responses to suffering? Write a 600-word analysis."
+   },
+   {
+    "title": "Personal Theological Reflection on Suffering",
+    "type": "reflection",
+    "instructions": "Reflect on a significant experience of suffering in your own life or in the life of someone close to you. How did you/they understand God's presence or absence in that suffering? What biblical texts, theological concepts, or pastoral practices were helpful or unhelpful? How has that experience shaped your theology of suffering? Write a 500-word reflective essay."
+   }
+  ]
+ },
+ "theo-p4-m2-s1-l9": {
+  "lesson": "Theology of Work and Vocation",
+  "exercises": [
+   {
+    "title": "Biblical Theology of Work Analysis",
+    "type": "analysis",
+    "instructions": "Trace the biblical theology of work through creation (Genesis 1-2), fall (Genesis 3), redemption (Colossians 3:23-24, Ephesians 6:5-9), and new creation (Revelation 21-22). What does each stage contribute to understanding work's nature, purpose, and significance? How does this shape Christian approach to work? Write a 600-word theological analysis."
+   },
+   {
+    "title": "Faith-Work Integration Plan",
+    "type": "application",
+    "instructions": "Develop a concrete plan for integrating faith and work in your specific vocation. Identify: (1) Kingdom values most relevant to your field, (2) Ethical challenges you face or anticipate, (3) Opportunities for service and witness, (4) Ways to pursue excellence as Christian stewardship, (5) Practices for maintaining spiritual vitality amid work pressures. Create a practical, specific integration strategy."
+   }
+  ]
+ },
+ "theo-p4-m3-s1-l1": {
+  "lesson": "Pastoral Counseling",
+  "exercises": [
+   {
+    "title": "Counseling Model Evaluation",
+    "type": "analysis",
+    "instructions": "Read one article from a nouthetic counseling perspective (ACBC resources) and one from an integrationist perspective (Journal of Psychology and Christianity). Compare their approaches to a specific issue (depression, anxiety, or marital conflict). Write a 500-word analysis evaluating strengths and weaknesses of each approach, articulating your own position with biblical and theological reasoning."
+   },
+   {
+    "title": "Grief Ministry Case Study",
+    "type": "application",
+    "instructions": "A church member has lost a spouse suddenly and is expressing anger toward God, questioning their faith. Develop a pastoral care plan including: initial response, ongoing support structure, Scripture passages to share (and when), involvement of church community, and indicators that would prompt referral to a grief counselor. Consider how you would balance presence, truth-telling, and hope over a 6-month period."
+   }
+  ]
+ },
+ "theo-p4-m3-s1-l2": {
+  "lesson": "Marriage and Family Ministry",
+  "exercises": [
+   {
+    "title": "Marriage Theology Integration",
+    "type": "research",
+    "instructions": "Read Genesis 2:18-25, Matthew 19:3-12, and Ephesians 5:22-33. Write a 600-word theology of marriage integrating these passages, addressing: marriage's creation design, Jesus' affirmation of permanence, Paul's Christ-church typology, and practical implications for counseling. Include how the gospel transforms both husband and wife roles beyond cultural stereotypes."
+   },
+   {
+    "title": "Divorce Pastoral Care Scenario",
+    "type": "application",
+    "instructions": "A couple in your church is divorcing after 15 years due to the husband's ongoing adultery and refusal to repent. The wife is devastated, feeling like a failure, and uncertain about remarriage. Develop a pastoral care plan addressing: immediate support, theological counsel about divorce legitimacy, long-term healing process, children's needs, church community involvement, and future remarriage guidance. Balance biblical truth with compassionate care for the wounded."
+   }
+  ]
+ },
+ "theo-p4-m3-s1-l3": {
+  "lesson": "Youth and Campus Ministry",
+  "exercises": [
+   {
+    "title": "Youth Ministry Philosophy",
+    "type": "reflection",
+    "instructions": "Write a 500-word youth ministry philosophy statement articulating your theological convictions about adolescent discipleship. Address: developmental understanding of adolescent faith, role of programs versus relationships, cultural engagement approach, family partnership model, and success metrics beyond attendance. Ground your philosophy in Scripture and ministry research, explaining how your approach fosters long-term faith ownership."
+   },
+   {
+    "title": "Campus Ministry Apologetics Plan",
+    "type": "application",
+    "instructions": "A college freshman in your ministry shares that her biology professor mocks religious faith as anti-scientific and several students have deconverted. She's confused and shaken. Develop a multi-faceted response including: immediate pastoral care, recommended reading addressing faith-science integration, connecting her with Christian professors or scientists, small group discussion format for intellectual questions, and long-term discipleship plan. Demonstrate both intellectual credibility and pastoral compassion."
+   }
+  ]
+ },
+ "theo-p4-m3-s1-l4": {
+  "lesson": "Children's Ministry",
+  "exercises": [
+   {
+    "title": "Developmental Teaching Adaptation",
+    "type": "application",
+    "instructions": "Choose one biblical passage (e.g., the Prodigal Son, Zacchaeus, David and Goliath). Design three age-appropriate teaching plans for the same passage addressing: preschoolers (ages 3-5), elementary children (ages 6-9), and pre-teens (ages 10-12). For each, specify learning objective, teaching method, activities, discussion questions, and application. Demonstrate how cognitive development shapes teaching approach while maintaining theological integrity across ages."
+   },
+   {
+    "title": "Family Discipleship Equipping Resource",
+    "type": "research",
+    "instructions": "Research best practices in family discipleship and parent equipping. Design a 4-week workshop series for parents on faith formation at home. Include: theological rationale for parent-led discipleship, practical tools for family devotions, guidance for age-appropriate faith conversations, strategies for establishing spiritual rhythms, and resources for continued learning. Provide sample handouts, discussion guides, and take-home activities for each session."
+   }
+  ]
+ },
+ "theo-p4-m3-s1-l5": {
+  "lesson": "Church Planting",
+  "exercises": [
+   {
+    "title": "Church Planting Model Comparative Analysis",
+    "type": "analysis",
+    "instructions": "Create a comparative chart analyzing daughter church, network, house church, and multi-site models across categories: funding requirements, leadership structure, reproducibility, denominational ties, launch timeline, and contextual fit. Include biblical examples and contemporary case studies for each model. Identify which model(s) best fit three different scenarios: urban professional context, rural underserved area, and ethnic minority community."
+   },
+   {
+    "title": "Community Assessment and Planting Strategy",
+    "type": "application",
+    "instructions": "Select a specific ZIP code or community in your region. Using census data, Google Maps exploration, and available research, create a comprehensive community profile including demographics, existing churches, socioeconomic factors, and cultural characteristics. Based on this analysis, propose a contextualized church planting strategy addressing: target population, ministry model, core team formation approach, funding strategy, and key challenges. Present your findings in a 3-5 page planting proposal."
+   }
+  ]
+ },
+ "theo-p4-m3-s1-l6": {
+  "lesson": "Church Administration and Leadership",
+  "exercises": [
+   {
+    "title": "Governance Model Case Study Analysis",
+    "type": "analysis",
+    "instructions": "Research three churches representing different governance models (elder-led, congregational, episcopal). For each, analyze: decision-making processes, authority structures, congregational participation, strengths and weaknesses, and how governance affects mission effectiveness. Interview a leader from each church about practical governance challenges. Write a comparative analysis (4-6 pages) concluding with your assessment of which model best balances biblical fidelity, practical effectiveness, and accountability."
+   },
+   {
+    "title": "Church Administration Policy Development",
+    "type": "application",
+    "instructions": "Develop a comprehensive administrative policy manual for a mid-sized church including: financial controls and approval processes, staff employment policies, volunteer screening procedures, facility use guidelines, conflict of interest policy, and whistleblower protections. Ensure policies reflect both best practices and legal requirements. Include implementation recommendations and training approaches. Present your manual with rationale for key decisions."
+   }
+  ]
+ },
+ "theo-p4-m3-s1-l7": {
+  "lesson": "Nonprofit and Parachurch Ministry",
+  "exercises": [
+   {
+    "title": "Nonprofit Formation and Governance Plan",
+    "type": "application",
+    "instructions": "Develop a comprehensive organizational plan for launching a new parachurch ministry addressing a specific need (campus ministry, refugee services, church planting support, etc.). Include: mission and vision statements, organizational structure, board composition and recruitment strategy, bylaws outline, 501(c)(3) application readiness checklist, initial program design, and three-year financial projections with funding sources. Address how you will maintain mission alignment and church partnership. Present as a 6-8 page founding document."
+   },
+   {
+    "title": "Grant Proposal Development",
+    "type": "research",
+    "instructions": "Identify a real foundation or corporate giving program that supports Christian ministry or nonprofit work. Research their giving priorities, application requirements, and funded projects. Develop a complete grant proposal (3-5 pages) for a specific program including: executive summary, problem statement with supporting data, proposed solution and methodology, measurable outcomes and evaluation plan, organizational capacity and credibility, detailed budget with justification, and sustainability plan. Ensure alignment between your proposal and funder priorities."
+   }
+  ]
+ },
+ "theo-p4-m3-s1-l8": {
+  "lesson": "Chaplaincy",
+  "exercises": [
+   {
+    "title": "Chaplaincy Context Case Study Analysis",
+    "type": "analysis",
+    "instructions": "Select one chaplaincy context (hospital, military, prison, or corporate). Research the specific challenges, professional requirements, typical scenarios, and ethical dilemmas in that setting. Analyze three case studies or real situations from that context, identifying: theological issues at stake, professional chaplaincy standards applicable, cultural and interfaith considerations, institutional pressures, and potential responses with rationale. Include reflection on how your theological convictions and pastoral instincts would navigate each scenario. Present findings in 5-7 page paper with citations."
+   },
+   {
+    "title": "Interfaith Ministry Reflection and Theology of Presence",
+    "type": "reflection",
+    "instructions": "Write a theological reflection paper (4-5 pages) addressing: your understanding of how Christian chaplains can provide respectful ministry to people of other faiths or no faith while maintaining theological integrity; biblical and theological resources supporting ministry of presence; potential tensions between evangelistic conviction and chaplaincy service; and your personal readiness for interfaith contexts. Engage with at least three scholarly sources on theology of presence, interfaith engagement, or chaplaincy theology."
+   }
+  ]
+ },
+ "theo-p4-m4-s1-l1": {
+  "lesson": "Research Methods in Theology",
+  "exercises": [
+   {
+    "title": "Database Search Strategy",
+    "type": "research",
+    "instructions": "Select a theological research topic (e.g., \"Pauline soteriology,\" \"pneumatology in the early church,\" \"theological anthropology in Augustine\"). Develop a comprehensive search strategy for ATLA Religion Database including: (1) Primary keywords and subject headings, (2) Boolean search strings, (3) Date range parameters, (4) Inclusion/exclusion criteria. Execute your search and document your results. Write a 300-word reflection on what you discovered about the current state of scholarship on this topic, identifying major voices, debates, and apparent gaps in the literature."
+   },
+   {
+    "title": "Source Evaluation Exercise",
+    "type": "analysis",
+    "instructions": "Locate three different types of sources on the same theological topic: (1) a primary historical text, (2) a peer-reviewed journal article, and (3) a popular-level book or article. For each source, write a critical evaluation (200-250 words) addressing: authorship and credentials, intended audience, methodology, use of evidence, theological perspective or bias, strengths and limitations, and appropriate uses in theological research. Then write a comparative analysis (300 words) explaining how these three sources would function differently in a research project."
+   },
+   {
+    "title": "Thesis Development Workshop",
+    "type": "application",
+    "instructions": "Begin with a broad area of theological interest. Through a series of refinements, develop a focused thesis statement: (1) Write your initial broad topic, (2) Identify three specific questions within that topic, (3) Choose one question and formulate it as a precise research question, (4) Draft a preliminary thesis statement answering that question, (5) Refine your thesis to ensure it is specific, significant, arguable, and supportable. Submit your work showing all five stages. In a final paragraph (150-200 words), explain what sources and methods you would use to support this thesis and why your research would contribute something new to theological scholarship."
+   }
+  ]
+ },
+ "theo-p4-m4-s1-l2": {
+  "lesson": "Academic Writing Seminar",
+  "exercises": [
+   {
+    "title": "Citation Style Mastery",
+    "type": "application",
+    "instructions": "Using Turabian's manual (9th edition), correctly format the following sources as they would appear in: (1) a first footnote reference, (2) a shortened footnote reference, and (3) a bibliography entry: a monograph by a single author, a journal article by two authors, a chapter in an edited volume, a multi-volume work, an online source, and a primary source from antiquity. Then create a sample page from a research paper that integrates at least four of these sources with properly formatted footnotes and a corresponding bibliography page. Pay close attention to punctuation, capitalization, and formatting details."
+   },
+   {
+    "title": "Argument Analysis and Construction",
+    "type": "analysis",
+    "instructions": "Select a substantial theological argument from a peer-reviewed journal article (8–15 pages). Analyze its argumentative structure using Toulmin's model: identify the main claim, evidence presented, warrants connecting evidence to claim, backing for those warrants, qualifiers, and consideration of counterarguments. Write a 500-word analysis evaluating the argument's strengths and weaknesses. Then construct your own theological argument (600–800 words) on a different topic, consciously employing Toulmin's model and the Wesleyan Quadrilateral (or your tradition's equivalent sources of authority). Include a brief reflection (200 words) on how this exercise shaped your understanding of theological argumentation."
+   },
+   {
+    "title": "Publishing Strategy Development",
+    "type": "research",
+    "instructions": "Identify your primary area of theological research interest. Research potential publication venues by: (1) Identifying five peer-reviewed journals that regularly publish in your area (note their scope, acceptance rates if available, and review process), (2) Examining the submission guidelines for two of these journals and noting specific requirements, (3) Analyzing a recent issue of one journal to understand the typical article length, style, citation density, and level of argument, (4) Identifying two edited volume series or monograph publishers that might be appropriate for book-length work in your field. Write a 1000-word report presenting your findings and outlining a five-year publishing strategy for your scholarly career, including realistic timeline and milestones."
+   }
+  ]
+ },
+ "theo-p4-m4-s1-l3": {
+  "lesson": "Independent Study",
+  "exercises": [
+   {
+    "title": "Topic Development Workshop",
+    "type": "application",
+    "instructions": "Begin with a broad area of theological interest (e.g., \"Christology,\" \"social justice in the prophets,\" \"spiritual formation\"). Through a series of refinements, narrow this to a focused research question suitable for independent study. Document each stage: (1) Initial broad topic, (2) Three more specific sub-areas within that topic, (3) Five questions you could ask about one sub-area, (4) Selection and refinement of one question into a precise, answerable research question, (5) Preliminary thesis statement answering that question. For your final research question, write 300 words explaining: why this question matters academically and personally, what makes it original or significant, what sources and methods you would use to investigate it, and what potential challenges you foresee. Finally, write an alternative research question following the same process, demonstrating you can generate multiple viable research directions."
+   },
+   {
+    "title": "Comprehensive Literature Review",
+    "type": "research",
+    "instructions": "Select a focused research topic and conduct a comprehensive literature survey. Develop and document your search strategy including: databases used, search terms and Boolean operators, date ranges, and inclusion/exclusion criteria. Identify and organize at least 30 scholarly sources (peer-reviewed articles, monographs, dissertations) relevant to your topic. Create an annotated bibliography with three sections: (1) Foundational/classic works (5–8 sources with 150-word annotations summarizing the work's argument, method, and significance), (2) Recent scholarship (15–20 sources with 100-word annotations), (3) Methodological resources (5–7 sources explaining research methods you might employ, with 100-word annotations). Conclude with a 750-word synthesis identifying: major voices and schools of thought, key debates or disagreements, apparent gaps in the literature, and how your research might contribute. Use proper Turabian/Chicago formatting throughout."
+   },
+   {
+    "title": "Research Proposal Development",
+    "type": "application",
+    "instructions": "Write a complete research proposal (2500–3000 words) for an independent study project following this structure: (1) Introduction and Background (300 words): introduce your topic, explain its significance, and provide necessary context, (2) Research Question and Preliminary Thesis (200 words): state your precise question and your provisional answer, (3) Literature Review (800–1000 words): survey existing scholarship, identify major voices and debates, and locate the gap your research addresses, (4) Methodology (400–500 words): explain and justify your research methods, discuss your sources, and address potential limitations, (5) Proposed Structure (300 words): provide a chapter-by-chapter outline showing your argument's architecture, (6) Timeline (150 words): outline milestones and deadlines over a 9–12 month period, (7) Bibliography: list 25–40 primary and secondary sources in proper format. Your proposal should demonstrate feasibility, originality, and scholarly significance while showing you have a clear plan for completion."
+   }
+  ]
+ },
+ "theo-p4-m4-s1-l4": {
+  "lesson": "Thesis or Capstone Project",
+  "exercises": [
+   {
+    "title": "Thesis Proposal and Structure",
+    "type": "application",
+    "instructions": "Develop a complete thesis proposal (3000–3500 words) for a potential MA-level research project in your area of theological interest. Your proposal should include: (1) Working Title, (2) Introduction (400 words): explain the topic, its significance, and why it matters both academically and ecclesially, (3) Research Question and Thesis Statement (200 words): clearly articulate what you're investigating and your preliminary answer, (4) Literature Review (800–1000 words): survey major voices and debates, organize scholarship thematically, and identify the specific gap your research addresses, (5) Methodology (400 words): explain your research approach, justify your methods, and discuss sources you'll examine, (6) Detailed Chapter Outline (600–800 words): provide a 4–5 chapter structure with paragraph descriptions of each chapter's purpose, content, and contribution to the overall argument, (7) Timeline (200 words): realistic schedule for a two-year MA program, (8) Bibliography: 30–40 sources properly formatted. Your proposal should demonstrate feasibility, originality, and contribution to theological scholarship."
+   },
+   {
+    "title": "Defense Preparation Simulation",
+    "type": "discussion",
+    "instructions": "Select a published theological thesis or dissertation (accessible through your library's repository or ProQuest Dissertations database). Read it thoroughly, taking notes on: the research question and thesis, methodology employed, key arguments and evidence, original contributions claimed, potential weaknesses or gaps. Then prepare as if you were defending this work: (1) Create a 15-minute presentation (outline or script) summarizing the research, (2) Generate 20 potential questions an examiner might ask, categorized as: clarification questions, methodological challenges, questions about sources or evidence, questions about scope and limitations, and questions about significance and contribution, (3) Write detailed responses (150–200 words each) to your five most challenging questions, (4) Write a 500-word reflection on what this exercise taught you about thesis preparation and defense strategies. If possible, present your mock defense to peers or mentors and receive feedback on your preparation and responses."
+   },
+   {
+    "title": "Academic Integrity Case Studies",
+    "type": "analysis",
+    "instructions": "Examine the following scenarios involving questions of academic integrity and write a 300-word analysis of each: (1) A student incorporates extensive paraphrased material from a commentary into their exegesis paper with general attribution (\"as commentators note...\") but without specific citations, (2) A researcher finds that their evidence doesn't fully support their thesis but emphasizes supportive evidence while minimizing contrary data in their presentation, (3) A doctoral student uses substantial portions of their MA thesis in their dissertation without acknowledging the overlap or citing their earlier work, (4) A scholar translates ideas from German-language sources they know most readers cannot access, presenting insights without acknowledging the original sources, (5) A research team collectively develops ideas, but the first author takes primary credit. For each scenario, identify: what integrity issues are involved, why they matter, what principles are violated, what the appropriate response would be, and what this reveals about scholarly ethics. Conclude with a 400-word personal reflection on how you will maintain academic integrity in your own research, what practices you'll adopt, and how your Christian faith informs your commitment to honest scholarship."
+   }
+  ]
+ }
+}

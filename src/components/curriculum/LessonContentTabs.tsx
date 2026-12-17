@@ -284,7 +284,7 @@ export function LessonContentTabs({ lesson, lessonId, onScriptureClick, onAskSop
       {/* Exercises Tab */}
       {hasExercises && (
         <TabsContent value="exercises" className="mt-4">
-          <ExercisesTabContent exercises={lesson.exercises!} />
+          <ExercisesTabContent exercises={lesson.exercises!} lessonId={lessonId} lessonTitle={lesson.title} onAskSophia={onAskSophia} />
         </TabsContent>
       )}
 

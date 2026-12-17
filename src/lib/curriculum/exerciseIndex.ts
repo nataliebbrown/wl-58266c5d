@@ -1,0 +1,19 @@
+// Every lesson's exercises, by lesson id (the server keeps a copy: supabase/functions/_shared/exercises.json)
+import type { Exercise } from '@/types/curriculum';
+import { deeperWalkCurriculum, exploringFaithCurriculum, foundationsCurriculum, pastoralLeadershipCurriculum, theologicalStudiesCurriculum } from './index';
+
+export type ExerciseIndex = Record<string, { lesson: string; exercises: Exercise[] }>;
+
+export function allExercises(): ExerciseIndex {
+  const out: ExerciseIndex = {};
+  const walk = (node: unknown) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) return node.forEach(walk);
+    const o = node as Record<string, unknown>;
+    if (typeof o.id === 'string' && Array.isArray(o.exercises) && o.exercises.length)
+      out[o.id] = { lesson: String(o.title ?? ''), exercises: (o.exercises as Exercise[]).map(({ title, type, instructions }) => ({ title, type, instructions })) };
+    Object.values(o).forEach(walk);
+  };
+  [foundationsCurriculum, deeperWalkCurriculum, pastoralLeadershipCurriculum, theologicalStudiesCurriculum, exploringFaithCurriculum].forEach(walk);
+  return out;
+}
