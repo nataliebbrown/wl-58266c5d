@@ -56,6 +56,11 @@ const SIDE_W = 400;
 const COLUMN_GAP = 40;
 /** Side columns run to the bottom of the viewport, leaving this much room */
 const SIDE_BOTTOM = 32;
+/** From the divider under the greeting down to the tops of the columns */
+const DIVIDER_GAP = 40;
+/** Once scrolled, cards soften as they meet the divider instead of cutting off */
+const TOP_FADE_MASK = 'linear-gradient(to bottom, transparent 0, #000 28px)';
+const TOP_FADE = { maskImage: TOP_FADE_MASK, WebkitMaskImage: TOP_FADE_MASK };
 
 const short = (book: string) => (book === 'Psalms' ? 'Psalm' : book);
 
@@ -555,10 +560,13 @@ const sceneBottom = (theme: HomeTheme) => theme.fade.match(/#[0-9a-f]{6}(?![\s\S
 function CenterColumn({ theme, width, children }: { theme: HomeTheme; width: number; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   const update = useCallback(() => {
     const el = ref.current;
-    if (el) setMore(el.scrollTop + el.clientHeight < el.scrollHeight - 8);
+    if (!el) return;
+    setMore(el.scrollTop + el.clientHeight < el.scrollHeight - 8);
+    setScrolled(el.scrollTop > 2);
   }, []);
 
   useEffect(() => {
@@ -573,10 +581,16 @@ function CenterColumn({ theme, width, children }: { theme: HomeTheme; width: num
 
   return (
     <>
-      {/* Runs to the bottom of the screen so cards fade out instead of being cut off */}
-      <div ref={ref} onScroll={update} className="home-scroll absolute bottom-0 top-0 overflow-y-auto overflow-x-hidden" style={{ width, left: `calc(50% - ${width / 2}px)` }}>
+      {/* Runs to the bottom of the screen so cards fade out instead of being cut off, and up to the
+          divider above so scrolling cards slip under it (padded so, at rest, it lines up with the side columns) */}
+      <div
+        ref={ref}
+        onScroll={update}
+        className="home-scroll absolute bottom-0 overflow-y-auto overflow-x-hidden"
+        style={{ top: -DIVIDER_GAP, width, left: `calc(50% - ${width / 2}px)`, ...(scrolled ? TOP_FADE : {}) }}
+      >
         {/* The whole centre column is step 2 of the welcome tour */}
-        <div data-tour="scripture-card" className="flex flex-col items-start gap-12" style={{ paddingBottom: FADE_H }}>
+        <div data-tour="scripture-card" className="flex flex-col items-start gap-12" style={{ paddingTop: DIVIDER_GAP, paddingBottom: FADE_H }}>
           {children}
         </div>
       </div>
