@@ -58,3 +58,13 @@ Check each quotation against its translation, and that the note is fair to the a
 ## “Be there” scenes
 
 Sophia writes each scene’s setting once (shown live, labeled “A picture of the setting · by Sophia”, with a note that it imagines the setting and is not part of Scripture). The time of day for a scene comes from the journey stop (`scene: { time, why }`), and is part of the journey’s review above.
+
+## Promises across time — `src/lib/timewalk/time.ts` (`PROMISE_SPANS`)
+
+Arcs on the time scrubber between a promise and its fulfillment, with the years between. Check each pair, its approximate years, and the note.
+
+- [ ] Genesis 12:3 → Galatians 3:8 · 2 Samuel 7:12–13 → Luke 1:32–33 · Psalm 22:18 → John 19:24 · Isaiah 7:14 → Matthew 1:22–23 · Micah 5:2 → Matthew 2:5–6 · Isaiah 53:5 → 1 Peter 2:24 (caveat on dating Isaiah 40–55) · Jeremiah 31:31 → Luke 22:20 · Zechariah 9:9 → Matthew 21:4–5
+
+## The time scrubber (no review needed)
+
+Ages and “alive now” use the lifespans in the open data (traditional dates). A scholarly year is matched to the traditional one through shared moments (`ANCHORS` in `time.ts`: Abraham’s call, the exodus, Saul, David, the division, the falls of Samaria and Jerusalem, the return, Jesus’ birth), so Moses is 80 at the exodus in either reckoning.

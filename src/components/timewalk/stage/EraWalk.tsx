@@ -4,7 +4,8 @@ import type { BibleReference } from '@/lib/bibleApi';
 import { WORLD_EVENTS, WORLD_POWERS, type Era } from '@/lib/timewalk/eras';
 import { FINDS } from '@/lib/timewalk/archaeology';
 import { LIFE_TOPICS } from '@/lib/timewalk/dailyLife';
-import { eraOfEvent, eventDates, getEvents, getPeopleById, getPlacePhotos, labelForRange, refFromRange, type Photo, type PersonSummary, type TimelineEvent } from '@/lib/timewalk/data';
+import { eraOfEvent, eventDates, getEvents, getPeopleById, getPlacePhotos, labelForRange,
+  primaryRef, refFromRange, type Photo, type PersonSummary, type TimelineEvent } from '@/lib/timewalk/data';
 import { distanceKm, getStagePlaces, powersFor, routesFor, stageFor, type ExtraScene, type SceneFeel, type StagePlace } from '@/lib/timewalk/stage';
 import { playAmbient, setSoundOn, soundOn, stopAmbient } from '@/lib/sound/ambient';
 import { CaveatNote } from '@/components/timewalk/CaveatNote';
@@ -150,8 +151,9 @@ export function EraWalk({
     return eraEvents
       .filter(e => e.places.length && !/^(Lifetime of)\b/.test(e.title))
       .map(e => {
-        const first = e.refs[0] ? refFromRange(e.refs[0]) : null;
-        return { key: e.id, placeId: e.places[0], title: e.title, ref: first ? { ...first, label: labelForRange(e.refs[0]) } : null, when: eventDates(e, system).primary };
+        const main = primaryRef(e.refs);
+                const first = main ? refFromRange(main) : null;
+        return { key: e.id, placeId: e.places[0], title: e.title, ref: first ? { ...first, label: labelForRange(main!) } : null, when: eventDates(e, system).primary };
       });
   }, [routes, eraEvents, system]);
 
@@ -460,7 +462,8 @@ export function EraWalk({
                 <ol className="mt-3 space-y-2.5 border-l border-white/15 pl-4">
                   {keyEvents.map(e => {
                     const d = eventDates(e, system);
-                    const first = e.refs[0] ? refFromRange(e.refs[0]) : null;
+                    const main = primaryRef(e.refs);
+                const first = main ? refFromRange(main) : null;
                     return (
                       <li key={e.id}>
                         <p className="text-[15px]">{e.title}</p>
@@ -470,7 +473,7 @@ export function EraWalk({
                         </p>
                         {first && (
                           <button type="button" onClick={() => onOpenBible(first)} className="text-xs text-[#f5dfb8]/75 underline underline-offset-2">
-                            Read {labelForRange(e.refs[0])}
+                            Read {labelForRange(main!)}
                           </button>
                         )}
                       </li>

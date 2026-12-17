@@ -13,6 +13,7 @@ import {
   getFindImages,
   getPeopleById,
   labelForRange,
+  primaryRef,
   lifespan,
   refFromRange,
   searchPeople,
@@ -32,6 +33,7 @@ import { EraWalk } from '@/components/timewalk/stage/EraWalk';
 import { stageFor } from '@/lib/timewalk/stage';
 import { voicesFor } from '@/lib/timewalk/voices';
 import { VoiceCard } from '@/components/timewalk/VoiceCard';
+import { TimeScrubber } from '@/components/timewalk/TimeScrubber';
 
 type Tab = 'timeline' | 'people' | 'finds' | 'life';
 
@@ -92,7 +94,7 @@ export default function TimeWalk() {
         </div>
 
         {tab === 'timeline' && (
-          <TimelineTab era={era} onSelectEra={setEraId} system={system} events={events} images={images} preview={preview} onOpenBible={openBible} onWalk={stageFor(era.id) ? () => setWalking(true) : undefined} />
+          <TimelineTab era={era} onSelectEra={setEraId} system={system} events={events} images={images} preview={preview} onOpenBible={openBible} onWalk={stageFor(era.id) ? () => setWalking(true) : undefined} onWalkEra={id => (setEraId(id), setWalking(true))} />
         )}
         {tab === 'people' && <PeopleTab onOpenBible={openBible} />}
         {tab === 'finds' && (
@@ -133,9 +135,11 @@ function TimelineTab({
   preview,
   onOpenBible,
   onWalk,
+  onWalkEra,
 }: {
   /** Step into the era (when it has a living map) */
   onWalk?: () => void;
+  onWalkEra: (id: string) => void;
   era: Era;
   onSelectEra: (id: string) => void;
   system: 'scholarly' | 'traditional';
@@ -186,6 +190,11 @@ function TimelineTab({
 
   return (
     <div>
+      {/* Through time: drag from Abraham to the church */}
+      {people && events && (
+        <TimeScrubber eraId={era.id} system={system} people={[...people.values()]} events={events} preview={preview} onSelectEra={onSelectEra} onWalk={onWalkEra} onOpenBible={onOpenBible} />
+      )}
+
       {/* Era strip */}
       <div ref={stripRef} className="flex gap-2 overflow-x-auto pb-3 -mx-1 px-1 snap-x" role="tablist" aria-label="Eras">
         {ERAS.map((e, i) => {
@@ -272,7 +281,8 @@ function TimelineTab({
             <ol className="relative border-l border-border/50 ml-2 space-y-3">
               {shown.map(e => {
                 const d = eventDates(e, system);
-                const first = e.refs[0] ? refFromRange(e.refs[0]) : null;
+                const main = primaryRef(e.refs);
+                const first = main ? refFromRange(main) : null;
                 return (
                   <li key={e.id} className="ml-4">
                     <span className="absolute -left-[5px] mt-1.5 h-2.5 w-2.5 rounded-full bg-hl-green/70" aria-hidden />
@@ -281,7 +291,7 @@ function TimelineTab({
                     {d.secondary && <p className="text-[11px] text-foreground/40">{d.secondary}</p>}
                     {first && (
                       <button type="button" onClick={() => onOpenBible(first)} className="mt-0.5 text-xs text-foreground/55 underline underline-offset-2 hover:text-foreground">
-                        Read {labelForRange(e.refs[0])}
+                        Read {labelForRange(main!)}
                       </button>
                     )}
                   </li>

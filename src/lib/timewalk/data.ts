@@ -3,7 +3,7 @@
 // Built by scripts/build-timewalk.mjs (Theographic CC BY-SA 4.0; OpenBible CC BY 4.0)
 // and scripts/fetch-timewalk-images.mjs (Wikimedia Commons, openly licensed only).
 
-import type { BibleReference } from '@/lib/bibleApi';
+import { BIBLE_BOOKS, type BibleReference } from '@/lib/bibleApi';
 import { parseStepRef, stepCode } from '@/lib/originalLanguage';
 import { EVENT_SCHOLARLY_DATES, eraForChapter, formatYear, getEra, type DateSystem } from './eras';
 
@@ -44,6 +44,8 @@ export interface ChapterSetting {
   events: string[];
   y?: [number, number];
 }
+
+const BIBLE_ORDER = BIBLE_BOOKS.map(b => b.name);
 
 export interface Photo {
   thumb: string;
@@ -112,6 +114,20 @@ export function refFromRange(range: string): BibleReference | null {
   return parseStepRef(first);
 }
 
+/**
+ * An event's main passage. The data sometimes lists a stray single verse first ("Death of Moses":
+ * Gen.34.1 before Deu.34.1-12), so prefer the earliest passage that is a range, in Bible order.
+ */
+export function primaryRef(refs: string[]): string | undefined {
+  const ranged = refs.filter(r => r.includes('-'));
+  const pool = ranged.length ? ranged : refs;
+  const order = (r: string) => {
+    const ref = refFromRange(r);
+    return ref ? BIBLE_ORDER.indexOf(ref.book) * 10000 + ref.chapter * 100 + (ref.verse ?? 0) : Infinity;
+  };
+  return [...pool].sort((a, b) => order(a) - order(b))[0];
+}
+
 export function labelForRange(range: string): string {
   const r = refFromRange(range);
   if (!r) return range;
@@ -121,7 +137,8 @@ export function labelForRange(range: string): string {
 
 /** The era an event belongs to (from its first passage). */
 export function eraOfEvent(e: TimelineEvent) {
-  const r = e.refs.length ? refFromRange(e.refs[0]) : null;
+  const main = primaryRef(e.refs);
+  const r = main ? refFromRange(main) : null;
   return r ? eraForChapter(r.book, r.chapter) : undefined;
 }
 
