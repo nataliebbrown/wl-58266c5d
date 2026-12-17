@@ -91,7 +91,7 @@ export function StoryIntro({ onDone }: { onDone: () => void }) {
 
       <div>
         <div>
-          <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Arcs joining connected chapters of the Bible">
+          <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" style={{ transform: 'translateZ(0)' }} role="img" aria-label="Arcs joining connected chapters of the Bible">
             {geo && (
               <>
                 {/* Every connection, sweeping in from Genesis to Revelation, then stepping back */}

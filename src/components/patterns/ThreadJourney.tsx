@@ -13,6 +13,9 @@ import { BibleLine } from './BibleLine';
 export function useVerseText(ref: BibleReference, endVerse?: number) {
   const [text, setText] = useState<string | null | undefined>(undefined);
   useEffect(() => {
+    // Nothing to fetch yet (no passage), or a new passage: back to loading
+    setText(undefined);
+    if (!ref.book || !ref.chapter) return;
     let live = true;
     const last = endVerse ?? ref.verse;
     fetchPassage({ book: ref.book, chapter: ref.chapter, verse: ref.verse, ...(endVerse ? { endVerse } : {}) })
@@ -130,10 +133,13 @@ export function ThreadJourney({ theme, next, onBack, onNext, onOpen }: { theme: 
 
       {/* The thread across the whole Bible, drawing itself as you go */}
       <div
-        className="sticky top-0 z-10 mt-6 pb-6 pt-4 backdrop-blur-md"
-        // Soft at the bottom, so the stops scroll under it without a hard edge
-        style={{ maskImage: 'linear-gradient(to bottom, #000 70%, transparent)', WebkitMaskImage: 'linear-gradient(to bottom, #000 70%, transparent)' }}
+        className="sticky top-0 z-10 -mx-4 mt-6 px-4 pb-6 pt-4 sm:-mx-8 sm:px-8"
+        // The page's own background, pinned to the screen so it lines up exactly: the stops scroll under it
+        // with no box and no blur (blur with a mask flickers in Chrome)
+        style={{ background: 'var(--module-bg)', backgroundAttachment: 'fixed' }}
       >
+        {/* A soft edge below, so text fades as it passes under */}
+        <span aria-hidden className="pointer-events-none absolute inset-x-0 top-full h-8" style={{ background: 'var(--module-bg)', backgroundAttachment: 'fixed', maskImage: 'linear-gradient(to bottom, #000, transparent)', WebkitMaskImage: 'linear-gradient(to bottom, #000, transparent)' }} />
         <BibleLine positions={positions} reached={reached} active={active} onSelect={goTo} />
       </div>
 

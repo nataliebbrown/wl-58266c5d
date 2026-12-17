@@ -116,7 +116,8 @@ export function AppShell() {
         ref={footerRoot}
         // The page fills the screen under the header; scrolling down at the bottom slides the footer in, and the page area shrinks to make room
         className={`${isDark ? 'dark' : ''} relative flex h-[100dvh] flex-col overflow-hidden bg-background text-foreground`}
-        style={{ background: moduleBackground(location.pathname, theme), ...moduleVars(location.pathname, theme) }}
+        // --module-bg: the same background, for sticky bars that need to blend into it (with background-attachment: fixed)
+        style={{ background: moduleBackground(location.pathname, theme), ['--module-bg' as string]: moduleBackground(location.pathname, theme), ...moduleVars(location.pathname, theme) }}
       >
         {/* Same size, spacing and placement as Home's header (Home: 24px sides, 16px top, in design pixels) */}
         <div

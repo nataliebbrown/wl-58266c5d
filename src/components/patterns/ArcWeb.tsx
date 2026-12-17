@@ -178,7 +178,7 @@ export function ArcWeb({ onOpen }: { onOpen: (ref: BibleReference) => void }) {
         </div>
       )}
       <div className="module-wash rounded-2xl border border-border/30 bg-card/40 p-3 sm:p-4 overflow-x-auto">
-        <div className="relative min-w-[640px]">
+        <div className="relative min-w-[640px]" style={{ transform: 'translateZ(0)' }}>
           <svg
             ref={svgRef}
             viewBox={`0 0 ${W} ${H}`}
@@ -227,7 +227,7 @@ export function ArcWeb({ onOpen }: { onOpen: (ref: BibleReference) => void }) {
             {/* What you've read, glowing on the line */}
             {showRead &&
               geo.readIdx.map((r, i) =>
-                r ? <rect key={`r${i}`} x={geo.x(i) - 0.6} y={BASE + 1} width={1.8} height={12} rx={0.9} className="fill-amber-300" style={{ filter: 'drop-shadow(0 0 2px rgba(252,211,77,0.9))' }} pointerEvents="none" /> : null
+                r ? <rect key={`r${i}`} x={geo.x(i) - 0.6} y={BASE + 1} width={1.8} height={12} rx={0.9} className="fill-amber-300" pointerEvents="none" /> : null
               )}
           </svg>
           {hoverArc && hp && (

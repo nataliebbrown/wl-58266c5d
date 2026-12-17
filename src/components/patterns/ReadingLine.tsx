@@ -44,7 +44,7 @@ export function ReadingLine({ onExplore }: { onExplore: () => void }) {
           {geo.count.toLocaleString()} of 1,189 chapters · {geo.lit.length} connection{geo.lit.length === 1 ? '' : 's'} lit
         </p>
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="mt-4 h-auto w-full" aria-hidden>
+      <svg viewBox={`0 0 ${W} ${H}`} className="mt-4 h-auto w-full" style={{ transform: 'translateZ(0)' }} aria-hidden>
         <g fill="none" className="stroke-amber-200" strokeWidth={0.9} strokeOpacity={0.55}>
           {geo.lit.map((d, i) => (
             <path key={i} d={d} />
