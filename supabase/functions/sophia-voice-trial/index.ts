@@ -10,10 +10,10 @@
 // be used to make other audio or to run up the bill.
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { RATE, silence, speak, STYLE, wav } from "../_shared/voice.ts";
+import { RATE, READ_SPEED, READ_STYLE, silence, speak, SPEED, STYLE, wav } from "../_shared/voice.ts";
 import { RT_MODEL, readAll, fidelity, hear } from "../_shared/realtimeVoice.ts";
 
-const TRIAL = "t6";
+const TRIAL = "t10";
 const VOICES = ["tts-sage", "sage", "marin", "cedar", "coral", "shimmer", "ballad", "verse", "alloy", "ash", "echo"];
 
 const corsHeaders = {
@@ -27,10 +27,6 @@ const admin = () => {
   return { apikey: key, Authorization: `Bearer ${key}` };
 };
 
-const READ_STYLE = STYLE.replace(
-  /Pacing:[^\n]*/,
-  "Pacing: Unhurried and deliberate, about 135 to 145 words per minute, reading Scripture aloud to a class. Let each phrase land, with natural pauses at commas and line breaks."
-).replace(/Delivery:[^\n]*/, "Delivery: Reading the Bible aloud before teaching on it: clear, reverent and warm, never theatrical.");
 
 // A minute of Behind the Text, as Sophia teaches it: the reading (BSB) and the teaching, with the
 // hard parts: Hebrew words, names, references, numbers and dates, a long sentence, a question.
@@ -55,9 +51,11 @@ const SAMPLE = [
 serve(async req => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   try {
-    const { voice } = await req.json();
+    const { voice, take } = await req.json();
+    // A second take (1-3) of the same trial, to hear how much it varies
+    const round = [1, 2, 3].includes(take) ? `-take${take}` : "";
     if (!VOICES.includes(voice)) return json({ error: `Pick one of: ${VOICES.join(", ")}` }, 400);
-    const path = `trials/${TRIAL}/${voice}`;
+    const path = `trials/${TRIAL}/${voice}${round}`;
 
     // Recorded already: hand it back
     const kept = await fetch(`${base()}/storage/v1/object/public/narration/${path}.json`);
@@ -77,7 +75,7 @@ serve(async req => {
         clips.push({ pcm, transcript: "", score: null, tries: 1, ms: Date.now() - t, audioTokens: 0, textTokens: 0 });
       }
     } else {
-      clips = await readAll(key, SAMPLE.map(s => ({ text: s.text, instructions: s.kind === "read" ? READ_STYLE : STYLE })), { voice, instructions: STYLE }, 4);
+      clips = await readAll(key, SAMPLE.map(s => (s.kind === "read" ? { text: s.text, instructions: READ_STYLE, speed: READ_SPEED } : { text: s.text, instructions: STYLE })), { voice, instructions: STYLE, speed: SPEED }, 4);
     }
 
     // What the audio really says: a separate speech-to-text model listens to each clip

@@ -21,7 +21,7 @@ const corsHeaders = {
 };
 
 /** Bump when the voice or its style changes, so steps are recorded again (new ones are Sage on the Realtime API; older recordings keep playing) */
-const VOICE_VERSION = "v4";
+const VOICE_VERSION = "v5";
 
 /** A step's words as paragraphs of sentences */
 function sentences(text: string): string[][] {

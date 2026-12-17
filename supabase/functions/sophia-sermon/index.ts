@@ -16,10 +16,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { generateJson, ModelError } from "../_shared/sophiaModel.ts";
 import { chapterVerses } from "../_shared/bible.ts";
-import { RATE, silence, speakLines, STYLE, wav } from "../_shared/voice.ts";
+import { RATE, READ_SPEED, READ_STYLE, silence, speakLines, STYLE, wav } from "../_shared/voice.ts";
 
 /** Bump when the script rules or the voice change, so steps are written and recorded again */
-const VERSION = "m1";
+const VERSION = "m2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -33,10 +33,6 @@ const admin = () => {
 };
 
 /** Reading Scripture aloud: the same voice, slower and with weight */
-const READ_STYLE = STYLE.replace(
-  /Pacing:[^\n]*/,
-  "Pacing: Unhurried and deliberate, about 135 to 145 words per minute, reading Scripture aloud to a class. Let each phrase land, with natural pauses at commas and line breaks."
-).replace(/Delivery:[^\n]*/, "Delivery: Reading the Bible aloud before teaching on it: clear, reverent and warm, never theatrical.");
 
 async function loadTeaching(book: string, chapter: number, start: number, end: number) {
   const suffix = `:BSB:${book}:${chapter}:${start}-${end}`;
@@ -235,7 +231,7 @@ serve(async req => {
     // ---- Record it: each segment on its own, joined with real pauses ----
     let clips: Uint8Array[];
     try {
-      clips = await speakLines(openai, segments.map(s => ({ text: s.text, instructions: s.kind === "read" ? READ_STYLE : STYLE })));
+      clips = await speakLines(openai, segments.map(s => (s.kind === "read" ? { text: s.text, instructions: READ_STYLE, speed: READ_SPEED } : { text: s.text, instructions: STYLE })));
     } catch (e) {
       const status = (e as { status?: number }).status;
       return json({ error: status === 429 ? "Sophia’s voice is busy right now. Please try again in a moment." : "Couldn’t record this part. Please try again." }, status === 429 ? 429 : 502);

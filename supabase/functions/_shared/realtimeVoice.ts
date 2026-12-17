@@ -117,6 +117,10 @@ export function fidelity(expected: string, said: string): number {
   return Math.max(0, 1 - prev[b.length] / a.length);
 }
 
+/** For a verse read wholly in Hebrew or Greek (same voice, nothing else to think about) */
+const ORIGINAL_STYLE =
+  "A warm, calm, clear female voice reading a Bible verse in its original language (Biblical Hebrew or Koine Greek) for a class. Use careful, standard scholarly pronunciation, every word distinct, unhurried and reverent. Read only the words given, once each, in order.";
+
 const latinOnly = (s: string) => s.replace(/[\u0370-\u03FF\u1F00-\u1FFF\u0590-\u05FF]+/g, " ");
 
 const ask = (text: string) =>
@@ -228,6 +232,8 @@ export class RealtimeReader {
   /** One line, listened back to and read again (up to 3 times) if it strays from the words */
   async read(text: string, instructions = this.opts.instructions, min = 0.9): Promise<RtClip & { score: number }> {
     const t0 = Date.now();
+    // A verse wholly in Hebrew or Greek: the English voice brief only gets in the way
+    if (scriptOf(text) && mostlyForeign(text)) instructions = ORIGINAL_STYLE;
     let best: (Omit<RtClip, "tries" | "ms"> & { score: number }) | null = null;
     let tries = 0;
     for (; tries < 3; tries++) {
@@ -254,31 +260,45 @@ export class RealtimeReader {
   }
 }
 
-/** Read many lines across a few sessions (each session one line at a time); results in order */
-export async function readAll(key: string, lines: { text: string; instructions?: string }[], opts: RtOptions, sessions = 4) {
+/**
+ * Read many lines across a few sessions (each session one line at a time); results in order.
+ * A line can ask for its own speed (a session keeps one speed, so lines are grouped by it).
+ */
+export async function readAll(key: string, lines: { text: string; instructions?: string; speed?: number }[], opts: RtOptions, sessions = 4) {
   const out = new Array(lines.length);
-  let next = 0;
-  const workers = Array.from({ length: Math.min(sessions, lines.length) }, async () => {
-    const r = new RealtimeReader(key, opts);
-    try {
-      while (next < lines.length) {
-        const i = next++;
-        out[i] = await r.read(lines[i].text, lines[i].instructions ?? opts.instructions);
-        // Still not right after three tries: one more chance in a fresh session
-        if (out[i].score < 0.9) {
-          const fresh = new RealtimeReader(key, opts);
-          try {
-            const again = await fresh.read(lines[i].text, lines[i].instructions ?? opts.instructions);
-            if (again.score > out[i].score) out[i] = { ...again, tries: out[i].tries + again.tries };
-          } finally {
-            fresh.close();
-          }
-        }
-      }
-    } finally {
-      r.close();
-    }
+  const groups = new Map<number, number[]>();
+  lines.forEach((l, i) => {
+    const s = l.speed ?? opts.speed ?? 1;
+    groups.set(s, [...(groups.get(s) ?? []), i]);
   });
-  await Promise.all(workers);
+  const share = Math.max(1, Math.round(sessions / groups.size));
+  await Promise.all(
+    [...groups].map(async ([speed, idx]) => {
+      const o = { ...opts, speed };
+      let next = 0;
+      const workers = Array.from({ length: Math.min(share, idx.length) }, async () => {
+        const r = new RealtimeReader(key, o);
+        try {
+          while (next < idx.length) {
+            const i = idx[next++];
+            out[i] = await r.read(lines[i].text, lines[i].instructions ?? o.instructions);
+            // Still not right after three tries: one more chance in a fresh session
+            if (out[i].score < 0.9) {
+              const fresh = new RealtimeReader(key, o);
+              try {
+                const again = await fresh.read(lines[i].text, lines[i].instructions ?? o.instructions);
+                if (again.score > out[i].score) out[i] = { ...again, tries: out[i].tries + again.tries };
+              } finally {
+                fresh.close();
+              }
+            }
+          }
+        } finally {
+          r.close();
+        }
+      });
+      await Promise.all(workers);
+    })
+  );
   return out as (RtClip & { score: number })[];
 }
