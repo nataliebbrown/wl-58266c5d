@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 
 /**
- * The short footer at the bottom of every page: copyright, Terms and Privacy.
+ * The short footer at the bottom of every page: copyright, About, Terms and Privacy.
  * On Home, the colour the landscape fades to at the bottom (it changes with the time of day);
  * elsewhere white in light mode and black in dark.
  */
@@ -20,6 +20,10 @@ export function SiteFooter({ tone, bg }: { tone: 'home' | 'light' | 'dark'; /** 
       style={{ background: look.bg }}
     >
       <span>© {new Date().getFullYear()} wholelicity</span>
+      <span aria-hidden>·</span>
+      <Link to="/about" className={`transition-colors ${look.link}`}>
+        About
+      </Link>
       <span aria-hidden>·</span>
       <Link to="/terms" className={`transition-colors ${look.link}`}>
         Terms

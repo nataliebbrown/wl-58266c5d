@@ -83,7 +83,7 @@ export function AppShell() {
 
   // Show auth gate on all routes except dashboard and terms when not authenticated.
   // Turned off for now (AUTH_GATE_ON): set it back to true to ask signed-out visitors to sign up again.
-  const publicPaths = ['/dashboard', '/terms', '/privacy'];
+  const publicPaths = ['/dashboard', '/terms', '/privacy', '/about'];
   const needsAuth = AUTH_GATE_ON && !authLoading && !isAuthenticated && !publicPaths.includes(location.pathname);
 
   // Show floating Sophia on pages that don't already have a chat pane

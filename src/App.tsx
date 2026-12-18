@@ -30,6 +30,7 @@ import TimeWalk from "./pages/TimeWalk";
 import Patterns from "./pages/Patterns";
 import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
+import About from "./pages/About";
 import NotFound from "./pages/NotFound";
 
 // Diagnostic error boundary — shows runtime errors on screen
@@ -97,6 +98,7 @@ function AppContent() {
         <Route path="/settings" element={<Settings />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<Privacy />} />
+        <Route path="/about" element={<About />} />
       </Route>
 
       {/* Full-screen: "Build a daily rhythm" from the welcome */}
