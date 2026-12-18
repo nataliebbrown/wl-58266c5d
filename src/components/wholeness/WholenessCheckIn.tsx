@@ -11,6 +11,7 @@ import { AREAS, ALL_AREAS, LIVE_WHOLE, STATES, type AreaId, type AreaState } fro
 import { saveCheck, skipThisWeek, type WholenessCheck } from '@/lib/wholeness/weekly';
 import { PRACTICES, type Practice } from '@/lib/today/practices';
 import { WeekSuggestionBox } from '@/components/practices/WeekSuggestionBox';
+import { weekSuggestion } from '@/lib/wholeness/plan';
 import { TYPE } from '@/components/home/homeTheme';
 import { WholenessFlower } from './WholenessFlower';
 
@@ -28,6 +29,9 @@ export function WholenessCheckIn({ onClose }: { onClose: () => void }) {
   const [focus, setFocus] = useState<AreaId | null>(null);
   const [note, setNote] = useState('');
   const [saved, setSaved] = useState<WholenessCheck | null>(null);
+  const [answered, setAnswered] = useState(false);
+  // Sophia's suggestion is waiting for an answer (read once the check-in is saved)
+  const pending = saved ? weekSuggestion()?.status === 'pending' : false;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -206,10 +210,15 @@ export function WholenessCheckIn({ onClose }: { onClose: () => void }) {
                 “{AREAS[saved.focus].verse.text}” {AREAS[saved.focus].verse.ref}
               </p>
               <div className="mt-7 w-full text-left">
-                <WeekSuggestionBox tone="home" />
+                <WeekSuggestionBox tone="home" keepConfirmation onDone={() => setAnswered(true)} />
               </div>
-              <button type="button" onClick={onClose} className={`mt-6 text-white/65 hover:text-white ${TYPE.body}`}>
-                Done
+              {/* Until they answer Sophia's suggestion, finishing is quieter: it stays on Home for later */}
+              <button
+                type="button"
+                onClick={onClose}
+                className={answered || !pending ? `mt-6 rounded-full bg-white px-6 py-2 font-medium text-[#1b1726] hover:opacity-90 ${TYPE.body}` : `mt-5 text-white/55 hover:text-white ${TYPE.small}`}
+              >
+                {answered || !pending ? 'Done' : 'Decide later'}
               </button>
             </motion.section>
           )}
