@@ -31,6 +31,9 @@ import { HomeBackdrop } from './HomeBackdrop';
 import { HomeWeek } from './HomeWeek';
 import { HomeStartHere, homeEvent } from './HomeStartHere';
 import { HomeFirstWeek } from './HomeFirstWeek';
+import { HomeHeartToday } from './HomeHeartToday';
+import { DailyCheckIn } from '@/components/checkin/DailyCheckIn';
+import { shapeOf, skippedToday, todaysCheckIn } from '@/lib/checkin/checkin';
 import { firstStepsFor, getFirstWeek, withFirstSteps } from '@/lib/home/firstSteps';
 import { HomeJournal } from './HomeJournal';
 import { HomeTimeWalk } from './HomeTimeWalk';
@@ -419,6 +422,16 @@ export function HomeDashboard() {
 
   // Back from "Read through the Bible": the tour starts on today's reading and ends with Sophia asking what's next
   const [readingTour, setReadingTour] = useState(() => (peekRhythmTour() ? null : peekReadingTour()));
+  // The daily check-in: once a day, a full moment before Home (skippable), unless a tour is waiting to play
+  const [checkInOpen, setCheckInOpen] = useState(() => !tourActive && !showWelcome && !todaysCheckIn() && !skippedToday() && !peekRhythmTour() && !peekReadingTour() && !peekTalkTour());
+  const [checkInVersion, setCheckInVersion] = useState(0);
+  useEffect(() => {
+    const on = () => setCheckInVersion(v => v + 1);
+    window.addEventListener('checkin:changed', on);
+    return () => window.removeEventListener('checkin:changed', on);
+  }, []);
+  // A heavy heart today: a minute to breathe comes first
+  const dayShape = useMemo(() => shapeOf(todaysCheckIn()), [checkInVersion]); // eslint-disable-line react-hooks/exhaustive-deps
   // Back from "Talk with Sophia": the tour starts on her panel (and the first star, if they kept one)
   const [talkTour, setTalkTour] = useState(() => (peekRhythmTour() || peekReadingTour() ? null : peekTalkTour()));
   useEffect(() => {
@@ -591,7 +604,9 @@ export function HomeDashboard() {
       )}
       <div className="flex w-full flex-col" style={{ gap: theme.cardsGap }}>
         {/* A hard season: a minute to breathe comes before anything else */}
-        {exp.home.breatheFirst && <HomeBreathe theme={theme} gentle />}
+        {/* Today's check-in: how they are, and a passage, a practice and a prayer for it */}
+        <HomeHeartToday theme={theme} onCheckIn={() => setCheckInOpen(true)} />
+        {(exp.home.breatheFirst || dayShape?.gentle) && <HomeBreathe theme={theme} gentle />}
         {discovery && !discoveryDone && <DiscoveryThread theme={theme} discovery={discovery} />}
         {beginner && !discoveryDone && <HomeStartHere theme={theme} plan={startHerePlan} onGraduate={() => setGraduated(true)} firstWeek={firstWeekOffer} />}
         {/* After the first steps: a week of short readings (new to faith, exploring) */}
@@ -766,6 +781,7 @@ export function HomeDashboard() {
           onSkip={() => setRhythmTour(null)}
         />
       )}
+      {checkInOpen && <DailyCheckIn onDone={() => setCheckInOpen(false)} />}
       {talkTour && !rhythmTour && !readingTour && !tourActive && !showWelcome && (
         <DashboardTour
           skipIntro

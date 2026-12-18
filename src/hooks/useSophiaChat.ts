@@ -1,3 +1,4 @@
+import { checkInNotes } from '@/lib/checkin/checkin';
 import { noticeWriting } from '@/lib/constellation/notice';
 import { useState, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
@@ -197,7 +198,8 @@ export function useSophiaChat({
           messages: apiMessages,
           // Every Sophia knows who she's talking with (the quiz answers, and how to speak with them)
           userPersona: userPersona ?? personaFromQuiz(),
-          tone: getExperience().sophiaNotes,
+          // How to speak with them: from their answers, and how they are today (the daily check-in)
+          tone: [...getExperience().sophiaNotes, ...checkInNotes()],
         }),
         signal: abortControllerRef.current.signal
       });
