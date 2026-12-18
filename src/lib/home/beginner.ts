@@ -189,8 +189,8 @@ export const graduateHome = () => setFlag(GRADUATED_KEY);
 export function isStepDone(step: BeginnerStep): boolean {
   switch (step.kind) {
     case 'read':
-      // Read, not just opened: the same signal as Read Scripture in the rhythm and Home's reading card
-      return getActivities().some(e => e.type === 'reading');
+      // This chapter read (not just opened, and not any other chapter): the Bible logs it as "read:<book>:<chapter>:<date>"
+      return getActivities().some(e => !!e.refId?.startsWith(`read:${step.book}:${step.chapter}:`));
     case 'sophia':
       return flag(ASKED_SOPHIA_KEY);
     case 'practice':

@@ -103,4 +103,13 @@ describe('beginner Home', () => {
     recordVisitDay(new Date('2026-12-03T09:00:00'));
     expect(isBeginner()).toBe(false);
   });
+
+  it('checks off a reading step only for that chapter', () => {
+    const step = BEGINNER_PLANS.new_to_faith.steps.find(s => s.kind === 'read')!;
+    const log = (refId: string) => localStorage.setItem('wl-activity-log', JSON.stringify([{ id: refId, type: 'reading', label: 'x', at: '2026-12-01T09:00:00', refId }]));
+    log('read:Genesis:1:2026-12-01');
+    expect(isStepDone(step)).toBe(false);
+    log('read:John:1:2026-12-01');
+    expect(isStepDone(step)).toBe(true);
+  });
 });

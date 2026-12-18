@@ -826,16 +826,30 @@ export function ReadingView({
     }
   }, [visibleChapter, reference.book, chapters.length]);
 
-  // ---- Reading any chapter for a minute counts as reading Scripture today (Home's rhythm) ----
+  // ---- A chapter really read counts as reading Scripture today (Home's rhythm, a plan's day) ----
+  // Read means a minute with the chapter in front of them (not hidden behind a tour, a question or any
+  // other dialog, and not in another tab) and its last verse reached. Opening it isn't reading it.
   useEffect(() => {
     if (chapters.length === 0) return;
     const book = reference.book;
     const chapter = visibleChapter;
-    const timer = window.setTimeout(() => {
-      if (document.visibilityState !== 'visible') return;
-      markChapterRead(book, chapter);
-    }, READ_COUNTS_AFTER_MS);
-    return () => window.clearTimeout(timer);
+    let engaged = 0;
+    let endSeen = false;
+    const id = window.setInterval(() => {
+      if (document.visibilityState !== 'visible' || document.querySelector('[role="dialog"]')) return;
+      engaged += 1000;
+      if (!endSeen) {
+        const box = scrollRef.current;
+        const verses = box?.querySelectorAll<HTMLElement>(`[data-chapter="${chapter}"] [data-verse]`);
+        const lastVerse = verses?.[verses.length - 1];
+        if (box && lastVerse) endSeen = lastVerse.getBoundingClientRect().top < box.getBoundingClientRect().bottom - 24;
+      }
+      if (endSeen && engaged >= READ_COUNTS_AFTER_MS) {
+        markChapterRead(book, chapter);
+        window.clearInterval(id);
+      }
+    }, 1000);
+    return () => window.clearInterval(id);
   }, [visibleChapter, reference.book, chapters.length]);
 
   // ---- Font size ----
