@@ -1,5 +1,6 @@
 import { CheckInMonth } from '@/components/checkin/CheckInMonth';
 import { noticingOn, setNoticing } from '@/lib/checkin/overTime';
+import { appAwareOn, setAppAware } from '@/lib/sophia/appContext';
 import { useInstall } from '@/lib/app/install';
 import { adaptOn, getLayout, resetLayout, setAdapt } from '@/lib/home/layout';
 import { readingConsent, setReadingConsent } from '@/lib/constellation/notice';
@@ -211,6 +212,12 @@ export default function Settings() {
             <PrayerPauseRow />
           </div>
 
+          {/* What Sophia may know of their time in the app */}
+          <SectionHeader label="Sophia" />
+          <div className="rounded-2xl border border-foreground/[0.06] dark:border-wl-olive-300/10 mb-8 overflow-hidden">
+            <AppAwareRow />
+          </div>
+
           {/* Your constellation */}
           <SectionHeader label="Your constellation" />
           <div className="rounded-2xl border border-foreground/[0.06] dark:border-wl-olive-300/10 mb-8 overflow-hidden">
@@ -287,7 +294,36 @@ export default function Settings() {
   );
 }
 
-/** Light / dark switch. Applies to every page except Home, which keeps its own photography. */
+/** Whether Sophia may see what they're doing in the app (today's reading, lessons, studies, intention, rhythm) */
+function AppAwareRow() {
+  const [on, setOn] = useState(() => appAwareOn());
+  return (
+    <div className="flex items-center gap-3 px-4 py-3.5">
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-medium text-foreground">Let Sophia see what you’re doing</p>
+        <p className="text-xs text-muted-foreground">Today’s reading, what you’ve read, your lesson and studies, your intention and your rhythm, so she can help without asking. Your writing is only shared if you let her notice what you write.</p>
+      </div>
+      <div role="radiogroup" aria-label="Let Sophia see what you’re doing" className="inline-flex shrink-0 rounded-full border border-foreground/10 p-0.5">
+        {([true, false] as const).map(v => (
+          <button
+            key={String(v)}
+            type="button"
+            role="radio"
+            aria-checked={on === v}
+            onClick={() => {
+              setOn(v);
+              setAppAware(v);
+            }}
+            className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${on === v ? 'bg-foreground text-background' : 'text-foreground/60 hover:text-foreground'}`}
+          >
+            {v ? 'On' : 'Off'}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** Whether Sophia may read what they write, so their constellation reflects it */
 function NoticingRow() {
   const [on, setOn] = useState(() => readingConsent() === 'on');

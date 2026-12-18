@@ -68,3 +68,15 @@ describe('their own arrangement', () => {
     expect(r.center).not.toContain('lead');
   });
 });
+
+describe('cards that start hidden', () => {
+  it('keeps Your intention hidden until they choose to show it', () => {
+    expect(resolveLayout({ hidden: [], preset: 'balanced' }, base, base).hidden.has('intention')).toBe(true);
+    expect(resolveLayout({ hidden: [], shown: ['intention'], preset: 'custom' }, base, base).hidden.has('intention')).toBe(false);
+  });
+  it('shows it with Everything, and not with Simple', () => {
+    const every = presetLayout('everything', base, base);
+    expect(resolveLayout(every, base, base).hidden.has('intention')).toBe(false);
+    expect(resolveLayout(presetLayout('simple', base, base), base, base).hidden.has('intention')).toBe(true);
+  });
+});

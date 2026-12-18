@@ -43,9 +43,18 @@ const READING = [
 
 const dayNumber = (d: Date) => Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 86_400_000);
 
-/** Today's prompt; `offset` gives another one (for "Another prompt") */
-export function dailyPrompt(place?: string, offset = 0, now = new Date()): string {
+/** Prompts about the intention they've set, in their own words */
+const INTENTION = [
+  'Your intention this season: “{intention}”. Where did you see God meet you in that today?',
+  'You named “{intention}” as what God is inviting you into. What is one small step toward it today?',
+  'Thinking of “{intention}”: what does it show you about who God is that He would invite you there?',
+];
+
+/** Today's prompt; `offset` gives another one (for "Another prompt"); `intention` is the one they've set */
+export function dailyPrompt(place?: string, offset = 0, now = new Date(), intention?: string): string {
   const n = dayNumber(now) + offset;
+  // About every third day, a prompt about their intention (when they've set one)
+  if (intention && ((n % 3) + 3) % 3 === 1) return INTENTION[((Math.floor(n / 3) % INTENTION.length) + INTENTION.length) % INTENTION.length].replace('{intention}', intention.replace(/[.!]+$/, ''));
   // About every third day, a prompt about today's reading (when there is one)
   if (place && ((n % 3) + 3) % 3 === 0) return READING[((Math.floor(n / 3) % READING.length) + READING.length) % READING.length].replace('{place}', place);
   return GENERAL[((n % GENERAL.length) + GENERAL.length) % GENERAL.length];

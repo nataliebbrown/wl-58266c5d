@@ -14,6 +14,7 @@ import type { BibleReference } from '@/lib/bibleApi';
 import sophiaOrb from '@/assets/home/sophia-orb.png';
 import { ArrowUp, BookIcon, Bookmark, Expand, Mic, NewChat, Plus } from './homeIcons';
 import { TYPE, type HomeTheme } from './homeTheme';
+import { getIntention } from '@/lib/today/practices';
 
 /** Where they are in their day, so Sophia can meet them there */
 export interface SophiaDay {
@@ -129,7 +130,10 @@ export function HomeSophia({
     !day?.readToday && { label: `Where do I see Jesus in ${passage}?`, prompt: `Where do I see Jesus in ${passage}? Show me from the text.` },
     day?.readToday && !evening && { label: 'Guide me through a SOAP study', prompt: `Guide me through a SOAP study of ${passage}.` },
   ].filter(Boolean) as { label: string; prompt: string }[];
-  const questions = personaQuestions?.length ? personaQuestions : dayQuestions.slice(0, 3);
+  // Their intention, when they've set one, takes the last place
+  const intention = getIntention();
+  const intentionQuestion = intention && { label: 'A step toward my intention', prompt: `My intention this season is "${intention.text}". Help me take one step toward it today.` };
+  const questions = personaQuestions?.length ? personaQuestions : intentionQuestion ? [...dayQuestions.slice(0, 2), intentionQuestion] : dayQuestions.slice(0, 3);
 
   // The Start here card can bring Sophia forward, or ask her something
   const sectionRef = useRef<HTMLElement>(null);

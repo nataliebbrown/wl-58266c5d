@@ -1,7 +1,7 @@
-import { useState, useRef } from 'react';
-import { Send, Mic, MicOff } from 'lucide-react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { ArrowUp, Mic, MicOff } from 'lucide-react';
 import { useVoiceInput } from '@/hooks/useVoiceInput';
-import { useDarkMode } from '@/components/layout/DarkModeContext';
+import { cn } from '@/lib/utils';
 
 interface ChatInputProps {
   onSend: (message: string) => void;
@@ -10,100 +10,92 @@ interface ChatInputProps {
   placeholder?: string;
 }
 
-export function ChatInput({
-  onSend,
-  isLoading,
-  disabled,
-  placeholder = "Ask Anything..."
-}: ChatInputProps) {
+/** The tallest the box grows before it scrolls (px) */
+const MAX_HEIGHT = 200;
+
+/** Chat's composer, in the same style as Sophia's on Home: grows as they write, sits in the conversation's column */
+export function ChatInput({ onSend, isLoading, disabled, placeholder = 'What’s on your heart?' }: ChatInputProps) {
   const [value, setValue] = useState('');
-  const [isFocused, setIsFocused] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const isDarkMode = useDarkMode();
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  const { isListening, toggleVoice, hasVoiceSupport } = useVoiceInput(
-    (transcript) => setValue(transcript),
-  );
+  const { isListening, toggleVoice, hasVoiceSupport } = useVoiceInput(transcript => setValue(transcript));
 
+  // Grow with what they write (up to a point)
+  useLayoutEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, MAX_HEIGHT)}px`;
+  }, [value]);
+
+  const canSend = !!value.trim() && !isLoading && !disabled;
   const handleSubmit = () => {
-    if (!value.trim() || isLoading || disabled) return;
+    if (!canSend) return;
     onSend(value.trim());
     setValue('');
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      handleSubmit();
-    }
-  };
-
   return (
-    <div className="px-8 md:px-16 pb-4 pt-2">
+    <div className="mx-auto w-full max-w-[860px] px-4 pb-5 pt-2 md:px-8">
       <div
-        className="flex items-center gap-2 rounded-full px-5 py-3 transition-all duration-200 cursor-text"
+        className={cn(
+          'flex cursor-text items-end gap-3 rounded-[22px] border py-2.5 pl-5 pr-2.5 transition-colors',
+          'border-foreground/10 bg-white/80 shadow-[0_2px_12px_rgba(0,0,0,0.05)] focus-within:border-foreground/25',
+          'dark:border-white/10 dark:bg-white/[0.06] dark:shadow-none dark:focus-within:border-white/25',
+        )}
         onClick={() => inputRef.current?.focus()}
-        style={{
-          background: isFocused
-            ? (isDarkMode ? 'rgba(255, 255, 255,0.14)' : 'rgba(255,255,255,0.95)')
-            : (isDarkMode ? 'rgba(255, 255, 255,0.1)' : 'rgba(255,255,255,0.85)'),
-          boxShadow: isFocused
-            ? (isDarkMode
-                ? '0 0 0 2px rgba(121, 164, 216,0.3), inset 0 1px 0 rgba(255, 255, 255,0.08)'
-                : '0 0 0 2px rgba(57, 119, 196,0.15), 0 2px 12px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.9)')
-            : (isDarkMode
-                ? 'inset 0 1px 0 rgba(255, 255, 255,0.06)'
-                : '0 2px 8px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.8)'),
-        }}
-        onMouseEnter={(e) => {
-          if (!isFocused) {
-            e.currentTarget.style.boxShadow = isDarkMode
-              ? '0 0 0 1px rgba(121, 164, 216,0.2), inset 0 1px 0 rgba(255, 255, 255,0.08)'
-              : '0 0 0 1px rgba(57, 119, 196,0.1), 0 2px 10px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.8)';
-          }
-        }}
-        onMouseLeave={(e) => {
-          if (!isFocused) {
-            e.currentTarget.style.boxShadow = isDarkMode
-              ? 'inset 0 1px 0 rgba(255, 255, 255,0.06)'
-              : '0 2px 8px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.8)';
-          }
-        }}
       >
-        <label className="sr-only" htmlFor="sophia-chat-main-input">Ask Sophia</label>
-        <input
+        <label className="sr-only" htmlFor="sophia-chat-main-input">
+          Message Sophia
+        </label>
+        <textarea
           id="sophia-chat-main-input"
           ref={inputRef}
-          type="text"
+          rows={1}
           value={value}
-          onChange={(e) => setValue(e.target.value)}
-          onKeyDown={handleKeyDown}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
+          onChange={e => setValue(e.target.value)}
+          onKeyDown={e => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              handleSubmit();
+            }
+          }}
           placeholder={placeholder}
-          disabled={isLoading || disabled}
-          className="flex-1 bg-transparent text-sm outline-none text-foreground placeholder:text-foreground/35"
+          disabled={disabled}
+          className="min-h-9 flex-1 resize-none self-center bg-transparent py-2 text-[15px] leading-relaxed text-foreground outline-none placeholder:text-foreground/40"
+          style={{ maxHeight: MAX_HEIGHT }}
         />
-        {hasVoiceSupport && (
+        <div className="flex shrink-0 items-center gap-1.5">
+          {hasVoiceSupport && (
+            <button
+              type="button"
+              onClick={e => {
+                e.stopPropagation();
+                toggleVoice();
+              }}
+              disabled={isLoading || disabled}
+              aria-label={isListening ? 'Stop voice input' : 'Speak your message'}
+              className={cn(
+                'flex size-9 items-center justify-center rounded-full transition-colors hover:bg-foreground/[0.06] disabled:opacity-40',
+                isListening ? 'animate-pulse text-green-500' : 'text-foreground/60 hover:text-foreground',
+              )}
+            >
+              {isListening ? <MicOff className="size-[18px]" /> : <Mic className="size-[18px]" />}
+            </button>
+          )}
           <button
-            onClick={(e) => { e.stopPropagation(); toggleVoice(); }}
-            disabled={isLoading || disabled}
-            aria-label={isListening ? 'Stop voice input' : 'Start voice input'}
-            className={`flex-shrink-0 p-1 transition-opacity text-foreground ${
-              isListening ? 'opacity-100 text-green-500 animate-pulse' : 'opacity-40 hover:opacity-70'
-            }`}
+            type="button"
+            onClick={e => {
+              e.stopPropagation();
+              handleSubmit();
+            }}
+            disabled={!canSend}
+            aria-label="Send message"
+            className="flex size-9 items-center justify-center rounded-full bg-foreground text-background transition-opacity hover:opacity-85 disabled:opacity-25"
           >
-            {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+            <ArrowUp className="size-[18px]" strokeWidth={2.2} />
           </button>
-        )}
-        <button
-          onClick={handleSubmit}
-          disabled={!value.trim() || isLoading || disabled}
-          aria-label="Send message"
-          className="flex-shrink-0 p-1 transition-opacity text-foreground disabled:opacity-20 opacity-40 hover:opacity-70"
-        >
-          <Send className="w-5 h-5" />
-        </button>
+        </div>
       </div>
     </div>
   );

@@ -5,6 +5,8 @@
 // catalog's "grieving" and "weary" verses).
 
 import { dateKey } from '@/lib/activityLog';
+import { MEDITATION_CATALOG } from '@/lib/meditation/catalog';
+import { getIntention, type IntentionFocus } from '@/lib/today/practices';
 
 export interface ComfortPassage {
   title: string;
@@ -36,10 +38,27 @@ export function comfortForToday(now = new Date()): ComfortPassage {
 
 /** A Scripture meditation for today, from the meditation catalog's verses for hard days */
 export const BREATHE_IDS = ['psalms-34-18', 'matthew-11-28', 'psalms-46-10', 'psalms-62-1', '2-corinthians-1-3', 'psalms-147-3', 'psalms-23-2'];
-export function breathForToday(now = new Date()): string {
+export function breathForToday(now = new Date(), opts: { intention?: boolean } = {}): string {
   const d = Math.floor(now.getTime() / 86_400_000);
+  // Every other day, one for the intention they've set (not on a hard day: those keep to comfort)
+  if (opts.intention && d % 2 === 0) {
+    const focus = getIntention()?.focus;
+    const cat = focus && INTENTION_MEDITATIONS[focus];
+    const verses = cat ? MEDITATION_CATALOG.find(c => c.id === cat)?.verses : undefined;
+    if (verses?.length) return verses[Math.floor(d / 2) % verses.length].id;
+  }
   return BREATHE_IDS[d % BREATHE_IDS.length];
 }
+
+/** The meditation catalog's group that fits each intention (none for those it doesn't fit) */
+const INTENTION_MEDITATIONS: Partial<Record<IntentionFocus, string>> = {
+  peace: 'anxious',
+  rest: 'weary',
+  trust: 'uncertain',
+  gratitude: 'grateful',
+  'knowing-god': 'worship',
+  prayer: 'worship',
+};
 
 // ============ For honest questions (a season of questions or doubts) ============
 //

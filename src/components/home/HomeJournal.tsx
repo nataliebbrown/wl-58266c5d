@@ -4,6 +4,7 @@ import { dateKey } from '@/lib/activityLog';
 import { deleteGeneralJournalEntry, getGeneralJournalEntries, getGeneralJournalEntry, saveGeneralJournalEntry, type GeneralJournalEntry } from '@/lib/journalStorage';
 import { RefreshCw } from 'lucide-react';
 import { dailyPrompt } from '@/lib/journal/prompts';
+import { getIntention } from '@/lib/today/practices';
 import { Expand } from './homeIcons';
 import { TYPE, type HomeTheme } from './homeTheme';
 
@@ -21,7 +22,7 @@ export function HomeJournal({ theme, readingPlace }: { theme: HomeTheme; /** Tod
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
   // Today's prompt (the same all day); "Another prompt" steps through others
   const [promptOffset, setPromptOffset] = useState(0);
-  const prompt = dailyPrompt(readingPlace, promptOffset);
+  const prompt = dailyPrompt(readingPlace, promptOffset, new Date(), getIntention()?.text);
   const textRef = useRef<HTMLTextAreaElement>(null);
   const firstRender = useRef(true);
 

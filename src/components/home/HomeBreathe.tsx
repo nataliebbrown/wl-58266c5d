@@ -12,7 +12,8 @@ import { TYPE, type HomeTheme } from './homeTheme';
 /** `gentle`: for a hard season ("A minute to breathe"); otherwise a Scripture meditation to try (hands-on learners) */
 export function HomeBreathe({ theme, gentle = true }: { theme: HomeTheme; gentle?: boolean }) {
   const navigate = useNavigate();
-  const id = breathForToday();
+  // The everyday card can follow their intention; a hard day's keeps to comfort
+  const id = breathForToday(new Date(), { intention: !gentle });
   const verse = MEDITATION_CATALOG.flatMap(c => c.verses).find(v => v.id === id);
   if (!verse) return null;
   const r = theme.reading;

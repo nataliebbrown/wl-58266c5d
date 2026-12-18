@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu } from 'lucide-react';
@@ -16,7 +16,8 @@ import { constellationContext } from '@/lib/constellation/light';
 import { useSophiaChat } from '@/hooks/useSophiaChat';
 import { useConversations } from '@/hooks/useConversations';
 import { useUserProfile } from '@/hooks/useUserProfile';
-import { Message, getSuggestedTopics, SuggestedTopic, UserPersona } from '@/types/chat';
+import { Message, SuggestedTopic, UserPersona } from '@/types/chat';
+import { appStarters, chatStarters } from '@/lib/sophia/appContext';
 import type { BibleReference } from '@/lib/bibleApi';
 import { Insight } from '@/types/dashboard';
 import { toast } from 'sonner';
@@ -38,7 +39,8 @@ function FirstVisitGreeting({
   onSelectTopic: (topic: SuggestedTopic) => void;
 }) {
   const greeting = getPersonaGreeting(spiritualBackground);
-  const topics = getPersonaTopics(spiritualBackground);
+  // What they're doing in the app first (today's reading, their intention…), then ones for who they are
+  const topics = useMemo(() => [...appStarters(), ...getPersonaTopics(spiritualBackground)], [spiritualBackground]);
 
   return (
     <div className="py-6">
@@ -171,7 +173,8 @@ export default function Chat() {
   });
 
   // Get suggested topics based on persona
-  const suggestedTopics = getSuggestedTopics(userPersona || undefined);
+  // Starting points from what they're doing in the app (today's reading, their lesson, intention…), then who they are
+  const suggestedTopics = useMemo(() => chatStarters(userPersona), [userPersona?.spiritualBackground]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Redirect to onboarding if not completed
   useEffect(() => {
@@ -371,8 +374,9 @@ export default function Chat() {
         <div className="flex-1 flex flex-col min-h-0">
           <div data-tour-id="chat-main" className="flex-1 flex flex-col overflow-hidden">
             {/* Messages area */}
-            <ScrollArea ref={scrollAreaRef} className="flex-1 px-8 md:px-16 pt-10 pb-6">
-              <div>
+            <ScrollArea ref={scrollAreaRef} className="flex-1 px-4 md:px-8 pt-10 pb-6">
+              {/* One column for the conversation and the composer below it */}
+              <div className="mx-auto w-full max-w-[860px]">
                 {showFirstVisitGreeting ? (
                   <FirstVisitGreeting
                     greetingTyping={greetingTyping}

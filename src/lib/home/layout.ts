@@ -6,6 +6,7 @@
 //
 // They can also arrange Home themselves (Edit Home): reorder cards within a column, hide cards, or
 // start from a layout (Simple, Balanced, Everything). Once they arrange it, their order is kept as is.
+// Some cards (Your intention) start hidden and show only when they choose them.
 // Fixed in place: today's reading, Sophia, the header and greeting, and cards that come and go on their own.
 // Everything stays on this device for now.
 
@@ -19,7 +20,7 @@ export type Preset = 'simple' | 'balanced' | 'everything';
 
 export const CARD_INFO: Record<CardId, { name: string; about: string }> = {
   path: { name: 'Your learning path', about: 'Where you are in Learn' },
-  intention: { name: 'Your intention', about: 'What you’re hoping for this week' },
+  intention: { name: 'Your intention', about: 'What God is inviting you into this season' },
   study: { name: 'Continue your study', about: 'Pick up a study where you left it' },
   continue: { name: 'Continue reading', about: 'Back to where you were in the Bible' },
   timewalk: { name: 'TimeWalk', about: 'Step into the places and times of the Bible' },
@@ -37,12 +38,16 @@ export const CARD_INFO: Record<CardId, { name: string; about: string }> = {
 /** Every centre card someone could choose (Prepare to lead only for those who lead) */
 const ALL_CENTER: CenterId[] = ['path', 'intention', 'study', 'continue', 'timewalk', 'constellation', 'journal', 'community', 'breathe', 'deeper', 'lead'];
 const LEFT: LeftId[] = ['today', 'rhythm'];
+/** Cards that never show unless they choose them in Edit Home */
+export const OFF_BY_DEFAULT: CardId[] = ['intention'];
 
 export interface Layout {
   /** Their own centre order, once they've arranged it (otherwise the suggested order is used) */
   center?: CenterId[];
   left?: LeftId[];
   hidden: CardId[];
+  /** Cards that start hidden, which they chose to show */
+  shown?: CardId[];
   preset: Preset | 'custom';
   /** Cards they've seen in Edit Home (any others are new to them) */
   known?: CardId[];
@@ -188,7 +193,7 @@ export function presetLayout(preset: Preset, suggested: CenterId[], base: Center
     const center = [...keep, ...suggested.filter(c => !keep.includes(c))];
     return { center, hidden: [...center.filter(c => !keep.includes(c)), 'week'], preset };
   }
-  if (preset === 'everything') return { center: [...suggested, ...everyCenter(base).filter(c => !suggested.includes(c))], hidden: [], preset };
+  if (preset === 'everything') return { center: [...suggested, ...everyCenter(base).filter(c => !suggested.includes(c))], hidden: [], shown: [...OFF_BY_DEFAULT], preset };
   return { hidden: [], preset: 'balanced' };
 }
 
@@ -209,7 +214,10 @@ export function resolveLayout(layout: Layout, suggested: CenterId[], base: Cente
   const left = layout.left ? [...layout.left.filter(c => LEFT.includes(c)), ...LEFT.filter(c => !layout.left!.includes(c))] : LEFT;
   const known = new Set(layout.known ?? []);
   const fresh = new Set<CardId>(layout.known ? [...center, ...left, 'week' as const].filter(c => !known.has(c)) : []);
-  return { center, left, hidden: new Set(layout.hidden), fresh };
+  // Cards that start hidden stay hidden until they choose to show them
+  const shown = new Set(layout.shown ?? []);
+  const hidden = new Set<CardId>([...layout.hidden, ...OFF_BY_DEFAULT.filter(c => !shown.has(c))]);
+  return { center, left, hidden, fresh };
 }
 
 // ---- The one-time hint ----

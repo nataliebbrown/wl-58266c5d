@@ -123,7 +123,7 @@ serve(async (req) => {
   }
 
   try {
-    const { messages, userPersona, tone } = await req.json();
+    const { messages, userPersona, tone, app } = await req.json();
     
     console.log("Chat request received:", { 
       messageCount: messages?.length,
@@ -148,6 +148,10 @@ Adapt your responses to match their background and learning preferences. For exa
     // How to speak with this person, from their answers (a few short lines, from the app)
     const notes = (Array.isArray(tone) ? tone : []).filter(n => typeof n === "string").slice(0, 12).map(n => n.slice(0, 400));
     if (notes.length) systemPrompt += `\n\nHOW TO SPEAK WITH THEM:\n${notes.map(n => `- ${n}`).join("\n")}`;
+    // What's happening for them in the app, which they've allowed Sophia to see (short facts from the app)
+    const facts = (Array.isArray(app) ? app : []).filter(n => typeof n === "string").slice(0, 16).map(n => n.slice(0, 500));
+    if (facts.length)
+      systemPrompt += `\n\nWHAT'S HAPPENING FOR THEM IN WHOLELICITY (they've allowed you to see this):\n${facts.map(n => `- ${n}`).join("\n")}\nUse this naturally, as a friend who knows what they're reading and learning would. When they mention "today's reading", "my lesson" or "my intention", you already know what it is: never ask them for it or say you can't see it. Don't recite this list back to them.`;
 
     // Sophia's model (Gemini today; see ../_shared/sophiaModel.ts)
     let response: Response;

@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Reorder, useDragControls } from 'framer-motion';
 import { ChevronDown, ChevronUp, Eye, EyeOff, GripVertical, LayoutGrid, Lock, X } from 'lucide-react';
-import { CARD_INFO, type CardId, type Preset } from '@/lib/home/layout';
+import { CARD_INFO, OFF_BY_DEFAULT, type CardId, type Preset } from '@/lib/home/layout';
 import { TYPE, type HomeTheme } from './homeTheme';
 
 /** A column's cards as tiles, in order; hidden ones go to the tray */
@@ -122,7 +122,7 @@ export function HiddenTray({ theme, hidden, onShow }: { theme: HomeTheme; hidden
             <EyeOff className="size-4 shrink-0 text-white/45" />
             <span className={`min-w-0 flex-1 truncate text-white/80 ${TYPE.body}`}>{CARD_INFO[id].name}</span>
             <button type="button" onClick={() => onShow(id)} className={`shrink-0 rounded-full border border-white/25 px-3 py-1 text-white hover:bg-white/10 ${TYPE.small}`}>
-              Add back
+              {OFF_BY_DEFAULT.includes(id) ? 'Add' : 'Add back'}
             </button>
           </div>
         ))

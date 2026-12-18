@@ -430,6 +430,13 @@ export function HomeDashboard() {
   const [talkTour, setTalkTour] = useState(() => (peekRhythmTour() || peekReadingTour() ? null : peekTalkTour()));
   // Edit Home: their own arrangement of the cards (or today's suggested order), and whether they're editing it
   const [editing, setEditing] = useState(() => params.get('edit') === '1');
+  // "Set an intention" (first steps) opens the intention card here, even though it starts hidden
+  const [intentionOpen, setIntentionOpen] = useState(false);
+  useEffect(() => {
+    const open = () => setIntentionOpen(true);
+    window.addEventListener('home:edit-intention', open);
+    return () => window.removeEventListener('home:edit-intention', open);
+  }, []);
   const [layout, setLayoutState] = useState<Layout>(() => getLayout());
   useEffect(() => {
     const on = () => setLayoutState(getLayout());
@@ -569,8 +576,8 @@ export function HomeDashboard() {
   /** Change the arrangement (it becomes their own) */
   const arrange = (next: Partial<Layout>) => saveLayout({ ...layout, preset: 'custom', ...next });
   const reorderCenter = (shown: CenterId[]) => arrange({ center: [...shown, ...arranged.center.filter(c => arranged.hidden.has(c))] });
-  const hideCard = (id: CardId) => arrange({ hidden: [...layout.hidden.filter(h => h !== id), id] });
-  const showCard = (id: CardId) => arrange({ hidden: layout.hidden.filter(h => h !== id) });
+  const hideCard = (id: CardId) => arrange({ hidden: [...layout.hidden.filter(h => h !== id), id], shown: (layout.shown ?? []).filter(s => s !== id) });
+  const showCard = (id: CardId) => arrange({ hidden: layout.hidden.filter(h => h !== id), shown: [...(layout.shown ?? []).filter(s => s !== id), id] });
   const finishEditing = useCallback(() => {
     setEditing(false);
     // What they've seen, so a card added later is marked New
@@ -652,7 +659,7 @@ export function HomeDashboard() {
       case 'path':
         return pathCard;
       case 'intention':
-        return <HomeIntention theme={theme} hideWhenEmpty={beginner} />;
+        return <HomeIntention theme={theme} hideWhenEmpty={beginner && !intentionOpen} startEditing={intentionOpen} />;
       default:
         return null;
     }
@@ -704,7 +711,7 @@ export function HomeDashboard() {
         )}
         {/* The rest in their order: their own, or suggested (src/lib/home/layout.ts) */}
         {arranged.center
-          .filter(id => !arranged.hidden.has(id))
+          .filter(id => !arranged.hidden.has(id) || (id === 'intention' && intentionOpen))
           .map(id => {
             const node = centerCard(id);
             return node ? (

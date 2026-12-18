@@ -1,6 +1,7 @@
 import { checkInNotes } from '@/lib/checkin/checkin';
 import { noticeNotes } from '@/lib/checkin/overTime';
 import { noticeWriting } from '@/lib/constellation/notice';
+import { appContextNotes } from '@/lib/sophia/appContext';
 import { useState, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Message, UserPersona } from '@/types/chat';
@@ -201,6 +202,8 @@ export function useSophiaChat({
           userPersona: userPersona ?? personaFromQuiz(),
           // How to speak with them: from their answers, and how they are today (the daily check-in)
           tone: [...getExperience().sophiaNotes, ...checkInNotes(), ...noticeNotes()],
+          // What's happening for them in the app (today's reading, their lesson, their intention…), if they allow it
+          app: appContextNotes(),
         }),
         signal: abortControllerRef.current.signal
       });

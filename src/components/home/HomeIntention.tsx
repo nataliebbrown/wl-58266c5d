@@ -4,9 +4,22 @@ import { INTENTION_FOCUSES, getIntention, saveIntention, type Intention, type In
 import { TYPE, type HomeTheme } from './homeTheme';
 
 /** "What God is inviting you into": the intention for this season */
-export function HomeIntention({ theme, hideWhenEmpty = false }: { theme: HomeTheme; /** Beginner view: nothing until it's set or being edited */ hideWhenEmpty?: boolean }) {
+export function HomeIntention({
+  theme,
+  hideWhenEmpty = false,
+  startEditing = false,
+}: {
+  theme: HomeTheme;
+  /** Beginner view: nothing until it's set or being edited */
+  hideWhenEmpty?: boolean;
+  /** Opened from "Set an intention": start in the editor */
+  startEditing?: boolean;
+}) {
   const [intention, setIntention] = useState<Intention | null>(() => getIntention());
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(startEditing);
+  useEffect(() => {
+    if (startEditing) requestAnimationFrame(() => ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+  }, [startEditing]);
   const ref = useRef<HTMLDivElement>(null);
 
   // "Set an intention" on the Start here card opens the editor here
