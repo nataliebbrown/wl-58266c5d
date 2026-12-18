@@ -15,7 +15,9 @@ import { dateKey } from '@/lib/activityLog';
 import { BIBLE_BOOKS, getReadingHistory, type BibleReference } from '@/lib/bibleApi';
 import { getInsightCount, getTopThemes } from '@/lib/insights';
 import { getBookFocus, getDayVerse, parseFocusRef } from '@/lib/home/bookFocus';
-import { beginnerPlanFor, forPassage, isBeginner, personaFor, recordVisitDay } from '@/lib/home/beginner';
+import { beginnerPlanFor, daysWithUs, forPassage, isBeginner, personaFor, recordVisitDay } from '@/lib/home/beginner';
+import { CARD_INFO, EDIT_HINT_AFTER_DAYS, LAYOUT_EVENT, adaptOn, baseCenter, climbers, editHintSeen, getLayout, markEditHintSeen, noteTap, presetLayout, resolveLayout, saveLayout, suggestedCenter, usageScores, type CardId, type CenterId, type Layout, type LeftId } from '@/lib/home/layout';
+import { EditBar, EditHomeButton, EditTiles, HiddenTray, LockedTile } from './HomeEditor';
 import { getActivities } from '@/lib/activityLog';
 import { chaptersReadToday, getPractice, getRhythm, isPracticeDone, orderForTime, scriptureReadToday, weekDots } from '@/lib/today/practices';
 import { TASTES, clearRhythmTour, peekRhythmTour } from '@/lib/today/rhythmStart';
@@ -436,6 +438,24 @@ export function HomeDashboard() {
   const dayShape = useMemo(() => shapeOf(todaysCheckIn()), [checkInVersion]); // eslint-disable-line react-hooks/exhaustive-deps
   // Back from "Talk with Sophia": the tour starts on her panel (and the first star, if they kept one)
   const [talkTour, setTalkTour] = useState(() => (peekRhythmTour() || peekReadingTour() ? null : peekTalkTour()));
+  // Edit Home: their own arrangement of the cards (or today's suggested order), and whether they're editing it
+  const [editing, setEditing] = useState(() => params.get('edit') === '1');
+  const [layout, setLayoutState] = useState<Layout>(() => getLayout());
+  useEffect(() => {
+    const on = () => setLayoutState(getLayout());
+    window.addEventListener(LAYOUT_EVENT, on);
+    return () => window.removeEventListener(LAYOUT_EVENT, on);
+  }, []);
+  // From Settings (?edit=1): open in Edit Home, without leaving the flag in the address
+  useEffect(() => {
+    if (params.get('edit') === '1') navigate('/dashboard', { replace: true });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // After their first week: a one-time hint that Home can be arranged
+  const [editHint, setEditHint] = useState(() => !editHintSeen() && daysWithUs() >= EDIT_HINT_AFTER_DAYS);
+  const endEditHint = useCallback(() => {
+    markEditHintSeen();
+    setEditHint(false);
+  }, []);
   useEffect(() => {
     if (!talkTour) return;
     clearTalkTour();
@@ -555,11 +575,51 @@ export function HomeDashboard() {
   const discovery = data.discovery;
   /** They picked a welcome passage (not "Not now"), so they've done their first discovery */
   const discoveryDone = !!discovery && !!firstPassage && firstPassage !== 'skipped';
-  // The left column: today's check-in, then their rhythm
-  const leftColumn = (
+  // ---- Home's arrangement: their own, or today's suggested order (their profile, adjusted by what they use) ----
+  const baseKey = exp.home.order.join(',') + (exp.home.breatheFirst ? ':gentle' : '');
+  const base = useMemo(() => baseCenter(exp.home.order, exp.home), [baseKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const suggested = useMemo(() => suggestedCenter(base), [base, layout]); // eslint-disable-line react-hooks/exhaustive-deps
+  const arranged = resolveLayout(layout, suggested, base);
+  const allIds = (): CardId[] => [...arranged.center, ...arranged.left, 'week'];
+  /** Change the arrangement (it becomes their own) */
+  const arrange = (next: Partial<Layout>) => saveLayout({ ...layout, preset: 'custom', ...next });
+  const reorderCenter = (shown: CenterId[]) => arrange({ center: [...shown, ...arranged.center.filter(c => arranged.hidden.has(c))] });
+  const hideCard = (id: CardId) => arrange({ hidden: [...layout.hidden.filter(h => h !== id), id] });
+  const showCard = (id: CardId) => arrange({ hidden: layout.hidden.filter(h => h !== id) });
+  const finishEditing = useCallback(() => {
+    setEditing(false);
+    // What they've seen, so a card added later is marked New
+    saveLayout({ ...getLayout(), known: allIds() });
+  }, [arranged]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** Opening something on a card counts toward the suggested order */
+  const tapped = (id: CardId) => (e: React.MouseEvent) => {
+    if ((e.target as Element).closest?.('button, a, [role="button"]')) noteTap(id);
+  };
+  const editNote = !adaptOn()
+    ? null
+    : layout.center
+      ? 'Your arrangement stays as you set it. Reset to go back to the suggested order.'
+      : (() => {
+          const up = climbers(base, suggested).map(id => CARD_INFO[id].name);
+          return up.length ? `Suggested for you. Moved up because you use them: ${up.join(', ')}.` : 'Suggested for you. It adapts as you use Wholelicity.';
+        })();
+  const editButton = (align: 'right' | 'left') => (
+    <EditHomeButton theme={theme} onEdit={() => setEditing(true)} hint={editHint && !editing && !tourActive && !showWelcome && !checkInOpen && !rhythmTour && !readingTour && !talkTour} onHintDone={endEditHint} align={align} />
+  );
+
+  // The left column: today's check-in, then their rhythm (in their order)
+  const leftCard = (id: LeftId) => (id === 'today' ? <HomeHeartToday theme={theme} onCheckIn={() => setCheckInOpen(true)} /> : <HomeRhythm theme={theme} firstReading={data.firstReading} />);
+  const leftColumn = editing ? (
+    <EditTiles<LeftId> theme={theme} label="left" ids={arranged.left} hidden={arranged.hidden} fresh={arranged.fresh} idle={new Set()} onReorder={ids => arrange({ left: ids })} onHide={hideCard} />
+  ) : (
     <>
-      <HomeHeartToday theme={theme} onCheckIn={() => setCheckInOpen(true)} />
-      <HomeRhythm theme={theme} firstReading={data.firstReading} />
+      {arranged.left
+        .filter(id => !arranged.hidden.has(id))
+        .map(id => (
+          <div key={id} className="contents" onClickCapture={tapped(id)}>
+            {leftCard(id)}
+          </div>
+        ))}
     </>
   );
   // Their learning path (or, on a discovery journey, that journey): in the centre column
@@ -582,7 +642,46 @@ export function HomeDashboard() {
   const sophiaQuestions = beginner ? (data.discovery?.questions ?? data.starter.questions) : undefined;
   // Study steps follow the passage in focus: today's plan reading, or their first reading
   const startHerePlan = data.discovery ? { ...data.starter, steps: data.discovery.steps } : forPassage(data.starter, data.chapters?.[0] ?? data.starter.firstReading);
-  const readingCards = (
+  /** A centre card, or null when it has nothing to show right now */
+  const centerCard = (card: CenterId): React.ReactNode => {
+    switch (card) {
+      case 'study':
+        return data.study ? <ContinueStudy theme={theme} title={data.study.title} detail={data.study.detail} onOpen={data.study.open} /> : null;
+      case 'continue':
+        return !beginner || data.has.history ? <ContinueReading theme={theme} info={data.continueInfo} onResume={data.resume} /> : null;
+      case 'timewalk':
+        return !beginner || data.has.history ? <HomeTimeWalk theme={theme} /> : null;
+      case 'constellation':
+        return !beginner || data.insightCount > 0 || hasLight ? <Constellation theme={theme} onExplore={state => navigate('/constellation', state ? { state } : undefined)} /> : null;
+      case 'journal':
+        return !beginner ? <HomeJournal theme={theme} readingPlace={data.day.place} /> : null;
+      case 'lead':
+        return <HomeLead theme={theme} passage={data.chapters?.[0] ?? getReadingHistory()[0]} />;
+      case 'community':
+        return <HomeCommunity theme={theme} />;
+      case 'breathe':
+        return exp.home.breatheFirst ? null : <HomeBreathe theme={theme} gentle={false} />;
+      case 'deeper':
+        return !beginner ? <HomeDeeper theme={theme} passage={data.chapters?.[0] ?? getReadingHistory()[0]} /> : null;
+      case 'path':
+        return pathCard;
+      case 'intention':
+        return <HomeIntention theme={theme} hideWhenEmpty={beginner} />;
+      default:
+        return null;
+    }
+  };
+  // Cards with nothing to show right now (they appear on their own when there is)
+  const idle = new Set<CardId>(arranged.center.filter(c => centerCard(c) === null));
+  if (beginner && !data.has.week) idle.add('week');
+
+  const readingCards = editing ? (
+    <div className="flex w-full flex-col gap-4 pb-36">
+      <LockedTile theme={theme} name="Today’s reading" note="Always at the top" />
+      <EditTiles<CenterId> theme={theme} label="center" ids={arranged.center} hidden={arranged.hidden} fresh={arranged.fresh} idle={idle} onReorder={reorderCenter} onHide={hideCard} />
+      <HiddenTray theme={theme} hidden={allIds().filter(id => arranged.hidden.has(id))} onShow={showCard} />
+    </div>
+  ) : (
     <>
       {discoveryDone ? (
         // They've been through their first discovery: Home moves them on
@@ -602,9 +701,7 @@ export function HomeDashboard() {
         />
       )}
       <div className="flex w-full flex-col" style={{ gap: theme.cardsGap }}>
-        {/* A hard season: a minute to breathe comes before anything else */}
-        {/* Their learning path (today's check-in is in the left column) */}
-        {pathCard}
+        {/* Cards for where they are right now come first, on their own: a hard day's minute to breathe, their first steps */}
         {(exp.home.breatheFirst || dayShape?.gentle) && <HomeBreathe theme={theme} gentle />}
         {discovery && !discoveryDone && <DiscoveryThread theme={theme} discovery={discovery} />}
         {beginner && !discoveryDone && <HomeStartHere theme={theme} plan={startHerePlan} onGraduate={() => setGraduated(true)} firstWeek={firstWeekOffer} />}
@@ -619,35 +716,17 @@ export function HomeDashboard() {
             reason={data.quiz.currentSeason === 'ministry_preparation' ? 'Shown because you’re preparing for ministry or leadership' : 'Shown because you lead a group'}
           />
         )}
-        <HomeIntention theme={theme} hideWhenEmpty={beginner} />
-        {/* The rest in the order that suits how they learn (src/lib/experience.ts) */}
-        {exp.home.order.map(card => {
-          switch (card) {
-            case 'study':
-              return data.study ? <ContinueStudy key={card} theme={theme} title={data.study.title} detail={data.study.detail} onOpen={data.study.open} /> : null;
-            case 'continue':
-              return !beginner || data.has.history ? <ContinueReading key={card} theme={theme} info={data.continueInfo} onResume={data.resume} /> : null;
-            case 'timewalk':
-              return !beginner || data.has.history ? <HomeTimeWalk key={card} theme={theme} /> : null;
-            case 'constellation':
-              return !beginner || data.insightCount > 0 || hasLight ? <Constellation key={card} theme={theme} onExplore={state => navigate('/constellation', state ? { state } : undefined)} /> : null;
-            // This week lives in the right column now, above Sophia's pane
-            case 'week':
-              return null;
-            case 'journal':
-              return !beginner ? <HomeJournal key={card} theme={theme} readingPlace={data.day.place} /> : null;
-            case 'lead':
-              return <HomeLead key={card} theme={theme} passage={data.chapters?.[0] ?? getReadingHistory()[0]} />;
-            case 'community':
-              return <HomeCommunity key={card} theme={theme} />;
-            case 'breathe':
-              return exp.home.breatheFirst ? null : <HomeBreathe key={card} theme={theme} gentle={false} />;
-            case 'deeper':
-              return !beginner ? <HomeDeeper key={card} theme={theme} passage={data.chapters?.[0] ?? getReadingHistory()[0]} /> : null;
-            default:
-              return null;
-          }
-        })}
+        {/* The rest in their order: their own, or suggested (src/lib/home/layout.ts) */}
+        {arranged.center
+          .filter(id => !arranged.hidden.has(id))
+          .map(id => {
+            const node = centerCard(id);
+            return node ? (
+              <div key={id} className="contents" onClickCapture={tapped(id)}>
+                {node}
+              </div>
+            ) : null;
+          })}
         {/* A few days in: keep Wholelicity in your Dock (once in a while, until installed) */}
         <HomeInstallNote theme={theme} />
       </div>
@@ -655,7 +734,18 @@ export function HomeDashboard() {
   );
 
   // This week, in the right column above Sophia's pane (for a new reader, once there's a week to show)
-  const weekCard = !beginner || data.has.week ? <HomeWeek theme={theme} compact /> : null;
+  const weekCard = editing ? (
+    <div className="flex flex-col gap-2.5">
+      {!arranged.hidden.has('week') && <EditTiles theme={theme} label="right" ids={['week'] as CardId[]} hidden={arranged.hidden} fresh={arranged.fresh} idle={idle} onReorder={() => {}} onHide={hideCard} />}
+      <LockedTile theme={theme} name="Sophia" note="Always here, ready to talk" />
+    </div>
+  ) : arranged.hidden.has('week') || (beginner && !data.has.week) ? null : (
+    <div className="contents" onClickCapture={tapped('week')}>
+      <HomeWeek theme={theme} compact />
+    </div>
+  );
+  // While editing, Sophia's pane rests behind her locked tile
+  const sophiaRest = editing ? ' hidden' : '';
 
   return (
     <div ref={footerRoot} className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[#2b2b2b] font-sans">
@@ -673,7 +763,10 @@ export function HomeDashboard() {
             <div className="absolute inset-x-[58px] top-[147px] mx-auto max-w-[1730px]">
               <div className="relative h-[83px]">
                 <div className="absolute left-0 top-0 flex h-[69px] items-center">{greeting}</div>
-                <div className="absolute right-0 top-0 flex h-[69px] items-center whitespace-nowrap">{dateLine}</div>
+                <div className="absolute right-0 top-0 flex h-[69px] items-center gap-4 whitespace-nowrap">
+                  {dateLine}
+                  {editButton('right')}
+                </div>
               </div>
               <div className="h-px w-full" style={{ background: theme.divider }} />
             </div>
@@ -689,7 +782,7 @@ export function HomeDashboard() {
               {/* The right column: this week, then Sophia's pane (hugs its content; never taller than the space above the bottom margin) */}
               <div className="absolute right-0 top-0 z-[2] flex w-[400px] flex-col gap-8" style={{ maxHeight: `calc(100% - ${SIDE_BOTTOM}px)`, minHeight: leftHeight || undefined }}>
                 {weekCard}
-                <HomeSophia theme={theme} reflection={null} questions={sophiaQuestions} day={data.day} className="min-h-0 flex-1" />
+                <HomeSophia theme={theme} reflection={null} questions={sophiaQuestions} day={data.day} className={`min-h-0 flex-1${sophiaRest}`} />
               </div>
             </div>
           </div>
@@ -700,7 +793,10 @@ export function HomeDashboard() {
             <div className="flex flex-col gap-4 pt-4">
               <div className="flex items-center justify-between gap-6">
                 {greeting}
-                {dateLine}
+                <div className="flex items-center gap-3">
+                  {dateLine}
+                  {editButton('right')}
+                </div>
               </div>
               <div className="h-px w-full" style={{ background: theme.divider }} />
             </div>
@@ -709,7 +805,7 @@ export function HomeDashboard() {
               <div className="flex w-[340px] shrink-0 flex-col gap-6">
                 {leftColumn}
                 {weekCard}
-                <HomeSophia theme={theme} reflection={null} questions={sophiaQuestions} day={data.day} className="max-h-[680px]" />
+                <HomeSophia theme={theme} reflection={null} questions={sophiaQuestions} day={data.day} className={`max-h-[680px]${sophiaRest}`} />
               </div>
             </div>
           </div>
@@ -717,15 +813,18 @@ export function HomeDashboard() {
           <div className="flex flex-col gap-6 px-4 pb-10 pt-4 md:px-6">
             <HomeHeader look={headerLook} onSearch={() => setSearchOpen(true)} />
             <div className="flex flex-col gap-4 pt-4">
-              <div className="flex flex-col gap-1 [&>p]:text-left">
-                {dateLine}
-                {greeting}
+              <div className="flex items-end justify-between gap-3">
+                <div className="flex min-w-0 flex-col gap-1 [&>p]:text-left">
+                  {dateLine}
+                  {greeting}
+                </div>
+                <div className="shrink-0 pb-1">{editButton('right')}</div>
               </div>
               <div className="h-px w-full" style={{ background: theme.divider }} />
             </div>
             <div data-tour="scripture-card" className="flex flex-col gap-6">{readingCards}</div>
             {weekCard}
-            <HomeSophia theme={theme} reflection={null} questions={sophiaQuestions} day={data.day} className="max-h-[680px]" />
+            <HomeSophia theme={theme} reflection={null} questions={sophiaQuestions} day={data.day} className={`max-h-[680px]${sophiaRest}`} />
             <div className="flex flex-col gap-6">{leftColumn}</div>
           </div>
         )}
@@ -743,6 +842,16 @@ export function HomeDashboard() {
       <div className="relative h-14 shrink-0 transition-colors duration-[2500ms] md:hidden" style={{ background: sceneBottom(theme) }} />
 
       <SearchOverlay isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+
+      {editing && (
+        <EditBar
+          preset={layout.preset}
+          note={editNote}
+          onPreset={p => saveLayout({ ...presetLayout(p, suggested, base, usageScores()), known: layout.known })}
+          onReset={() => saveLayout({ hidden: [], preset: 'balanced', known: layout.known })}
+          onDone={finishEditing}
+        />
+      )}
 
       {showWelcome && (
         <HomeWelcome theme={theme} name={name} answers={answers} onPick={beginAt} onEnter={() => beginAt('persona')} onSkip={() => finishWelcome()} />

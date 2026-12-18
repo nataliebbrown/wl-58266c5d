@@ -1,6 +1,7 @@
 import { CheckInMonth } from '@/components/checkin/CheckInMonth';
 import { noticingOn, setNoticing } from '@/lib/checkin/overTime';
 import { useInstall } from '@/lib/app/install';
+import { adaptOn, getLayout, resetLayout, setAdapt } from '@/lib/home/layout';
 import { readingConsent, setReadingConsent } from '@/lib/constellation/notice';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -184,6 +185,12 @@ export default function Settings() {
           <SectionHeader label="Appearance" />
           <div className="rounded-2xl border border-foreground/[0.06] dark:border-wl-olive-300/10 mb-8 overflow-hidden">
             <ThemeRow />
+          </div>
+
+          {/* How Home is arranged: edit it, or go back to the suggested order */}
+          <SectionHeader label="Home layout" />
+          <div className="rounded-2xl border border-foreground/[0.06] dark:border-wl-olive-300/10 mb-8 overflow-hidden">
+            <HomeLayoutRow />
           </div>
 
           {/* The app in its own window, with an icon in the Dock */}
@@ -405,6 +412,53 @@ function InstallRow() {
           <p className="text-xs leading-relaxed text-muted-foreground">This browser can’t install apps on a Mac. Open Wholelicity in Safari or Chrome to add it to your Dock.</p>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Home's layout: open Edit Home, reset to the suggested order, and whether the order follows what they use */
+function HomeLayoutRow() {
+  const navigate = useNavigate();
+  const [layout, setLayout] = useState(() => getLayout());
+  const [adapt, setAdaptState] = useState(() => adaptOn());
+  const own = layout.preset !== 'balanced' || !!layout.center || layout.hidden.length > 0;
+  const now = layout.preset === 'simple' ? 'Simple' : layout.preset === 'everything' ? 'Everything' : own ? 'Your own arrangement' : 'Suggested for you';
+  return (
+    <div className="px-4 py-3.5">
+      <p className="text-sm font-medium text-foreground">Arrange Home your way</p>
+      <p className="text-xs text-muted-foreground">Move cards, hide the ones you don’t use, or start from a simpler layout. Right now: {now}.</p>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <button type="button" onClick={() => navigate('/dashboard?edit=1')} className="rounded-full border border-foreground/15 px-3.5 py-1.5 text-[13px] text-foreground/80 hover:bg-foreground/[0.04]">
+          Edit Home
+        </button>
+        {own && (
+          <button
+            type="button"
+            onClick={() => {
+              resetLayout();
+              setLayout(getLayout());
+            }}
+            className="rounded-full border border-foreground/15 px-3.5 py-1.5 text-[13px] text-foreground/80 hover:bg-foreground/[0.04]"
+          >
+            Reset to suggested
+          </button>
+        )}
+      </div>
+      <label className="mt-3 flex cursor-pointer items-start gap-2.5 text-[13px] text-foreground/75">
+        <input
+          type="checkbox"
+          checked={adapt}
+          onChange={e => {
+            setAdapt(e.target.checked);
+            setAdaptState(e.target.checked);
+          }}
+          className="mt-0.5 size-4 accent-current"
+        />
+        <span>
+          Let the suggested order follow what you use
+          <span className="block text-xs text-muted-foreground">Cards you open often move up a little, worked out once a day. Your own arrangement is never changed.</span>
+        </span>
+      </label>
     </div>
   );
 }
