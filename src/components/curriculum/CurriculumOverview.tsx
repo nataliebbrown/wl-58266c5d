@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { MODULE_CARD_STYLE } from '@/lib/moduleAmbient';
 import { motion, AnimatePresence } from 'framer-motion';
-import { GraduationCap, PlayCircle, Languages, BookOpenCheck, BookOpen, Clock, GitBranch } from 'lucide-react';
+import { GraduationCap, PlayCircle, Languages, BookOpen } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getQuizData } from '@/lib/onboardingState';
 import { getCurriculumForUser } from '@/lib/curriculum/composeCurriculum';
@@ -305,10 +305,6 @@ function StudyTools() {
   const navigate = useNavigate();
   const tools = [
     { icon: Languages, title: 'Translation Bridge', body: 'Hebrew & Greek words, key words of the faith, and translations compared.', path: '/translation' },
-    { icon: Clock, title: 'TimeWalk', body: 'Step into the world of the Bible: eras, people, archaeology, and daily life.', path: '/timewalk' },
-    { icon: GitBranch, title: 'Pattern Explorer', body: 'Themes, promises, and connections that run through the whole Bible.', path: '/patterns' },
-    // Guided study lives in the Bible's study pane
-    { icon: BookOpenCheck, title: 'Study methods', body: 'SOAP, Inductive, Lectio Divina, Word study, and more — step by step.', path: '/bible', state: { guided: {} } },
     { icon: BookOpen, title: 'Daily Bible reading', body: 'Read through the whole Bible at your own pace.', path: '/reading' },
   ];
   return (
