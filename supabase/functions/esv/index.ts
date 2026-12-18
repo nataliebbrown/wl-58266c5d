@@ -4,7 +4,7 @@
 // POST { kind: "text", q }    a passage (q is a reference, e.g. "John 3:1-21")
 // POST { kind: "search", q }  a word search (q is a few words)
 // The key is the ESV_API_KEY secret (Supabase → Edge Functions → Secrets). The ESV's terms are
-// non-commercial: a Crossway licence is needed before a paid launch.
+// non-commercial: a Crossway license is needed before a paid launch.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { guard, tooBig } from "../_shared/guard.ts";
 
