@@ -16,7 +16,7 @@ const NoiseOrb = lazy(() => import('@/components/NoiseOrb'));
 const clamp = (v: number) => Math.max(-1, Math.min(1, v));
 
 function useFieldSize() {
-  const get = () => ({ w: Math.min(720, window.innerWidth - 32), h: Math.min(440, Math.max(300, window.innerHeight * 0.5)) });
+  const get = () => ({ w: Math.min(640, window.innerWidth - 64), h: Math.min(380, Math.max(260, window.innerHeight * 0.42)) });
   const [s, set] = useState(get);
   useEffect(() => {
     const on = () => set(get());
@@ -47,10 +47,30 @@ export function DailyCheckIn({ onDone }: { onDone: () => void }) {
     skipToday();
     onDone();
   };
+  // Escape skips for today (unless the crisis dialog is open)
+  const downOutside = useRef(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !crisis && skip();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
   return createPortal(
-    <div className="dark fixed inset-0 z-[70] overflow-y-auto text-white" style={{ background: 'radial-gradient(ellipse at 50% 0%, #2f2a3d 0%, #1b1726 50%, #0f0c16 100%)' }} role="dialog" aria-modal="true" aria-label="Daily check-in">
-      <div className="mx-auto flex min-h-full max-w-[760px] flex-col items-center px-4 pb-8 pt-6">
+    // A dialog over a dimmed Home: Escape or a click outside skips for today
+    <div
+      className="dark fixed inset-0 z-[70] flex items-center justify-center bg-black/55 p-4 text-white backdrop-blur-[3px]"
+      onPointerDown={e => (downOutside.current = e.target === e.currentTarget)}
+      onClick={e => {
+        if (downOutside.current && e.target === e.currentTarget) skip();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Daily check-in"
+        className="flex max-h-[94vh] w-full max-w-[720px] flex-col items-center overflow-y-auto rounded-[28px] border border-white/12 px-6 pb-7 pt-5 shadow-[0_30px_90px_rgba(0,0,0,0.5)] max-sm:px-4"
+        style={{ background: 'radial-gradient(ellipse at 50% 0%, #2f2a3d 0%, #1b1726 55%, #15121e 100%)' }}
+      >
         <header className="flex w-full items-center justify-between">
           <p className={`${TYPE.label} text-white/65`}>{step === 'heart' ? '1 of 2' : step === 'god' ? '2 of 2' : 'Today'}</p>
           {step !== 'done' && (
@@ -78,7 +98,7 @@ export function DailyCheckIn({ onDone }: { onDone: () => void }) {
           )}
 
           {step === 'done' && shape && (
-            <motion.section key="done" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-[8vh] flex w-full max-w-[560px] flex-col items-center text-center">
+            <motion.section key="done" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 flex w-full max-w-[560px] flex-col items-center text-center">
               <Suspense fallback={<div className="size-20 rounded-full bg-white/10" />}>
                 <NoiseOrb size={80} preset="white" noiseIntensity={0.35} speed={0.7} />
               </Suspense>
@@ -127,9 +147,9 @@ export function DailyCheckIn({ onDone }: { onDone: () => void }) {
 
 function Prompt({ kicker, title, hint }: { kicker: string; title: string; hint: string }) {
   return (
-    <div className="mt-6 text-center">
+    <div className="mt-3 text-center">
       <p className={`${TYPE.label} text-white/60`}>{kicker}</p>
-      <h1 className={`${TYPE.display} mt-2`}>{title}</h1>
+      <h1 className={`${TYPE.title} mt-2 sm:text-[34px]`}>{title}</h1>
       <p className={`${TYPE.body} mt-2 text-white/65`}>{hint}</p>
     </div>
   );
@@ -138,7 +158,7 @@ function Prompt({ kicker, title, hint }: { kicker: string; title: string; hint: 
 /** The word under the light, what it means, and on */
 function Choice({ word, meaning, colour, action, onGo, back }: { word: string; meaning: string; colour: string; action: string; onGo: () => void; back?: () => void }) {
   return (
-    <div className="mt-5 flex w-full max-w-[720px] items-center gap-4 rounded-[26px] border border-white/12 bg-white/[0.07] py-3 pl-6 pr-3">
+    <div className="mt-5 flex w-full max-w-[640px] items-center gap-4 rounded-[26px] border border-white/12 bg-white/[0.07] py-3 pl-6 pr-3">
       <div className="min-w-0 flex-1" aria-live="polite">
         <p className="font-playfair text-[22px] leading-tight" style={{ color: colour }}>
           {word}
