@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, BookOpen } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronDown, HandHeart } from "lucide-react";
 import { CrisisModal } from "@/components/chat/CrisisModal";
 import { CheckInMonth } from "@/components/checkin/CheckInMonth";
 import { getQuizData, setQuizData } from "@/lib/onboardingState";
-import { getCheckIns } from "@/lib/checkin/checkin";
+import { GOD_PLACES, getCheckIns } from "@/lib/checkin/checkin";
 import { markSeasonAsked, seasonAsk } from "@/lib/checkin/overTime";
 import {
   HEART_AREAS,
@@ -43,6 +43,7 @@ export function HomeHeartToday({
     return () => window.removeEventListener("checkin:changed", on);
   }, []);
   const [crisis, setCrisis] = useState(false);
+  const [prayerOpen, setPrayerOpen] = useState(false);
   const [month, setMonth] = useState(false);
   // Weeks of check-ins that suggest their season has changed: Sophia asks, gently
   const [ask, setAsk] = useState(() => seasonAsk(getQuizData()?.currentSeason));
@@ -143,34 +144,29 @@ export function HomeHeartToday({
     <section data-testid="home-heart-today" className={card} style={style}>
       <div className="flex items-center justify-between gap-3">
         <p className={`${TYPE.label} text-white/75`}>Today</p>
-        <span className="flex items-center gap-4">
-          {monthLink}
-          <button
-            type="button"
-            onClick={onCheckIn}
-            className={`text-white/60 underline-offset-4 hover:text-white hover:underline ${TYPE.small}`}
-          >
-            Check in again
-          </button>
-        </span>
+        {monthLink}
       </div>
       {extras}
-      <div className="flex flex-wrap gap-2">
-        <span
-          className={`flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-white ${TYPE.small}`}
-        >
+      {/* Their two answers: a dot for the heart, a star for where they are with God (as in the month view) */}
+      <div className="flex flex-col gap-1.5">
+        <p className={`flex items-center gap-2.5 ${TYPE.body}`}>
           <span
-            className="size-2.5 rounded-full"
+            className="size-2.5 shrink-0 rounded-full"
             style={{ background: HEART_AREAS[shape.heart.area].colour }}
-          />{" "}
-          Your heart: {shape.heart.word}
-        </span>
-        <span
-          className={`flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-white ${TYPE.small}`}
-        >
-          <span className="size-2.5 rounded-full bg-[#f3e6b8]" /> With God:{" "}
-          {shape.god.word}
-        </span>
+          />
+          <span style={{ color: theme.portraits.desc }}>Heart</span>
+          <span className="font-medium text-white">{shape.heart.word}</span>
+        </p>
+        <p className={`flex items-center gap-2.5 ${TYPE.body}`}>
+          <svg viewBox="0 0 24 24" className="size-3 shrink-0" aria-hidden>
+            <path
+              d="M12 1.5l3 7.5 8 .6-6.1 5.2 1.9 7.7L12 18.3l-6.8 4.2 1.9-7.7L1 9.6l8-.6z"
+              fill={GOD_PLACES[shape.god.place].colour}
+            />
+          </svg>
+          <span style={{ color: theme.portraits.desc }}>With God</span>
+          <span className="font-medium text-white">{shape.god.word}</span>
+        </p>
       </div>
       {passage && feeling && (
         <button
@@ -190,12 +186,18 @@ export function HomeHeartToday({
               },
             })
           }
-          className="group flex items-start gap-3 rounded-2xl bg-white/[0.06] px-4 py-3 text-left transition-colors hover:bg-white/[0.1]"
+          className="group flex items-center gap-3 rounded-2xl bg-white/[0.06] px-4 py-3 text-left transition-colors hover:bg-white/[0.1]"
         >
-          <BookOpen className="mt-1 size-4 shrink-0 text-white/70" />
+          <BookOpen className="size-4 shrink-0 text-white/70" />
           <span className="min-w-0 flex-1">
+            <span
+              className={`block ${TYPE.label}`}
+              style={{ color: theme.portraits.desc }}
+            >
+              A passage for today
+            </span>
             <span className={`block font-medium text-white ${TYPE.body}`}>
-              A passage for today: {refLabel(passage.book, passage.chapter)}
+              {refLabel(passage.book, passage.chapter)}
             </span>
             <span
               className={`block ${TYPE.small}`}
@@ -204,18 +206,37 @@ export function HomeHeartToday({
               {passage.line}
             </span>
           </span>
-          <ArrowRight className="mt-1 size-4 shrink-0 text-white/50 group-hover:text-white" />
+          <ArrowRight className="size-4 shrink-0 text-white/50 group-hover:text-white" />
         </button>
       )}
+      {/* A prayer for where they are, for when they want it */}
       {prayer && (
-        <p
-          className="font-playfair text-[17px] italic leading-relaxed"
-          style={{ color: theme.card.title }}
-        >
-          {prayer}
-        </p>
+        <div className="rounded-2xl bg-white/[0.06]">
+          <button
+            type="button"
+            onClick={() => setPrayerOpen((o) => !o)}
+            aria-expanded={prayerOpen}
+            className="flex w-full items-center gap-3 px-4 py-3 text-left"
+          >
+            <HandHeart className="size-4 shrink-0 text-white/70" />
+            <span className={`flex-1 font-medium text-white ${TYPE.body}`}>
+              A prayer for today
+            </span>
+            <ChevronDown
+              className={`size-4 shrink-0 text-white/50 transition-transform ${prayerOpen ? "rotate-180" : ""}`}
+            />
+          </button>
+          {prayerOpen && (
+            <p
+              className="px-4 pb-4 font-playfair text-[16px] italic leading-relaxed"
+              style={{ color: theme.card.title }}
+            >
+              {prayer}
+            </p>
+          )}
+        </div>
       )}
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <button
           type="button"
           onClick={start}
@@ -226,6 +247,13 @@ export function HomeHeartToday({
           }}
         >
           Try today: {PRACTICE[shape.practice]}
+        </button>
+        <button
+          type="button"
+          onClick={onCheckIn}
+          className={`text-white/60 underline-offset-4 hover:text-white hover:underline ${TYPE.small}`}
+        >
+          Check in again
         </button>
         {shape.care && (
           <button
