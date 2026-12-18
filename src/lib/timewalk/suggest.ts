@@ -1,21 +1,27 @@
 // ============ Where to go in TimeWalk today (for Home) ============
 //
-// One suggestion, chosen from what you've been doing:
+// One suggestion, chosen from what you've been doing, always with the reason it's for you:
 //   - Continue your visit: an era you were walking through and didn't finish, when it's where you've
 //     been reading, or you went there after your latest reading.
 //   - From your reading: the moment a chapter you've read lately belongs to, if you haven't been there.
-//   - Tour of the day: otherwise, a moment you haven't seen (a new one each day, the same all day).
+//   - For today's reading: where today's plan reading happens, before you read it.
+//   - Continue your visit: otherwise, the era you left part-way.
+//   - A book you keep coming back to: a moment from it you haven't seen.
+//   - Next in the story: the era after one you finished walking.
+//   - Tour of the day: otherwise, a moment you haven't seen (the same all day), with a reason from your profile.
 // The other good option, when there is one, comes along as a quieter second choice.
 
 import { dateKey } from '@/lib/activityLog';
 import { getReadingHistory } from '@/lib/bibleApi';
+import { getQuizData } from '@/lib/onboardingState';
+import { getActivePlan, getPlanDay, getTodayPlanDay } from '@/lib/readingPlan';
 import { eraOfEvent, getEvents, getPlacePhotos, labelForRange, primaryRef, refFromRange } from './data';
-import { getEra } from './eras';
+import { ERAS, getEra } from './eras';
 import { findMoment, preview, type MomentLink } from './moments';
 import { routesFor, stageFor } from './stage';
 import { beenTo, getVisits, unfinished, type EraVisit } from './visits';
 
-export type SuggestionKind = 'continue' | 'reading' | 'tour';
+export type SuggestionKind = 'continue' | 'reading' | 'today' | 'book' | 'story' | 'tour';
 
 export interface Go {
   eraId: string;
@@ -50,11 +56,74 @@ async function fromReading(now: Date): Promise<(MomentLink & { chapter: string; 
     .filter(h => daysAgo(h.timestamp, now) <= READ_DAYS)
     .slice(0, 8);
   for (const h of recent) {
-    // The moment filed under this chapter, or else the biggest one the chapter is part of (Exodus 14 is in "Wilderness Wanderings")
-    const m = (await findMoment(h.book, h.chapter)) ?? (await allMoments()).filter(x => x.chapters.has(`${h.book}:${h.chapter}`)).sort((a, b) => b.weight - a.weight)[0] ?? null;
-    if (m && stageFor(m.eraId)) return { ...m, chapter: `${short(h.book)} ${h.chapter}`, readAt: h.timestamp };
+    const m = await momentFor(h.book, h.chapter);
+    if (m) return { ...m, chapter: `${short(h.book)} ${h.chapter}`, readAt: h.timestamp };
   }
   return null;
+}
+
+/** The moment a chapter belongs to: the one filed under it, or else the biggest it's part of (Exodus 14 is in "Wilderness Wanderings") */
+async function momentFor(book: string, chapter: number): Promise<MomentLink | null> {
+  const m = (await findMoment(book, chapter)) ?? (await allMoments()).filter(x => x.chapters.has(`${book}:${chapter}`)).sort((a, b) => b.weight - a.weight)[0] ?? null;
+  return m && stageFor(m.eraId) ? m : null;
+}
+
+/** Today's reading-plan chapter, if they haven't read it yet */
+function planToday(now: Date): { book: string; chapter: number } | null {
+  try {
+    const plan = getActivePlan();
+    if (!plan) return null;
+    const t = getTodayPlanDay(plan, now);
+    if (t.doneToday) return null;
+    const c = getPlanDay(plan.planId, t.day)?.chapters[0];
+    return c ? { book: c.book, chapter: c.chapter } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The books they've read most in the last month (at least three chapters), most first */
+const BOOK_DAYS = 30;
+function booksLately(now: Date): string[] {
+  const n = new Map<string, number>();
+  getReadingHistory()
+    .filter(h => daysAgo(h.timestamp, now) <= BOOK_DAYS)
+    .forEach(h => n.set(h.book, (n.get(h.book) ?? 0) + 1));
+  return [...n.entries()].filter(([, c]) => c >= 3).sort((a, b) => b[1] - a[1]).map(([b]) => b);
+}
+
+/** A moment from a book they haven't seen (one of its biggest, the same all day) */
+async function freshFromBook(book: string, now: Date): Promise<MomentLink | null> {
+  const pool = (await allMoments())
+    .filter(m => [...m.chapters].some(c => c.startsWith(`${book}:`)) && !beenTo(m.eraId, m.stepKey))
+    .sort((a, b) => b.weight - a.weight)
+    .slice(0, 5);
+  return pool.length ? pool[hash(`${dateKey(now)}:${book}`) % pool.length] : null;
+}
+
+/** The era after the latest one they walked all the way through, and a moment in it they haven't seen */
+async function nextInStory(now: Date): Promise<{ after: string; moment: MomentLink } | null> {
+  const done = getVisits().filter(v => !unfinished(v)).sort((a, b) => b.at.localeCompare(a.at))[0];
+  if (!done) return null;
+  const i = ERAS.findIndex(e => e.id === done.eraId);
+  for (const next of ERAS.slice(i + 1)) {
+    if (!stageFor(next.id)) continue;
+    const pool = (await allMoments()).filter(m => m.eraId === next.id && !beenTo(m.eraId, m.stepKey)).sort((a, b) => b.weight - a.weight).slice(0, 5);
+    if (pool.length) return { after: done.eraId, moment: pool[hash(dateKey(now)) % pool.length] };
+  }
+  return null;
+}
+
+/** Why a tour of the day, from what they told us about themselves */
+export function tourReason(quiz: { learningStyle?: string | null; currentSeason?: string | null; spiritualBackground?: string | null } = getQuizData() ?? {}): string {
+  if (quiz.learningStyle === 'visual_learner') return 'You said you learn best by seeing, so here’s a new place to stand in each day.';
+  if (quiz.currentSeason === 'understand_bible') return 'You want to understand the Bible better. Seeing where it happened helps the story fit together.';
+  if (quiz.learningStyle === 'connections_patterns') return 'You love seeing how Scripture connects. Each place links to others across the whole story.';
+  if (quiz.spiritualBackground === 'new_to_faith' || quiz.spiritualBackground === 'exploring_faith') return 'A gentle way into the Bible: stand where it happened, then read it.';
+  if (quiz.learningStyle === 'reading_reflection') return 'You like to read and reflect. Standing in the place first gives the words somewhere to land.';
+  if (quiz.learningStyle === 'conversation_discussion') return 'You like to talk things through. Visit, then tell Sophia what you noticed.';
+  if (quiz.learningStyle === 'hands_on_interactive') return 'You learn by doing. Step into the scene and look around.';
+  return 'Somewhere you haven’t been yet. Read Scripture where it happened.';
 }
 
 /** Every moment the walks open on (journey stops where shown, otherwise events with a place), with how much it matters to the story */
@@ -139,7 +208,24 @@ export async function suggestVisit(now = new Date()): Promise<Suggestion | null>
       placeId: read.placeId,
       refLabel: read.refLabel,
       eraName: eraName(read.eraId),
-      why: `Because you’ve been reading ${read.chapter}`,
+      why: `Because you’ve been reading ${read.chapter}.`,
+      also: open ? { label: `Or continue your visit to ${eraName(open.eraId)}`, go: continueGo(open) } : undefined,
+    };
+  }
+
+  // Today's plan reading: see where it happens, before reading it
+  const today = planToday(now);
+  const todayMoment = today ? await momentFor(today.book, today.chapter) : null;
+  if (today && todayMoment && !beenTo(todayMoment.eraId, todayMoment.stepKey)) {
+    const ch = `${short(today.book)} ${today.chapter}`;
+    return {
+      kind: 'today',
+      go: { eraId: todayMoment.eraId, stepKey: todayMoment.stepKey, scene: true },
+      title: todayMoment.title,
+      placeId: todayMoment.placeId,
+      refLabel: todayMoment.refLabel,
+      eraName: eraName(todayMoment.eraId),
+      why: `Where today’s reading happens. See it before you read ${ch}.`,
       also: open ? { label: `Or continue your visit to ${eraName(open.eraId)}`, go: continueGo(open) } : undefined,
     };
   }
@@ -158,10 +244,39 @@ export async function suggestVisit(now = new Date()): Promise<Suggestion | null>
     };
   }
 
+  // A book they keep coming back to
+  for (const book of booksLately(now).slice(0, 2)) {
+    const m = await freshFromBook(book, now);
+    if (m)
+      return {
+        kind: 'book',
+        go: { eraId: m.eraId, stepKey: m.stepKey, scene: true },
+        title: m.title,
+        placeId: m.placeId,
+        refLabel: m.refLabel,
+        eraName: eraName(m.eraId),
+        why: `You’ve been spending time in ${short(book) === 'Psalm' ? 'the Psalms' : book} lately. Here’s a moment from it you haven’t seen.`,
+      };
+  }
+
+  // Next in the story, after an era they walked all the way through
+  const story = await nextInStory(now);
+  if (story) {
+    const m = story.moment;
+    return {
+      kind: 'story',
+      go: { eraId: m.eraId, stepKey: m.stepKey, scene: true },
+      title: m.title,
+      placeId: m.placeId,
+      refLabel: m.refLabel,
+      eraName: eraName(m.eraId),
+      why: `Next in the story, after your walk through ${eraName(story.after)}.`,
+    };
+  }
+
   // A tour of the day
   const tour = await tourOfTheDay(now);
   if (!tour) return null;
-  const era = getEra(tour.eraId);
   return {
     kind: 'tour',
     go: { eraId: tour.eraId, stepKey: tour.stepKey, scene: true },
@@ -169,6 +284,6 @@ export async function suggestVisit(now = new Date()): Promise<Suggestion | null>
     placeId: tour.placeId,
     refLabel: tour.refLabel,
     eraName: eraName(tour.eraId),
-    why: era?.godAtWork ?? 'A new moment each day',
+    why: tourReason(),
   };
 }

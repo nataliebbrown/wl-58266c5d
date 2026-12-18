@@ -19,7 +19,7 @@ export function HomeBreathe({ theme, gentle = true }: { theme: HomeTheme; gentle
   const ref = `${verse.book === 'Psalms' ? 'Psalm' : verse.book} ${verse.chapter}:${verse.verse}`;
   return (
     <section data-testid="home-breathe" className="flex w-full flex-col gap-5 overflow-hidden rounded-[28px] border px-[30px] pb-7 pt-[30px] max-sm:px-5" style={{ background: r.bg, borderColor: theme.card.border }}>
-      <CardHeading theme={theme} gap={16} icon={<Wind size={22} strokeWidth={1.55} color={r.icon} />} title={gentle ? 'A minute to breathe' : 'Try a breath prayer'} />
+      <CardHeading theme={theme} gap={16} icon={<Wind size={22} strokeWidth={1.55} color={r.icon} />} title={gentle ? 'A minute to breathe' : 'Try a breath prayer'} action={{ label: 'Breathe with me ↗', onClick: () => navigate('/meditate', { state: { catalogId: verse.id } }) }} />
       <div className="flex w-full items-center gap-6 max-sm:flex-col max-sm:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-2 text-white">
           <p className={`${TYPE.small} uppercase tracking-[0.14em] opacity-70`}>Breathe in</p>
@@ -28,9 +28,6 @@ export function HomeBreathe({ theme, gentle = true }: { theme: HomeTheme; gentle
           <p className="font-scripture text-[20px] leading-snug">{verse.exhale}</p>
           <p className={`${TYPE.small} mt-1 opacity-70`}>{ref}. {gentle ? 'You don’t have to do anything else right now.' : 'Breathe in the first line, out the second, and let it settle.'}</p>
         </div>
-        <button type="button" onClick={() => navigate('/meditate', { state: { catalogId: verse.id } })} className={`flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-[22px] px-[26px] font-medium transition-opacity hover:opacity-90 ${TYPE.body}`} style={{ background: r.cta, color: r.ctaText }}>
-          Breathe with me ↗
-        </button>
       </div>
     </section>
   );

@@ -60,16 +60,16 @@ export function CurriculumGauge({ theme, title, percent, onClick, resume, onResu
         if (e.key === 'Enter') onClick();
       }}
       data-tour="curriculum-card"
-      className="flex h-[340px] w-full cursor-pointer [.home-left_&]:h-auto [.home-left_&]:max-h-[360px] [.home-left_&]:min-h-[200px] [.home-left_&]:flex-[1_1_0] flex-col gap-4 overflow-hidden rounded-[27px] border p-5 text-left"
+      className="flex h-[340px] w-full cursor-pointer [.home-left_&]:h-auto [.home-left_&]:max-h-[360px] [.home-left_&]:min-h-[200px] [.home-left_&]:flex-[1_1_0] flex-col gap-4 overflow-hidden rounded-[27px] border px-[30px] pb-6 pt-6 text-left max-sm:px-5"
       style={{ background: theme.glass.bg, borderColor: theme.glass.border, color: theme.glass.text }}
       aria-label={percent > 0 ? `${title}, your learning path: ${percent}% complete` : `${title}, your learning path: start your first lesson`}
     >
-      {/* Learning path */}
-      <span className="flex w-full shrink-0 items-center gap-4">
+      {/* Learning path, with its button on the far right, then a divider like the other cards */}
+      <span className="flex w-full shrink-0 flex-wrap items-center gap-x-4 gap-y-3">
         <span className="flex size-[52px] shrink-0 items-center justify-center rounded-full" style={{ background: p.badge }}>
           <BookIcon size={24} strokeWidth={1.65} color={p.icon} />
         </span>
-        <span className="flex min-w-0 flex-1 flex-col">
+        <span className="flex min-w-[150px] flex-1 flex-col">
           <span className={`truncate ${TYPE.lead}`} style={{ color: p.title }}>
             {title}
           </span>
@@ -77,7 +77,21 @@ export function CurriculumGauge({ theme, title, percent, onClick, resume, onResu
             Your learning path
           </span>
         </span>
+        {/* Start, or pick up the lesson they were on */}
+        <button
+          type="button"
+          onClick={e => {
+            e.stopPropagation();
+            onResume();
+          }}
+          className={`flex h-10 max-w-[280px] shrink-0 items-center justify-center gap-1.5 rounded-[20px] px-5 font-medium transition-opacity hover:opacity-90 ${TYPE.body}`}
+          style={{ background: theme.reading.cta, color: theme.reading.ctaText }}
+        >
+          <span className="truncate">{resume ? `Continue: ${resume}` : 'Start your first lesson'}</span>
+          <span aria-hidden>↗</span>
+        </button>
       </span>
+      <span className="h-px w-full shrink-0" style={{ background: theme.card.divider }} />
 
       {/* Progress: an arc with the percentage inside it, or one row when the card is short */}
       <span ref={areaRef} className="relative flex min-h-0 w-full flex-1 items-center justify-center">
@@ -107,19 +121,6 @@ export function CurriculumGauge({ theme, title, percent, onClick, resume, onResu
         )}
       </span>
 
-      {/* Start, or pick up the lesson they were on */}
-      <button
-        type="button"
-        onClick={e => {
-          e.stopPropagation();
-          onResume();
-        }}
-        className={`flex h-11 w-full shrink-0 items-center justify-center gap-1.5 rounded-[22px] px-5 font-medium transition-opacity hover:opacity-90 ${TYPE.body}`}
-        style={{ background: theme.reading.cta, color: theme.reading.ctaText }}
-      >
-        <span className="truncate">{resume ? `Continue: ${resume}` : 'Start your first lesson'}</span>
-        <span aria-hidden>↗</span>
-      </button>
     </div>
   );
 }
@@ -304,20 +305,31 @@ export function TodaysReading({
 
 // ============ Card heading ============
 
-export function CardHeading({ theme, icon, title, pill, gap = 15 }: T & { icon?: React.ReactNode; title: string; pill?: string; gap?: number }) {
+/** A card's main action: in its heading, on the far right */
+export interface CardAction {
+  label: string;
+  onClick: () => void;
+}
+
+export function CardHeading({ theme, icon, title, action, gap = 15 }: T & { icon?: React.ReactNode; title: string; action?: CardAction; gap?: number }) {
   return (
     <div className="flex w-full flex-col" style={{ gap }}>
-      <div className="flex w-full items-center gap-3">
-        <div className="flex min-w-0 flex-1 items-center gap-[5px]">
+      <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-3">
+        <div className="flex min-w-[170px] flex-1 items-center gap-[5px]">
           {icon}
           <h3 className={`min-w-0 flex-1 ${TYPE.heading}`} style={{ color: theme.card.title }}>
             {title}
           </h3>
         </div>
-        {pill && (
-          <span className={`flex h-[29px] shrink-0 items-center justify-center rounded-[14.5px] px-4 font-medium ${TYPE.small}`} style={{ background: theme.reading.pillBg, color: theme.reading.pillText }}>
-            {pill}
-          </span>
+        {action && (
+          <button
+            type="button"
+            onClick={action.onClick}
+            className={`flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-[20px] px-5 font-medium transition-opacity hover:opacity-90 ${TYPE.body}`}
+            style={{ background: theme.reading.cta, color: theme.reading.ctaText }}
+          >
+            {action.label}
+          </button>
         )}
       </div>
       <span className="h-px w-full" style={{ background: theme.card.divider }} />
@@ -340,12 +352,14 @@ export function ContinueReading({ theme, info, onResume }: T & { info: ContinueI
   const r = theme.reading;
   const { gentle } = useExperience();
   return (
-    <section className="flex min-h-[325px] w-full flex-col gap-[26px] overflow-hidden rounded-[28px] border px-[30px] pb-7 pt-[30px] max-sm:px-5" style={{ background: r.bg, borderColor: theme.card.border }}>
-      <CardHeading theme={theme} gap={19} icon={<BookIcon size={24} strokeWidth={1.55} color={r.icon} />} title="Continue Reading" pill={info.reference} />
+    <section className="flex w-full flex-col gap-[26px] overflow-hidden rounded-[28px] border px-[30px] pb-7 pt-[30px] max-sm:px-5" style={{ background: r.bg, borderColor: theme.card.border }}>
+      <CardHeading theme={theme} gap={19} icon={<BookIcon size={24} strokeWidth={1.55} color={r.icon} />} title="Continue Reading" action={{ label: 'Resume reading ↗', onClick: onResume }} />
       <div className="flex w-full flex-col gap-[26px]">
         <div className="flex flex-col gap-2 text-white">
           <p className={TYPE.title}>{info.title}</p>
-          <p className={TYPE.bodyL}>{info.subtitle}</p>
+          <p className={TYPE.bodyL}>
+            {info.reference} · {info.subtitle}
+          </p>
         </div>
         {!gentle && (
           <div className="relative h-1 w-full overflow-hidden rounded-[2px]" style={{ background: r.track }} role="progressbar" aria-valuenow={Math.round(info.progress * 100)} aria-valuemin={0} aria-valuemax={100}>
@@ -353,15 +367,12 @@ export function ContinueReading({ theme, info, onResume }: T & { info: ContinueI
           </div>
         )}
       </div>
-      <div className="flex w-full items-center gap-4 max-sm:flex-col max-sm:items-start">
-        <div className="flex min-w-0 flex-1 flex-col gap-1 text-white">
+      {(!gentle || info.next) && (
+        <div className="flex min-w-0 flex-col gap-1 text-white">
           {!gentle && <p className={TYPE.body}>{info.progressCaption}</p>}
           {info.next && <p className={`${TYPE.body} opacity-80`}>Suggested next: {info.next}</p>}
         </div>
-        <button type="button" onClick={onResume} className={`flex h-11 w-[177px] shrink-0 items-center justify-center whitespace-nowrap rounded-[22px] px-[26px] font-medium transition-opacity hover:opacity-90 ${TYPE.body}`} style={{ background: r.cta, color: r.ctaText }}>
-          Resume reading ↗
-        </button>
-      </div>
+      )}
     </section>
   );
 }
@@ -372,15 +383,12 @@ export function ContinueStudy({ theme, title, detail, onOpen }: T & { title: str
   const r = theme.reading;
   return (
     <section className="flex w-full flex-col gap-5 overflow-hidden rounded-[28px] border px-[30px] pb-7 pt-[30px] max-sm:px-5" style={{ background: r.bg, borderColor: theme.card.border }}>
-      <CardHeading theme={theme} gap={16} icon={<BookIcon size={24} strokeWidth={1.55} color={r.icon} />} title="Continue your study" />
+      <CardHeading theme={theme} gap={16} icon={<BookIcon size={24} strokeWidth={1.55} color={r.icon} />} title="Continue your study" action={{ label: 'Pick it up ↗', onClick: onOpen }} />
       <div className="flex w-full items-center gap-4 max-sm:flex-col max-sm:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-1 text-white">
           <p className={TYPE.title}>{title}</p>
           <p className={`${TYPE.body} opacity-80`}>{detail}</p>
         </div>
-        <button type="button" onClick={onOpen} className={`flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-[22px] px-[26px] font-medium transition-opacity hover:opacity-90 ${TYPE.body}`} style={{ background: r.cta, color: r.ctaText }}>
-          Pick it up ↗
-        </button>
       </div>
     </section>
   );
@@ -404,7 +412,7 @@ export function Constellation({ theme, onExplore }: T & { onExplore: (state?: { 
   const { notice, met, recap, latest } = state;
   return (
     <section data-tour="constellation-card" className="flex w-full flex-col gap-2.5 overflow-hidden rounded-[28px] border px-[30px] pb-5 pt-7 max-sm:px-5" style={{ background: c.bg, borderColor: theme.card.border }}>
-      <CardHeading theme={theme} gap={16} icon={<Sparkle color={c.icon} />} title="Your Constellation" />
+      <CardHeading theme={theme} gap={16} icon={<Sparkle color={c.icon} />} title="Your Constellation" action={{ label: 'Open your constellation ↗', onClick: () => onExplore() }} />
       <div className="flex w-full items-start gap-5">
         <div className="flex min-w-0 flex-1 flex-col gap-4 pt-3">
           <p className={TYPE.lead} style={{ color: theme.card.title }}>
@@ -440,14 +448,6 @@ export function Constellation({ theme, onExplore }: T & { onExplore: (state?: { 
               </button>
             </div>
           )}
-          <button
-            type="button"
-            onClick={() => onExplore()}
-            className={`mt-1 flex h-11 items-center gap-1.5 self-start whitespace-nowrap rounded-[22px] px-6 font-medium transition-opacity hover:opacity-90 ${TYPE.body}`}
-            style={{ background: theme.reading.cta, color: theme.reading.ctaText }}
-          >
-            Open your constellation <span aria-hidden>↗</span>
-          </button>
         </div>
         {/* The star they met most recently: its name and where Scripture shows Him this way */}
         {latest && (

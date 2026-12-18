@@ -6,14 +6,13 @@
 import { useEffect, useState } from 'react';
 import { useExperience } from '@/lib/experience';
 import { useNavigate } from 'react-router-dom';
-import { Clock } from 'lucide-react';
+import { Clock, Sparkles } from 'lucide-react';
 import { getPlacePhotos, type Photo } from '@/lib/timewalk/data';
 import { getStagePlaces } from '@/lib/timewalk/stage';
 import { suggestVisit, type Go, type Suggestion } from '@/lib/timewalk/suggest';
 import { CardHeading } from './HomeCards';
 import { TYPE, type HomeTheme } from './homeTheme';
 
-const PILL: Record<Suggestion['kind'], string> = { continue: 'Continue your visit', reading: 'From your reading', tour: 'Tour of the day' };
 const placeName = (n: string) => n.replace(/\s*\([^)]*\)\s*$/, '');
 
 export function HomeTimeWalk({ theme }: { theme: HomeTheme }) {
@@ -47,7 +46,7 @@ export function HomeTimeWalk({ theme }: { theme: HomeTheme }) {
 
   return (
     <section data-testid="home-timewalk" className="flex w-full flex-col gap-5 overflow-hidden rounded-[28px] border px-[30px] pb-7 pt-[30px] max-sm:px-5" style={{ background: r.bg, borderColor: theme.card.border }}>
-      <CardHeading theme={theme} gap={16} icon={<Clock size={22} strokeWidth={1.55} color={r.icon} />} title="TimeWalk" pill={PILL[s.kind]} />
+      <CardHeading theme={theme} gap={16} icon={<Clock size={22} strokeWidth={1.55} color={r.icon} />} title="TimeWalk" action={{ label: s.kind === 'continue' ? 'Continue your visit ↗' : 'Be there ↗', onClick: () => go(s.go) }} />
       <div className="flex w-full items-start gap-5 max-sm:flex-col">
         {s.photo && (
           <figure className="w-[168px] shrink-0 max-sm:w-full">
@@ -63,7 +62,11 @@ export function HomeTimeWalk({ theme }: { theme: HomeTheme }) {
             {where}
             {s.refLabel ? ` · ${s.refLabel}` : ''}
           </p>
-          <p className={`${TYPE.small} opacity-70`}>{s.why}</p>
+          {/* Why this one, for them */}
+          <p className={`mt-1.5 flex items-start gap-2 ${TYPE.body} text-white/85`}>
+            <Sparkles className="mt-[3px] size-3.5 shrink-0" style={{ color: r.icon }} aria-hidden />
+            <span>{s.why}</span>
+          </p>
           {showProgress && s.progress && (
             <div className="mt-2 flex items-center gap-3">
               <div className="relative h-1 flex-1 overflow-hidden rounded-[2px]" style={{ background: r.track }} role="progressbar" aria-label="Moments visited" aria-valuenow={s.progress.seen} aria-valuemin={0} aria-valuemax={s.progress.total}>
@@ -76,18 +79,12 @@ export function HomeTimeWalk({ theme }: { theme: HomeTheme }) {
           )}
         </div>
       </div>
-      <div className="flex w-full items-center gap-4 max-sm:flex-col max-sm:items-start">
-        {s.also ? (
-          <button type="button" onClick={() => go(s.also!.go)} className={`min-w-0 flex-1 text-left hover:underline ${TYPE.body} opacity-80`} style={{ color: theme.card.title }}>
-            {s.also.label} ↗
-          </button>
-        ) : (
-          <span className="flex-1" />
-        )}
-        <button type="button" onClick={() => go(s.go)} className={`flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-[22px] px-[26px] font-medium transition-opacity hover:opacity-90 ${TYPE.body}`} style={{ background: r.cta, color: r.ctaText }}>
-          {s.kind === 'continue' ? 'Continue your visit ↗' : 'Be there ↗'}
+      {/* The other good option, quietly */}
+      {s.also && (
+        <button type="button" onClick={() => go(s.also!.go)} className={`self-start text-left hover:underline ${TYPE.body} opacity-80`} style={{ color: theme.card.title }}>
+          {s.also.label} ↗
         </button>
-      </div>
+      )}
     </section>
   );
 }
