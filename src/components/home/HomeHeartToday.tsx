@@ -99,8 +99,9 @@ export function HomeHeartToday({
     </>
   );
   const shape = shapeOf(todaysCheckIn());
+  // Never squeezed by the column (Your rhythm below scrolls instead)
   const card =
-    "flex w-full flex-col gap-4 overflow-hidden rounded-[28px] border px-[30px] py-6 max-sm:px-5";
+    "flex w-full shrink-0 flex-col gap-4 overflow-hidden rounded-[28px] border px-[30px] py-6 max-sm:px-5";
   const style = {
     background: theme.constellation.bg,
     borderColor: theme.card.border,
