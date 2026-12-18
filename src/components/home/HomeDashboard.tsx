@@ -505,8 +505,10 @@ export function HomeDashboard() {
         if (firstConversationAvailable()) return navigate('/talk');
         queueTour('chat');
         return navigate('/chat');
-      // These stay on Home and tour it (in place of the tour banner)
+      // Start wherever you like: type or browse, then into the Bible (or a question for Sophia)
       case 'anywhere':
+        return navigate('/start');
+      // Their persona explained: stays on Home and tours it (in place of the tour banner)
       case 'persona':
         setTourOffer('done');
         return window.setTimeout(() => setHomeTour('home'), 600);

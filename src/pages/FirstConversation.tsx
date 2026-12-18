@@ -7,7 +7,7 @@
 // kept as a star in their Constellation, a moment inside the conversation, not an ending.
 
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ArrowUp, BookOpen, Bookmark, Home, Mic, MicOff, Star, Volume2, VolumeX } from 'lucide-react';
 import { DarkModeContext } from '@/components/layout/DarkModeContext';
@@ -28,6 +28,9 @@ const NEXT_AFTER = 2;
 
 export default function FirstConversation() {
   const navigate = useNavigate();
+  const location = useLocation();
+  // Arriving with a question already asked ("Start wherever you like"): Sophia answers it, no opening line
+  const [ask] = useState(() => (location.state as { ask?: string } | null)?.ask?.trim().slice(0, 500) || null);
   const reduce = useReducedMotion();
   const quiz = useMemo(() => getQuizData(), []);
   const opening = useMemo(() => openingFor(quiz?.spiritualBackground, quiz?.currentSeason), [quiz]);
@@ -37,8 +40,16 @@ export default function FirstConversation() {
   const { createConversation } = useConversations();
   const { messages, isTyping, sendMessage, setMessages } = useSophiaChat({ conversationId: convId });
   const openingMsg = useRef<Message>({ id: crypto.randomUUID(), role: 'assistant', content: opening.text, createdAt: new Date() });
+  const asked = useRef(false);
   useEffect(() => {
+    if (ask) {
+      if (asked.current) return;
+      asked.current = true;
+      send(ask);
+      return;
+    }
     setMessages([openingMsg.current]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setMessages]);
 
   const send = async (text: string) => {
@@ -48,11 +59,11 @@ export default function FirstConversation() {
     // The conversation begins with their first answer: saved with Sophia's opening line first
     let id = convId;
     if (!id) {
-      const conv = await createConversation('Your first conversation with Sophia', 'first-conversation');
+      const conv = await createConversation(ask ? ask.slice(0, 60) : 'Your first conversation with Sophia', 'first-conversation');
       id = conv?.id ?? null;
       if (id) {
         setConvId(id);
-        await persistMessage(id, openingMsg.current).catch(() => undefined);
+        if (!ask) await persistMessage(id, openingMsg.current).catch(() => undefined);
       }
     }
     await sendMessage(t, id);
@@ -146,7 +157,7 @@ export default function FirstConversation() {
       <div className="dark fixed inset-0 overflow-y-auto text-white" style={{ background: 'radial-gradient(ellipse at 50% 18%, #3a2f45 0%, #221c2e 45%, #120f19 100%)' }}>
         <div className="mx-auto flex min-h-full max-w-[720px] flex-col px-5 pb-6 pt-6 sm:px-8">
           <header className="flex items-center justify-between gap-3">
-            <p className={`${TYPE.label} text-white/70`}>Talk with Sophia</p>
+            <p className={`${TYPE.label} text-white/70`}>{ask ? 'A question for Sophia' : 'Talk with Sophia'}</p>
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -180,8 +191,8 @@ export default function FirstConversation() {
           <div className="mt-6 flex flex-1 flex-col gap-6">
             {messages.map((m, i) =>
               m.role === 'assistant' ? (
-                <motion.div key={m.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className={i === 0 ? 'text-center' : ''}>
-                  {i === 0 ? (
+                <motion.div key={m.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className={m.id === openingMsg.current.id ? 'text-center' : ''}>
+                  {m.id === openingMsg.current.id ? (
                     <p className={`font-playfair leading-snug ${answered ? 'text-[22px]' : 'text-[28px] sm:text-[32px]'}`}>{m.content}</p>
                   ) : (
                     <div className={`${TYPE.bodyL} leading-relaxed text-white/90 [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-white/30 [&_blockquote]:pl-4 [&_blockquote]:italic`}>
@@ -190,14 +201,14 @@ export default function FirstConversation() {
                   )}
                   {/* Hear it again, and (her replies) keep it */}
                   {m.content && !(isTyping && i === messages.length - 1) && (
-                    <div className={`mt-2 flex items-center gap-4 ${i === 0 ? 'justify-center' : ''}`}>
-                      {(i === 0 || m.sig) && (
+                    <div className={`mt-2 flex items-center gap-4 ${m.id === openingMsg.current.id ? 'justify-center' : ''}`}>
+                      {(m.id === openingMsg.current.id || m.sig) && (
                         <button type="button" onClick={() => (speaking === m.id ? stop() : say(m))} className={`flex items-center gap-1.5 text-white/55 hover:text-white ${TYPE.small}`}>
                           <Volume2 className="size-3.5" />
                           {preparing === m.id ? 'Getting ready to speak…' : speaking === m.id ? 'Stop' : 'Hear Sophia'}
                         </button>
                       )}
-                      {i > 0 && (
+                      {m.id !== openingMsg.current.id && (
                         <button type="button" onClick={() => keep(m)} disabled={kept[m.id]} className={`flex items-center gap-1.5 ${kept[m.id] ? 'text-amber-200' : 'text-white/55 hover:text-white'} ${TYPE.small}`}>
                           {kept[m.id] ? <Star className="size-3.5 fill-current" /> : <Bookmark className="size-3.5" />}
                           {kept[m.id] ? 'Kept' : 'Keep this'}

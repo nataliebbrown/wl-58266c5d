@@ -11,7 +11,7 @@ import { ReadingView, type BibleMode } from '@/components/bible/ReadingView';
 import { StudyPanel, type StudyTab } from '@/components/bible/StudyPanel';
 import { getExperience } from '@/lib/experience';
 import { PageTour, usePageTour } from '@/components/onboarding-tour/PageTour';
-import { PlanStartChoice } from '@/components/bible/PlanStartChoice';
+import { PlanStartChoice, type StartGuide } from '@/components/bible/PlanStartChoice';
 import { TOURS, type TourStepDef } from '@/lib/tours';
 import { PrayerPause } from '@/components/bible/PrayerPause';
 import { FloatingPassageJournal, useFloatingJournal } from '@/components/journal/FloatingJournal';
@@ -63,7 +63,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const locationState = !embedded
-    ? (location.state as { initialReference?: BibleReference; conversationId?: string; planDay?: PlanDayState; walkthrough?: string; discover?: DiscoveryRequest; guided?: GuidedLaunch; teach?: { book: string; chapter: number; start: number; end: number }; studyTool?: StudyTab; firstSteps?: string; planStart?: boolean } | null)
+    ? (location.state as { initialReference?: BibleReference; conversationId?: string; planDay?: PlanDayState; walkthrough?: string; discover?: DiscoveryRequest; guided?: GuidedLaunch; teach?: { book: string; chapter: number; start: number; end: number }; studyTool?: StudyTab; firstSteps?: string; planStart?: boolean; startWith?: StartGuide } | null)
     : null;
   const stateRef = locationState?.initialReference;
   const incomingConversationId = locationState?.conversationId ?? null;
@@ -683,7 +683,9 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   // A tour queued by "where to begin" (a guided study, or a first discovery): once the page has settled
   const pageTour = usePageTour(['guided-study', 'deep-dive'], 1600);
   // Day 1 of a new reading plan: Sophia asks read or study, then shows the page from that angle
-  const [startChoice, setStartChoice] = useState(() => !!locationState?.planStart && !!locationState?.planDay);
+  // …or a passage they chose in "Start wherever you like", with why it's a good one
+  const [startChoice, setStartChoice] = useState(() => (!!locationState?.planStart && !!locationState?.planDay) || !!locationState?.startWith);
+  const [startGuide] = useState(() => locationState?.startWith ?? null);
   const [startTour, setStartTour] = useState<TourStepDef[] | null>(null);
 
   // A pause to pray before opening the Word (once a day by default; they choose how often). Not over a
@@ -773,9 +775,10 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
       {/* Arrived from "where to begin": Sophia's tour of the page */}
       {pageTour}
       {praying && <PrayerPause onClose={() => setPraying(false)} />}
-      {startChoice && !praying && planDay && (
+      {startChoice && !praying && (planDay || startGuide) && (
         <PlanStartChoice
-          planDay={planDay}
+          planDay={startGuide ? null : planDay}
+          guide={startGuide}
           onSkip={() => setStartChoice(false)}
           onPick={m => {
             handleModeChange(m);

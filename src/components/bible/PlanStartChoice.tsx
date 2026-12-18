@@ -12,8 +12,16 @@ import type { PlanDayState } from '@/lib/readingPlan';
 
 const NoiseOrb = lazy(() => import('@/components/NoiseOrb'));
 
-export function PlanStartChoice({ planDay, onPick, onSkip }: { planDay: PlanDayState; onPick: (mode: 'read' | 'study') => void; onSkip: () => void }) {
-  const guide = dayGuide(planDay.planId, planDay.day);
+/** What to say above the choice: a plan's day (from the plan), or any passage they chose ("Why this passage") */
+export interface StartGuide {
+  label: string;
+  title: string;
+  about: string;
+  lookFor?: string;
+}
+
+export function PlanStartChoice({ planDay, guide: given, onPick, onSkip }: { planDay?: PlanDayState | null; guide?: StartGuide | null; onPick: (mode: 'read' | 'study') => void; onSkip: () => void }) {
+  const guide: StartGuide | null = given ?? (planDay ? dayGuide(planDay.planId, planDay.day) : null);
   const choices = [
     { mode: 'read' as const, icon: BookOpen, label: 'Read', detail: 'Just you and the text, with Sophia beside you.' },
     { mode: 'study' as const, icon: BookOpenCheck, label: 'Study', detail: 'Tools beside the text: Behind the Text, original words, guided studies.' },
@@ -39,7 +47,7 @@ export function PlanStartChoice({ planDay, onPick, onSkip }: { planDay: PlanDayS
             {guide && <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-foreground/55">{guide.label}</p>}
             {guide && <h2 className="mt-1 font-playfair text-[22px] leading-tight">{guide.title}</h2>}
             {guide && <p className="mt-2 text-[14px] leading-relaxed text-foreground/75">{guide.about}</p>}
-            {guide && (
+            {guide?.lookFor && (
               <p className="mt-2 text-[14px] leading-relaxed text-foreground/75">
                 <span className="font-medium text-foreground">Look for: </span>
                 {guide.lookFor}
