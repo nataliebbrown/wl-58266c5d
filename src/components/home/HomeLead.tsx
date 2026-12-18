@@ -1,7 +1,10 @@
 // ============ Home cards for community: leading a group, and looking for one ============
 
 import { useNavigate } from 'react-router-dom';
-import { HandHeart, NotebookPen, Presentation, Sparkles, Users } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { usePracticeRunner } from '@/components/rhythm/usePracticeRunner';
+import { PRACTICES } from '@/lib/today/practices';
+import { Church, HandHeart, NotebookPen, Presentation, Sparkles, Users } from 'lucide-react';
 import { newFromTemplate } from '@/lib/journal/templates';
 import { saveGeneralJournalEntry } from '@/lib/journalStorage';
 import { CardHeading } from './HomeCards';
@@ -42,13 +45,8 @@ export function HomeLead({ theme, passage }: { theme: HomeTheme; passage?: { boo
 /** For those looking for spiritual community: a way toward it */
 export function HomeCommunity({ theme }: { theme: HomeTheme }) {
   const navigate = useNavigate();
+  const runner = usePracticeRunner(() => {});
   const c = theme.constellation;
-  const prayForSomeone = () => {
-    const id = crypto.randomUUID();
-    const now = new Date().toISOString();
-    saveGeneralJournalEntry({ id, title: 'Praying for someone', text: ':::prayer\n\n:::', createdAt: now, updatedAt: now, format: 'md' });
-    navigate('/journal', { state: { entryId: id } });
-  };
   return (
     <section data-testid="home-community" className="flex w-full flex-col gap-3 overflow-hidden rounded-[28px] border px-[30px] pb-6 pt-7 max-sm:px-5" style={{ background: c.bg, borderColor: theme.card.border }}>
       <CardHeading theme={theme} gap={16} icon={<Users size={22} strokeWidth={1.55} color={c.icon} />} title="Finding your people" />
@@ -59,7 +57,18 @@ export function HomeCommunity({ theme }: { theme: HomeTheme }) {
         detail="Talk it through with Sophia: what to look for, and how to take a first step."
         onClick={() => window.dispatchEvent(new CustomEvent('home:ask-sophia', { detail: 'I’m looking for a church and a community of faith. What should I look for, and how do I take a first step?' }))}
       />
-      <Row theme={theme} icon={<HandHeart className="size-5" style={{ color: c.icon }} />} title="Pray for someone today" detail="Someone God has put in your life. A prayer page for them in your Journal." onClick={prayForSomeone} />
+      <Row
+        theme={theme}
+        icon={<Church className="size-5" style={{ color: c.icon }} />}
+        title="Finding a church: a short guide"
+        detail="What to look for, questions to ask on a visit, and a prayer."
+        onClick={() => {
+          const p = PRACTICES.find(x => x.id === 'finding-church');
+          if (p) runner.begin(p);
+        }}
+      />
+      <Row theme={theme} icon={<HandHeart className="size-5" style={{ color: c.icon }} />} title="Pray for someone" detail="Keep the people you carry in Journal, and pray for one each day." onClick={() => navigate('/journal', { state: { tab: 'people' } })} />
+      {createPortal(runner.players, document.body)}
     </section>
   );
 }

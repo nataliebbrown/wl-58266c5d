@@ -48,6 +48,7 @@ export function GuidedPracticePlayer({ practice, onClose }: GuidedPracticePlayer
     if (giftList.length) finalAnswers.gifts = giftList.map((g, i) => `${i + 1}. ${g}`).join('\n');
     setAnswers(finalAnswers);
     logActivity({ type: practice.activity, label: practice.name, practiceId: practice.id });
+    practice.onDone?.();
     const godStep = practice.steps.find(s => s.kind === 'reveals-god');
     const godText = godStep ? finalAnswers[godStep.id] : '';
     if (godText?.trim() && attributeIds.length) {
@@ -151,9 +152,9 @@ export function GuidedPracticePlayer({ practice, onClose }: GuidedPracticePlayer
 
               {step.kind === 'pause' && <PauseTimer key={step.id} seconds={step.seconds ?? 30} />}
 
-              {step.kind === 'read' && step.body && (
+              {step.kind === 'read' && step.body && (step.body.length > 320 ? <Teaching text={step.body} /> : (
                 <p className="mb-2 rounded-2xl border border-border/40 bg-foreground/[0.03] px-5 py-5 font-serif text-[19px] leading-relaxed text-foreground/85">{step.body}</p>
-              )}
+              ))}
 
               {step.kind === 'gifts' && (
                 <div className="space-y-2.5">
@@ -179,6 +180,24 @@ export function GuidedPracticePlayer({ practice, onClose }: GuidedPracticePlayer
                   rows={5}
                   className="w-full rounded-xl border border-border/50 bg-card/60 px-4 py-3 text-[15px] leading-relaxed placeholder:text-foreground/35 focus:outline-none focus:border-foreground/30 resize-y"
                 />
+              )}
+
+              {step.ideas && step.ideas.length > 0 && (
+                <div className="mt-3">
+                  <p className="text-xs text-foreground/50 mb-2">Ideas (tap one to use it):</p>
+                  <div className="flex flex-col gap-1.5">
+                    {step.ideas.map(idea => (
+                      <button
+                        key={idea}
+                        type="button"
+                        onClick={() => setAnswers(prev => ({ ...prev, [step.id]: prev[step.id]?.trim() ? `${prev[step.id]}\n${idea}` : idea }))}
+                        className="rounded-xl border border-border/50 px-3 py-2 text-left text-[13px] text-foreground/70 hover:bg-foreground/[0.04] hover:text-foreground"
+                      >
+                        {idea}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               )}
 
               {step.kind === 'reveals-god' && (
@@ -267,6 +286,19 @@ export function GuidedPracticePlayer({ practice, onClose }: GuidedPracticePlayer
   );
 
   return createPortal(content, document.body);
+}
+
+/** A day's teaching: paragraphs, with **bold** */
+function Teaching({ text }: { text: string }) {
+  return (
+    <div className="mb-2 space-y-4 font-serif text-[18px] leading-relaxed text-foreground/85">
+      {text.split(/\n{2,}/).map((para, i) => (
+        <p key={i}>
+          {para.split(/(\*\*[^*]+\*\*)/).map((bit, j) => (bit.startsWith('**') && bit.endsWith('**') ? <strong key={j} className="font-semibold text-foreground">{bit.slice(2, -2)}</strong> : bit))}
+        </p>
+      ))}
+    </div>
+  );
 }
 
 function PauseTimer({ seconds }: { seconds: number }) {

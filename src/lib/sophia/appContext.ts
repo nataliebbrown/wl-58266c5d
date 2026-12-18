@@ -27,6 +27,10 @@ import { shapeOf, todaysCheckIn } from '@/lib/checkin/checkin';
 import { AREAS, LIVE_WHOLE, stateName } from '@/lib/wholeness/areas';
 import { checkThisWeek, currentFocus } from '@/lib/wholeness/weekly';
 import { PRACTICES, isDoneThisWeek } from '@/lib/today/practices';
+import { allDays, journeysUnderway, nextDay } from '@/lib/wholeness/journeys';
+import { getPeople } from '@/lib/wholeness/people';
+import { LEARNED_STAGE, getLearning } from '@/lib/wholeness/memory';
+import { getWholenessProfile } from '@/lib/wholeness/weekly';
 
 // ---- Their permission ----
 
@@ -181,6 +185,16 @@ export function appContextNotes(now = new Date()): string[] {
   }
   const practised = PRACTICES.filter(p => p.area !== 'god' && isDoneThisWeek(p)).map(p => p.name);
   if (practised.length) notes.push(`Practices they've done this week: ${practised.join(', ')}.`);
+  for (const j of journeysUnderway()) {
+    const next = nextDay(j);
+    if (next) notes.push(`They're on a journey in Practices: "${j.name}", day ${next.number} of ${allDays(j).length} next ("${next.day.title}").`);
+  }
+  const people = getPeople().length;
+  if (people) notes.push(`They keep a private list of ${people} ${people === 1 ? 'person' : 'people'} they pray for (in Journal, People). You don't know who; don't ask for names unless they bring someone up.`);
+  const verses = getLearning();
+  if (verses.length) notes.push(`They're memorising Scripture: ${verses.map(v => v.reference).slice(0, 6).join(', ')}${verses.filter(v => v.stage >= LEARNED_STAGE).length ? ' (some already hidden in their heart)' : ''}.`);
+  const { church, smallGroup } = getWholenessProfile();
+  if (church || smallGroup) notes.push(`Their church: ${[church, smallGroup && `small group: ${smallGroup}`].filter(Boolean).join(', ')}. Encourage them toward their church community; never replace it.`);
   const library = PRACTICES.filter(p => p.kind === 'guided' && p.area !== 'god').map(p => `${p.name} (${AREAS[p.area].name.toLowerCase()})`);
   notes.push(`Practices they can find under More, then Practices, if one would help: ${library.join(', ')}. Suggest one only when it truly fits.`);
 

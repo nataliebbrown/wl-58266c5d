@@ -2,6 +2,7 @@
 
 import type { ActivityType } from '@/lib/activityLog';
 import { wholenessGuide } from '@/lib/wholeness/practiceGuides';
+import { personForToday, prayedFor } from '@/lib/wholeness/people';
 
 export type GuidedStepKind =
   /** Free writing (optional — prayer can be silent) */
@@ -27,8 +28,10 @@ export interface GuidedStep {
   /** Scripture shown with the step */
   verse?: { text: string; reference: string };
   seconds?: number;
-  /** For 'read': the words to read or pray */
+  /** For 'read': the words to read or pray (paragraphs separated by a blank line; **bold** allowed) */
   body?: string;
+  /** Ideas shown under a writing step; tapping one adds it */
+  ideas?: string[];
 }
 
 export interface GuidedPractice {
@@ -39,6 +42,8 @@ export interface GuidedPractice {
   activity: ActivityType;
   steps: GuidedStep[];
   closing: string;
+  /** Called when they finish (e.g. who they prayed for) */
+  onDone?: () => void;
 }
 
 export const GUIDED_PRACTICES: GuidedPractice[] = [
@@ -80,7 +85,7 @@ export const GUIDED_PRACTICES: GuidedPractice[] = [
         title: 'Supplication',
         prompt: 'Bring your requests to Him — for yourself and for others.',
         hint: 'Ask with confidence. He invites you to.',
-        verse: { text: 'Do not be anxious about anything, but in everything, by prayer and petition, with thanksgiving, present your requests to God.', reference: 'Philippians 4:6' },
+        verse: { text: 'Be anxious for nothing, but in everything, by prayer and petition, with thanksgiving, present your requests to God.', reference: 'Philippians 4:6' },
         placeholder: 'Please…',
       },
     ],
@@ -161,7 +166,29 @@ export const GUIDED_PRACTICES: GuidedPractice[] = [
 ];
 
 export function getGuidedPractice(id: string): GuidedPractice | undefined {
-  return GUIDED_PRACTICES.find(p => p.id === id) ?? wholenessGuide(id);
+  const base = GUIDED_PRACTICES.find(p => p.id === id);
+  // Pray: today's person from their People list, after their own requests
+  if (base?.id === 'pray') return withPersonToPray(base);
+  return base ?? wholenessGuide(id);
+}
+
+/** The Pray practice with one person to pray for today (from Journal, People) */
+function withPersonToPray(pray: GuidedPractice): GuidedPractice {
+  const person = personForToday();
+  if (!person) return pray;
+  const open = person.requests.filter(r => !r.answeredAt).map(r => r.text);
+  const step: GuidedStep = {
+    id: 'person',
+    kind: 'write',
+    title: `Pray for ${person.name}`,
+    prompt: `Today, pray for ${person.name}.`,
+    hint: open.length ? `Still praying: ${open.slice(0, 3).join('; ')}` : person.relation ? `${person.name}, ${person.relation}.` : undefined,
+    placeholder: `Lord, for ${person.name}…`,
+  };
+  const at = pray.steps.findIndex(s => s.id === 'supplication');
+  const steps = [...pray.steps];
+  steps.splice(at === -1 ? steps.length : at + 1, 0, step);
+  return { ...pray, steps, onDone: () => prayedFor(person.id) };
 }
 
 /** Plain-text write-up for the journal. */

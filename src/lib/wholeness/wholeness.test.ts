@@ -99,3 +99,80 @@ describe('the practices', () => {
     }
   });
 });
+
+describe('Phases 2 to 4', async () => {
+  const { JOURNEYS, allDays, dayPractice, nextDay, pendingSafety, answerSafety, completeDay, startJourney, progressOf } = await import('./journeys');
+  const { MEMORY_VERSES } = await import('./content/memoryVerses');
+  const { THOUGHTS } = await import('./content/thoughts');
+  const { WALKS } = await import('./content/walks');
+  const { NEIGHBOR_IDEAS } = await import('./content/neighbor');
+  const { addMemoryVerse, dueVerses, reviewVerse, recall, firstLetters } = await import('./memory');
+  const { addPerson, addRequest, personForToday, prayedFor, followUps } = await import('./people');
+  const { prayForPerson } = await import('./practiceGuides');
+
+  it('every journey is complete, starts from God and ends each day back with Him', () => {
+    const counts = Object.fromEntries(JOURNEYS.map(j => [j.id, allDays(j).length]));
+    expect(counts).toMatchObject({ stewardship: 30, forgiveness: 10, 'fast-meal': 1, 'fast-day': 1, 'fast-thing': 7, boundaries: 4 });
+    for (const j of JOURNEYS)
+      for (const d of allDays(j)) {
+        const g = dayPractice(j, d.part, d.index);
+        expect(g.steps.at(-1)!.kind, `${j.id} ${d.number}`).toBe('reveals-god');
+        expect(JSON.stringify(g), `${j.id} ${d.number}`).not.toMatch(/—/);
+      }
+  });
+
+  it('food fasts ask about health first, and any yes leads to a non-food fast', () => {
+    const fast = JOURNEYS.find(j => j.id === 'fast-day')!;
+    expect(pendingSafety(fast, null)?.part).toBe('journey');
+    answerSafety('fast-day', 'journey', 'redirected');
+    expect(nextDay(fast)).toBeNull();
+    expect(fast.safety!.redirect.alternative).toBe('fast-thing');
+  });
+
+  it('reconciling asks about safety before it begins', () => {
+    const f = JOURNEYS.find(j => j.id === 'forgiveness')!;
+    startJourney('forgiveness');
+    for (const d of allDays(f).filter(d => d.part.id === 'forgiving')) completeDay(f, d.part, d.index);
+    expect(pendingSafety(f)?.part).toBe('reconciling');
+    answerSafety('forgiveness', 'reconciling', 'redirected');
+    expect(nextDay(f)).toBeNull();
+    expect(progressOf('forgiveness')?.finishedAt).toBeFalsy();
+  });
+
+  it('the money journey has no amounts', () => {
+    const s = JSON.stringify(JOURNEYS.find(j => j.id === 'stewardship'));
+    expect(s).not.toMatch(/[$£€]\s?\d|\d+\s?(%|percent)/);
+  });
+
+  it('the libraries are full', () => {
+    expect(MEMORY_VERSES).toHaveLength(60);
+    expect(THOUGHTS.length).toBeGreaterThanOrEqual(40);
+    expect(WALKS).toHaveLength(4);
+    expect(NEIGHBOR_IDEAS).toHaveLength(50);
+    expect(new Set(MEMORY_VERSES.map(v => v.id)).size).toBe(60);
+  });
+
+  it('memory verses move through the steps and come back spaced out', () => {
+    const v = MEMORY_VERSES[0];
+    addMemoryVerse(v, wed);
+    expect(dueVerses(wed)).toHaveLength(1);
+    reviewVerse(v.id, true, wed);
+    expect(dueVerses(wed)).toHaveLength(0);
+    expect(dueVerses(new Date(2026, 11, 17, 10))).toHaveLength(1);
+    expect(recall('I have hidden your word in my heart', 'I have hidden Your word in my heart that I might not sin against You.')).toBeGreaterThan(0.5);
+    expect(firstLetters('I have hidden Your word')).toBe('I h h Y w');
+  });
+
+  it('people: one a day in prayer, and a nudge to follow up', () => {
+    const sam = addPerson('Sam', 'friend');
+    addPerson('Ana');
+    expect(personForToday()?.id).toBe(sam.id);
+    prayedFor(sam.id);
+    expect(personForToday()?.id).toBe(sam.id); // stays today's person
+    addRequest(sam.id, 'Interview');
+    expect(followUps(new Date(Date.now() + 4 * 86_400_000))).toHaveLength(1);
+    const g = prayForPerson(sam)!;
+    expect(JSON.stringify(g)).not.toContain('{name}');
+    expect(JSON.stringify(g)).toContain('Sam');
+  });
+});

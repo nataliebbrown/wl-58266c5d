@@ -1,0 +1,204 @@
+// ============ A journey: a few days or weeks with God ============
+
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, Check, ShieldCheck } from 'lucide-react';
+import { AnimatePresence } from 'framer-motion';
+import { GuidedPracticePlayer } from '@/components/today/GuidedPracticePlayer';
+import { AREAS } from '@/lib/wholeness/areas';
+import { JOURNEYS_EVENT, allDays, answerSafety, completeDay, dayKey, dayPractice, getJourney, nextDay, pendingSafety, progressOf, startJourney, stopJourney } from '@/lib/wholeness/journeys';
+import type { GuidedPractice } from '@/lib/today/guided';
+
+export default function Journey() {
+  const { id = '' } = useParams();
+  const navigate = useNavigate();
+  const journey = getJourney(id);
+  const [, setV] = useState(0);
+  useEffect(() => {
+    const on = () => setV(x => x + 1);
+    window.addEventListener(JOURNEYS_EVENT, on);
+    return () => window.removeEventListener(JOURNEYS_EVENT, on);
+  }, []);
+  const [running, setRunning] = useState<{ practice: GuidedPractice; part: string; index: number } | null>(null);
+  const [answers, setAnswers] = useState<Record<number, boolean>>({});
+  const [confirmStop, setConfirmStop] = useState(false);
+
+  if (!journey)
+    return (
+      <div className="flex h-full items-center justify-center text-foreground/60">
+        <button type="button" onClick={() => navigate('/practices')}>This journey isn’t here. Back to Practices</button>
+      </div>
+    );
+
+  const progress = progressOf(journey.id);
+  const days = allDays(journey);
+  // Before they begin, the next day is the first
+  const next = nextDay(journey, progress ?? { startedAt: '', done: [], safety: {} });
+  const safety = progress || journey.safety ? pendingSafety(journey, progress) : null;
+  const redirected = progress && Object.entries(progress.safety).find(([, v]) => v === 'redirected');
+  const redirectScreen = redirected ? (redirected[0] === 'journey' ? journey.safety : journey.parts.find(p => p.id === redirected[0])?.safety) : undefined;
+  const alternative = redirectScreen?.redirect.alternative ? getJourney(redirectScreen.redirect.alternative) : undefined;
+  const finished = !!progress?.finishedAt;
+
+  const begin = () => {
+    if (!progress) startJourney(journey.id);
+    const d = nextDay(journey, progressOf(journey.id) ?? { startedAt: '', done: [], safety: {} });
+    if (d) setRunning({ practice: dayPractice(journey, d.part, d.index), part: d.part.id, index: d.index });
+  };
+
+  const submitSafety = () => {
+    if (!safety) return;
+    const anyYes = safety.screen.questions.some((_, i) => answers[i]);
+    answerSafety(journey.id, safety.part, anyYes ? 'redirected' : 'ok');
+    setAnswers({});
+  };
+
+  return (
+    <div className="h-full flex flex-col">
+      <div className="flex-1 overflow-auto">
+        <div className="max-w-2xl mx-auto px-4 sm:px-8 py-8 sm:py-12" data-testid="journey-page">
+          <button type="button" onClick={() => navigate('/practices')} className="inline-flex items-center gap-1.5 text-sm text-foreground/50 hover:text-foreground mb-5">
+            <ArrowLeft className="w-4 h-4" /> Practices
+          </button>
+          <p className="text-xs uppercase tracking-[0.18em] text-foreground/45 mb-2">
+            {AREAS[journey.area].name === 'Your walk with God' ? 'Know God' : AREAS[journey.area].name} · {days.length} {days.length === 1 ? 'day' : 'days'} · about {journey.minutesPerDay} min a day
+          </p>
+          <h2 className="text-2xl font-semibold text-foreground mb-3">{journey.name}</h2>
+          <p className="text-foreground/60 leading-relaxed mb-8 whitespace-pre-line">{journey.intro}</p>
+
+          {/* Safety questions first */}
+          {safety && !redirected && (
+            <section className="mb-8 rounded-3xl border border-border/50 bg-foreground/[0.025] px-6 py-6" data-testid="journey-safety">
+              <p className="flex items-center gap-2 text-[15px] font-semibold text-foreground/90">
+                <ShieldCheck className="size-4 text-hl-green" /> {safety.screen.title}
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-foreground/60">{safety.screen.intro}</p>
+              <ul className="mt-4 flex flex-col gap-2.5">
+                {safety.screen.questions.map((q, i) => (
+                  <li key={q} className="flex items-center justify-between gap-3 text-sm text-foreground/80">
+                    <span>{q}</span>
+                    <span className="flex shrink-0 gap-1" role="radiogroup" aria-label={q}>
+                      {[true, false].map(v => (
+                        <button
+                          key={String(v)}
+                          type="button"
+                          role="radio"
+                          aria-checked={answers[i] === v}
+                          onClick={() => setAnswers(a => ({ ...a, [i]: v }))}
+                          className={`rounded-full px-3 py-1 text-xs transition-colors ${answers[i] === v ? 'bg-foreground text-background' : 'border border-foreground/15 text-foreground/65 hover:bg-foreground/[0.05]'}`}
+                        >
+                          {v ? 'Yes' : 'No'}
+                        </button>
+                      ))}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                disabled={safety.screen.questions.some((_, i) => answers[i] === undefined)}
+                onClick={submitSafety}
+                className="mt-5 rounded-full bg-foreground px-5 py-2 text-sm font-medium text-background hover:opacity-90 disabled:opacity-40"
+              >
+                Continue
+              </button>
+            </section>
+          )}
+
+          {/* Redirected: kindly, with another way */}
+          {redirectScreen && (
+            <section className="mb-8 rounded-3xl border border-border/50 bg-foreground/[0.025] px-6 py-6" data-testid="journey-redirect">
+              <p className="leading-relaxed text-foreground/80 whitespace-pre-line">{redirectScreen.redirect.message}</p>
+              {redirectScreen.redirect.resources && (
+                <ul className="mt-3 list-disc pl-5 text-sm text-foreground/65 space-y-1">
+                  {redirectScreen.redirect.resources.map(r => (
+                    <li key={r}>{r}</li>
+                  ))}
+                </ul>
+              )}
+              {alternative && (
+                <button type="button" onClick={() => navigate(`/practices/journey/${alternative.id}`)} className="mt-5 rounded-full bg-foreground px-5 py-2 text-sm font-medium text-background hover:opacity-90">
+                  Try “{alternative.name}” instead
+                </button>
+              )}
+            </section>
+          )}
+
+          {!safety && !finished && next && (
+            <button type="button" onClick={begin} className="mb-10 rounded-full bg-foreground px-6 py-2.5 text-sm font-medium text-background hover:opacity-90" data-testid="journey-begin">
+              {progress && progress.done.length ? `Continue: day ${next.number}` : 'Begin day 1'}
+            </button>
+          )}
+          {finished && <p className="mb-10 rounded-2xl bg-foreground/[0.04] px-5 py-4 font-serif text-lg italic leading-relaxed text-foreground/80">{journey.closing}</p>}
+
+          {/* The days */}
+          {journey.parts.map(part => (
+            <section key={part.id} className="mb-8">
+              {journey.parts.length > 1 && (
+                <div className="mb-2">
+                  <p className="text-[15px] font-semibold text-foreground/85">{part.name}</p>
+                  <p className="text-[13px] text-foreground/50">{part.intro}</p>
+                </div>
+              )}
+              <ol className="flex flex-col">
+                {part.days.map((day, i) => {
+                  const done = progress?.done.includes(dayKey(part, i));
+                  const isNext = next?.part.id === part.id && next.index === i;
+                  const number = days.find(d => d.part.id === part.id && d.index === i)!.number;
+                  return (
+                    <li key={i}>
+                      <button
+                        type="button"
+                        disabled={!done && !isNext}
+                        onClick={() => setRunning({ practice: dayPractice(journey, part, i), part: part.id, index: i })}
+                        className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${isNext ? 'bg-foreground/[0.06]' : 'hover:bg-foreground/[0.03]'} disabled:cursor-default disabled:hover:bg-transparent`}
+                      >
+                        <span className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs ${done ? 'bg-hl-green/20 text-hl-green' : 'border border-foreground/15 text-foreground/50'}`}>
+                          {done ? <Check className="size-3.5" /> : number}
+                        </span>
+                        <span className={`text-[14px] ${done || isNext ? 'text-foreground/85' : 'text-foreground/45'}`}>{day.title}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          ))}
+
+          {progress && (
+            <div className="border-t border-foreground/10 pt-5 text-sm">
+              {confirmStop ? (
+                <span className="flex flex-wrap items-center gap-3 text-foreground/65">
+                  Stop this journey? You can begin again any time.
+                  <button type="button" onClick={() => (stopJourney(journey.id), setConfirmStop(false))} className="rounded-full border border-foreground/20 px-3 py-1 text-foreground/80 hover:bg-foreground/[0.05]">
+                    Stop
+                  </button>
+                  <button type="button" onClick={() => setConfirmStop(false)} className="text-foreground/50 hover:text-foreground">
+                    Keep going
+                  </button>
+                </span>
+              ) : (
+                <button type="button" onClick={() => setConfirmStop(true)} className="text-foreground/50 hover:text-foreground">
+                  {finished ? 'Start again' : 'Stop this journey'}
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+      <AnimatePresence>
+        {running && (
+          <GuidedPracticePlayer
+            key={running.practice.name}
+            practice={running.practice}
+            onClose={done => {
+              const part = journey.parts.find(p => p.id === running.part)!;
+              if (done) completeDay(journey, part, running.index);
+              setRunning(null);
+            }}
+          />
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

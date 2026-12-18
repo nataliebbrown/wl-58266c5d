@@ -1,8 +1,9 @@
 import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { MODULE_CARD_STYLE } from '@/lib/moduleAmbient';
 import { motion, AnimatePresence } from 'framer-motion';
-import { GraduationCap, PlayCircle } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
+import { ChevronRight, GraduationCap, PlayCircle } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { JOURNEYS, allDays, progressOf } from '@/lib/wholeness/journeys';
 import { getQuizData } from '@/lib/onboardingState';
 import { getCurriculumForUser } from '@/lib/curriculum/composeCurriculum';
 import { deeperWalkContentLoaded, loadDeeperWalkContent } from '@/lib/curriculum/deeperWalkContent';
@@ -239,6 +240,9 @@ export function CurriculumOverview() {
             </div>
           </motion.div>
 
+          {/* Short paths: a few days on one subject (from Practices' journeys) */}
+          <ShortPaths />
+
           {/* Phase list */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -304,6 +308,41 @@ export function CurriculumOverview() {
           </>
         )}
       </AnimatePresence>
+    </div>
+  );
+}
+
+// ============ Short paths ============
+
+function ShortPaths() {
+  const navigate = useNavigate();
+  const paths = JOURNEYS.filter(j => j.learnPath);
+  if (!paths.length) return null;
+  return (
+    <div className="mb-8" data-testid="learn-short-paths">
+      <p className="text-xs font-medium uppercase tracking-wider text-foreground/40 mb-3">Short paths</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {paths.map(j => {
+          const p = progressOf(j.id);
+          return (
+            <button
+              key={j.id}
+              type="button"
+              onClick={() => navigate(`/practices/journey/${j.id}`)}
+              className="flex items-center gap-3 text-left rounded-2xl border border-border/30 bg-foreground/[0.02] px-4 py-4 hover:bg-foreground/[0.045] hover:border-border/50 transition-colors"
+            >
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-sm font-medium text-foreground/85">{j.name}</span>
+                <span className="text-xs text-foreground/50 leading-relaxed mt-1">{j.description}</span>
+                <span className="text-xs text-foreground/40 mt-1">
+                  {allDays(j).length} lessons{p ? (p.finishedAt ? ' · Finished' : ` · ${p.done.length} done`) : ''}
+                </span>
+              </span>
+              <ChevronRight className="size-4 shrink-0 text-foreground/40" />
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

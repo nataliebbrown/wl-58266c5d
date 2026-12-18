@@ -15,6 +15,7 @@ import {
   GraduationCap,
   Library,
   CalendarHeart,
+  Users,
   Trash2,
   CalendarRange,
   HandHeart,
@@ -41,6 +42,7 @@ import { COLLECTIONS, KIND_LABEL, allTags, getJournalItems, groupByDate, inColle
 import { JournalPage, NewPortrait, NoteEditor } from '@/components/journal/JournalPages';
 import { BookPicker, CalendarStrip, FoldersSection, PageToolbar, TrashList } from '@/components/journal/JournalOrganize';
 import { CheckInDetail, CheckInsList } from '@/components/wholeness/JournalCheckIns';
+import { PeopleList, PersonDetail } from '@/components/wholeness/JournalPeople';
 import { WholenessCheckIn } from '@/components/wholeness/WholenessCheckIn';
 import { CheckInMonth } from '@/components/checkin/CheckInMonth';
 import { folderAndChildren, getFolders, getMeta, getTrash } from '@/lib/journal/organize';
@@ -115,8 +117,9 @@ export default function Journal() {
   const [collection, setCollection] = useState<CollectionId>(() => (state?.tab === 'portraits' ? 'portraits' : 'all'));
   const [query, setQuery] = useState('');
   /** A sidebar choice beyond the collections: a #tag, a folder, a book, the book list, or Recently deleted */
-  type Filter = { kind: 'tag'; tag: string } | { kind: 'folder'; id: string } | { kind: 'book'; book: string } | { kind: 'books' } | { kind: 'trash' } | { kind: 'checkins' } | null;
-  const [filter, setFilter] = useState<Filter>(() => (state?.tab === 'checkins' ? { kind: 'checkins' } : null));
+  type Filter = { kind: 'tag'; tag: string } | { kind: 'folder'; id: string } | { kind: 'book'; book: string } | { kind: 'books' } | { kind: 'trash' } | { kind: 'checkins' } | { kind: 'people' } | null;
+  const [filter, setFilter] = useState<Filter>(() => (state?.tab === 'checkins' ? { kind: 'checkins' } : state?.tab === 'people' ? { kind: 'people' } : null));
+  const [personId, setPersonId] = useState<string | null>(null);
   /** Check-ins: the week open, the month view, and the weekly check-in */
   const [checkWeek, setCheckWeek] = useState<string | null>(null);
   const [monthOpen, setMonthOpen] = useState(false);
@@ -179,6 +182,8 @@ export default function Journal() {
               ? 'Recently deleted'
               : filter?.kind === 'checkins'
                 ? 'Check-ins'
+                : filter?.kind === 'people'
+                  ? 'People'
                 : COLLECTIONS.find(c => c.id === collection)?.label;
   // Pinned entries first, then by when
   const groups = useMemo(() => {
@@ -186,7 +191,7 @@ export default function Journal() {
     const rest = shown.filter(i => !meta[i.key]?.pinned);
     return [...(pinned.length ? [{ label: 'Pinned', items: pinned }] : []), ...groupByDate(rest)];
   }, [shown, meta]);
-  const special = filter?.kind === 'books' || filter?.kind === 'trash' || filter?.kind === 'checkins';
+  const special = filter?.kind === 'books' || filter?.kind === 'trash' || filter?.kind === 'checkins' || filter?.kind === 'people';
   const chooseFilter = (f: Filter) => {
     setFilter(f);
     setQuery('');
@@ -266,6 +271,7 @@ export default function Journal() {
         })}
         {(
           [
+            ['people', 'People', Users],
             ['checkins', 'Check-ins', CalendarHeart],
             ['books', 'By book', Library],
             ['trash', 'Recently deleted', Trash2],
@@ -417,6 +423,14 @@ export default function Journal() {
           <BookPicker items={items} onPick={book => chooseFilter({ kind: 'book', book })} />
         ) : filter?.kind === 'trash' ? (
           <TrashList trash={trash} />
+        ) : filter?.kind === 'people' ? (
+          <PeopleList
+            selected={personId}
+            onSelect={id => {
+              setPersonId(id);
+              setPane('page');
+            }}
+          />
         ) : filter?.kind === 'checkins' ? (
           <CheckInsList
             selected={checkWeek}
@@ -487,7 +501,9 @@ export default function Journal() {
           const k = open?.type === 'item' ? open.key : open?.type === 'today' ? `note:${todayPageId()}` : open?.type === 'new-note' ? `note:${open.id}` : null;
           return k && (open?.type !== 'item' || openItemObj) ? <PageToolbar itemKey={k} pinned={!!meta[k]?.pinned} folder={meta[k]?.folder} folders={folders} /> : null;
         })()}
-        {filter?.kind === 'checkins' ? (
+        {filter?.kind === 'people' ? (
+          <PersonDetail id={personId} onRemoved={() => setPersonId(null)} />
+        ) : filter?.kind === 'checkins' ? (
           <CheckInDetail id={checkWeek} />
         ) : open?.type === 'today' ? (
           <NoteEditor key={todayPageId()} id={todayPageId()} defaultTitle={new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} onChanged={refresh} onDeleted={afterDelete} autoFocus />

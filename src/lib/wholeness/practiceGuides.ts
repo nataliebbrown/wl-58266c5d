@@ -7,6 +7,10 @@
 // DRAFT: hand-written, for review (docs/wholeness-review.md). Scripture is the Berean Standard Bible.
 
 import type { GuidedPractice, GuidedStep } from '@/lib/today/guided';
+import { SMALL_PRACTICES } from './content/smallPractices';
+import { CHURCH_GUIDES } from './content/church';
+import { NEIGHBOR_IDEAS } from './content/neighbor';
+import { prayedFor, type Person } from './people';
 
 /** The closing step every practice shares: back to the root */
 const revealsGod = (prompt = 'What did this show you about God?', hint = 'However small. You can add it to your Portraits of God.'): GuidedStep => ({
@@ -196,6 +200,14 @@ const MONEY_MOMENT: GuidedPractice = {
       verse: { text: 'Your heavenly Father knows that you need them. But seek first the kingdom of God and His righteousness, and all these things will be added unto you.', reference: 'Matthew 6:32–33' },
     },
     {
+      id: 'enough',
+      kind: 'write',
+      title: 'Enough',
+      prompt: 'What do you already have that you could thank Him for?',
+      hint: 'Contentment isn’t having everything. It’s knowing He is with you. “I have learned to be content regardless of my circumstances” (Philippians 4:11).',
+      verse: { text: 'Keep your lives free from the love of money and be content with what you have, for God has said: “Never will I leave you, never will I forsake you.”', reference: 'Hebrews 13:5' },
+    },
+    {
       id: 'bless',
       kind: 'write',
       title: 'Open hands',
@@ -261,9 +273,38 @@ export function wholenessGuide(id: string, now = new Date()): GuidedPractice | u
       return MONEY_MOMENT;
     case 'relational-examen':
       return RELATIONAL_EXAMEN;
+    case 'serve':
+      return withNeighborIdeas(SMALL_PRACTICES.find(p => p.id === 'serve'), now);
     default:
-      return undefined;
+      return [...SMALL_PRACTICES, ...CHURCH_GUIDES].find(p => p.id === id && id !== 'pray-for-person');
   }
+}
+
+/** Loving your neighbor, with a few ideas (a different handful each day) under "choose an act" */
+function withNeighborIdeas(serve: GuidedPractice | undefined, now: Date): GuidedPractice | undefined {
+  if (!serve) return undefined;
+  const day = Math.floor(now.getTime() / 86_400_000);
+  const settings = ['home', 'work', 'street', 'church', 'hard'] as const;
+  const ideas = settings.map((s, i) => {
+    const pool = NEIGHBOR_IDEAS.filter(x => x.setting === s);
+    return pool.length ? pool[(day + i) % pool.length].text : '';
+  }).filter(Boolean);
+  return { ...serve, steps: serve.steps.map(s => (s.id === 'act' ? { ...s, ideas } : s)) };
+}
+
+/** "Pray for them now": a couple of minutes for one person */
+export function prayForPerson(person: Person): GuidedPractice | undefined {
+  const base = SMALL_PRACTICES.find(p => p.id === 'pray-for-person');
+  if (!base) return undefined;
+  const fill = (s?: string) => s?.split('{name}').join(person.name);
+  return {
+    ...base,
+    name: fill(base.name)!,
+    intro: fill(base.intro)!,
+    closing: fill(base.closing)!,
+    steps: base.steps.map(s => ({ ...s, title: fill(s.title)!, prompt: fill(s.prompt)!, hint: fill(s.hint), body: fill(s.body), placeholder: fill(s.placeholder) })),
+    onDone: () => prayedFor(person.id),
+  };
 }
 
 export const WHOLENESS_GUIDE_IDS = ['wind-down', 'whatever-true', 'lament', 'money-moment', 'relational-examen'];

@@ -64,3 +64,85 @@ People who already use the app get the same two questions once, in a "Living who
 - **Home invitation:** "Your week with God" with a short line from Psalm 139.
 - **Journal, Check-ins:** the Your wholeness empty state.
 - **Sophia:** she's told the week's focus, the last weekly check-in (as words, never as scores), and the practices she can suggest.
+
+---
+
+# Phases 2 to 4: writing to review
+
+All of it is in `src/lib/wholeness/content/`. Scripture is BSB, checked word for word against the live text, apart from the small, deliberate edits listed under 13.
+
+## 6. Journeys (Practices → Journeys)
+
+| Journey | Days | File |
+|---|---|---|
+| Stewardship: 30 days | 30, in five weeks: Everything is His · Enough · Open hands · Work, rest and wisdom · Treasure in heaven | `stewardship.ts` |
+| Forgiveness and reconciliation | 7 days forgiving, then 3 days reconciling (only when safe) | `forgiveness.ts` |
+| A meal given to God · A day of fasting · Setting something aside | 1 · 1 · 7 | `fasting.ts` |
+| Boundaries that love (also in Learn, under Short paths) | 4 lecture-style lessons | `boundaries.ts` |
+
+## 7. Positions taken, to check
+
+**Stewardship**
+- **No tithe percentage.** The Day 16 text says: "Many Christians give a regular portion first… what that looks like for you is something to settle with Him."
+- **No prosperity teaching.** Wealth isn't a sign of God's favour (Day 3). 2 Corinthians 9:6 and 9:10–11 were left out as easily misread.
+- **Saving is wisdom, not a lack of trust** (Day 20, Joseph).
+- **Sabbath** is a weekly rhythm, with no view on Saturday or Sunday.
+- **Debts are written down by name only** (Days 22–23). The text says free debt advice exists, without naming organisations.
+
+**Fasting**
+- **Health questions come first.** Before a food fast, it asks about pregnancy or nursing, diabetes or another condition, medication taken with food, an eating disorder, and being under 18. Any yes offers "Setting something aside" instead, without shame.
+- **Food fasts last one day at most.** They say to drink water and to stop any time without guilt.
+- **Isaiah 58:** what you save goes to someone in need.
+
+**Forgiveness**
+1. **Forgiving is an inner release that's always possible**, while reconciling needs repentance and safety. It notes that some Christians wait for repentance before speaking forgiveness (Luke 17:3).
+2. **Matthew 18:35** isn't read as earning forgiveness.
+3. **Forgiving is a decision, not a feeling**, and may need repeating.
+4. **Handing justice to God** doesn't rule out reporting a crime or seeking protection.
+5. **Reconciling may mean a more distant peace**, not going back to how things were.
+6. **Safety before reconciling.** The reconciling part asks about abuse and danger first. Any yes replaces it with a clear statement that forgiveness never requires returning to harm, plus resources (no numbers).
+
+**Boundaries**
+1. **Galatians 6:** "burden" (6:2) is read differently from "load" (6:5). The lesson also mentions the final-judgment reading of 6:5.
+2. **Mark 10:** the rich young man is read as Jesus respecting his freedom.
+3. **Boundaries are gates, not walls.** Cutting someone off at the first difficulty is "rarely a boundary".
+4. **Abuse is set apart.** A plain safety sentence in day 1 says these lessons aren't for abusive situations.
+
+**Church guides**
+- **The sacraments** are named as baptism and the Lord's Supper, noting that churches understand them differently.
+- **A visit question** asks who the leaders are accountable to.
+- **Romans 12:18** uses the BSB wording: "If it is possible on your part, live at peace with everyone."
+
+## 8. Memory verses (`memoryVerses.ts`)
+
+60 verses, 10 per area. Practice goes read → fill the gaps → first letters → from memory, with spaced review. Philippians 4:8, Psalm 127:2 and Romans 8:34 were left out because their BSB text contains an em dash.
+
+## 9. Take a thought captive (`thoughts.ts`)
+
+40 common thoughts, each with God's truth beside it and a verse.
+- None is about self-harm.
+- Anything that sounds like a crisis opens the existing crisis support instead.
+- "I'm a burden" was left out as a known risk phrase, and "I don't fit in anywhere" used instead.
+
+## 10. Prayer walks (`walks.ts`)
+
+Four walks (creation, neighborhood, a burden, gratitude), each with 9 prompts and no fitness language.
+
+## 11. Smaller practices (`smallPractices.ts`, `church.ts`, `neighbor.ts`)
+
+- **Gratitude for the body:** nothing about appearance, and a hint for pain days.
+- **Digital Sabbath:** it says honestly that the app can't block other apps.
+- **Loving your neighbor:** replaces Serve and is now weekly. It shows 5 of 50 ideas each day, and the last "hard to love" idea says to love from a safe distance if they've harmed you.
+- **Pray for them now:** adapted from Ephesians 1:17–19, with the name filled in. "{name}'s heart" reads a little awkwardly for names ending in s.
+- **Church guides:** Finding a church, After a church visit, and After Sunday (saved as sermon notes through "Save to journal").
+- **A money moment** gains an "Enough" step: contentment, from Hebrews 13:5 and Philippians 4:11.
+
+## 12. Corrections to older text
+
+The Pray practice and two Bible recommendations quoted Philippians 4:6 in non-BSB wording ("Do not be anxious about anything"). They now use the BSB: "Be anxious for nothing…".
+
+## 13. Small text edits to Scripture
+- **Speech marks:** Psalm titles, and closing speech marks where a verse ends mid-speech, were removed.
+- **Endings:** Matthew 5:44 and James 1:19 end with a full stop.
+- **Capitals:** Philippians 1:6 is capitalised.
+- **Em dashes:** in the "Whatever is true" introduction, Philippians 4:8's two em dashes are shown as commas, because the app avoids em dashes. Tell me if you'd rather keep the BSB punctuation exactly.

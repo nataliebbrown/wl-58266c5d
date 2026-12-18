@@ -25,6 +25,8 @@ import Settings from "./pages/Settings";
 import Journal from "./pages/Journal";
 import Meditate from "./pages/Meditate";
 import Practices from "./pages/Practices";
+import Journey from "./pages/Journey";
+import MemoryVerses from "./pages/MemoryVerses";
 import ReadingPlan from "./pages/ReadingPlan";
 import TranslationBridge from "./pages/TranslationBridge";
 import TimeWalk from "./pages/TimeWalk";
@@ -89,6 +91,8 @@ function AppContent() {
         <Route path="/meditate" element={<Meditate />} />
         <Route path="/practices" element={<Practices />} />
         <Route path="/practices/meditate" element={<Meditate />} />
+        <Route path="/practices/journey/:id" element={<Journey />} />
+        <Route path="/practices/memory" element={<MemoryVerses />} />
         {/* Guided study lives in the Bible's study pane now */}
         <Route path="/study" element={<Navigate to="/bible" replace state={{ guided: {} }} />} />
         <Route path="/reading" element={<ReadingPlan />} />

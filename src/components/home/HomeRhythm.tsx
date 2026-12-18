@@ -137,6 +137,8 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
       // Guided study opens in the Bible's study pane, on today's reading
       return navigate('/bible', { state: { ...(first ? { initialReference: { book: first.book, chapter: first.chapter } } : {}), guided: {} } });
     }
+    // Memory verses, a thought taken captive, a prayer walk: their own players
+    runner.begin(p);
   };
 
   const detail = (p: Practice) => {

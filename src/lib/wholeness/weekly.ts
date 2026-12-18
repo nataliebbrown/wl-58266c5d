@@ -15,6 +15,9 @@ export interface WholenessProfile {
   day?: number;
   /** They've seen the one-time question (existing users), even if they didn't answer */
   asked?: boolean;
+  /** Their church and small group (optional, so Sophia can encourage them toward it) */
+  church?: string;
+  smallGroup?: string;
 }
 
 export interface WholenessCheck {

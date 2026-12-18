@@ -14,6 +14,8 @@ import { PRACTICES, addToRhythm, inRhythm, isDoneThisWeek, isPracticeDone, remov
 import { AREAS, LIVE_WHOLE, type AreaId } from '@/lib/wholeness/areas';
 import { WHOLENESS_EVENT, currentFocus } from '@/lib/wholeness/weekly';
 import { usePracticeRunner } from '@/components/rhythm/usePracticeRunner';
+import { JOURNEYS, JOURNEYS_EVENT, allDays, nextDay, progressOf } from '@/lib/wholeness/journeys';
+import type { Journey } from '@/lib/wholeness/types';
 
 const CADENCE: Record<Practice['cadence'], string> = { daily: 'Daily', weekly: 'Weekly', 'when-needed': 'When you need it' };
 
@@ -24,7 +26,9 @@ export default function Practices() {
   useEffect(() => {
     window.addEventListener(WHOLENESS_EVENT, refresh);
     window.addEventListener('home:progress', refresh);
+    window.addEventListener(JOURNEYS_EVENT, refresh);
     return () => {
+      window.removeEventListener(JOURNEYS_EVENT, refresh);
       window.removeEventListener(WHOLENESS_EVENT, refresh);
       window.removeEventListener('home:progress', refresh);
     };
@@ -36,7 +40,7 @@ export default function Practices() {
 
   const start = (p: Practice) => (p.id === 'scripture' ? navigate('/reading') : begin(p));
   const of = (area: AreaId) => PRACTICES.filter(p => p.area === area);
-  const forYou = focus ? of(focus).filter(p => p.id !== 'meditate' && p.id !== 'scripture') : [];
+  const forYou = focus ? of(focus).filter(p => p.id !== 'scripture') : [];
 
   const row = (p: Practice) => {
     const done = p.cadence === 'weekly' ? isDoneThisWeek(p, events) : isPracticeDone(p, undefined, events);
@@ -82,6 +86,26 @@ export default function Practices() {
     );
   };
 
+  const journeyRow = (j: Journey) => {
+    const p = progressOf(j.id);
+    const n = allDays(j).length;
+    const next = p ? nextDay(j, p) : null;
+    const status = !p ? `${n} ${n === 1 ? 'day' : 'days'} · about ${j.minutesPerDay} min a day` : p.finishedAt || !next ? 'Finished' : `Day ${next.number} of ${n}`;
+    return (
+      <li key={j.id}>
+        <button type="button" onClick={() => navigate(`/practices/journey/${j.id}`)} className="flex w-full items-center gap-3 rounded-2xl px-4 py-3.5 text-left transition-colors hover:bg-foreground/[0.035]">
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-[15px] font-medium text-foreground/90">{j.name}</span>
+            <span className="text-[13px] leading-snug text-foreground/55">{j.description}</span>
+            <span className={`mt-0.5 text-[12px] ${p && !p.finishedAt ? 'text-hl-green' : 'text-foreground/40'}`}>{status}</span>
+          </span>
+          <ChevronRight className="size-4 shrink-0 text-foreground/40" />
+        </button>
+      </li>
+    );
+  };
+  const journeysFor = (area: AreaId) => JOURNEYS.filter(j => j.area === area);
+
   const areaHeading = (area: AreaId) => (
     <div className="mb-1 flex items-baseline gap-2.5 px-4">
       <span className="size-2.5 shrink-0 translate-y-[-1px] rounded-full" style={{ background: AREAS[area].colour }} aria-hidden />
@@ -114,7 +138,10 @@ export default function Practices() {
                     “{AREAS[focus].verse.text}” <span className="not-italic font-sans text-xs text-foreground/45">{AREAS[focus].verse.ref}</span>
                   </p>
                 </div>
-                <ul>{forYou.map(row)}</ul>
+                <ul>
+                  {forYou.map(row)}
+                  {journeysFor(focus).map(journeyRow)}
+                </ul>
               </div>
             </section>
           )}
@@ -157,7 +184,7 @@ export default function Practices() {
           <section className="mb-12" data-testid="practices-know-god">
             <p className="text-xs uppercase tracking-[0.18em] text-foreground/45 mb-1">Know God</p>
             <p className="mb-3 text-[13px] text-foreground/50">Where everything begins.</p>
-            <ul>{of('god').filter(p => p.id !== 'meditate').map(row)}</ul>
+            <ul>{of('god').map(row)}</ul>
           </section>
 
           {/* Live whole: what grows from it */}
@@ -172,6 +199,13 @@ export default function Practices() {
                 </div>
               ))}
             </div>
+          </section>
+
+          {/* Journeys: a few days or weeks */}
+          <section className="mt-12" data-testid="practices-journeys">
+            <p className="text-xs uppercase tracking-[0.18em] text-foreground/45 mb-1">Journeys</p>
+            <p className="mb-3 text-[13px] text-foreground/50">A few days or weeks with God, one day at a time. Stop whenever you need to.</p>
+            <ul>{JOURNEYS.map(journeyRow)}</ul>
           </section>
         </div>
       </div>

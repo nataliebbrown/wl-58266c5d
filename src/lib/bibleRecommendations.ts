@@ -90,7 +90,7 @@ const CHAPTER_CONNECTIONS: Record<string, ChapterConnection[]> = {
   'Psalms|46': [
     { book: 'Isaiah', chapter: 43, label: 'Isaiah 43', connectionType: 'thematic', reason: 'Psalm 46 declares "God is our refuge" even when the earth gives way. Isaiah 43 gives the same assurance — "Fear not, for I have redeemed you; when you pass through the waters, I will be with you."' },
     { book: 'Revelation', chapter: 21, label: 'Revelation 21', connectionType: 'cross-reference', reason: '"God is in the midst of her; she shall not be moved." Psalm 46\'s vision of God dwelling among His people points forward to Revelation 21 — "Behold, the dwelling place of God is with man."' },
-    { book: 'Philippians', chapter: 4, label: 'Philippians 4', connectionType: 'thematic', reason: 'Psalm 46\'s "Be still and know that I am God" finds a New Testament partner in Philippians 4 — "Do not be anxious about anything... and the peace of God will guard your hearts."' },
+    { book: 'Philippians', chapter: 4, label: 'Philippians 4', connectionType: 'thematic', reason: 'Psalm 46\'s "Be still and know that I am God" finds a New Testament partner in Philippians 4 — "Be anxious for nothing… And the peace of God, which surpasses all understanding, will guard your hearts and your minds in Christ Jesus."' },
   ],
   'Psalms|51': [
     { book: '2 Samuel', chapter: 12, label: '2 Samuel 12', connectionType: 'narrative', reason: 'Psalm 51 is David\'s prayer of repentance — but 2 Samuel 12 is the backstory. Nathan confronts David, and David\'s world collapses. Reading them together gives the psalm its full weight.' },
@@ -125,7 +125,7 @@ const CHAPTER_CONNECTIONS: Record<string, ChapterConnection[]> = {
     { book: 'James', chapter: 2, label: 'James 2', connectionType: 'thematic', reason: '"Blessed are the poor in spirit" — James asks, "Has not God chosen those who are poor in the world to be rich in faith?" James unpacks what the Beatitudes look like when they hit real life.' },
   ],
   'Matthew|6': [
-    { book: 'Philippians', chapter: 4, label: 'Philippians 4', connectionType: 'thematic', reason: 'Jesus says "Do not worry about your life" in Matthew 6. Paul says "Do not be anxious about anything" in Philippians 4. Both prescribe the same cure: trust God and bring everything to Him.' },
+    { book: 'Philippians', chapter: 4, label: 'Philippians 4', connectionType: 'thematic', reason: 'Jesus says "Do not worry about your life" in Matthew 6. Paul says "Be anxious for nothing" in Philippians 4. Both prescribe the same cure: trust God and bring everything to Him.' },
     { book: 'Luke', chapter: 11, label: 'Luke 11', connectionType: 'cross-reference', reason: 'Matthew 6 gives us the Lord\'s Prayer. Luke 11 gives its parallel — a slightly different version with additional teaching on persistence in prayer. Together they give the full picture.' },
     { book: '1 Peter', chapter: 5, label: '1 Peter 5', connectionType: 'thematic', reason: 'Matthew 6 says "Do not worry about tomorrow." Peter says "Cast all your anxiety on Him, because He cares for you." The same invitation, from Jesus\' lips to Peter\'s pen.' },
   ],
@@ -247,7 +247,7 @@ const CHAPTER_CONNECTIONS: Record<string, ChapterConnection[]> = {
     { book: 'John', chapter: 13, label: 'John 13', connectionType: 'thematic', reason: 'Philippians 2 describes Christ\'s self-emptying in theological terms. John 13 shows it in action — Jesus takes off His outer garment, kneels, and washes His disciples\' feet. The theology becomes a towel and a basin.' },
   ],
   'Philippians|4': [
-    { book: 'Matthew', chapter: 6, label: 'Matthew 6', connectionType: 'thematic', reason: 'Paul says "do not be anxious about anything" in Philippians 4. Jesus says "do not worry about your life" in Matthew 6. The same command, from two different speakers, rooted in the same trust that God provides.' },
+    { book: 'Matthew', chapter: 6, label: 'Matthew 6', connectionType: 'thematic', reason: 'Paul says "be anxious for nothing" in Philippians 4. Jesus says "do not worry about your life" in Matthew 6. The same command, from two different speakers, rooted in the same trust that God provides.' },
     { book: '1 Peter', chapter: 5, label: '1 Peter 5', connectionType: 'thematic', reason: '"Cast all your anxiety on Him, because He cares for you." Peter\'s words in 1 Peter 5 are the practical companion to Paul\'s "do not be anxious" — both end at the same place: a God who genuinely cares.' },
     { book: 'Psalms', chapter: 46, label: 'Psalm 46', connectionType: 'thematic', reason: 'Philippians 4 promises "the peace of God will guard your hearts." Psalm 46 says "Be still and know that I am God." Both passages invite the same surrender — releasing control to a God who is sovereign over everything that worries you.' },
   ],

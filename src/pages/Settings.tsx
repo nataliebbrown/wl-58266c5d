@@ -83,7 +83,20 @@ function WholenessRows() {
         options={Object.fromEntries(DAY_NAMES.map((d, i) => [String(i), d]))}
         onChange={v => update({ day: Number(v) })}
       />
+      <TextRow label="Your church" placeholder="Optional" value={profile.church ?? ''} onChange={v => update({ church: v || undefined })} />
+      <TextRow label="Your small group" placeholder="Optional" value={profile.smallGroup ?? ''} onChange={v => update({ smallGroup: v || undefined })} />
     </>
+  );
+}
+
+/** A short text answer (their church) */
+function TextRow({ label, value, placeholder, onChange }: { label: string; value: string; placeholder?: string; onChange: (v: string) => void }) {
+  return (
+    <label className="flex items-center gap-3 border-t border-foreground/[0.06] px-4 py-3 dark:border-wl-olive-300/10">
+      <Users className="h-4 w-4 shrink-0 text-foreground/40" />
+      <span className="min-w-0 flex-1 text-sm text-foreground/80">{label}</span>
+      <input value={value} placeholder={placeholder} onChange={e => onChange(e.target.value)} className="w-[55%] rounded-lg border border-foreground/12 bg-transparent px-3 py-1.5 text-[13px] text-foreground/75 outline-none placeholder:text-foreground/35" />
+    </label>
   );
 }
 

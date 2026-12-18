@@ -36,13 +36,21 @@ export const PRACTICES: Practice[] = [
   { id: 'examen', name: 'Evening Examen', description: 'Look back on the day with God', kind: 'guided', bestTime: 'evening', countsAs: ['examen'], area: 'god', cadence: 'daily', minutes: 8 },
   { id: 'fast', name: 'Fast', description: 'Set something aside to seek God', kind: 'check', bestTime: 'any', countsAs: ['checkin'], area: 'god', cadence: 'daily' },
   // Live whole: what grows from it
+  { id: 'memory', name: 'Memory verses', description: 'Hide God’s word in your heart, a verse at a time', kind: 'linked', bestTime: 'morning', countsAs: ['practice'], area: 'mind', cadence: 'daily', minutes: 3 },
   { id: 'whatever-true', name: 'Whatever is true', description: 'Philippians 4:8, one word a day, starting with God', kind: 'guided', bestTime: 'evening', countsAs: ['practice'], area: 'mind', cadence: 'daily', minutes: 4 },
+  { id: 'thought-captive', name: 'Take a thought captive', description: 'Set God’s truth beside an anxious or shaming thought', kind: 'linked', bestTime: 'any', countsAs: ['practice'], area: 'mind', cadence: 'when-needed', minutes: 5 },
   { id: 'lament', name: 'Lament', description: 'Bring grief, anger or confusion to God, as the Psalms do', kind: 'guided', bestTime: 'any', countsAs: ['practice'], area: 'heart', cadence: 'when-needed', minutes: 10 },
   { id: 'wind-down', name: 'Evening wind-down', description: 'Put the day down, hand God tomorrow, and rest', kind: 'guided', bestTime: 'evening', countsAs: ['practice'], area: 'body', cadence: 'daily', minutes: 8 },
+  { id: 'gratitude-body', name: 'Gratitude for the body', description: 'Thank God for the body He made and keeps', kind: 'guided', bestTime: 'evening', countsAs: ['practice'], area: 'body', cadence: 'daily', minutes: 4 },
+  { id: 'prayer-walk', name: 'Prayer walk', description: 'Walk with God, outdoors or at home', kind: 'linked', bestTime: 'any', countsAs: ['practice'], area: 'body', cadence: 'daily', minutes: 20 },
   { id: 'rest', name: 'Rest', description: 'Sabbath rest — stop, delight, and trust', kind: 'check', bestTime: 'any', countsAs: ['checkin'], area: 'body', cadence: 'daily' },
+  { id: 'digital-sabbath', name: 'Digital Sabbath', description: 'Set your phone down for a while, for God and the people in front of you', kind: 'guided', bestTime: 'any', countsAs: ['practice'], area: 'body', cadence: 'weekly', minutes: 3 },
   { id: 'money-moment', name: 'A money moment with God', description: 'His provision, your worries, and who you could bless', kind: 'guided', bestTime: 'any', countsAs: ['practice'], area: 'money', cadence: 'weekly', minutes: 5 },
   { id: 'relational-examen', name: 'Relational examen', description: 'Look back on your week with the people you love', kind: 'guided', bestTime: 'any', countsAs: ['practice'], area: 'relationships', cadence: 'weekly', minutes: 8 },
-  { id: 'serve', name: 'Serve', description: 'Love someone in a practical way', kind: 'check', bestTime: 'any', countsAs: ['checkin'], area: 'relationships', cadence: 'daily' },
+  { id: 'serve', name: 'Loving your neighbor', description: 'One person, one act of love this week', kind: 'guided', bestTime: 'any', countsAs: ['practice'], area: 'relationships', cadence: 'weekly', minutes: 5 },
+  { id: 'after-sunday', name: 'After Sunday', description: 'What you heard about God at church, and one thing to live out', kind: 'guided', bestTime: 'any', countsAs: ['practice'], area: 'relationships', cadence: 'weekly', minutes: 5 },
+  { id: 'finding-church', name: 'Finding a church', description: 'What to look for, and questions to ask on a visit', kind: 'guided', bestTime: 'any', countsAs: ['practice'], area: 'relationships', cadence: 'when-needed', minutes: 8 },
+  { id: 'church-visit', name: 'After a church visit', description: 'Look back on a visit with God', kind: 'guided', bestTime: 'any', countsAs: ['practice'], area: 'relationships', cadence: 'when-needed', minutes: 5 },
   { id: 'share', name: 'Share your faith', description: 'Tell someone what God has done', kind: 'check', bestTime: 'any', countsAs: ['checkin'], area: 'relationships', cadence: 'daily' },
 ];
 
@@ -150,12 +158,16 @@ export function getRhythm(): string[] {
         return DEFAULT_RHYTHM;
       }
     }
-    if (Array.isArray(ids)) return ids.filter((id): id is string => typeof id === 'string' && !!getPractice(id));
+    if (Array.isArray(ids)) {
+      // Serve became weekly (Loving your neighbor): it moves to this week's list
+      if (ids.includes('serve') && !getWeekly().includes('serve')) saveWeekly([...getWeekly(), 'serve']);
+      return ids.filter((id): id is string => typeof id === 'string' && !!getPractice(id) && getPractice(id)!.cadence !== 'weekly');
+    }
   } catch {
     /* fall through */
   }
   // Until they choose: the rhythm that suits their season (src/lib/experience.ts)
-  return getExperience().rhythm.filter(id => !!getPractice(id));
+  return getExperience().rhythm.filter(id => !!getPractice(id) && getPractice(id)!.cadence !== 'weekly');
 }
 
 // ---- This week's practices (weekly ones they've chosen) ----
