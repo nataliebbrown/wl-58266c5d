@@ -27,7 +27,7 @@ export interface GuidedStep {
 }
 
 export interface GuidedPractice {
-  id: 'pray' | 'examen' | 'gratitude';
+  id: 'pray' | 'examen' | 'gratitude' | 'pray-first';
   name: string;
   intro: string;
   activity: ActivityType;

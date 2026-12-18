@@ -24,6 +24,16 @@ interface StepBase {
   detail: string;
   tag?: string;
   time?: string;
+  /** For people new to all this (src/lib/home/firstSteps.ts): why it matters, in a line */
+  why?: string;
+  /** …a few more sentences under "Why?" */
+  more?: string;
+  /** …and what to expect */
+  how?: string;
+  /** Questions to tap (Sophia's step) */
+  examples?: { label: string; prompt: string }[];
+  /** A first-reading guide to open beside the passage */
+  guide?: string;
 }
 
 export type BeginnerStep = StepBase &

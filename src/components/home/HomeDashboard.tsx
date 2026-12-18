@@ -27,6 +27,8 @@ import { HomeIntention } from './HomeIntention';
 import { HomeBackdrop } from './HomeBackdrop';
 import { HomeWeek } from './HomeWeek';
 import { HomeStartHere, homeEvent } from './HomeStartHere';
+import { HomeFirstWeek } from './HomeFirstWeek';
+import { firstStepsFor, getFirstWeek, withFirstSteps } from '@/lib/home/firstSteps';
 import { HomeJournal } from './HomeJournal';
 import { HomeTimeWalk } from './HomeTimeWalk';
 import { HomeBreathe } from './HomeBreathe';
@@ -101,7 +103,8 @@ function withComfort(plan: ReturnType<typeof beginnerPlanFor>, c: ComfortPassage
   return {
     ...plan,
     firstReading: { book: c.book, chapter: c.chapter, title: c.title, invite },
-    steps: plan.steps.map(st => (st.kind === 'read' ? { ...st, label: `Read ${c.label}`, detail: c.title, book: c.book, chapter: c.chapter } : st)),
+    // Today's passage in place of the first reading (and not its guide, which is for that passage)
+    steps: plan.steps.map(st => (st.kind === 'read' ? { ...st, label: `Read ${c.label}`, detail: c.title, book: c.book, chapter: c.chapter, why: undefined, more: undefined, how: undefined, guide: undefined } : st)),
   };
 }
 
@@ -118,7 +121,9 @@ function useHomeData(night: boolean, beginner: boolean, previewPersona: string |
   const gentle = !!daily;
   const comfort = daily === 'questions' ? questionsForToday() : comfortForToday();
   const dailyInvite = daily === 'questions' ? 'Scripture asks hard questions too. You’re in good company.' : 'A short passage to rest in. There’s no rush.';
-  const starter = gentle ? withComfort(beginnerPlanFor(quiz.spiritualBackground), comfort, dailyInvite) : beginnerPlanFor(quiz.spiritualBackground);
+  // New to faith, or exploring: each step says why and how (drafts until reviewed: src/lib/home/firstSteps.ts)
+  const firstPlan = withFirstSteps(beginnerPlanFor(quiz.spiritualBackground), personaFor(quiz.spiritualBackground));
+  const starter = gentle ? withComfort(firstPlan, comfort, dailyInvite) : firstPlan;
   const curriculum = useMemo(() => getCurriculumForUser(quiz), [quiz]);
   const percent = getProgressPercentage(curriculum);
   // The lesson they were on (only once they've started), for "Continue: …"
@@ -308,6 +313,17 @@ export function HomeDashboard() {
   const forcedBeginner = params.get('beginner');
   const beginner = !graduated && (forcedBeginner === '1' || (forcedBeginner !== '0' && isBeginner()));
   const data = useHomeData(night, beginner, params.get('persona'), forcedBeginner === '1');
+  // The first week: offered when the first steps are done, shown once begun
+  const persona = personaFor(data.quiz.spiritualBackground);
+  const weekCopy = firstStepsFor(persona);
+  const firstWeekOffer = weekCopy ? { persona, title: weekCopy.week.title } : undefined;
+  const [firstWeekOn, setFirstWeekOn] = useState(() => {
+    const w = getFirstWeek();
+    return !!w && !w.dismissed;
+  });
+  useEffect(() => {
+    if (graduated) setFirstWeekOn(!!getFirstWeek() && !getFirstWeek()?.dismissed);
+  }, [graduated]);
   // How Home adapts to their answers (re-rendered when the answers change in Settings)
   useExperience();
   const exp = experienceFor(data.quiz);
@@ -516,7 +532,9 @@ export function HomeDashboard() {
         {/* A hard season: a minute to breathe comes before anything else */}
         {exp.home.breatheFirst && <HomeBreathe theme={theme} gentle />}
         {discovery && !discoveryDone && <DiscoveryThread theme={theme} discovery={discovery} />}
-        {beginner && !discoveryDone && <HomeStartHere theme={theme} plan={startHerePlan} onGraduate={() => setGraduated(true)} />}
+        {beginner && !discoveryDone && <HomeStartHere theme={theme} plan={startHerePlan} onGraduate={() => setGraduated(true)} firstWeek={firstWeekOffer} />}
+        {/* After the first steps: a week of short readings (new to faith, exploring) */}
+        {!beginner && firstWeekOn && <HomeFirstWeek theme={theme} onDone={() => setFirstWeekOn(false)} />}
         {discovery && wantsTeaching(data.quiz) && (
           <DiscoveryTeach
             theme={theme}

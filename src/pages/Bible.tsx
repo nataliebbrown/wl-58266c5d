@@ -1,3 +1,5 @@
+import { FirstReadingGuide } from '@/components/bible/FirstReadingGuide';
+import { guideById } from '@/lib/home/firstSteps';
 import { MODULE_CARD_STYLE } from '@/lib/moduleAmbient';
 import { useState, useCallback, useEffect, useRef, lazy, Suspense, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -59,7 +61,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const locationState = !embedded
-    ? (location.state as { initialReference?: BibleReference; conversationId?: string; planDay?: PlanDayState; walkthrough?: string; discover?: DiscoveryRequest; guided?: GuidedLaunch; teach?: { book: string; chapter: number; start: number; end: number }; studyTool?: StudyTab } | null)
+    ? (location.state as { initialReference?: BibleReference; conversationId?: string; planDay?: PlanDayState; walkthrough?: string; discover?: DiscoveryRequest; guided?: GuidedLaunch; teach?: { book: string; chapter: number; start: number; end: number }; studyTool?: StudyTab; firstSteps?: string } | null)
     : null;
   const stateRef = locationState?.initialReference;
   const incomingConversationId = locationState?.conversationId ?? null;
@@ -681,6 +683,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
 
   // A pause to pray before opening the Word (once a day by default; they choose how often). Not over a
   // tour that's about to show the page, and not when the Bible is shown inside another page.
+  const [firstGuide, setFirstGuide] = useState(() => (locationState?.firstSteps ? guideById(locationState.firstSteps) : null));
   const [praying, setPraying] = useState(() => !embedded && prayerDue() && !peekTour(['guided-study', 'deep-dive']));
   // Notes on the chapter, floating over the page while studying
   const [notesFloating, setNotesFloating] = useFloatingJournal('bible');
@@ -765,6 +768,8 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
       {/* Arrived from "where to begin": Sophia's tour of the page */}
       {pageTour}
       {praying && <PrayerPause onClose={() => setPraying(false)} />}
+      {/* A first reading (new to faith, or exploring): a guide beside the passage, after the prayer pause */}
+      {firstGuide && !praying && reference?.book === firstGuide.book && reference?.chapter === firstGuide.chapter && <FirstReadingGuide guide={firstGuide} onClose={() => setFirstGuide(null)} />}
       {notesFloating && mode === 'study' && !embedded && reference && <FloatingPassageJournal book={reference.book} chapter={reference.chapter} onClose={() => setNotesFloating(false)} />}
       {/* Mobile navigator toggle (hidden when embedded) */}
       {!embedded && (

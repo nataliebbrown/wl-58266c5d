@@ -10,6 +10,7 @@ import { formatDay, getActivePlan, getPlanDay, getTodayPlanDay, type PlanDayStat
 import { PRACTICES, checkIn, getPractice, getRhythm, isPracticeDone, orderForTime, saveRhythm, type Practice } from '@/lib/today/practices';
 import { getGuidedPractice, type GuidedPractice } from '@/lib/today/guided';
 import { formatTime, getTimes, nextUp, rhythmByTime, timeOf } from '@/lib/today/rhythmTimes';
+import { firstPrayer } from '@/lib/home/firstSteps';
 import { GuidedPracticePlayer } from '@/components/today/GuidedPracticePlayer';
 import { Check } from './homeIcons';
 import { TYPE, type HomeTheme } from './homeTheme';
@@ -38,7 +39,9 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
   // "Pray for one minute" on the Start here card opens the guided prayer here
   useEffect(() => {
     const onStart = (e: Event) => {
-      const g = getGuidedPractice((e as CustomEvent<string>).detail);
+      const id = (e as CustomEvent<string>).detail;
+      // The first prayer for someone new (src/lib/home/firstSteps.ts), or a guided practice
+      const g = getGuidedPractice(id) ?? firstPrayer(id);
       if (g) setGuided(g);
     };
     window.addEventListener('home:start-practice', onStart);

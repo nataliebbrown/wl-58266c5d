@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useExperience } from '@/lib/experience';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
-import { graduateHome, isStepDone, markVisited, type BeginnerPlan, type BeginnerStep } from '@/lib/home/beginner';
+import { graduateHome, isStepDone, markVisited, type BeginnerPlan, type BeginnerStep, type PersonaId } from '@/lib/home/beginner';
+import { startFirstWeek } from '@/lib/home/firstSteps';
 import { getSessions } from '@/lib/studyMethods/sessions';
 import { Check } from './homeIcons';
 import { TYPE, type HomeTheme } from './homeTheme';
@@ -13,7 +14,9 @@ export function homeEvent(name: 'home:edit-intention' | 'home:start-practice' | 
 }
 
 /** The beginner's "Start here" card: three first steps, chosen for who they are */
-export function HomeStartHere({ theme, plan, onGraduate }: { theme: HomeTheme; plan: BeginnerPlan; onGraduate: () => void }) {
+export function HomeStartHere({ theme, plan, onGraduate, firstWeek }: { theme: HomeTheme; plan: BeginnerPlan; onGraduate: () => void; firstWeek?: { persona: PersonaId; title: string } }) {
+  // Which step's "Why?" is open
+  const [openWhy, setOpenWhy] = useState<string | null>(null);
   const navigate = useNavigate();
   const [, setVersion] = useState(0);
   const refresh = useCallback(() => setVersion(v => v + 1), []);
@@ -38,7 +41,8 @@ export function HomeStartHere({ theme, plan, onGraduate }: { theme: HomeTheme; p
   const go = (step: BeginnerStep) => {
     switch (step.kind) {
       case 'read':
-        return navigate('/bible', { state: { initialReference: { book: step.book, chapter: step.chapter } } });
+        // A first reading opens with its guide beside it
+        return navigate('/bible', { state: { initialReference: { book: step.book, chapter: step.chapter }, ...(step.guide ? { firstSteps: step.guide } : {}) } });
       case 'sophia':
         return homeEvent(step.prompt ? 'home:ask-sophia' : 'home:focus-sophia', step.prompt);
       case 'practice':
@@ -71,7 +75,7 @@ export function HomeStartHere({ theme, plan, onGraduate }: { theme: HomeTheme; p
         </span>
         <div className="flex items-baseline justify-between gap-3">
           <h3 className={TYPE.heading} style={{ color: theme.card.title }}>
-            {allDone ? 'You’ve found your footing' : plan.title}
+            {allDone ? (firstWeek ? 'You’ve taken your first steps' : 'You’ve found your footing') : plan.title}
           </h3>
           {!gentle && (
             <span className={`shrink-0 ${TYPE.small}`} style={{ color: theme.portraits.desc, opacity: 0.75 }}>
@@ -80,7 +84,7 @@ export function HomeStartHere({ theme, plan, onGraduate }: { theme: HomeTheme; p
           )}
         </div>
         <p className={TYPE.bodyL} style={{ color: theme.portraits.desc }}>
-          {allDone ? 'Everything else on Home is ready whenever you are.' : plan.intro}
+          {allDone ? (firstWeek ? 'Ready for a little more? Seven short readings, one a day, about five minutes each.' : 'Everything else on Home is ready whenever you are.') : plan.intro}
         </p>
         <span className="h-px w-full" style={{ background: theme.card.divider }} />
       </div>
@@ -101,16 +105,72 @@ export function HomeStartHere({ theme, plan, onGraduate }: { theme: HomeTheme; p
                 )}
                 <span className={`font-medium ${TYPE.bodyL} ${done[i] ? 'line-through decoration-white/40 opacity-60' : ''}`}>{step.label}</span>
                 <span className={`${TYPE.small}`} style={{ color: theme.portraits.desc, opacity: done[i] ? 0.6 : 0.9 }}>
-                  {step.detail}
+                  {step.why ?? step.detail}
                 </span>
               </span>
               {!done[i] && <ChevronRight className="mt-1 size-4 shrink-0 text-white/50 group-hover:text-white" />}
             </button>
+            {/* New to all this: why it matters and how, and questions to start with */}
+            {(step.more || step.examples) && (
+              <div className="ml-[42px] mt-1.5 flex flex-col gap-2">
+                {step.more && (
+                  <button
+                    type="button"
+                    aria-expanded={openWhy === step.id}
+                    onClick={() => setOpenWhy(o => (o === step.id ? null : step.id))}
+                    className={`self-start font-medium underline-offset-4 hover:underline ${TYPE.small}`}
+                    style={{ color: theme.card.title, opacity: 0.85 }}
+                  >
+                    {openWhy === step.id ? 'Less' : 'Why this?'}
+                  </button>
+                )}
+                {openWhy === step.id && (
+                  <div className={`flex flex-col gap-1.5 rounded-2xl px-4 py-3 ${TYPE.small}`} style={{ background: 'rgba(255,255,255,0.06)', color: theme.portraits.desc }}>
+                    <p>{step.more}</p>
+                    {step.how && <p className="text-white/85">{step.how}</p>}
+                  </div>
+                )}
+                {step.examples && (
+                  <div className="flex flex-wrap gap-2">
+                    {step.examples.map(x => (
+                      <button key={x.label} type="button" onClick={() => homeEvent('home:ask-sophia', x.prompt)} className={`rounded-full border border-white/20 px-3 py-1 text-white/85 transition-colors hover:border-white/45 hover:text-white ${TYPE.small}`}>
+                        {x.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </li>
         ))}
       </ul>
 
-      {allDone ? (
+      {allDone && firstWeek ? (
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <button
+            type="button"
+            onClick={() => {
+              startFirstWeek(firstWeek.persona);
+              graduateHome();
+              onGraduate();
+            }}
+            className={`h-11 rounded-[22px] px-6 font-medium transition-opacity hover:opacity-90 ${TYPE.body}`}
+            style={{ background: theme.reading.cta, color: theme.reading.ctaText }}
+          >
+            Begin {firstWeek.title.toLowerCase().startsWith('your') ? firstWeek.title.replace(/^Your/, 'your') : firstWeek.title.replace(/^A/, 'a')}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              graduateHome();
+              onGraduate();
+            }}
+            className={`text-white/60 underline-offset-4 hover:text-white hover:underline ${TYPE.small}`}
+          >
+            Not now, show me everything
+          </button>
+        </div>
+      ) : allDone ? (
         <button
           type="button"
           onClick={() => {
