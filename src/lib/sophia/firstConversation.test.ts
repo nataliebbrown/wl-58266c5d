@@ -27,9 +27,7 @@ describe('a first conversation with Sophia', () => {
     }
   });
 
-  it('is a draft until reviewed', () => {
-    expect(firstConversationAvailable()).toBe(false);
-    store.set('wl-preview-drafts', '1');
+  it('is reviewed and live', () => {
     expect(firstConversationAvailable()).toBe(true);
   });
 

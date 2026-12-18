@@ -5,7 +5,7 @@
 // live on the server (supabase/functions/_shared/first-conversation.json) so her voice can read them
 // by name; her replies are read aloud only with chat-sophia's signature on them.
 //
-// The opening lines are hand-written: drafts until reviewed (docs/first-conversation-review.md).
+// The opening lines are hand-written and were approved 2026-12-17 (docs/first-conversation-review.md).
 
 import FIRST from '../../../supabase/functions/_shared/first-conversation.json';
 import { previewingDrafts } from '@/lib/drafts';

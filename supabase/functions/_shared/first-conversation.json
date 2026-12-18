@@ -1,6 +1,6 @@
 {
-  "note": "Sophia's first words in 'Talk with Sophia' (where to begin). The app shows these and the voice function reads them (only these words, by key). Hand-written: drafts until reviewed (reviewed below; review list docs/first-conversation-review.md).",
-  "reviewed": false,
+  "note": "Sophia's first words in 'Talk with Sophia' (where to begin). The app shows these and the voice function reads them (only these words, by key). Hand-written: approved 2026-12-17 (docs/first-conversation-review.md). Changes need review again: set reviewed to false.",
+  "reviewed": true,
   "openings": {
     "new_to_faith": {
       "text": "You said you’re new to all of this, and I’m really glad you’re here. What made you curious about God?",
