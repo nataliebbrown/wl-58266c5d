@@ -6,7 +6,8 @@ const NoiseOrb = lazy(() => import('@/components/NoiseOrb'));
 interface BubbleAction {
   label: string;
   onClick: () => void;
-  variant?: 'primary' | 'secondary';
+  /** primary: filled; outline: a bordered pill; secondary: plain text */
+  variant?: 'primary' | 'outline' | 'secondary';
 }
 
 interface SophiaBubbleProps {
@@ -111,6 +112,8 @@ export function SophiaBubble({
                     className={
                       action.variant === 'secondary'
                         ? 'text-xs text-foreground/45 hover:text-foreground/70 transition-colors'
+                        : action.variant === 'outline'
+                        ? 'px-4 py-1.5 rounded-full text-xs font-medium border border-foreground/30 text-foreground/85 hover:border-foreground/55 hover:bg-foreground/[0.06] hover:text-foreground active:scale-95 transition-all duration-200'
                         : 'px-4 py-1.5 rounded-full text-xs font-medium bg-foreground text-background hover:bg-foreground/80 hover:scale-105 active:scale-95 transition-all duration-200'
                     }
                   >

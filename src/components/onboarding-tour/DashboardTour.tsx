@@ -33,7 +33,7 @@ interface DashboardTourProps {
   order?: readonly TourStepId[];
   /** Sophia's words for a card, in place of her usual ones */
   messages?: Partial<Record<TourStepId, string>>;
-  /** How it ends: Sophia, beside a card, asking what's next (the first choice is the main one) */
+  /** How it ends: Sophia, beside a card, asking what's next (all choices as equal outline buttons) */
   ending?: { at: TourStepId; text: string; choices: { label: string; action: string }[] };
 }
 
@@ -619,7 +619,7 @@ export function DashboardTour({
                 onTypingComplete={handleTypingComplete}
                 actions={
                   ending
-                    ? ending.choices.map((c, i) => ({ label: c.label, onClick: () => handleFinale(c.action), variant: i === 0 ? ('primary' as const) : ('secondary' as const) }))
+                    ? ending.choices.map(c => ({ label: c.label, onClick: () => handleFinale(c.action), variant: 'outline' as const }))
                     : [
                         {
                           label: finale.cta,
