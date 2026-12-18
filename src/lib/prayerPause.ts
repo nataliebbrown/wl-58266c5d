@@ -93,7 +93,7 @@ export const PRAYER: { line: string; cite?: Cite }[] = [
 // ---- For their season (drafts until reviewed: docs/experience-review.md) ----
 //
 // The same pause, worded for where they are: a hard season, questions or doubts, or exploring faith.
-// Shown only once reviewed (or when previewing drafts with ?drafts=1); until then everyone sees the
+// Approved 2026-12-17. New wording added here starts as reviewed: false (shown only with ?drafts=1); until then everyone sees the
 // words above. Quotations are the Berean Standard Bible.
 
 export interface PauseWords {
@@ -123,7 +123,7 @@ export const PAUSE_VARIANTS: Record<Exclude<PrayerVariant, 'standard'>, PauseWor
       { line: 'Speak gently to me through Your Word, and let me find You in it.' },
       { line: 'Amen.' },
     ],
-    reviewed: false,
+    reviewed: true,
   },
   doubt: {
     heading: 'Before you open the Word, bring your questions.',
@@ -141,7 +141,7 @@ export const PAUSE_VARIANTS: Record<Exclude<PrayerVariant, 'standard'>, PauseWor
       { line: 'Give me wisdom where I lack it.', cite: c('James 1:5', 'James', 1, 5) },
       { line: 'Meet me in what I read today. Amen.' },
     ],
-    reviewed: false,
+    reviewed: true,
   },
   exploring: {
     heading: 'Before you read, a quiet moment.',
@@ -158,7 +158,7 @@ export const PAUSE_VARIANTS: Record<Exclude<PrayerVariant, 'standard'>, PauseWor
       { line: 'help me see what is really here as I read.' },
       { line: 'Amen.' },
     ],
-    reviewed: false,
+    reviewed: true,
   },
 };
 

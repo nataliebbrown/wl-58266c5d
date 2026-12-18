@@ -30,11 +30,12 @@ import { HomeIntention } from './HomeIntention';
 import { HomeBackdrop } from './HomeBackdrop';
 import { HomeWeek } from './HomeWeek';
 import { HomeStartHere, homeEvent } from './HomeStartHere';
-import { HomeFirstWeek } from './HomeFirstWeek';
+import { HomeFirstWeek, HomeFirstWeekOffer } from './HomeFirstWeek';
+import { HomeInstallNote } from './HomeInstallNote';
 import { HomeHeartToday } from './HomeHeartToday';
 import { DailyCheckIn } from '@/components/checkin/DailyCheckIn';
 import { shapeOf, skippedToday, todaysCheckIn } from '@/lib/checkin/checkin';
-import { firstStepsFor, getFirstWeek, withFirstSteps } from '@/lib/home/firstSteps';
+import { firstStepsFor, firstWeekOffered, getFirstWeek, withFirstSteps } from '@/lib/home/firstSteps';
 import { HomeJournal } from './HomeJournal';
 import { HomeTimeWalk } from './HomeTimeWalk';
 import { HomeBreathe } from './HomeBreathe';
@@ -324,6 +325,7 @@ export function HomeDashboard() {
   // The first week: offered when the first steps are done, shown once begun
   const persona = personaFor(data.quiz.spiritualBackground);
   const weekCopy = firstStepsFor(persona);
+  const [weekOffer, setWeekOffer] = useState(() => firstWeekOffered(persona));
   const firstWeekOffer = weekCopy ? { persona, title: weekCopy.week.title } : undefined;
   const [firstWeekOn, setFirstWeekOn] = useState(() => {
     const w = getFirstWeek();
@@ -605,6 +607,8 @@ export function HomeDashboard() {
         {beginner && !discoveryDone && <HomeStartHere theme={theme} plan={startHerePlan} onGraduate={() => setGraduated(true)} firstWeek={firstWeekOffer} />}
         {/* After the first steps: a week of short readings (new to faith, exploring) */}
         {!beginner && firstWeekOn && <HomeFirstWeek theme={theme} onDone={() => setFirstWeekOn(false)} />}
+        {/* "Start here" went before they began the first week: offered once more */}
+        {!beginner && !firstWeekOn && weekOffer && <HomeFirstWeekOffer theme={theme} persona={persona} onBegin={() => setFirstWeekOn(true)} onDecline={() => setWeekOffer(false)} />}
         {discovery && wantsTeaching(data.quiz) && (
           <DiscoveryTeach
             theme={theme}
@@ -624,8 +628,9 @@ export function HomeDashboard() {
               return !beginner || data.has.history ? <HomeTimeWalk key={card} theme={theme} /> : null;
             case 'constellation':
               return !beginner || data.insightCount > 0 || hasLight ? <Constellation key={card} theme={theme} onExplore={state => navigate('/constellation', state ? { state } : undefined)} /> : null;
+            // This week lives in the right column now, above Sophia's pane
             case 'week':
-              return !beginner || data.has.week ? <HomeWeek key={card} theme={theme} /> : null;
+              return null;
             case 'journal':
               return !beginner ? <HomeJournal key={card} theme={theme} readingPlace={data.day.place} /> : null;
             case 'lead':
@@ -640,9 +645,14 @@ export function HomeDashboard() {
               return null;
           }
         })}
+        {/* A few days in: keep Wholelicity in your Dock (once in a while, until installed) */}
+        <HomeInstallNote theme={theme} />
       </div>
     </>
   );
+
+  // This week, in the right column above Sophia's pane (for a new reader, once there's a week to show)
+  const weekCard = !beginner || data.has.week ? <HomeWeek theme={theme} compact /> : null;
 
   return (
     <div ref={footerRoot} className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[#2b2b2b] font-sans">
@@ -673,8 +683,11 @@ export function HomeDashboard() {
                 {readingCards}
               </CenterColumn>
 
-              {/* Hugs its content; never taller than the space above the bottom margin */}
-              <HomeSophia theme={theme} reflection={data.reflection} questions={sophiaQuestions} day={data.day} className="absolute right-0 top-0 z-[2] w-[400px]" style={{ maxHeight: `calc(100% - ${SIDE_BOTTOM}px)`, minHeight: leftHeight || undefined }} />
+              {/* The right column: this week, then Sophia's pane (hugs its content; never taller than the space above the bottom margin) */}
+              <div className="absolute right-0 top-0 z-[2] flex w-[400px] flex-col gap-8" style={{ maxHeight: `calc(100% - ${SIDE_BOTTOM}px)`, minHeight: leftHeight || undefined }}>
+                {weekCard}
+                <HomeSophia theme={theme} reflection={null} questions={sophiaQuestions} day={data.day} className="min-h-0 flex-1" />
+              </div>
             </div>
           </div>
         ) : tablet ? (
@@ -692,7 +705,8 @@ export function HomeDashboard() {
               <div data-tour="scripture-card" className="flex min-w-0 flex-1 flex-col gap-8">{readingCards}</div>
               <div className="flex w-[340px] shrink-0 flex-col gap-6">
                 {leftColumn}
-                <HomeSophia theme={theme} reflection={data.reflection} questions={sophiaQuestions} day={data.day} className="max-h-[680px]" />
+                {weekCard}
+                <HomeSophia theme={theme} reflection={null} questions={sophiaQuestions} day={data.day} className="max-h-[680px]" />
               </div>
             </div>
           </div>
@@ -707,7 +721,8 @@ export function HomeDashboard() {
               <div className="h-px w-full" style={{ background: theme.divider }} />
             </div>
             <div data-tour="scripture-card" className="flex flex-col gap-6">{readingCards}</div>
-            <HomeSophia theme={theme} reflection={data.reflection} questions={sophiaQuestions} day={data.day} className="max-h-[680px]" />
+            {weekCard}
+            <HomeSophia theme={theme} reflection={null} questions={sophiaQuestions} day={data.day} className="max-h-[680px]" />
             <div className="flex flex-col gap-6">{leftColumn}</div>
           </div>
         )}

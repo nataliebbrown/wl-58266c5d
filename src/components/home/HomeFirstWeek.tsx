@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useExperience } from '@/lib/experience';
-import { dismissFirstWeek, firstStepsFor, getFirstWeek, weekProgress } from '@/lib/home/firstSteps';
+import { declineFirstWeek, dismissFirstWeek, firstStepsFor, getFirstWeek, startFirstWeek, weekProgress } from '@/lib/home/firstSteps';
+import type { PersonaId } from '@/lib/home/beginner';
 import { Check } from './homeIcons';
 import { TYPE, type HomeTheme } from './homeTheme';
 
@@ -100,6 +101,46 @@ export function HomeFirstWeek({ theme, onDone }: { theme: HomeTheme; onDone: () 
           Hide this week
         </button>
       )}
+    </section>
+  );
+}
+
+/** The first week, offered again when "Start here" has gone before they began it */
+export function HomeFirstWeekOffer({ theme, persona, onBegin, onDecline }: { theme: HomeTheme; persona: PersonaId; onBegin: () => void; onDecline: () => void }) {
+  const copy = firstStepsFor(persona);
+  if (!copy) return null;
+  return (
+    <section data-testid="home-first-week-offer" className="flex w-full flex-col gap-4 overflow-hidden rounded-[28px] border px-[30px] py-7 max-sm:px-5" style={{ background: theme.constellation.bg, borderColor: theme.card.border }}>
+      <p className={`${TYPE.label} text-white/75`}>Whenever you’re ready</p>
+      <h3 className={TYPE.heading} style={{ color: theme.card.title }}>
+        {copy.week.title}
+      </h3>
+      <p className={TYPE.bodyL} style={{ color: theme.portraits.desc }}>
+        {copy.week.intro}
+      </p>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <button
+          type="button"
+          onClick={() => {
+            startFirstWeek(persona);
+            onBegin();
+          }}
+          className={`h-11 rounded-[22px] px-6 font-medium transition-opacity hover:opacity-90 ${TYPE.body}`}
+          style={{ background: theme.reading.cta, color: theme.reading.ctaText }}
+        >
+          Begin the week
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            declineFirstWeek();
+            onDecline();
+          }}
+          className={`text-white/60 underline-offset-4 hover:text-white hover:underline ${TYPE.small}`}
+        >
+          No thanks
+        </button>
+      </div>
     </section>
   );
 }

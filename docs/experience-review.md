@@ -7,11 +7,11 @@ arrangement (what's shown first, what's hidden, defaults). The hand-written word
 
 ## The pause before Scripture, by season — `src/lib/prayerPause.ts` (`PAUSE_VARIANTS`)
 
-Until reviewed, everyone sees the standard pause. Quotations are the Berean Standard Bible (checked).
+**Approved 2026-12-17:** all three are live. (Before that, everyone saw the standard pause.) Quotations are the Berean Standard Bible (checked).
 
-- [ ] **Hard season** (`hard-days`): “Before you open the Word, rest a moment.” Psalm 34:18 · Matthew 11:28. A short prayer for tired days.
-- [ ] **Questions or doubts** (`doubt`): “Before you open the Word, bring your questions.” Mark 9:24 · Jeremiah 29:13 · James 1:5.
-- [ ] **Exploring faith** (`exploring`): “Before you read, a quiet moment.” Jeremiah 29:13 · Acts 17:27. Invites prayer without assuming belief (“God, if You are there…”).
+- [x] **Hard season** (`hard-days`): “Before you open the Word, rest a moment.” Psalm 34:18 · Matthew 11:28. A short prayer for tired days.
+- [x] **Questions or doubts** (`doubt`): “Before you open the Word, bring your questions.” Mark 9:24 · Jeremiah 29:13 · James 1:5.
+- [x] **Exploring faith** (`exploring`): “Before you read, a quiet moment.” Jeremiah 29:13 · Acts 17:27. Invites prayer without assuming belief (“God, if You are there…”).
 
 ## Live without review (references and the catalog's own Scripture)
 

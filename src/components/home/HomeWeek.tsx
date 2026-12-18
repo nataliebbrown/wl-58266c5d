@@ -5,7 +5,8 @@ import { daysPracticedThisWeek, getRhythm, orderForTime, weekDots } from '@/lib/
 import { TYPE, type HomeTheme } from './homeTheme';
 
 /** "This week": a gentle look back at your rhythm, no streaks */
-export function HomeWeek({ theme }: { theme: HomeTheme }) {
+/** compact: the right column's version, above Sophia's pane (smaller padding, dots across the full width) */
+export function HomeWeek({ theme, compact = false }: { theme: HomeTheme; compact?: boolean }) {
   const { period } = useTimePeriod();
   const events = useMemo(() => getActivities(), []);
   const today = dateKey(new Date());
@@ -14,15 +15,21 @@ export function HomeWeek({ theme }: { theme: HomeTheme }) {
     .filter(x => x.n > 0);
 
   return (
-    <section className="flex w-full flex-col gap-5 overflow-hidden rounded-[28px] border px-[30px] pb-7 pt-7 max-sm:px-5" style={{ background: theme.constellation.bg, borderColor: theme.card.border }}>
-      <div className="flex w-full flex-col gap-[15px]">
-        <h3 className={TYPE.heading} style={{ color: theme.card.title }}>
+    <section data-testid="home-week" className={`flex w-full shrink-0 flex-col overflow-hidden rounded-[28px] border max-sm:px-5 ${compact ? 'gap-4 px-6 py-5' : 'gap-5 px-[30px] pb-7 pt-7'}`} style={{ background: theme.constellation.bg, borderColor: theme.card.border }}>
+      {compact ? (
+        <p className={TYPE.label} style={{ color: theme.card.title }}>
           This week
-        </h3>
-        <span className="h-px w-full" style={{ background: theme.card.divider }} />
-      </div>
+        </p>
+      ) : (
+        <div className="flex w-full flex-col gap-[15px]">
+          <h3 className={TYPE.heading} style={{ color: theme.card.title }}>
+            This week
+          </h3>
+          <span className="h-px w-full" style={{ background: theme.card.divider }} />
+        </div>
+      )}
 
-      <div className="flex max-w-md justify-between">
+      <div className={`flex justify-between ${compact ? 'w-full' : 'max-w-md'}`}>
         {weekDots(events).map(d => {
           const isToday = d.key === today;
           return (

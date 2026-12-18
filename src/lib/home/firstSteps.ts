@@ -360,6 +360,26 @@ export function getFirstWeek(): { persona: PersonaId; startedAt: string; dismiss
   }
 }
 
+const OFFER_KEY = 'wl-first-week-offer';
+
+/** "Start here" has gone (closed, or its third day) before they began the first week: offer it once more, until they say no */
+export function firstWeekOffered(persona: PersonaId): boolean {
+  if (!firstStepsFor(persona) || getFirstWeek()) return false;
+  try {
+    return localStorage.getItem(OFFER_KEY) !== 'no';
+  } catch {
+    return false;
+  }
+}
+
+export function declineFirstWeek() {
+  try {
+    localStorage.setItem(OFFER_KEY, 'no');
+  } catch {
+    /* ignore */
+  }
+}
+
 export function dismissFirstWeek() {
   const w = getFirstWeek();
   if (!w) return;
