@@ -12,7 +12,9 @@ type Filter = 'all' | 'Hebrew' | 'Greek';
 
 export default function TranslationBridge() {
   const navigate = useNavigate();
-  const [selected, setSelected] = useState<KeyWord | null>(null);
+  // Home's word of the day opens straight to that word: navigate('/translation', { state: { word: id } })
+  const initialWord = (useLocation().state as { word?: string } | null)?.word;
+  const [selected, setSelected] = useState<KeyWord | null>(() => KEY_WORDS.find(k => k.id === initialWord) ?? null);
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const [hits, setHits] = useState<LexiconHit[] | null>(null);

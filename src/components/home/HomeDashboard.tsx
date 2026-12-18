@@ -39,6 +39,7 @@ import { DailyCheckIn } from '@/components/checkin/DailyCheckIn';
 import { shapeOf, skippedToday, todaysCheckIn } from '@/lib/checkin/checkin';
 import { firstStepsFor, firstWeekOffered, getFirstWeek, withFirstSteps } from '@/lib/home/firstSteps';
 import { HomeJournal } from './HomeJournal';
+import { HomeWord } from './HomeWord';
 import { HomeTimeWalk } from './HomeTimeWalk';
 import { HomeBreathe } from './HomeBreathe';
 import { HomeDeeper } from './HomeDeeper';
@@ -656,6 +657,8 @@ export function HomeDashboard() {
         return exp.home.breatheFirst ? null : <HomeBreathe theme={theme} gentle={false} />;
       case 'deeper':
         return !beginner ? <HomeDeeper theme={theme} passage={data.chapters?.[0] ?? getReadingHistory()[0]} /> : null;
+      case 'word':
+        return <HomeWord theme={theme} />;
       case 'path':
         return pathCard;
       case 'intention':
