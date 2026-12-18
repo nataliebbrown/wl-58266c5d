@@ -47,9 +47,6 @@ export default function TranslationBridge() {
   return (
     <div className="h-full overflow-auto">
       <div ref={topRef} className="max-w-3xl mx-auto px-4 sm:px-8 py-8 sm:py-12 font-sans">
-        <button type="button" onClick={() => navigate('/learn')} className="inline-flex items-center gap-1.5 text-sm text-foreground/50 hover:text-foreground mb-5">
-          <ArrowLeft className="w-4 h-4" /> Learn
-        </button>
         <h2 className="text-2xl font-semibold text-foreground mb-2">Translation Bridge</h2>
         <p className="text-foreground/55 leading-relaxed max-w-xl mb-8">
           See beneath the English — the Hebrew and Greek words of Scripture, what they mean, and why translations put them differently. Especially, what they reveal about God.

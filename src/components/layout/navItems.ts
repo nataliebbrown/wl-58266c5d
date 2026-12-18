@@ -8,6 +8,8 @@ import {
   GitBranch,
   Clock,
   Wind,
+  Languages,
+  CalendarDays,
   type LucideIcon,
 } from 'lucide-react';
 import type { ModuleType } from '@/types/wholelicity';
@@ -33,4 +35,6 @@ export const navItems: NavItem[] = [
   { icon: NotebookPen, label: 'Journal', id: 'journal', path: '/journal', available: true },
   { icon: GitBranch, label: 'Patterns', id: 'patterns', path: '/patterns', available: true, moduleType: 'patterns', hideOnMobile: true },
   { icon: Clock, label: 'TimeWalk', id: 'timewalk', path: '/timewalk', available: true, moduleType: 'timewalk', hideOnMobile: true },
+  { icon: Languages, label: 'Translation Bridge', id: 'translation', path: '/translation', available: true, hideOnMobile: true },
+  { icon: CalendarDays, label: 'Daily Bible reading', id: 'reading', path: '/reading', available: true, hideOnMobile: true },
 ];
