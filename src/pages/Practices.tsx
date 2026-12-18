@@ -173,9 +173,9 @@ export default function Practices() {
             ) : (
               <p className="px-4 py-2 text-[13px] text-foreground/50">Nothing yet this week.</p>
             )}
-            {suggestion?.status !== 'pending' && (
+            {suggestion?.status === 'dismissed' && (
               <button type="button" onClick={() => (askAgain(), refresh())} className="mt-2 inline-flex items-center gap-1 px-4 text-[13px] text-foreground/55 hover:text-foreground">
-                {suggestion?.status === 'accepted' ? 'Ask Sophia for more' : 'Ask Sophia for this week'} <ChevronRight className="size-4" />
+                Ask Sophia for this week <ChevronRight className="size-4" />
               </button>
             )}
           </section>

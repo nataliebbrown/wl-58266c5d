@@ -293,9 +293,9 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
       {!editing && (
         <div className="mt-7">
           <WeekSuggestionBox tone="home" version={version} onDone={refresh} />
-          {suggestion?.status !== 'pending' && (
+          {suggestion?.status === 'dismissed' && (
             <button type="button" onClick={() => (askAgain(), refresh())} className={`flex items-center gap-1 font-medium text-white/70 hover:text-white ${TYPE.small}`}>
-              {suggestion?.status === 'accepted' ? 'Ask Sophia for more' : 'Ask Sophia for this week'} <ChevronRight className="size-4" />
+              Ask Sophia for this week <ChevronRight className="size-4" />
             </button>
           )}
         </div>
