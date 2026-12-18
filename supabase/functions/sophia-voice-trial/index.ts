@@ -10,6 +10,7 @@
 // be used to make other audio or to run up the bill.
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { LIMITS, guard, tooBig } from "../_shared/guard.ts";
 import { RATE, READ_SPEED, READ_STYLE, silence, speak, SPEED, STYLE, wav } from "../_shared/voice.ts";
 import { RT_MODEL, readAll, fidelity, hear } from "../_shared/realtimeVoice.ts";
 
@@ -50,6 +51,9 @@ const SAMPLE = [
 
 serve(async req => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Public, so counted: no one can misuse it or run up the bill (../_shared/guard.ts)
+  const refused = tooBig(req, 10000) ?? (await guard(req, "sophia-voice-trial", LIMITS.trial));
+  if (refused) return refused;
   try {
     const { voice, take } = await req.json();
     // A second take (1-3) of the same trial, to hear how much it varies

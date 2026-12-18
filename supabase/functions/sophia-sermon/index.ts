@@ -14,6 +14,7 @@
 // With `peek`, only what's already recorded (never writes or records, so it costs nothing).
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { LIMITS, guard, tooBig } from "../_shared/guard.ts";
 import { generateJson, ModelError } from "../_shared/sophiaModel.ts";
 import { chapterVerses } from "../_shared/bible.ts";
 import { RATE, READ_SPEED, READ_STYLE, silence, speakLines, STYLE, wav } from "../_shared/voice.ts";
@@ -175,6 +176,9 @@ function check(segments, step: string, range: [number, number], paraCount: numbe
 
 serve(async req => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Public, so counted: no one can misuse it or run up the bill (../_shared/guard.ts)
+  const refused = tooBig(req, 80000) ?? (await guard(req, "sophia-sermon", LIMITS.content));
+  if (refused) return refused;
   try {
     const body = await req.json();
     const book = String(body.book ?? "");

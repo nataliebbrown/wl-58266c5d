@@ -11,6 +11,7 @@
 // Written once per verse and set of links, then shared (table thread_reaches).
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { LIMITS, guard, tooBig } from "../_shared/guard.ts";
 import { generateJson, ModelError } from "../_shared/sophiaModel.ts";
 import { bookInfo, chapterVerses } from "../_shared/bible.ts";
 
@@ -72,6 +73,9 @@ async function sha(text: string) {
 
 serve(async req => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Public, so counted: no one can misuse it or run up the bill (../_shared/guard.ts)
+  const refused = tooBig(req, 80000) ?? (await guard(req, "sophia-reach", LIMITS.content));
+  if (refused) return refused;
   try {
     const body = await req.json();
     const info = bookInfo(String(body.book ?? ""));

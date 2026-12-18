@@ -18,6 +18,8 @@
 // a place whose location is actually uncertain.
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { LIMITS, guard, tooBig } from "../_shared/guard.ts";
+import { named, plain } from "../_shared/clean.ts";
 import { generateJson, ModelError } from "../_shared/sophiaModel.ts";
 import { bookInfo, chapterVerses } from "../_shared/bible.ts";
 
@@ -157,6 +159,9 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), { status
 
 serve(async req => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Public, so counted: no one can misuse it or run up the bill (../_shared/guard.ts)
+  const refused = tooBig(req, 80000) ?? (await guard(req, "sophia-scholars", LIMITS.content));
+  if (refused) return refused;
   try {
     const body = await req.json();
     const info = bookInfo(String(body.book ?? ""));
@@ -167,14 +172,15 @@ serve(async req => {
     const last = verses[verses.length - 1].n;
 
     const key = `${VERSION}:BSB:${info.name}:${chapter}`;
-    const saved = body.debug ? null : await loadSaved(key);
+    const saved = await loadSaved(key);
     if (saved) return json({ notes: { ...saved.data, generated: { model: saved.model, createdAt: saved.created_at, cached: true } } });
 
     // Only places whose location is genuinely uncertain
     const places = (Array.isArray(body.places) ? body.places : [])
       .slice(0, 20)
-      .map(p => ({ name: String(p.name ?? "").slice(0, 60), verses: (Array.isArray(p.verses) ? p.verses : []).map(Number).filter(Number.isInteger), confidence: Number(p.confidence) || 0 }))
-      .filter(p => p.name && p.confidence < 500);
+      .map(p => ({ name: plain(p.name, 60), verses: (Array.isArray(p.verses) ? p.verses : []).map(Number).filter(Number.isInteger), confidence: Number(p.confidence) || 0 }))
+      // Only places really named in this chapter (checked against the BSB read here)
+      .filter(p => p.name && p.confidence < 500 && named(p.name, verses.map(v => v.text).join(" ")));
 
     byVerse.clear();
     const bsb = await getJson(`${API}/BSB/${info.usfm}/${chapter}.json`);
@@ -310,9 +316,9 @@ Remember: only real, documented questions; an empty list is fine.`;
     }
 
     const data = { book: info.name, chapter, questions };
-    if (!body.debug) await save(key, data, out.model);
+    await save(key, data, out.model);
     console.log("scholars", info.name, chapter, "considered", (out.data?.questions ?? []).length, "kept", questions.length, JSON.stringify(dropped).slice(0, 1500));
-    return json({ notes: { ...data, generated: { model: out.model, createdAt: new Date().toISOString(), cached: false } }, ...(body.debug ? { debug: { considered: candidates.map(q => `${q.kind}: ${q.question}`), dropped, usage: out.usage } } : {}) });
+    return json({ notes: { ...data, generated: { model: out.model, createdAt: new Date().toISOString(), cached: false } } });
   } catch (error) {
     console.error("Scholars error:", error);
     const status = error instanceof ModelError && error.status === 429 ? 429 : 500;

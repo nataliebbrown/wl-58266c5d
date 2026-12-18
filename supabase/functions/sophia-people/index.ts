@@ -9,6 +9,8 @@
 //   -> { link: { summary, refs: [{ book, chapter, verse, label }] } }
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { LIMITS, guard, tooBig } from "../_shared/guard.ts";
+import { named, plain } from "../_shared/clean.ts";
 import { generateJson, ModelError } from "../_shared/sophiaModel.ts";
 import { bookInfo, chapterVerses } from "../_shared/bible.ts";
 
@@ -79,6 +81,9 @@ const ID = /^[a-z0-9_]{2,60}$/;
 
 serve(async req => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Public, so counted: no one can misuse it or run up the bill (../_shared/guard.ts)
+  const refused = tooBig(req, 80000) ?? (await guard(req, "sophia-people", LIMITS.content));
+  if (refused) return refused;
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
   try {
     const body = await req.json();
@@ -86,7 +91,7 @@ serve(async req => {
     const b = body.b ?? {};
     if (!ID.test(a.id ?? "") || !ID.test(b.id ?? "") || a.id === b.id) return json({ error: "Two people, please." }, 400);
     const key = `${VERSION}:${[a.id, b.id].sort().join("|")}`;
-    const saved = body.debug ? null : await loadSaved(key);
+    const saved = await loadSaved(key);
     if (saved) return json({ link: saved, cached: true });
 
     // The verses naming both, read here (so nothing sent can put words in Scripture's mouth)
@@ -97,8 +102,8 @@ serve(async req => {
       const text = (await chapterVerses(info.name, Number(v.chapter))).find(x => x.n === Number(v.verse))?.text;
       if (text) verses.push(`${short(info.name)} ${v.chapter}:${v.verse}: ${text}`);
     }
-    const events = (Array.isArray(body.events) ? body.events : []).slice(0, 8).map(e => `${clip(e.title, 80)}${e.refs?.length ? ` (${e.refs.slice(0, 2).map(r => clip(r, 30)).join(", ")})` : ""}`);
-    const who = p => `${clip(p.name, 40)}${p.title && p.title !== p.name ? ` (${clip(p.title, 60)})` : ""}${p.bio ? `: ${clip(p.bio, 600)}` : ""}`;
+    const events = (Array.isArray(body.events) ? body.events : []).slice(0, 8).map(e => `${plain(e.title, 80)}${e.refs?.length ? ` (${e.refs.slice(0, 2).map(r => plain(r, 30)).join(", ")})` : ""}`);
+    const who = p => `${plain(p.name, 40)}${p.title && p.title !== p.name ? ` (${plain(p.title, 60)})` : ""}${p.bio ? `: ${plain(p.bio, 600)}` : ""}`;
 
     const { data, model } = await generateJson(
       [
@@ -108,10 +113,10 @@ serve(async req => {
           content: [
             `Person 1: ${who(a)}`,
             `Person 2: ${who(b)}`,
-            body.tie ? `Family tie: ${clip(body.tie, 80)}` : "",
+            body.tie ? `Family tie: ${plain(body.tie, 80)}` : "",
             events.length ? `Events they share:\n${events.join("\n")}` : "",
             verses.length ? `Verses that name both (BSB):\n${verses.join("\n")}` : "",
-            `How are ${clip(a.name, 40)} and ${clip(b.name, 40)} connected?`,
+            `How are ${plain(a.name, 40)} and ${plain(b.name, 40)} connected?`,
           ]
             .filter(Boolean)
             .join("\n\n"),
@@ -134,7 +139,9 @@ serve(async req => {
     const summary = clip(data?.summary, 400);
     if (!summary) return json({ error: "Sophia couldn't explain that one just now." }, 502);
     const link = { summary, refs };
-    await save(key, link, model);
+    // Shared with everyone only when both people are really named in the verses read here
+    const read = verses.join(" ");
+    if (named(a.name, read) && named(b.name, read)) await save(key, link, model);
     console.log(`sophia-people ${VERSION} ${key}: ${refs.length} refs (${model})`);
     return json({ link });
   } catch (e) {

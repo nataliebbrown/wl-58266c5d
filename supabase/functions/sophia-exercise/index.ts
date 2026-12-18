@@ -9,6 +9,7 @@
 // exercise's plan is written once and shared (table lesson_exercises); feedback is written fresh.
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { LIMITS, guard, tooBig } from "../_shared/guard.ts";
 import { generateJson, ModelError } from "../_shared/sophiaModel.ts";
 import { bookInfo, chapterVerses } from "../_shared/bible.ts";
 import EXERCISES from "../_shared/exercises.json" with { type: "json" };
@@ -167,6 +168,9 @@ async function savedPlan(key: string) {
 
 serve(async req => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Public, so counted: no one can misuse it or run up the bill (../_shared/guard.ts)
+  const refused = tooBig(req, 80000) ?? (await guard(req, "sophia-exercise", LIMITS.content));
+  if (refused) return refused;
   try {
     const body = await req.json();
     const lessonId = str(body.lessonId, 100);

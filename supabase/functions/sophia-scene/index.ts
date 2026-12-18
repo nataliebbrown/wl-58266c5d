@@ -11,6 +11,8 @@
 //   -> { scene: { key, setting, facts: [{ label, text }] } }
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { LIMITS, guard, tooBig } from "../_shared/guard.ts";
+import { named, plain } from "../_shared/clean.ts";
 import { generateJson, ModelError } from "../_shared/sophiaModel.ts";
 import { bookInfo, chapterVerses } from "../_shared/bible.ts";
 
@@ -79,6 +81,9 @@ const SEASONS = ["spring", "summer", "autumn", "winter"];
 
 serve(async req => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Public, so counted: no one can misuse it or run up the bill (../_shared/guard.ts)
+  const refused = tooBig(req, 80000) ?? (await guard(req, "sophia-scene", LIMITS.content));
+  if (refused) return refused;
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
   try {
     const body = await req.json();
@@ -93,7 +98,7 @@ serve(async req => {
 
     // One scene per place, passage, time and season: the key is built here, not taken from the request
     const key = `${VERSION}:${placeId}:${info.name.replace(/\s+/g, "_").toLowerCase()}_${chapter}_${verse}-${endVerse}:${time}${season ? `_${season}` : ""}`;
-    const saved = body.debug ? null : await loadSaved(key);
+    const saved = await loadSaved(key);
     if (saved) return json({ scene: { key, ...saved }, cached: true });
 
     const verses = (await chapterVerses(info.name, chapter)).filter(v => v.n >= verse && v.n <= endVerse);
@@ -105,9 +110,9 @@ serve(async req => {
         {
           role: "user",
           content: [
-            `Era: ${clip(body.era?.name, 60)} (${clip(body.era?.dates, 60)})`,
-            `Place: ${clip(p.name, 60)}${p.type ? ` (${clip(p.type, 30)})` : ""}, at ${Number(p.lat).toFixed(2)}°N, ${Number(p.lng).toFixed(2)}°E`,
-            `The moment: ${clip(body.title, 140)}`,
+            `Era: ${plain(body.era?.name, 60)} (${plain(body.era?.dates, 60)})`,
+            `Place: ${plain(p.name, 60)}${p.type ? ` (${plain(p.type, 30)})` : ""}, at ${Number(p.lat).toFixed(2)}°N, ${Number(p.lng).toFixed(2)}°E`,
+            `The moment: ${plain(body.title, 140)}`,
             `${info.name} ${chapter}:${verse}${endVerse > verse ? `–${endVerse}` : ""} (BSB): ${verses.map(v => v.text).join(" ")}`,
             `Time of day: ${time}${season ? `. Season: ${season}` : ""}.`,
             "Set the scene.",
@@ -122,7 +127,8 @@ serve(async req => {
     if (!setting) return json({ error: "Sophia couldn't set this scene just now." }, 502);
     const facts = (data?.facts ?? []).slice(0, 3).map(f => ({ label: clip(f.label, 30), text: clip(f.text, 140) })).filter(f => f.label && f.text);
     const scene = { setting, facts };
-    await save(key, scene, model);
+    // Shared with everyone only when the place really is in the passage (nothing sent can plant a scene)
+    if (named(p.name, (await chapterVerses(info.name, chapter)).map(v => v.text).join(" "))) await save(key, scene, model);
     console.log(`sophia-scene ${key} (${model})`);
     return json({ scene: { key, ...scene } });
   } catch (e) {

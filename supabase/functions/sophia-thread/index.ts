@@ -12,6 +12,7 @@
 // dropped, and a thread with fewer than three real stops is not returned. Nothing is stored.
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { LIMITS, guard, tooBig } from "../_shared/guard.ts";
 import { generateJson, ModelError } from "../_shared/sophiaModel.ts";
 import { BOOKS, bookInfo, chapterVerses } from "../_shared/bible.ts";
 
@@ -60,6 +61,9 @@ const order = new Map(BOOKS.map(([n], i) => [n, i]));
 
 serve(async req => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Public, so counted: no one can misuse it or run up the bill (../_shared/guard.ts)
+  const refused = tooBig(req, 80000) ?? (await guard(req, "sophia-thread", LIMITS.content));
+  if (refused) return refused;
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
   try {
     const { topic } = await req.json();

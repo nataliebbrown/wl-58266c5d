@@ -11,6 +11,7 @@
 // Nothing is stored here; the app keeps the result on the device.
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { LIMITS, guard, tooBig } from "../_shared/guard.ts";
 import { generateJson, ModelError } from "../_shared/sophiaModel.ts";
 
 const corsHeaders = {
@@ -43,6 +44,9 @@ Set "tender" to true only if the writing shows grief, crisis, deep pain or fear.
 
 serve(async req => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Public, so counted: no one can misuse it or run up the bill (../_shared/guard.ts)
+  const refused = tooBig(req, 80000) ?? (await guard(req, "sophia-constellation", LIMITS.content));
+  if (refused) return refused;
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
   try {
     const { text, source, stars } = await req.json();

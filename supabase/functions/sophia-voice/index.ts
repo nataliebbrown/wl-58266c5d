@@ -16,6 +16,7 @@
 // The OpenAI key stays on the server (OPENAI_API_KEY secret).
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { LIMITS, guard, tooBig } from "../_shared/guard.ts";
 import { PAUSE_PARAGRAPH, PAUSE_SENTENCE, silence, speakLines, wav } from "../_shared/voice.ts";
 import { replyIsSophias } from "../_shared/replySig.ts";
 import FIRST from "../_shared/first-conversation.json" with { type: "json" };
@@ -82,6 +83,9 @@ async function sha(text: string) {
 
 serve(async req => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Public, so counted: no one can misuse it or run up the bill (../_shared/guard.ts)
+  const refused = tooBig(req, 30000) ?? (await guard(req, "sophia-voice", LIMITS.voice));
+  if (refused) return refused;
   try {
     const body = await req.json();
     let text: string | null;

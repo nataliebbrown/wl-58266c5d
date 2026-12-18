@@ -18,6 +18,8 @@
 // Checked teachings are saved, so each passage is written once.
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { LIMITS, guard, tooBig } from "../_shared/guard.ts";
+import { isRef, named, plain } from "../_shared/clean.ts";
 import { generateJson, ModelError } from "../_shared/sophiaModel.ts";
 import { bookInfo, chapterVerses, type Verse } from "../_shared/bible.ts";
 
@@ -441,6 +443,9 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), { status
 
 serve(async req => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Public, so counted: no one can misuse it or run up the bill (../_shared/guard.ts)
+  const refused = tooBig(req, 80000) ?? (await guard(req, "sophia-teaching", LIMITS.content));
+  if (refused) return refused;
   try {
     const body = await req.json();
     const info = bookInfo(String(body.book ?? ""));
@@ -467,22 +472,24 @@ serve(async req => {
       .slice(0, 80)
       .map(w => ({
         verse: Number(w.verse),
-        original: String(w.original ?? "").slice(0, 40),
-        translit: String(w.translit ?? "").slice(0, 40),
-        gloss: String(w.gloss ?? "").slice(0, 80),
+        original: plain(w.original, 40).replace(/[A-Za-z0-9]/g, ""),
+        translit: plain(w.translit, 40),
+        gloss: plain(w.gloss, 50),
         strong: String(w.strong ?? "").slice(0, 12),
         lang: String(w.strong ?? "").startsWith("G") ? "G" : "H",
       }))
       .filter(w => w.verse >= start && w.verse <= end && w.translit && /^[HG]\d/.test(w.strong));
-    const crossrefs = (Array.isArray(body.crossrefs) ? body.crossrefs : []).slice(0, 40).map(s => String(s).slice(0, 40));
+    const crossrefs = (Array.isArray(body.crossrefs) ? body.crossrefs : []).slice(0, 40).map(s => String(s).trim()).filter(isRef);
+    // Only places really named in this chapter (checked against the BSB read here)
+    const chapterText = all.map(v => v.text).join(" ");
     // Places in the passage (OpenBible.info geodata, from the app)
     const places = (Array.isArray(body.places) ? body.places : []).slice(0, 12).map(p => ({
-      name: String(p.name ?? "").slice(0, 60),
-      type: String(p.type ?? "").slice(0, 30),
+      name: plain(p.name, 60),
+      type: plain(p.type, 30),
       verses: (Array.isArray(p.verses) ? p.verses : []).map(Number).filter(Number.isInteger).slice(0, 10),
       confidence: Number(p.confidence) || 0,
-      description: String(p.description ?? "").slice(0, 200),
-    })).filter(p => p.name);
+      description: plain(p.description, 140),
+    })).filter(p => p.name && named(p.name, chapterText));
 
     const [intro, notes, henry, jfb, clarke, feet] = await Promise.all([
       bookIntro(info.usfm),

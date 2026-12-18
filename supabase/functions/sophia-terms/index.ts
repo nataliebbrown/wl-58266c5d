@@ -10,6 +10,7 @@
 // checked teachings. Written once per teaching and shared (table teaching_terms).
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { LIMITS, guard, tooBig } from "../_shared/guard.ts";
 import { generateJson, ModelError } from "../_shared/sophiaModel.ts";
 
 const VERSION = "w1";
@@ -79,6 +80,9 @@ Use each term exactly as it appears in the text. At most 20, the most helpful fi
 
 serve(async req => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Public, so counted: no one can misuse it or run up the bill (../_shared/guard.ts)
+  const refused = tooBig(req, 80000) ?? (await guard(req, "sophia-terms", LIMITS.content));
+  if (refused) return refused;
   try {
     const body = await req.json();
     const book = String(body.book ?? "");
