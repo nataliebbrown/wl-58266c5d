@@ -1,6 +1,7 @@
 // ============ Today: guided practices (prayer, Examen, gratitude) ============
 
 import type { ActivityType } from '@/lib/activityLog';
+import { wholenessGuide } from '@/lib/wholeness/practiceGuides';
 
 export type GuidedStepKind =
   /** Free writing (optional — prayer can be silent) */
@@ -12,7 +13,9 @@ export type GuidedStepKind =
   /** Three gifts */
   | 'gifts'
   /** What does this show about God? — writing + Portraits attributes */
-  | 'reveals-god';
+  | 'reveals-god'
+  /** Something to read or pray slowly (no writing) */
+  | 'read';
 
 export interface GuidedStep {
   id: string;
@@ -24,10 +27,13 @@ export interface GuidedStep {
   /** Scripture shown with the step */
   verse?: { text: string; reference: string };
   seconds?: number;
+  /** For 'read': the words to read or pray */
+  body?: string;
 }
 
 export interface GuidedPractice {
-  id: 'pray' | 'examen' | 'gratitude' | 'pray-first';
+  /** pray, examen, gratitude, pray-first, or a Living whole practice (src/lib/wholeness/practiceGuides.ts) */
+  id: string;
   name: string;
   intro: string;
   activity: ActivityType;
@@ -155,7 +161,7 @@ export const GUIDED_PRACTICES: GuidedPractice[] = [
 ];
 
 export function getGuidedPractice(id: string): GuidedPractice | undefined {
-  return GUIDED_PRACTICES.find(p => p.id === id);
+  return GUIDED_PRACTICES.find(p => p.id === id) ?? wholenessGuide(id);
 }
 
 /** Plain-text write-up for the journal. */

@@ -16,6 +16,8 @@ export interface MeditateLocationState {
   verse?: { book: string; chapter: number; verse: number; text: string; translation?: string };
   /** Open a catalog verse directly (e.g. from Today's suggestion) */
   catalogId?: string;
+  /** Open on one group of verses (from Practices: "What are you carrying today?") */
+  category?: string;
 }
 
 export interface SavedMeditationVerse extends MeditationTarget {

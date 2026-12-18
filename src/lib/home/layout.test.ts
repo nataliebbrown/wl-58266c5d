@@ -8,8 +8,8 @@ const base: CenterId[] = ['path', 'intention', 'study', 'continue', 'journal', '
 
 describe('the suggested order', () => {
   it('leaves week out, and breathe out when it comes first on its own', () => {
-    expect(baseCenter(['study', 'week', 'breathe'], { breatheFirst: false })).toEqual(['path', 'intention', 'study', 'breathe', 'word']);
-    expect(baseCenter(['breathe', 'study'], { breatheFirst: true })).toEqual(['path', 'intention', 'study', 'word']);
+    expect(baseCenter(['study', 'week', 'breathe'], { breatheFirst: false })).toEqual(['path', 'intention', 'study', 'breathe', 'word', 'wholeness']);
+    expect(baseCenter(['breathe', 'study'], { breatheFirst: true })).toEqual(['path', 'intention', 'study', 'word', 'wholeness']);
   });
 
   it('keeps the profile order with no use', () => {

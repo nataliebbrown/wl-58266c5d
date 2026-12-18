@@ -4,6 +4,8 @@ import { type ActivityEvent, type ActivityType, activitiesOn, dateKey, getActivi
 import type { TimePeriod } from '@/lib/timeAwareness';
 import { getActivePlan, getTodayPlanDay } from '@/lib/readingPlan';
 import { getExperience } from '@/lib/experience';
+import type { AreaId } from '@/lib/wholeness/areas';
+import { weekOf } from '@/lib/wholeness/weekly';
 
 export type PracticeKind = 'linked' | 'guided' | 'check';
 
@@ -16,19 +18,32 @@ export interface Practice {
   bestTime: 'morning' | 'evening' | 'any';
   /** Activity types that count as doing this practice */
   countsAs: ActivityType[];
+  /** The part of life it belongs to: their walk with God, or one of the five that grow from it */
+  area: AreaId;
+  /** Daily (in the rhythm), weekly (this week's list), or whenever it's needed (tried, not scheduled) */
+  cadence: 'daily' | 'weekly' | 'when-needed';
+  /** About how long it takes */
+  minutes?: number;
 }
 
 export const PRACTICES: Practice[] = [
-  { id: 'scripture', name: 'Read Scripture', description: 'Today’s reading from your plan', kind: 'linked', bestTime: 'morning', countsAs: ['reading'] },
-  { id: 'pray', name: 'Pray', description: 'Adoration, confession, thanksgiving, requests', kind: 'guided', bestTime: 'morning', countsAs: ['prayer'] },
-  { id: 'meditate', name: 'Meditate', description: 'Breathe and dwell on a verse', kind: 'linked', bestTime: 'any', countsAs: ['meditation'] },
-  { id: 'study', name: 'Study', description: 'Go deeper with a study method', kind: 'linked', bestTime: 'any', countsAs: ['study'] },
-  { id: 'gratitude', name: 'Gratitude', description: 'Name three gifts from God today', kind: 'guided', bestTime: 'evening', countsAs: ['gratitude'] },
-  { id: 'examen', name: 'Evening Examen', description: 'Look back on the day with God', kind: 'guided', bestTime: 'evening', countsAs: ['examen'] },
-  { id: 'rest', name: 'Rest', description: 'Sabbath rest — stop, delight, and trust', kind: 'check', bestTime: 'any', countsAs: ['checkin'] },
-  { id: 'fast', name: 'Fast', description: 'Set something aside to seek God', kind: 'check', bestTime: 'any', countsAs: ['checkin'] },
-  { id: 'serve', name: 'Serve', description: 'Love someone in a practical way', kind: 'check', bestTime: 'any', countsAs: ['checkin'] },
-  { id: 'share', name: 'Share your faith', description: 'Tell someone what God has done', kind: 'check', bestTime: 'any', countsAs: ['checkin'] },
+  // Know God: the root
+  { id: 'scripture', name: 'Read Scripture', description: 'Today’s reading from your plan', kind: 'linked', bestTime: 'morning', countsAs: ['reading'], area: 'god', cadence: 'daily', minutes: 12 },
+  { id: 'pray', name: 'Pray', description: 'Adoration, confession, thanksgiving, requests', kind: 'guided', bestTime: 'morning', countsAs: ['prayer'], area: 'god', cadence: 'daily', minutes: 8 },
+  { id: 'meditate', name: 'Scripture meditation', description: 'Breathe and dwell on a verse', kind: 'linked', bestTime: 'any', countsAs: ['meditation'], area: 'god', cadence: 'daily', minutes: 5 },
+  { id: 'study', name: 'Study', description: 'Go deeper with a study method', kind: 'linked', bestTime: 'any', countsAs: ['study'], area: 'god', cadence: 'daily', minutes: 15 },
+  { id: 'gratitude', name: 'Gratitude', description: 'Name three gifts from God today', kind: 'guided', bestTime: 'evening', countsAs: ['gratitude'], area: 'god', cadence: 'daily', minutes: 4 },
+  { id: 'examen', name: 'Evening Examen', description: 'Look back on the day with God', kind: 'guided', bestTime: 'evening', countsAs: ['examen'], area: 'god', cadence: 'daily', minutes: 8 },
+  { id: 'fast', name: 'Fast', description: 'Set something aside to seek God', kind: 'check', bestTime: 'any', countsAs: ['checkin'], area: 'god', cadence: 'daily' },
+  // Live whole: what grows from it
+  { id: 'whatever-true', name: 'Whatever is true', description: 'Philippians 4:8, one word a day, starting with God', kind: 'guided', bestTime: 'evening', countsAs: ['practice'], area: 'mind', cadence: 'daily', minutes: 4 },
+  { id: 'lament', name: 'Lament', description: 'Bring grief, anger or confusion to God, as the Psalms do', kind: 'guided', bestTime: 'any', countsAs: ['practice'], area: 'heart', cadence: 'when-needed', minutes: 10 },
+  { id: 'wind-down', name: 'Evening wind-down', description: 'Put the day down, hand God tomorrow, and rest', kind: 'guided', bestTime: 'evening', countsAs: ['practice'], area: 'body', cadence: 'daily', minutes: 8 },
+  { id: 'rest', name: 'Rest', description: 'Sabbath rest — stop, delight, and trust', kind: 'check', bestTime: 'any', countsAs: ['checkin'], area: 'body', cadence: 'daily' },
+  { id: 'money-moment', name: 'A money moment with God', description: 'His provision, your worries, and who you could bless', kind: 'guided', bestTime: 'any', countsAs: ['practice'], area: 'money', cadence: 'weekly', minutes: 5 },
+  { id: 'relational-examen', name: 'Relational examen', description: 'Look back on your week with the people you love', kind: 'guided', bestTime: 'any', countsAs: ['practice'], area: 'relationships', cadence: 'weekly', minutes: 8 },
+  { id: 'serve', name: 'Serve', description: 'Love someone in a practical way', kind: 'check', bestTime: 'any', countsAs: ['checkin'], area: 'relationships', cadence: 'daily' },
+  { id: 'share', name: 'Share your faith', description: 'Tell someone what God has done', kind: 'check', bestTime: 'any', countsAs: ['checkin'], area: 'relationships', cadence: 'daily' },
 ];
 
 export const DEFAULT_RHYTHM = ['scripture', 'pray', 'gratitude', 'examen'];
@@ -41,7 +56,14 @@ function matches(practice: Practice, e: ActivityEvent, onPlan = false): boolean 
   if (!practice.countsAs.includes(e.type)) return false;
   // With a reading plan, Read Scripture is the plan's day (so the rhythm, Home and the plan always agree)
   if (practice.id === 'scripture' && onPlan) return !!e.refId?.startsWith('reading:');
+  if (e.type === 'practice') return e.practiceId === practice.id;
   return practice.kind === 'check' ? e.practiceId === practice.id : true;
+}
+
+/** Done at any point this week (their week starts on their check-in day)? For weekly practices */
+export function isDoneThisWeek(practice: Practice, events = getActivities(), now = new Date()): boolean {
+  const start = weekOf(now);
+  return events.some(e => dateKey(e.at) >= start && matches(practice, e));
 }
 
 /**
@@ -134,6 +156,45 @@ export function getRhythm(): string[] {
   }
   // Until they choose: the rhythm that suits their season (src/lib/experience.ts)
   return getExperience().rhythm.filter(id => !!getPractice(id));
+}
+
+// ---- This week's practices (weekly ones they've chosen) ----
+
+const WEEKLY_KEY = 'wl-rhythm-weekly';
+
+export function getWeekly(): string[] {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(WEEKLY_KEY) ?? '[]');
+    return Array.isArray(v) ? v.filter((id): id is string => typeof id === 'string' && getPractice(id)?.cadence === 'weekly') : [];
+  } catch {
+    return [];
+  }
+}
+export function saveWeekly(ids: string[]) {
+  try {
+    localStorage.setItem(WEEKLY_KEY, JSON.stringify(ids));
+  } catch {
+    /* ignore */
+  }
+  window.dispatchEvent(new Event('home:progress'));
+}
+
+/** Add a practice to their rhythm (daily) or this week's list (weekly) */
+export function addToRhythm(p: Practice) {
+  if (p.cadence === 'weekly') {
+    if (!getWeekly().includes(p.id)) saveWeekly([...getWeekly(), p.id]);
+  } else if (!getRhythm().includes(p.id)) {
+    saveRhythm([...getRhythm(), p.id]);
+    window.dispatchEvent(new Event('home:progress'));
+  }
+}
+export const inRhythm = (p: Practice) => (p.cadence === 'weekly' ? getWeekly() : getRhythm()).includes(p.id);
+export function removeFromRhythm(p: Practice) {
+  if (p.cadence === 'weekly') saveWeekly(getWeekly().filter(id => id !== p.id));
+  else {
+    saveRhythm(getRhythm().filter(id => id !== p.id));
+    window.dispatchEvent(new Event('home:progress'));
+  }
 }
 
 export function saveRhythm(ids: string[]) {

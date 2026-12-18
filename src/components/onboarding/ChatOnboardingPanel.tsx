@@ -19,6 +19,9 @@ import {
 import { getPersonaName } from '@/lib/personaNames';
 import { Sprout, Heart, Users, GraduationCap, HelpCircle, BookOpen, Eye, MessageCircle, Hand, GitBranch, User, Crown, Search, Blend, CloudRain, Compass, TrendingUp, ChevronLeft, LucideIcon } from 'lucide-react';
 import sophiaOrb from "@/assets/sophia-orb-brown.svg";
+import { Brain, CalendarDays, Coins, HeartHandshake, Leaf } from 'lucide-react';
+import { ALL_AREAS, AREAS, type AreaId } from '@/lib/wholeness/areas';
+import { DAY_NAMES, setWholenessProfile } from '@/lib/wholeness/weekly';
 
 // ============ Quiz Data ============
 
@@ -32,6 +35,8 @@ interface QuizQuestion {
     title: string;
   }>;
 }
+
+const AREA_ICONS: Record<AreaId, LucideIcon> = { god: Heart, mind: Brain, heart: HeartHandshake, body: Leaf, money: Coins, relationships: Users };
 
 const quizQuestions: QuizQuestion[] = [
   {
@@ -80,6 +85,19 @@ const quizQuestions: QuizQuestion[] = [
       { value: 'spiritual_growth', icon: TrendingUp, title: "Looking for spiritual growth and formation" },
     ],
   },
+  // Living whole (src/lib/wholeness): after their walk with God, so knowing Him still comes first
+  {
+    id: 5,
+    question: "As you grow in knowing Him, which part of your life would you most like God's help with right now?",
+    subtext: '“Jesus grew in wisdom and stature, and in favor with God and man.” Luke 2:52',
+    options: ALL_AREAS.map(id => ({ value: id, icon: AREA_ICONS[id], title: AREAS[id].choice })),
+  },
+  {
+    id: 6,
+    question: 'Once a week, I’ll invite you to bring every part of your life before God. Which day suits you best?',
+    subtext: 'It takes about two minutes. You can change it any time in Settings.',
+    options: DAY_NAMES.map((name, i) => ({ value: String(i), icon: CalendarDays, title: name })),
+  },
 ];
 
 // ============ Sophia Acknowledgments ============
@@ -110,7 +128,16 @@ const acknowledgments: Record<number, Record<string, string>> = {
 
 // ============ Helpers ============
 
+/** The focus area and weekly check-in day go to their wholeness profile (src/lib/wholeness/weekly.ts) */
+function saveWholenessAnswer(index: number, value: string) {
+  if (index === FOCUS_QUESTION && (ALL_AREAS as string[]).includes(value)) setWholenessProfile({ focus: value as AreaId, asked: true });
+  if (index === DAY_QUESTION) setWholenessProfile({ day: Number(value), asked: true });
+}
+
 const FIELD_KEYS = ['spiritualBackground', 'learningStyle', 'communityPreference', 'currentSeason'] as const;
+/** The two Living whole questions come after the four profile questions */
+const FOCUS_QUESTION = 4;
+const DAY_QUESTION = 5;
 
 function findOptionTitle(questionIndex: number, value: string): string {
   const option = quizQuestions[questionIndex]?.options.find(o => o.value === value);
@@ -183,7 +210,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
         const idx = parseInt(indexStr);
         if (idx < FIELD_KEYS.length) {
           updateData(FIELD_KEYS[idx], value as SpiritualBackground & LearningStyle & CommunityPreference & CurrentSeason);
-        }
+        } else saveWholenessAnswer(idx, value);
       }
 
       // Rebuild answers state
@@ -280,8 +307,9 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
       }];
     });
 
-    // Update the onboarding hook data
-    updateData(FIELD_KEYS[questionIndex], value as SpiritualBackground & LearningStyle & CommunityPreference & CurrentSeason);
+    // Update the onboarding hook data (or, for the Living whole questions, their wholeness profile)
+    if (questionIndex < FIELD_KEYS.length) updateData(FIELD_KEYS[questionIndex], value as SpiritualBackground & LearningStyle & CommunityPreference & CurrentSeason);
+    else saveWholenessAnswer(questionIndex, value);
 
     // Save progress
     const rawAnswers: Record<number, string> = {};
@@ -583,7 +611,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
         )}
 
         {/* Progress dots */}
-        {[1, 2, 3, 4].map((step) => (
+        {quizQuestions.map((_, i) => i + 1).map((step) => (
           <div
             key={step}
             className={`w-3 h-3 rounded-full transition-all duration-300 ${

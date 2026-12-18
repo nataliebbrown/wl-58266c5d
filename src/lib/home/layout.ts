@@ -13,7 +13,7 @@
 import { getActivities, type ActivityType } from '@/lib/activityLog';
 import type { HomeCard } from '@/lib/experience';
 
-export type CenterId = 'path' | 'intention' | 'word' | Exclude<HomeCard, 'week'>;
+export type CenterId = 'path' | 'intention' | 'word' | 'wholeness' | Exclude<HomeCard, 'week'>;
 export type LeftId = 'today' | 'rhythm';
 export type CardId = CenterId | LeftId | 'week';
 export type Preset = 'simple' | 'balanced' | 'everything';
@@ -21,6 +21,7 @@ export type Preset = 'simple' | 'balanced' | 'everything';
 export const CARD_INFO: Record<CardId, { name: string; about: string }> = {
   path: { name: 'Your learning path', about: 'Where you are in Learn' },
   intention: { name: 'Your intention', about: 'What God is inviting you into this season' },
+  wholeness: { name: 'Living whole', about: 'Your focus this week, and the parts of your life before God' },
   word: { name: 'Word of the day', about: 'A Hebrew or Greek word, and what it shows about God' },
   study: { name: 'Continue your study', about: 'Pick up a study where you left it' },
   continue: { name: 'Continue reading', about: 'Back to where you were in the Bible' },
@@ -37,10 +38,10 @@ export const CARD_INFO: Record<CardId, { name: string; about: string }> = {
 };
 
 /** Every centre card someone could choose (Prepare to lead only for those who lead) */
-const ALL_CENTER: CenterId[] = ['path', 'intention', 'study', 'continue', 'timewalk', 'constellation', 'journal', 'community', 'breathe', 'deeper', 'lead', 'word'];
+const ALL_CENTER: CenterId[] = ['path', 'intention', 'study', 'continue', 'timewalk', 'constellation', 'journal', 'community', 'breathe', 'deeper', 'lead', 'word', 'wholeness'];
 const LEFT: LeftId[] = ['today', 'rhythm'];
 /** Cards that never show unless they choose them in Edit Home */
-export const OFF_BY_DEFAULT: CardId[] = ['intention', 'word'];
+export const OFF_BY_DEFAULT: CardId[] = ['intention', 'word', 'wholeness'];
 
 export interface Layout {
   /** Their own centre order, once they've arranged it (otherwise the suggested order is used) */
@@ -168,7 +169,7 @@ export function climbers(base: CardId[], adapted: CardId[]): CardId[] {
 export function baseCenter(order: HomeCard[], opts: { breatheFirst: boolean }): CenterId[] {
   const rest = order.filter((c): c is Exclude<HomeCard, 'week'> => c !== 'week' && !(opts.breatheFirst && c === 'breathe'));
   // Cards that start hidden are offered to everyone, so Edit Home can add them
-  return ['path', 'intention', ...rest, 'word'];
+  return ['path', 'intention', ...rest, 'word', 'wholeness'];
 }
 
 /** The suggested centre order for today (worked out once a day, so it never shuffles mid-visit) */

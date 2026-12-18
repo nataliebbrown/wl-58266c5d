@@ -12,6 +12,8 @@ export type ActivityType =
   | 'examen'
   | 'gratitude'
   | 'checkin'
+  /** A practice from the library (practiceId says which) */
+  | 'practice'
   | 'portrait';
 
 export interface ActivityEvent {

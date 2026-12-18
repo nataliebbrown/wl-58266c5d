@@ -7,7 +7,7 @@ import {
   NotebookPen,
   GitBranch,
   Clock,
-  Wind,
+  Sprout,
   Languages,
   CalendarDays,
   type LucideIcon,
@@ -23,13 +23,15 @@ export interface NavItem {
   moduleType?: ModuleType;
   /** Leave out of the phone bottom bar (which only fits about 8 icons) */
   hideOnMobile?: boolean;
+  /** Other addresses that belong to it (Practices: the old /meditate) */
+  also?: string[];
 }
 
 export const navItems: NavItem[] = [
   { icon: Home, label: 'Home', id: 'home', path: '/dashboard', available: true },
   { icon: MessageCircle, label: 'Chat', id: 'chat', path: '/chat', available: true, moduleType: 'wisdom' },
   { icon: BookOpen, label: 'Bible', id: 'bible', path: '/bible', available: true },
-  { icon: Wind, label: 'Meditate', id: 'meditate', path: '/meditate', available: true },
+  { icon: Sprout, label: 'Practices', id: 'practices', path: '/practices', available: true, also: ['/meditate'] },
   { icon: Compass, label: 'Learn', id: 'learn', path: '/learn', available: true },
   { icon: Sparkles, label: 'Constellation', id: 'insights', path: '/constellation', available: true },
   { icon: NotebookPen, label: 'Journal', id: 'journal', path: '/journal', available: true },

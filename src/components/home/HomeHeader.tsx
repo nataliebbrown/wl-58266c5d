@@ -45,7 +45,7 @@ const isActive = (pathname: string, path: string) => pathname === path || pathna
 export function HomeHeader({ look, onSearch, navClassName = 'xl:gap-[28px]' }: { look: HeaderLook; onSearch: () => void; navClassName?: string }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const moreActive = MORE.find(i => isActive(pathname, i.path));
+  const moreActive = MORE.find(i => [i.path, ...(i.also ?? [])].some(p => isActive(pathname, p)));
   // More opens on hover (with a short grace period to move into the menu) or on click
   const [moreOpen, setMoreOpen] = useState(false);
   const closeTimer = useRef<number>();

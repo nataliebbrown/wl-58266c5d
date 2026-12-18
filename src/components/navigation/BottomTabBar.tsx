@@ -33,7 +33,7 @@ export function BottomTabBar() {
         <div className="flex items-center justify-around h-14">
           {navItems.filter(item => item.available && !item.hideOnMobile).map(item => {
             const Icon = item.icon;
-            const isActive = location.pathname === item.path ||
+            const isActive = location.pathname === item.path || location.pathname.startsWith(item.path + '/') || !!item.also?.some(p => location.pathname.startsWith(p)) ||
               (item.path === '/dashboard' && location.pathname === '/');
 
             return (

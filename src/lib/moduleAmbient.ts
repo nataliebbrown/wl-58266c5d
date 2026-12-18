@@ -21,6 +21,7 @@ export const MODULE_COLORS: Record<string, [number, number, number]> = {
   '/reading': [84, 98, 40], // Olive Grove: olive
   '/translation': [72, 86, 56], // Translation Stones: moss
   '/meditate': [52, 54, 118], // Rest Twilight: indigo
+  '/practices': [52, 54, 118], // Practices (Scripture meditation is its first section): indigo
   '/learn': [108, 90, 30], // Formation Path: golden ochre
   '/horizon': [96, 56, 96], // dusk mauve
   '/constellation': [58, 32, 110], // the night sky: violet

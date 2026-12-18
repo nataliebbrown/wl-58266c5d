@@ -7,7 +7,10 @@ import { ChevronRight } from 'lucide-react';
 import { useTimePeriod } from '@/lib/timeAwareness';
 import { dateKey, getActivities, removeActivity } from '@/lib/activityLog';
 import { formatDay, getActivePlan, getPlanDay, getTodayPlanDay, type PlanDayState } from '@/lib/readingPlan';
-import { PRACTICES, checkIn, getPractice, getRhythm, isPracticeDone, orderForTime, saveRhythm, type Practice } from '@/lib/today/practices';
+import { PRACTICES, addToRhythm, checkIn, getPractice, getRhythm, getWeekly, isDoneThisWeek, isPracticeDone, orderForTime, saveRhythm, type Practice } from '@/lib/today/practices';
+import { AREAS } from '@/lib/wholeness/areas';
+import { currentFocus } from '@/lib/wholeness/weekly';
+import { usePracticeRunner } from '@/components/rhythm/usePracticeRunner';
 import { getGuidedPractice, type GuidedPractice } from '@/lib/today/guided';
 import { formatTime, getTimes, nextUp, rhythmByTime, timeOf } from '@/lib/today/rhythmTimes';
 import { firstPrayer } from '@/lib/home/firstSteps';
@@ -33,6 +36,10 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
   }, [refresh]);
 
   const [rhythmIds, setRhythmIds] = useState<string[]>(() => getRhythm());
+  // Added from elsewhere (Practices, the weekly check-in): pick it up
+  useEffect(() => {
+    if (version) setRhythmIds(getRhythm());
+  }, [version]);
   const [editing, setEditing] = useState(false);
   const [guided, setGuided] = useState<GuidedPractice | null>(null);
 
@@ -95,6 +102,16 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
   const practices = timed ? rhythmByTime(rhythmIds, times).map(x => getPractice(x.id)).filter((p): p is Practice => !!p) : orderForTime(rhythmIds, period);
   const next = useMemo(() => nextUp(rhythmIds, times), [version, rhythmIds, times]); // eslint-disable-line react-hooks/exhaustive-deps
   const doneCount = practices.filter(p => isPracticeDone(p, undefined, events)).length;
+  // Weekly practices they've chosen (a money moment, a relational examen…)
+  const weekly = useMemo(() => getWeekly().map(getPractice).filter((p): p is Practice => !!p), [version]); // eslint-disable-line react-hooks/exhaustive-deps
+  // One suggestion for this week's focus (from the weekly check-in), when it isn't in their rhythm yet
+  const suggestion = useMemo(() => {
+    const focus = currentFocus();
+    if (!focus || focus === 'god') return null;
+    const p = PRACTICES.find(x => x.area === focus && x.kind === 'guided' && !getRhythm().includes(x.id) && !getWeekly().includes(x.id));
+    return p ? { p, area: AREAS[focus].name } : null;
+  }, [version, rhythmIds]); // eslint-disable-line react-hooks/exhaustive-deps
+  const runner = usePracticeRunner(refresh);
   // A hard season: no counting
   const { gentle } = useExperience();
 
@@ -166,7 +183,7 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
       <div ref={listRef} onScroll={updateFade} className="home-scroll -mx-8 -mb-8 min-h-0 flex-1 overflow-y-auto px-8 pb-8" style={fadeMask}>
       {editing ? (
         <ul className="flex flex-col gap-4">
-          {PRACTICES.map(p => {
+          {PRACTICES.filter(p => p.cadence === 'daily').map(p => {
             const on = rhythmIds.includes(p.id);
             return (
               <li key={p.id}>
@@ -189,6 +206,11 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
               </li>
             );
           })}
+          <li>
+            <button type="button" onClick={() => navigate('/practices')} className={`flex items-center gap-1 font-medium text-white/75 hover:text-white ${TYPE.body}`}>
+              Browse all practices <ChevronRight className="size-4" />
+            </button>
+          </li>
         </ul>
       ) : practices.length === 0 ? (
         <p className={`${TYPE.body} text-white/80`}>Your rhythm is empty. Tap Edit to choose a few practices.</p>
@@ -220,7 +242,51 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
           })}
         </ul>
       )}
+      {!editing && weekly.length > 0 && (
+        <div className="mt-7 flex flex-col gap-4">
+          <p className={`${TYPE.label} text-white/80`}>THIS WEEK</p>
+          <ul className="flex flex-col gap-5">
+            {weekly.map(p => {
+              const done = isDoneThisWeek(p, events);
+              return (
+                <li key={p.id}>
+                  <button type="button" onClick={() => runner.begin(p)} className="group flex w-full items-start gap-3.5 text-left">
+                    {box(done)}
+                    <span className="flex min-w-0 flex-1 flex-col gap-px text-white">
+                      <span className={`font-medium ${TYPE.bodyL} ${done ? 'opacity-70' : ''}`}>{p.name}</span>
+                      <span className={`truncate ${TYPE.small} opacity-90`}>{done ? 'Done this week' : p.description}</span>
+                    </span>
+                    {!done && <ChevronRight className="mt-1 size-4 shrink-0 text-white/50 group-hover:text-white" />}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+      {!editing && suggestion && (
+        <div className="mt-7 flex items-start gap-3 rounded-2xl border border-white/15 px-4 py-3" data-testid="rhythm-suggestion">
+          <span className="flex min-w-0 flex-1 flex-col gap-px text-white">
+            <span className={`${TYPE.small} text-white/70`}>For your week · {suggestion.area}</span>
+            <button type="button" onClick={() => runner.begin(suggestion.p)} className={`text-left font-medium hover:underline ${TYPE.body}`}>
+              {suggestion.p.name}
+            </button>
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              addToRhythm(suggestion.p);
+              setRhythmIds(getRhythm());
+              refresh();
+            }}
+            className={`shrink-0 rounded-full border border-white/25 px-3 py-1 text-white hover:bg-white/10 ${TYPE.small}`}
+          >
+            Add
+          </button>
+        </div>
+      )}
       </div>
+      {createPortal(runner.players, document.body)}
 
       {/* Portal: the Home canvas is scaled, so the full-screen player renders outside it */}
       {createPortal(

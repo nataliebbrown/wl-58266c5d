@@ -47,7 +47,7 @@ export function GuidedPracticePlayer({ practice, onClose }: GuidedPracticePlayer
     const giftList = gifts.map(g => g.trim()).filter(Boolean);
     if (giftList.length) finalAnswers.gifts = giftList.map((g, i) => `${i + 1}. ${g}`).join('\n');
     setAnswers(finalAnswers);
-    logActivity({ type: practice.activity, label: practice.name });
+    logActivity({ type: practice.activity, label: practice.name, practiceId: practice.id });
     const godStep = practice.steps.find(s => s.kind === 'reveals-god');
     const godText = godStep ? finalAnswers[godStep.id] : '';
     if (godText?.trim() && attributeIds.length) {
@@ -150,6 +150,10 @@ export function GuidedPracticePlayer({ practice, onClose }: GuidedPracticePlayer
               )}
 
               {step.kind === 'pause' && <PauseTimer key={step.id} seconds={step.seconds ?? 30} />}
+
+              {step.kind === 'read' && step.body && (
+                <p className="mb-2 rounded-2xl border border-border/40 bg-foreground/[0.03] px-5 py-5 font-serif text-[19px] leading-relaxed text-foreground/85">{step.body}</p>
+              )}
 
               {step.kind === 'gifts' && (
                 <div className="space-y-2.5">

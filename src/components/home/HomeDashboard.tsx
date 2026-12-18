@@ -40,6 +40,7 @@ import { shapeOf, skippedToday, todaysCheckIn } from '@/lib/checkin/checkin';
 import { firstStepsFor, firstWeekOffered, getFirstWeek, withFirstSteps } from '@/lib/home/firstSteps';
 import { HomeJournal } from './HomeJournal';
 import { HomeWord } from './HomeWord';
+import { HomeWholeness, HomeWholenessInvite } from './HomeWholeness';
 import { HomeTimeWalk } from './HomeTimeWalk';
 import { HomeBreathe } from './HomeBreathe';
 import { HomeDeeper } from './HomeDeeper';
@@ -659,6 +660,8 @@ export function HomeDashboard() {
         return !beginner ? <HomeDeeper theme={theme} passage={data.chapters?.[0] ?? getReadingHistory()[0]} /> : null;
       case 'word':
         return <HomeWord theme={theme} />;
+      case 'wholeness':
+        return <HomeWholeness theme={theme} />;
       case 'path':
         return pathCard;
       case 'intention':
@@ -705,6 +708,8 @@ export function HomeDashboard() {
         {!beginner && firstWeekOn && <HomeFirstWeek theme={theme} onDone={() => setFirstWeekOn(false)} />}
         {/* "Start here" went before they began the first week: offered once more */}
         {!beginner && !firstWeekOn && weekOffer && <HomeFirstWeekOffer theme={theme} persona={persona} onBegin={() => setFirstWeekOn(true)} onDecline={() => setWeekOffer(false)} />}
+        {/* Living whole: the weekly check-in on their day (after the first steps), or the one-time question */}
+        {!beginner && !editing && <HomeWholenessInvite theme={theme} />}
         {discovery && wantsTeaching(data.quiz) && (
           <DiscoveryTeach
             theme={theme}

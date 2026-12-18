@@ -24,6 +24,9 @@ import { STUDY_METHODS } from '@/lib/studyMethods/methods';
 import { getGeneralJournalEntry } from '@/lib/journalStorage';
 import { readingConsent } from '@/lib/constellation/notice';
 import { shapeOf, todaysCheckIn } from '@/lib/checkin/checkin';
+import { AREAS, LIVE_WHOLE, stateName } from '@/lib/wholeness/areas';
+import { checkThisWeek, currentFocus } from '@/lib/wholeness/weekly';
+import { PRACTICES, isDoneThisWeek } from '@/lib/today/practices';
 
 // ---- Their permission ----
 
@@ -165,6 +168,22 @@ export function appContextNotes(now = new Date()): string[] {
     notes.push(`Their daily rhythm: ${done.length ? `done today: ${done.join(', ')}` : 'nothing done yet today'}${left.length ? `; still to do: ${left.join(', ')}` : ''}. Never treat this as a score.`);
   }
 
+  // Living whole: this week's focus, their weekly check-in (as words), and the practices they've done this week
+  const focus = currentFocus();
+  if (focus)
+    notes.push(
+      `This week they asked for God's help most with: ${AREAS[focus].name === 'Your walk with God' ? 'their walk with God' : AREAS[focus].name.toLowerCase()}. Where it fits, let your encouragement and suggestions lean that way, always starting from who God is.`,
+    );
+  const week = checkThisWeek(now);
+  if (week) {
+    const parts = [week.god && `walk with God: ${stateName(week.god).toLowerCase()}`, ...LIVE_WHOLE.map(a => week.areas[a] && `${AREAS[a].name.toLowerCase()}: ${stateName(week.areas[a]!).toLowerCase()}`)].filter(Boolean);
+    if (parts.length) notes.push(`In this week's check-in before God they said: ${parts.join('; ')}. Never treat this as a score.`);
+  }
+  const practised = PRACTICES.filter(p => p.area !== 'god' && isDoneThisWeek(p)).map(p => p.name);
+  if (practised.length) notes.push(`Practices they've done this week: ${practised.join(', ')}.`);
+  const library = PRACTICES.filter(p => p.kind === 'guided' && p.area !== 'god').map(p => `${p.name} (${AREAS[p.area].name.toLowerCase()})`);
+  notes.push(`Practices they can find under More, then Practices, if one would help: ${library.join(', ')}. Suggest one only when it truly fits.`);
+
   // Their own words, only when they've let Sophia notice what they write
   if (readingConsent() === 'on') {
     const page = getGeneralJournalEntry(`home-${key}`)?.text.trim();
@@ -232,6 +251,10 @@ export function appStarters(): SuggestedTopic[] {
     const intention = getIntention();
     if (intention)
       out.push({ id: 'intention', title: `Your intention: ${intentionFocusLabel(intention)}`, prompt: `My intention this season is "${intention.text}". Help me take one step toward it today.`, category: 'growth' });
+
+    const focus = currentFocus();
+    if (focus && focus !== 'god')
+      out.push({ id: 'focus', title: `This week: ${AREAS[focus].name}`, prompt: `This week I asked for God's help with my ${AREAS[focus].name.toLowerCase()}. Can we talk about it, starting with who God is?`, category: 'growth' });
 
     const lesson = currentLesson();
     if (lesson) out.push({ id: 'lesson', title: `Your lesson: ${lesson.title}`, prompt: `I'm working through "${lesson.title}" in ${lesson.path}. Help me go deeper with it.`, category: 'study' });

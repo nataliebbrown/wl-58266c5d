@@ -1,6 +1,8 @@
 import { CheckInMonth } from '@/components/checkin/CheckInMonth';
 import { noticingOn, setNoticing } from '@/lib/checkin/overTime';
 import { appAwareOn, setAppAware } from '@/lib/sophia/appContext';
+import { ALL_AREAS, AREAS, type AreaId } from '@/lib/wholeness/areas';
+import { DAY_NAMES, getWholenessProfile, setWholenessProfile, type WholenessProfile } from '@/lib/wholeness/weekly';
 import { useInstall } from '@/lib/app/install';
 import { adaptOn, getLayout, resetLayout, setAdapt } from '@/lib/home/layout';
 import { readingConsent, setReadingConsent } from '@/lib/constellation/notice';
@@ -55,6 +57,33 @@ function SectionHeader({ label }: { label: string }) {
     <p className="text-[10px] font-medium uppercase tracking-[0.3em] text-foreground/35 dark:text-wl-olive-300/50 px-1 mb-3">
       {label}
     </p>
+  );
+}
+
+/** Their focus area and weekly check-in day (src/lib/wholeness/weekly.ts) */
+function WholenessRows() {
+  const [profile, setProfile] = useState(() => getWholenessProfile());
+  const update = (patch: Partial<WholenessProfile>) => {
+    setWholenessProfile({ ...patch, asked: true });
+    setProfile(getWholenessProfile());
+  };
+  return (
+    <>
+      <AnswerRow
+        icon={Heart}
+        label="Where you’d most like God’s help"
+        value={profile.focus ?? null}
+        options={Object.fromEntries(ALL_AREAS.map(a => [a, AREAS[a].choice]))}
+        onChange={v => update({ focus: v as AreaId })}
+      />
+      <AnswerRow
+        icon={Compass}
+        label="Weekly check-in day"
+        value={profile.day === undefined ? null : String(profile.day)}
+        options={Object.fromEntries(DAY_NAMES.map((d, i) => [String(i), d]))}
+        onChange={v => update({ day: Number(v) })}
+      />
+    </>
   );
 }
 
@@ -204,6 +233,12 @@ export default function Settings() {
           <SectionHeader label="Daily check-in" />
           <div className="rounded-2xl border border-foreground/[0.06] dark:border-wl-olive-300/10 mb-8 overflow-hidden">
             <CheckInRow />
+          </div>
+
+          {/* Living whole: the area they'd most like God's help with, and their weekly check-in day */}
+          <SectionHeader label="Living whole" />
+          <div className="rounded-2xl border border-foreground/[0.06] dark:border-wl-olive-300/10 mb-8 overflow-hidden [&>label:first-child]:border-t-0">
+            <WholenessRows />
           </div>
 
           {/* Prayer */}

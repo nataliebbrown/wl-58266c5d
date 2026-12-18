@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
-import { Wind, X } from 'lucide-react';
+import { ArrowLeft, Wind, X } from 'lucide-react';
 import { BreathPlayer } from '@/components/meditation/BreathPlayer';
 import {
   MEDITATION_CATALOG,
@@ -29,7 +29,7 @@ export default function Meditate() {
   const location = useLocation();
   const navigate = useNavigate();
   const [saved, setSaved] = useState<SavedMeditationVerse[]>(() => getSavedMeditationVerses());
-  const [filter, setFilter] = useState<string>('all');
+  const [filter, setFilter] = useState<string>(() => (location.state as MeditateLocationState | null)?.category ?? 'all');
   const [session, setSession] = useState<ActiveSession | null>(null);
 
   // Launched from a verse in the Bible reader
@@ -82,7 +82,11 @@ export default function Meditate() {
         <div className="max-w-3xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
           {/* Header */}
           <div className="mb-8">
-            <h2 className="text-2xl font-semibold text-foreground mb-2">Meditate</h2>
+            {/* Scripture meditation is the first section of Practices */}
+            <button type="button" onClick={() => navigate('/practices')} className="inline-flex items-center gap-1.5 text-sm text-foreground/50 hover:text-foreground mb-5">
+              <ArrowLeft className="w-4 h-4" /> Practices
+            </button>
+            <h2 className="text-2xl font-semibold text-foreground mb-2">Scripture meditation</h2>
             <p className="text-foreground/55 leading-relaxed max-w-xl">
               Slow down and let God&rsquo;s Word settle in. Breathe in the first half of a verse,
               breathe out the second, and dwell on who He is.
