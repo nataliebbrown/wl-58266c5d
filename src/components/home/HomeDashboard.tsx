@@ -379,8 +379,7 @@ export function HomeDashboard() {
   }, [isDesktop]);
   const [tourActive, setTourActive] = useState(() => shouldShowWelcomeDashboard());
 
-  // Going-deeper readers get the same intro as everyone (Sophia's tour, in their own wording)
-  const veteran = personaFor(data.quiz.spiritualBackground) === 'believer_going_deeper';
+  // Every persona gets the same intro (Sophia's tour, in their own wording)
   const [firstPassage, setFirstPassageState] = useState(() => getFirstPassage());
 
   // ---- Where they'd like to begin (the end of the welcome) ----
@@ -502,10 +501,6 @@ export function HomeDashboard() {
   const finishWelcome = () => {
     markFullyOnboarded();
     setTourActive(false);
-    if (veteran && !firstPassage) {
-      setFirstPassage('skipped');
-      setFirstPassageState('skipped');
-    }
     if (tourOffer !== 'done') setTourOffer('pending');
   };
   // Tours that play right here on Home ("start wherever", your persona, your rhythm)
