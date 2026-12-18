@@ -5,13 +5,12 @@
 // Bible order. This holds the moments, the thirty days, which part of the story each book tells
 // (to draw each plan's path), and the guide for Day 1.
 //
-// DRAFTS: hand-written spiritual content, shown only once `reviewed` is true or when previewing with
-// ?drafts=1. Until then "Read through the Bible" opens the plan page as before. Review list:
-// docs/big-story-review.md.
+// Hand-written spiritual content, reviewed and approved 2026-12-17 (docs/big-story-review.md). Changes
+// to the wording need review again: set BIG_STORY_REVIEWED back to false (drafts show with ?drafts=1).
 
 import { previewingDrafts } from '@/lib/drafts';
 
-export const BIG_STORY_REVIEWED = false;
+export const BIG_STORY_REVIEWED = true;
 
 export const bigStoryAvailable = () => BIG_STORY_REVIEWED || previewingDrafts();
 

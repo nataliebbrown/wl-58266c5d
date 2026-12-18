@@ -31,11 +31,9 @@ describe('the big story', () => {
     expect(getPlanDays('story')).toHaveLength(30);
   });
 
-  it('is offered only once reviewed (or previewed)', () => {
-    expect(bigStoryAvailable()).toBe(false);
-    expect(availablePlans().map(p => p.id)).toEqual(['canonical', 'chronological']);
-    store.set('wl-preview-drafts', '1');
-    expect(availablePlans().map(p => p.id)).toContain('story');
+  it('is reviewed and offered to everyone', () => {
+    expect(bigStoryAvailable()).toBe(true);
+    expect(availablePlans().map(p => p.id)).toEqual(['canonical', 'chronological', 'story']);
   });
 
   it('keeps the pace chosen at the start, and on starting again', () => {
