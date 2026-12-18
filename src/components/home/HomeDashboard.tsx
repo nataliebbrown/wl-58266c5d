@@ -143,6 +143,16 @@ function useHomeData(night: boolean, beginner: boolean, previewPersona: string |
     if (!pos) return null;
     return curriculum.phases[pos.phaseIndex].modules[pos.moduleIndex].sections[pos.sectionIndex].lessons[pos.lessonIndex].title ?? null;
   }, [curriculum]);
+  // A few words beside the path: what it is (before they start), or where they are in it
+  const pathContext = useMemo(() => {
+    const all = curriculum.phases.flatMap(ph => ph.modules.flatMap(m => m.sections.flatMap(sec => sec.lessons.map(l => ({ id: l.id, module: m.title })))));
+    const progress = getCurriculumProgress();
+    const done = all.filter(x => progress.completedLessons.includes(x.id)).length;
+    const current = all.find(x => x.id === getCurrentOrFirstLessonId(curriculum));
+    return progress.currentLessonId || done > 0
+      ? { about: current ? `You’re in “${current.module}.”` : 'You’re on your way.', meta: `${done} of ${all.length} lessons done` }
+      : { about: curriculum.description, meta: `${all.length} lessons, one step at a time` };
+  }, [curriculum]);
 
   // Today's reading
   // ?beginner=1 previews a brand-new reader, so any saved reading plan is ignored
@@ -300,7 +310,7 @@ function useHomeData(night: boolean, beginner: boolean, previewPersona: string |
     week: weekDots(getActivities()).some(d => d.active),
   };
 
-  return { quiz, starter, firstReading, discovery, has, curriculum, percent, resumeLesson, today, startReading, continueInfo, resume, reflection, insightCount, topTheme, study, day, studyToday, chapters: planDay?.chapters };
+  return { quiz, starter, firstReading, discovery, has, curriculum, percent, resumeLesson, pathContext, today, startReading, continueInfo, resume, reflection, insightCount, topTheme, study, day, studyToday, chapters: planDay?.chapters };
 }
 
 // ============ Page ============
@@ -601,7 +611,7 @@ export function HomeDashboard() {
   const pathCard = discovery ? (
     <DiscoveryJourney theme={theme} day={journeyDay(DEEP_DIVE_PLAN.days.length)} />
   ) : (
-    <CurriculumGauge theme={theme} title={data.curriculum.title} percent={data.percent} onClick={() => navigate('/learn')} resume={data.resumeLesson} onResume={() => navigate('/learn', { state: { continueLesson: true } })} />
+    <CurriculumGauge theme={theme} title={data.curriculum.title} context={data.pathContext} percent={data.percent} onClick={() => navigate('/learn')} resume={data.resumeLesson} onResume={() => navigate('/learn', { state: { continueLesson: true } })} />
   );
 
   // Once today's reading is done, the one thing offered is talking it over with Sophia

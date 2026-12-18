@@ -107,7 +107,7 @@ export function HomeStartHere({ theme, plan, onGraduate, firstWeek }: { theme: H
         <span className="h-px w-full" style={{ background: theme.card.divider }} />
       </div>
 
-      <ul className={`flex flex-col ${plan.steps.some(s => s.tag) ? 'gap-6' : 'gap-4'}`}>
+      <ul className={`flex flex-col ${plan.steps.some(s => s.tag) ? 'gap-9' : 'gap-7'}`}>
         {plan.steps.map((step, i) => (
           <li key={step.id}>
             <button type="button" onClick={() => go(step)} className="group flex w-full items-start gap-3.5 text-left">

@@ -19,7 +19,7 @@ const ARC_VIEW = { x: 0, y: 8, w: 320.4, h: 117 };
 const MAX_ARC = 280;
 const MIN_ARC = 170;
 
-export function CurriculumGauge({ theme, title, percent, onClick, resume, onResume }: T & { title: string; percent: number; onClick: () => void; /** The lesson to pick up (when started) */ resume?: string | null; onResume: () => void }) {
+export function CurriculumGauge({ theme, title, context, percent, onClick, resume, onResume }: T & { title: string; /** What the path is, or where they are in it */ context?: { about: string; meta: string }; percent: number; onClick: () => void; /** The lesson to pick up (when started) */ resume?: string | null; onResume: () => void }) {
   const pathRef = useRef<SVGPathElement>(null);
   const areaRef = useRef<HTMLSpanElement>(null);
   const [dot, setDot] = useState<{ x: number; y: number } | null>(null);
@@ -64,37 +64,37 @@ export function CurriculumGauge({ theme, title, percent, onClick, resume, onResu
       style={{ background: theme.glass.bg, borderColor: theme.glass.border, color: theme.glass.text }}
       aria-label={percent > 0 ? `${title}, your learning path: ${percent}% complete` : `${title}, your learning path: start your first lesson`}
     >
-      {/* Learning path, with its button on the far right, then a divider like the other cards */}
-      <span className="flex w-full shrink-0 flex-wrap items-center gap-x-4 gap-y-3">
-        <span className="flex size-[52px] shrink-0 items-center justify-center rounded-full" style={{ background: p.badge }}>
-          <BookIcon size={24} strokeWidth={1.65} color={p.icon} />
-        </span>
-        <span className="flex min-w-[150px] flex-1 flex-col">
-          <span className={`truncate ${TYPE.lead}`} style={{ color: p.title }}>
+      {/* The same heading as the other cards (its button on the far right) */}
+      <CardHeading
+        theme={theme}
+        gap={16}
+        icon={<BookIcon size={24} strokeWidth={1.55} color={theme.reading.icon} />}
+        title="Your learning path"
+        action={{ label: resume ? `Continue: ${resume} ↗` : 'Start your first lesson ↗', onClick: onResume }}
+      />
+
+      {/* The path and where they are on the left; the arc on the right */}
+      <span className="flex w-full items-center gap-6 max-sm:flex-col max-sm:items-stretch max-sm:gap-3">
+        <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <span className={`block ${TYPE.title}`} style={{ color: theme.card.title }}>
             {title}
           </span>
-          <span className={`truncate ${TYPE.body}`} style={{ color: p.sub }}>
-            Your learning path
-          </span>
+          {context && (
+            <>
+              <span className={`line-clamp-3 ${TYPE.body}`} style={{ color: theme.portraits.desc }}>
+                {context.about}
+              </span>
+              {!gentle && (
+                <span className={`${TYPE.small} opacity-70`} style={{ color: theme.card.title }}>
+                  {context.meta}
+                </span>
+              )}
+            </>
+          )}
         </span>
-        {/* Start, or pick up the lesson they were on */}
-        <button
-          type="button"
-          onClick={e => {
-            e.stopPropagation();
-            onResume();
-          }}
-          className={`flex h-10 max-w-[280px] shrink-0 items-center justify-center gap-1.5 rounded-[20px] px-5 font-medium transition-opacity hover:opacity-90 ${TYPE.body}`}
-          style={{ background: theme.reading.cta, color: theme.reading.ctaText }}
-        >
-          <span className="truncate">{resume ? `Continue: ${resume}` : 'Start your first lesson'}</span>
-          <span aria-hidden>↗</span>
-        </button>
-      </span>
-      <span className="h-px w-full shrink-0" style={{ background: theme.card.divider }} />
 
       {/* Progress: an arc with the percentage inside it, or one row when the card is short */}
-      <span ref={areaRef} className="relative flex h-[150px] min-h-0 w-full items-center justify-center [.home-left_&]:h-auto [.home-left_&]:flex-1">
+      <span ref={areaRef} className="relative flex h-[130px] w-[240px] shrink-0 items-center justify-center max-sm:h-[110px] max-sm:w-full">
         {compact ? (
           <span className="flex w-full items-center gap-3">
             <span className="relative h-1 flex-1 overflow-hidden rounded-full" style={{ background: theme.gauge.track, opacity: 0.9 }}>
@@ -121,6 +121,7 @@ export function CurriculumGauge({ theme, title, percent, onClick, resume, onResu
         )}
       </span>
 
+      </span>
     </div>
   );
 }
@@ -324,11 +325,14 @@ export function CardHeading({ theme, icon, title, action, gap = 15 }: T & { icon
         {action && (
           <button
             type="button"
-            onClick={action.onClick}
-            className={`flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-[20px] px-5 font-medium transition-opacity hover:opacity-90 ${TYPE.body}`}
+            onClick={e => {
+              e.stopPropagation();
+              action.onClick();
+            }}
+            className={`flex h-10 max-w-[300px] shrink-0 items-center justify-center whitespace-nowrap rounded-[20px] px-5 font-medium transition-opacity hover:opacity-90 ${TYPE.body}`}
             style={{ background: theme.reading.cta, color: theme.reading.ctaText }}
           >
-            {action.label}
+            <span className="truncate">{action.label}</span>
           </button>
         )}
       </div>
