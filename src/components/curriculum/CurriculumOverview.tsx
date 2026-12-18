@@ -5,6 +5,7 @@ import { GraduationCap, PlayCircle, Languages, BookOpen } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getQuizData } from '@/lib/onboardingState';
 import { getCurriculumForUser } from '@/lib/curriculum/composeCurriculum';
+import { deeperWalkContentLoaded, loadDeeperWalkContent } from '@/lib/curriculum/deeperWalkContent';
 import {
   getProgressPercentage,
   getCurrentOrFirstLessonId,
@@ -29,7 +30,18 @@ export function CurriculumOverview() {
   const [sophiaPrompt, setSophiaPrompt] = useState<string | undefined>();
 
   const quizData = getQuizData();
-  const curriculum = useMemo(() => getCurriculumForUser(quizData), [quizData]);
+  // The Deeper Walk's lessons load on demand (they're large); the outline shows until they arrive
+  const [contentVersion, setContentVersion] = useState(() => (deeperWalkContentLoaded() ? 1 : 0));
+  useEffect(() => {
+    if (quizData?.spiritualBackground !== 'believer_going_deeper' || deeperWalkContentLoaded()) return;
+    let live = true;
+    loadDeeperWalkContent().then(() => live && setContentVersion(v => v + 1)).catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [quizData]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const curriculum = useMemo(() => getCurriculumForUser(quizData), [quizData, contentVersion]);
   const percentage = getProgressPercentage(curriculum);
   const currentLessonId = getCurrentOrFirstLessonId(curriculum);
   // Home's "Start your curriculum" / "Continue" opens the lesson right away

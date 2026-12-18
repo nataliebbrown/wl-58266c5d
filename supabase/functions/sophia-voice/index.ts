@@ -7,6 +7,7 @@
 // POST { scene }   a TimeWalk scene's setting (saved by sophia-scene), read the same way
 // POST { opening }   Sophia's first words in "Talk with Sophia" (fixed lines in _shared/first-conversation.json)
 // POST { reply, sig }   one of her chat replies, signed by chat-sophia (so only her words are ever read)
+// POST { lesson, part }   one part of a Learn lesson's podcast (the words in _shared/lessons.json)
 //
 // The words come from the saved teaching on the server, never from the request,
 // so this can only ever read Sophia's own checked teachings. Each step is recorded
@@ -18,6 +19,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { PAUSE_PARAGRAPH, PAUSE_SENTENCE, silence, speakLines, wav } from "../_shared/voice.ts";
 import { replyIsSophias } from "../_shared/replySig.ts";
 import FIRST from "../_shared/first-conversation.json" with { type: "json" };
+import LESSONS from "../_shared/lessons.json" with { type: "json" };
 
 /** A chat reply as it should sound: no markdown marks, lists as sentences */
 function spoken(md: string): string {
@@ -84,7 +86,15 @@ serve(async req => {
     const body = await req.json();
     let text: string | null;
     let path: string;
-    if (body.opening) {
+    if (body.lesson !== undefined) {
+      // A Learn lesson's podcast: the stored lesson's own words, one part at a time, recorded only when someone plays it
+      const id = String(body.lesson);
+      const part = Number(body.part);
+      const lesson = (LESSONS as Record<string, { parts: string[] }>)[id];
+      if (!/^[a-z0-9-]{3,60}$/.test(id) || !lesson || !Number.isInteger(part) || part < 0 || part >= lesson.parts.length) return json({ error: "That part of the lesson wasn't found." }, 404);
+      text = lesson.parts[part];
+      path = `${VOICE_VERSION}/lessons/${id}/${part}-${await sha(text)}.wav`;
+    } else if (body.opening) {
       // Sophia's first words in "Talk with Sophia": fixed lines, chosen by key
       const k = String(body.opening);
       text = (FIRST as { openings: Record<string, { text: string }> }).openings[k]?.text ?? null;

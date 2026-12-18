@@ -4,6 +4,7 @@ import { FloatingLessonJournal, useFloatingJournal } from '@/components/journal/
 import { getExperience } from '@/lib/experience';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { renderSophiaMarkdown } from '@/lib/sophiaMarkdown';
+import { AnnotatedLesson } from './LessonAnnotations';
 import type { Lesson } from '@/types/curriculum';
 import { ExercisesTabContent } from './ExercisesTabContent';
 import { PracticeTabContent } from './PracticeTabContent';
@@ -102,6 +103,8 @@ export function LessonContentTabs({ lesson, lessonId, onScriptureClick, onAskSop
 
       {/* Lesson Tab */}
       <TabsContent value="lesson" className="mt-4">
+        {/* Highlight, comment and stick notes on the lesson, like a textbook */}
+        <AnnotatedLesson lessonId={lessonId}>
         {lesson.teachingContent && /\{\{(keyPoint|scripture|flashcardDeck):\d+\}\}/.test(lesson.teachingContent) ? (
           // ---- Interleaved mode: markers control placement ----
           <>
@@ -239,6 +242,7 @@ export function LessonContentTabs({ lesson, lessonId, onScriptureClick, onAskSop
             </ul>
           </div>
         )}
+        </AnnotatedLesson>
       </TabsContent>
 
       {/* Reflection Tab */}

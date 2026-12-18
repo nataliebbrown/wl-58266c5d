@@ -2,6 +2,7 @@ import type { Curriculum, Phase, Module } from '@/types/curriculum';
 import type { QuizData } from '@/lib/onboardingState';
 import { foundationsCurriculum } from './foundations';
 import { deeperWalkCurriculum } from './deeperWalk';
+import { withDeeperWalkContent } from './deeperWalkContent';
 import { pastoralLeadershipCurriculum } from './pastoralLeadership';
 import { theologicalStudiesCurriculum } from './theologicalStudies';
 import { exploringFaithCurriculum } from './exploringFaith';
@@ -13,7 +14,8 @@ function getBaseCurriculum(spiritualBackground: string | null): Curriculum {
     case 'new_to_faith':
       return foundationsCurriculum;
     case 'believer_going_deeper':
-      return deeperWalkCurriculum;
+      // The lessons' content, once reviewed (or while previewing drafts)
+      return withDeeperWalkContent(deeperWalkCurriculum);
     case 'pastor_leader':
       return pastoralLeadershipCurriculum;
     case 'seminary_student':

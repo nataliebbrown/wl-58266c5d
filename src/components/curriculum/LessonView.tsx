@@ -129,7 +129,8 @@ interface LessonViewProps {
 }
 
 export function LessonView({ curriculum, lessonId, onBack, onBackToOverview, onBackToPhase, onNavigate }: LessonViewProps) {
-  const [isSophiaOpen, setIsSophiaOpen] = useState(true);
+  // Sophia beside the lesson on large screens; on phones she'd cover it, so she waits to be opened
+  const [isSophiaOpen, setIsSophiaOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 1024);
   const [isBibleOpen, setIsBibleOpen] = useState(false);
   const [bibleReference, setBibleReference] = useState<BibleReference | null>(null);
   const [bibleWidth, setBibleWidth] = useState(480);
@@ -334,10 +335,7 @@ export function LessonView({ curriculum, lessonId, onBack, onBackToOverview, onB
 
               {/* Audio player */}
               {lesson.teachingContent && (
-                <LessonAudioPlayer
-                  title={lesson.title}
-                  content={lesson.teachingContent}
-                />
+                <LessonAudioPlayer lessonId={lessonId} lesson={lesson} pathTitle={curriculum.title} />
               )}
 
               {/* Description */}

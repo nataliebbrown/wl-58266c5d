@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from 'react';
-import { Play, Pause, SkipBack, SkipForward, Headphones, X } from 'lucide-react';
+import { Play, Pause, SkipBack, SkipForward, Headphones, X, Loader2 } from 'lucide-react';
+import type { Lesson } from '@/types/curriculum';
 import { useLessonAudio } from '@/hooks/useLessonAudio';
 
 // ============ Helpers ============
@@ -107,17 +108,19 @@ function ProgressBar({
 // ============ Main Component ============
 
 interface LessonAudioPlayerProps {
-  title: string;
-  content: string;
+  lessonId: string;
+  lesson: Pick<Lesson, 'title' | 'description' | 'teachingContent' | 'reflectionQuestions'>;
+  /** The learning path's name, for Sophia's welcome */
+  pathTitle: string;
 }
 
-export function LessonAudioPlayer({ title, content }: LessonAudioPlayerProps) {
+/** The lesson as a podcast in Sophia's voice: nothing is recorded until play is pressed */
+export function LessonAudioPlayer({ lessonId, lesson, pathTitle }: LessonAudioPlayerProps) {
   const [isExpanded, setIsExpanded] = useState(false);
-  const audio = useLessonAudio(content);
+  const audio = useLessonAudio(lessonId, lesson, pathTitle);
+  const title = lesson.title;
 
-  if (!audio.hasTTS) return null;
-
-  const isPlaying = audio.status === 'playing';
+  const isPlaying = audio.status === 'playing' || audio.status === 'loading';
   const isActive = audio.status !== 'idle';
 
   const handlePlayFromCollapsed = () => {
@@ -141,8 +144,9 @@ export function LessonAudioPlayer({ title, content }: LessonAudioPlayerProps) {
           <div className="w-8 h-8 rounded-full bg-foreground/[0.07] flex items-center justify-center">
             <Headphones className="w-4 h-4 text-[#3977C4] dark:text-[#79A4D8]" />
           </div>
-          <span className="text-sm text-foreground/60 group-hover:text-foreground/80 transition-colors">
-            Listen to this lesson
+          <span className="flex flex-col text-left">
+            <span className="text-sm text-foreground/70 group-hover:text-foreground/85 transition-colors">Listen to this lesson</span>
+            <span className="text-xs text-foreground/45">A podcast with Sophia · about {Math.max(1, Math.round(audio.totalSeconds / 60))} min</span>
           </span>
         </div>
         <div className="w-8 h-8 rounded-full bg-foreground/[0.06] flex items-center justify-center">
@@ -172,7 +176,9 @@ export function LessonAudioPlayer({ title, content }: LessonAudioPlayerProps) {
           className="w-9 h-9 rounded-full bg-foreground/[0.08] dark:bg-foreground/[0.12] flex items-center justify-center hover:bg-foreground/[0.12] transition-colors"
           title={isPlaying ? 'Pause' : 'Play'}
         >
-          {isPlaying ? (
+          {audio.status === 'loading' ? (
+            <Loader2 className="w-4 h-4 text-foreground/70 animate-spin" />
+          ) : isPlaying ? (
             <Pause className="w-4 h-4 text-foreground/70" />
           ) : (
             <Play className="w-4 h-4 text-foreground/70 ml-0.5" />
@@ -211,15 +217,21 @@ export function LessonAudioPlayer({ title, content }: LessonAudioPlayerProps) {
         <ProgressBar progress={audio.progress} onSeek={audio.seekTo} />
       </div>
 
-      {/* Time */}
+      {/* Time, and which part */}
       <div className="flex items-center justify-between -mt-1">
         <span className="text-[10px] text-foreground/30 tabular-nums">
           {formatTime(audio.elapsedSeconds)}
+        </span>
+        <span className="text-[10px] text-foreground/40">
+          Part {audio.part + 1} of {audio.partCount}
         </span>
         <span className="text-[10px] text-foreground/30 tabular-nums">
           {formatTime(audio.totalSeconds)}
         </span>
       </div>
+      {/* The first listen of a part records it (once, for everyone) */}
+      {audio.status === 'loading' && <p className="mt-1 text-xs text-foreground/50">Sophia is getting this part ready. The first listen can take up to a minute; after that it plays straight away.</p>}
+      {audio.error && <p className="mt-1 text-xs text-red-500/80">{audio.error}</p>}
     </div>
   );
 }
