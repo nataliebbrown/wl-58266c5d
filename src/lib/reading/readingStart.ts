@@ -4,8 +4,8 @@
 
 import type { Experience } from '@/lib/experience';
 import type { PersonaId } from '@/lib/home/beginner';
-import { getPlanSequence, type ReadingPlanId } from '@/lib/readingPlan';
-import { momentOf } from './bigStory';
+import { formatDay, getPlanDay, getPlanSequence, type ReadingPlanId } from '@/lib/readingPlan';
+import { BIG_STORY, DAY_ONE, STORY_MOMENTS, momentOf } from './bigStory';
 
 /** Sophia's pick: the big story for anyone new or exploring, otherwise the plan that suits how they learn */
 export function suggestPlan(persona: PersonaId, exp: Pick<Experience, 'plan'>): { id: ReadingPlanId; why: string } {
@@ -45,6 +45,17 @@ export function planPath(planId: ReadingPlanId): number[] {
     if (out[out.length - 1] !== m) out.push(m);
   }
   return out;
+}
+
+/** A plan day's title, what this part of the story is, and one thing to look for (the big story's days, and Day 1 of the others) */
+export function dayGuide(planId: ReadingPlanId, day: number): { label: string; title: string; about: string; lookFor: string } | null {
+  const reading = getPlanDay(planId, day);
+  if (!reading) return null;
+  const label = `Day ${day} · ${formatDay(reading)}`;
+  const story = planId === 'story' ? BIG_STORY[day - 1] : undefined;
+  if (story) return { label, title: story.title, about: STORY_MOMENTS[momentOf(story.book, story.chapter)].line, lookFor: story.lookFor };
+  if (day === 1) return { label, ...DAY_ONE };
+  return null;
 }
 
 // ---- Home's tour afterwards ----

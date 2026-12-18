@@ -334,6 +334,7 @@ function ToolList({
             )}
             {onStartStudy && (
               <button
+                data-tour-id="study-guided"
                 type="button"
                 onClick={onStartStudy}
                 className="group flex w-full items-start gap-3 rounded-2xl border border-border/50 bg-foreground/[0.03] px-3.5 py-3.5 text-left transition-colors hover:bg-foreground/[0.06]"
@@ -353,7 +354,7 @@ function ToolList({
       )}
       <p className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/45">Look closer</p>
       {!v && <p className="px-3 pb-1 text-xs text-foreground/45">Tap a verse in the text to study it here.</p>}
-      <ul className="flex flex-col">
+      <ul data-tour-id="study-tools" className="flex flex-col">
         {TOOLS.map(t => (
           <li key={t.id}>
             <button

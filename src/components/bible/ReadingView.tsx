@@ -1080,6 +1080,7 @@ export function ReadingView({
               size="icon"
               className="h-8 w-8 text-muted-foreground"
               onClick={cycleFontSize}
+              data-tour-id="bible-text-size"
               title="Change text size"
             >
               <Type className="w-4 h-4" />

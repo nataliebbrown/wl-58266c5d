@@ -10,7 +10,9 @@ import { BibleNavigator } from '@/components/bible/BibleNavigator';
 import { ReadingView, type BibleMode } from '@/components/bible/ReadingView';
 import { StudyPanel, type StudyTab } from '@/components/bible/StudyPanel';
 import { getExperience } from '@/lib/experience';
-import { usePageTour } from '@/components/onboarding-tour/PageTour';
+import { PageTour, usePageTour } from '@/components/onboarding-tour/PageTour';
+import { PlanStartChoice } from '@/components/bible/PlanStartChoice';
+import { TOURS, type TourStepDef } from '@/lib/tours';
 import { PrayerPause } from '@/components/bible/PrayerPause';
 import { FloatingPassageJournal, useFloatingJournal } from '@/components/journal/FloatingJournal';
 import { prayerDue } from '@/lib/prayerPause';
@@ -61,7 +63,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const locationState = !embedded
-    ? (location.state as { initialReference?: BibleReference; conversationId?: string; planDay?: PlanDayState; walkthrough?: string; discover?: DiscoveryRequest; guided?: GuidedLaunch; teach?: { book: string; chapter: number; start: number; end: number }; studyTool?: StudyTab; firstSteps?: string } | null)
+    ? (location.state as { initialReference?: BibleReference; conversationId?: string; planDay?: PlanDayState; walkthrough?: string; discover?: DiscoveryRequest; guided?: GuidedLaunch; teach?: { book: string; chapter: number; start: number; end: number }; studyTool?: StudyTab; firstSteps?: string; planStart?: boolean } | null)
     : null;
   const stateRef = locationState?.initialReference;
   const incomingConversationId = locationState?.conversationId ?? null;
@@ -680,6 +682,9 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
 
   // A tour queued by "where to begin" (a guided study, or a first discovery): once the page has settled
   const pageTour = usePageTour(['guided-study', 'deep-dive'], 1600);
+  // Day 1 of a new reading plan: Sophia asks read or study, then shows the page from that angle
+  const [startChoice, setStartChoice] = useState(() => !!locationState?.planStart && !!locationState?.planDay);
+  const [startTour, setStartTour] = useState<TourStepDef[] | null>(null);
 
   // A pause to pray before opening the Word (once a day by default; they choose how often). Not over a
   // tour that's about to show the page, and not when the Bible is shown inside another page.
@@ -768,6 +773,19 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
       {/* Arrived from "where to begin": Sophia's tour of the page */}
       {pageTour}
       {praying && <PrayerPause onClose={() => setPraying(false)} />}
+      {startChoice && !praying && planDay && (
+        <PlanStartChoice
+          planDay={planDay}
+          onSkip={() => setStartChoice(false)}
+          onPick={m => {
+            handleModeChange(m);
+            setStartChoice(false);
+            // Give the page a moment to open its panes, then show it from that angle
+            window.setTimeout(() => setStartTour(TOURS[m === 'read' ? 'bible-read' : 'bible-study']), 500);
+          }}
+        />
+      )}
+      {startTour && <PageTour steps={startTour} onDone={() => setStartTour(null)} />}
       {/* A first reading (new to faith, or exploring): a guide beside the passage, after the prayer pause */}
       {firstGuide && !praying && reference?.book === firstGuide.book && reference?.chapter === firstGuide.chapter && <FirstReadingGuide guide={firstGuide} onClose={() => setFirstGuide(null)} />}
       {notesFloating && mode === 'study' && !embedded && reference && <FloatingPassageJournal book={reference.book} chapter={reference.chapter} onClose={() => setNotesFloating(false)} />}
@@ -985,7 +1003,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
                 className="neutral-card flex-shrink-0 overflow-hidden"
                 style={MODULE_CARD_STYLE}
               >
-                <div className="h-full [&>*]:!border-l-0" style={{ width: rightWidth }}>{sophiaPane}</div>
+                <div data-tour-id="bible-sophia" className="h-full [&>*]:!border-l-0" style={{ width: rightWidth }}>{sophiaPane}</div>
               </motion.div>
             )}
           </AnimatePresence>

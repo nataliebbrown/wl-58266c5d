@@ -1,27 +1,27 @@
 // ============ Read through the Bible: the story you're stepping into ============
 //
 // Where "Read through the Bible" leads. First the whole story in nine moments, then three ways to
-// walk through it (each drawn as a path through the story), a pace, a time of day (the same dial as
-// the rhythm clock), and Day 1, read right here. Then Home, with the tour starting on today's reading.
+// walk through it (each drawn as a path through the story), a pace, and a time of day (the same dial as
+// the rhythm clock). Then Day 1 opens in the Bible, where Sophia asks: read, or study?
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { DarkModeContext } from '@/components/layout/DarkModeContext';
 import { TYPE } from '@/components/home/homeTheme';
-import { Panel, PrimaryButton, SophiaLine, TasteFor } from '@/components/rhythm/PracticeTaste';
+import { Panel, PrimaryButton, SophiaLine } from '@/components/rhythm/PracticeTaste';
 import { TimeDial } from '@/components/rhythm/TimeDial';
 import { getExperience } from '@/lib/experience';
 import { getQuizData } from '@/lib/onboardingState';
 import { personaFor } from '@/lib/home/beginner';
-import { availablePlans, choosePlan, formatDay, getActivePlan, getPlanDay, getTodayPlanDay, READING_PLANS, type ReadingPlanId } from '@/lib/readingPlan';
-import { BIG_STORY, DAY_ONE, STORY_MOMENTS, momentOf } from '@/lib/reading/bigStory';
+import { availablePlans, choosePlan, getActivePlan, getPlanDay, getTodayPlanDay, READING_PLANS, type ReadingPlanId } from '@/lib/readingPlan';
+import { STORY_MOMENTS } from '@/lib/reading/bigStory';
 import { PACES, lengthAt, planPath, queueReadingTour, suggestPlan } from '@/lib/reading/readingStart';
-import { getPractice, getRhythm, saveRhythm } from '@/lib/today/practices';
+import { getRhythm, saveRhythm } from '@/lib/today/practices';
 import { formatTime, getTimes, remindersOn, saveTimes, setRemindersOn, timeOf } from '@/lib/today/rhythmTimes';
 
-type Phase = 'story' | 'plan' | 'pace' | 'time' | 'read';
+type Phase = 'story' | 'plan' | 'pace' | 'time';
 
 function useWidth() {
   const [w, setW] = useState(() => window.innerWidth);
@@ -87,38 +87,14 @@ export default function ReadingStart() {
     saveTimes({ ...getTimes(), scripture: time });
     setRemindersOn(remind);
     if (remind && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => undefined);
-    setPhase('read');
+    // Day 1 opens in the Bible itself, where Sophia asks: read, or study? Home's tour waits for them
+    const progress = getActivePlan();
+    const day = progress ? getTodayPlanDay(progress).day : 1;
+    const first = progress ? getPlanDay(progress.planId, day)?.chapters[0] : undefined;
+    queueReadingTour(true);
+    navigate('/bible', { state: { initialReference: first ?? { book: 'Genesis', chapter: 1 }, ...(progress ? { planDay: { planId: progress.planId, day } } : {}), planStart: true } });
   };
 
-  // ---- Day 1 ----
-  const [done, setDone] = useState(false);
-  const timers = useRef<number[]>([]);
-  useEffect(() => () => timers.current.forEach(window.clearTimeout), []);
-  const today = useMemo(() => {
-    if (phase !== 'read') return null;
-    const p = getActivePlan();
-    if (!p) return null;
-    const { day } = getTodayPlanDay(p);
-    const reading = getPlanDay(p.planId, day);
-    const story = p.planId === 'story' ? BIG_STORY[day - 1] : undefined;
-    const guide = story
-      ? { title: story.title, about: STORY_MOMENTS[momentOf(story.book, story.chapter)].line, lookFor: story.lookFor }
-      : day === 1
-        ? DAY_ONE
-        : null;
-    const next = getPlanDay(p.planId, day + 1);
-    const nextStory = p.planId === 'story' ? BIG_STORY[day] : undefined;
-    return { day, reading, guide, next: next ? (nextStory ? `Day ${day + 1}, “${nextStory.title}” (${formatDay(next)}),` : `Day ${day + 1} (${formatDay(next)})`) : null };
-  }, [phase]);
-  const finish = () => {
-    setDone(true);
-    timers.current.push(
-      window.setTimeout(() => {
-        queueReadingTour(true);
-        navigate('/dashboard');
-      }, reduce ? 1500 : 4000)
-    );
-  };
   const leave = () => {
     queueReadingTour(false);
     navigate('/dashboard');
@@ -338,41 +314,6 @@ export default function ReadingStart() {
                 <div className={narrow ? 'order-first' : ''}>
                   <TimeDial value={time} onChange={setTime} size={narrow ? Math.min(width - 60, 300) : 340} />
                 </div>
-              </motion.section>
-            )}
-
-            {/* ---------- Day 1, right here ---------- */}
-            {phase === 'read' && today && (
-              <motion.section key="read" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-1 flex-col items-center gap-6 pt-8">
-                {done ? (
-                  <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-[12vh] max-w-[560px] text-center" style={{ textShadow: '0 2px 20px rgba(0,0,0,0.4)' }}>
-                    <span className="mx-auto mb-5 flex size-14 items-center justify-center rounded-full bg-white text-[#111]">
-                      <Check className="size-7" strokeWidth={2.5} />
-                    </span>
-                    <p className={TYPE.display}>Day {today.day} is done.</p>
-                    <p className={`${TYPE.bodyL} mt-3 text-white/90`}>
-                      {today.next ? `${today.next} will be waiting for you tomorrow at ${formatTime(time)}. ` : ''}Let me show you around Home.
-                    </p>
-                  </motion.div>
-                ) : (
-                  <Panel wide>
-                    <p className={`${TYPE.label} text-white/65`}>
-                      Day {today.day}
-                      {today.reading ? ` · ${formatDay(today.reading)}` : ''}
-                    </p>
-                    {today.guide && (
-                      <>
-                        <h2 className={`${TYPE.title} mt-1`}>{today.guide.title}</h2>
-                        <p className={`${TYPE.bodyL} mt-2 text-white/85`}>{today.guide.about}</p>
-                        <p className={`${TYPE.body} mt-3 text-white/85`}>
-                          <span className="font-medium text-white">Look for: </span>
-                          {today.guide.lookFor}
-                        </p>
-                      </>
-                    )}
-                    <TasteFor practice={getPractice('scripture')!} onBegin={() => undefined} onDone={finish} hideLabel />
-                  </Panel>
-                )}
               </motion.section>
             )}
           </AnimatePresence>

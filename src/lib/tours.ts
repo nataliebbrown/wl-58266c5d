@@ -10,7 +10,7 @@ export interface TourStepDef {
   text: string;
 }
 
-export type TourId = 'guided-study' | 'deep-dive' | 'plan' | 'home' | 'rhythm' | 'chat';
+export type TourId = 'guided-study' | 'deep-dive' | 'plan' | 'home' | 'rhythm' | 'chat' | 'bible-read' | 'bible-study';
 
 const id = (name: string) => `[data-tour-id="${name}"]`;
 
@@ -21,7 +21,26 @@ const BIBLE_BASICS: TourStepDef[] = [
   { target: id('bible-mode'), title: 'Read or study', text: 'Read is just you and the text. Study opens tools beside it: cross-references, original words, notes and guided studies.' },
 ];
 
+const PLAN_DAY: TourStepDef = { target: id('plan-day-bar'), title: 'Today’s reading', text: 'These are today’s chapters. Read at your own pace, and mark the day as read here when you’re done. Reading a chapter for a minute counts too.' };
+
 export const TOURS: Record<TourId, TourStepDef[]> = {
+  // Read through the Bible, Day 1: they chose to read
+  'bible-read': [
+    PLAN_DAY,
+    { target: '[data-reader-column]', title: 'Tap any verse', text: 'Tap a verse to highlight it, ask Sophia about it, or meditate on it.' },
+    { target: id('bible-text-size'), title: 'Make it comfortable', text: 'Change the size of the text here.' },
+    { target: id('bible-sophia'), title: 'Sophia reads with you', text: 'Sophia knows the passage you’re in. Ask her anything as you read, even the questions that feel basic.' },
+    { target: id('bible-mode'), title: 'Ready to go deeper?', text: 'Switch to Study any time for tools beside the text: Behind the Text, the original words, cross-references and guided studies.' },
+  ],
+  // …or to study
+  'bible-study': [
+    PLAN_DAY,
+    { target: id('study-behind-the-text'), title: 'Behind the Text', text: 'Sophia teaches you through the passage: the setting, the original words, and what it shows of God. About 8 minutes, to read or listen.' },
+    { target: id('study-guided'), title: 'Study it yourself', text: 'Or work through the passage yourself, step by step, with a method like SOAP or an inductive study.' },
+    { target: id('study-tools'), title: 'Look closer', text: 'Tap a verse in the text, then open its cross-references, the original Hebrew or Greek, notes, places and setting here.' },
+    { target: id('study-toggle'), title: 'Study and Sophia', text: 'This pane has two sides: your study on one, Sophia on the other. Switch any time; your place is kept.' },
+    { target: id('bible-mode'), title: 'Just reading?', text: 'Switch to Read any time for just you and the text.' },
+  ],
   'guided-study': [
     ...BIBLE_BASICS,
     { target: id('study-toggle'), title: 'Study and Sophia', text: 'This pane has two sides: your study on one, Sophia on the other. Switch any time; your place is kept.' },

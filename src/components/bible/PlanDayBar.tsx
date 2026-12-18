@@ -29,7 +29,7 @@ export function PlanDayBar({ planDay, currentBook, currentChapter, onGoTo, onDis
   if (!day) return null;
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 sm:px-6 py-2.5 border-b border-border/30 bg-foreground/[0.025] font-sans">
+    <div data-tour-id="plan-day-bar" className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 sm:px-6 py-2.5 border-b border-border/30 bg-foreground/[0.025] font-sans">
       <span className="text-xs uppercase tracking-[0.15em] text-foreground/45">Day {day.day}</span>
       <div className="flex flex-wrap gap-1">
         {day.chapters.map(c => {
