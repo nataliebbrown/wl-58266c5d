@@ -34,7 +34,7 @@ export function comfortForToday(now = new Date()): ComfortPassage {
   return COMFORT[h % COMFORT.length];
 }
 
-/** A breath prayer for today, from the meditation catalog's verses for hard days */
+/** A Scripture meditation for today, from the meditation catalog's verses for hard days */
 export const BREATHE_IDS = ['psalms-34-18', 'matthew-11-28', 'psalms-46-10', 'psalms-62-1', '2-corinthians-1-3', 'psalms-147-3', 'psalms-23-2'];
 export function breathForToday(now = new Date()): string {
   const d = Math.floor(now.getTime() / 86_400_000);

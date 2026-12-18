@@ -115,16 +115,14 @@ export function HomeHeartToday({
           <p className={`${TYPE.bodyL}`} style={{ color: theme.card.title }}>
             How are you today?
           </p>
-          <span className="flex items-center gap-4">
-            {monthLink}
-            <button
-              type="button"
-              onClick={onCheckIn}
-              className={`self-start rounded-full border border-white/30 px-4 py-1.5 font-medium text-white hover:bg-white/10 ${TYPE.body}`}
-            >
-              Check in
-            </button>
-          </span>
+          {/* Your month waits until today's check-in is done */}
+          <button
+            type="button"
+            onClick={onCheckIn}
+            className={`self-start whitespace-nowrap rounded-full border border-white/30 px-4 py-1.5 font-medium text-white hover:bg-white/10 sm:self-auto ${TYPE.body}`}
+          >
+            Check in
+          </button>
         </div>
         {extras}
       </section>
