@@ -130,7 +130,7 @@ export function HomeStartHere({ theme, plan, onGraduate, firstWeek }: { theme: H
             </button>
             {/* New to all this: why it matters and how, and questions to start with */}
             {((step.more && !done[i]) || step.examples) && (
-              <div className="ml-[42px] mt-1.5 flex flex-col gap-2">
+              <div className="ml-[42px] mr-[30px] mt-1.5 flex flex-col gap-2">
                 {/* Always open, until the step is done */}
                 {step.more && !done[i] && (
                   <div className={`flex flex-col gap-1.5 rounded-2xl px-4 py-3 ${TYPE.small}`} style={{ background: 'rgba(255,255,255,0.06)', color: theme.portraits.desc }}>
