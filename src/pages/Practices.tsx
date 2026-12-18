@@ -7,19 +7,19 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Check, ChevronRight, Clock, Wind } from 'lucide-react';
+import { Check, ChevronRight, Clock, Wind, X } from 'lucide-react';
 import { breathTarget } from '@/lib/today/practiceContent';
 import { getActivities } from '@/lib/activityLog';
 import { PRACTICES, getPractice, getRhythm, isDoneThisWeek, isPracticeDone, orderForTime, type Practice } from '@/lib/today/practices';
 import { useTimePeriod } from '@/lib/timeAwareness';
 import { getTimes, rhythmByTime } from '@/lib/today/rhythmTimes';
-import { askAgain, journeyStatus, weekItems, weekSuggestion, type WeekItem } from '@/lib/wholeness/plan';
+import { askAgain, journeyStatus, removeJourneyThisWeek, setPlace, weekItems, weekSuggestion, type WeekItem } from '@/lib/wholeness/plan';
 import { PlaceMenu } from '@/components/practices/PlaceMenu';
 import { WeekSuggestionBox } from '@/components/practices/WeekSuggestionBox';
 import { AREAS, LIVE_WHOLE, type AreaId } from '@/lib/wholeness/areas';
 import { WHOLENESS_EVENT, currentFocus } from '@/lib/wholeness/weekly';
 import { usePracticeRunner } from '@/components/rhythm/usePracticeRunner';
-import { JOURNEYS, JOURNEYS_EVENT, progressOf } from '@/lib/wholeness/journeys';
+import { JOURNEYS, JOURNEYS_EVENT, progressOf, stopJourney } from '@/lib/wholeness/journeys';
 import type { Journey } from '@/lib/wholeness/types';
 
 
@@ -118,20 +118,63 @@ export default function Practices() {
   };
 
   // A row in Your practices: tick when done, tap to begin
-  const mine = (key: string, name: string, sub: string, done: boolean, go: () => void) => (
+  // Editing Your practices: each row gets Remove (a journey under way asks first: it stops it)
+  const [editingMine, setEditingMine] = useState(false);
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const mine = (key: string, name: string, sub: string, done: boolean, go: () => void, remove: () => void, confirmText?: string) => (
     <li key={key}>
-      <button type="button" onClick={go} className="group flex w-full items-center gap-3 rounded-2xl px-4 py-2.5 text-left transition-colors hover:bg-foreground/[0.035]">
-        <span className={`flex size-5 shrink-0 items-center justify-center rounded-md border ${done ? 'border-hl-green/40 bg-hl-green/15 text-hl-green' : 'border-foreground/20'}`}>{done && <Check className="size-3.5" />}</span>
-        <span className={`min-w-0 truncate text-[15px] font-medium ${done ? 'text-foreground/55' : 'text-foreground/90'}`}>{name}</span>
-        <span className="ml-auto shrink-0 pl-2 text-[12px] text-foreground/45">{sub}</span>
-        <ChevronRight className="size-4 shrink-0 text-foreground/35 group-hover:text-foreground" />
-      </button>
+      {editingMine ? (
+        <div className="flex w-full items-center gap-3 rounded-2xl px-4 py-2.5">
+          <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-foreground/90">{name}</span>
+          {confirming === key ? (
+            <span className="flex shrink-0 items-center gap-3 text-[13px]">
+              <span className="text-foreground/55">{confirmText}</span>
+              <button type="button" onClick={() => (remove(), setConfirming(null), refresh())} className="rounded-full border border-foreground/20 px-3 py-1 text-foreground/85 hover:bg-foreground/[0.05]">
+                Stop
+              </button>
+              <button type="button" onClick={() => setConfirming(null)} className="text-foreground/50 hover:text-foreground">
+                Keep
+              </button>
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => (confirmText ? setConfirming(key) : (remove(), refresh()))}
+              aria-label={`Remove ${name}`}
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-foreground/15 px-3 py-1 text-[12px] text-foreground/70 hover:bg-foreground/[0.05] hover:text-foreground"
+            >
+              <X className="size-3.5" /> Remove
+            </button>
+          )}
+        </div>
+      ) : (
+        <button type="button" onClick={go} className="group flex w-full items-center gap-3 rounded-2xl px-4 py-2.5 text-left transition-colors hover:bg-foreground/[0.035]">
+          <span className={`flex size-5 shrink-0 items-center justify-center rounded-md border ${done ? 'border-hl-green/40 bg-hl-green/15 text-hl-green' : 'border-foreground/20'}`}>{done && <Check className="size-3.5" />}</span>
+          <span className={`min-w-0 truncate text-[15px] font-medium ${done ? 'text-foreground/55' : 'text-foreground/90'}`}>{name}</span>
+          <span className="ml-auto shrink-0 pl-2 text-[12px] text-foreground/45">{sub}</span>
+          <ChevronRight className="size-4 shrink-0 text-foreground/35 group-hover:text-foreground" />
+        </button>
+      )}
     </li>
   );
-  const weekRow = (item: WeekItem) =>
-    item.kind === 'journey'
-      ? mine(`journey:${item.journey.id}`, item.journey.name, item.status, item.done, () => navigate(`/practices/journey/${item.journey.id}`))
-      : mine(item.practice.id, item.practice.name, item.done ? 'Done this week' : item.place === 'weekly' ? 'Every week' : 'Just this week', item.done, () => start(item.practice));
+  const weekRow = (item: WeekItem) => {
+    if (item.kind === 'practice')
+      return mine(item.practice.id, item.practice.name, item.done ? 'Done this week' : item.place === 'weekly' ? 'Every week' : 'Just this week', item.done, () => start(item.practice), () => setPlace(item.practice, null));
+    const j = item.journey;
+    const underway = !!progressOf(j.id) && !progressOf(j.id)!.finishedAt;
+    return mine(
+      `journey:${j.id}`,
+      j.name,
+      item.status,
+      item.done,
+      () => navigate(`/practices/journey/${j.id}`),
+      () => {
+        removeJourneyThisWeek(j.id);
+        if (progressOf(j.id)) stopJourney(j.id);
+      },
+      underway ? 'Stop this journey?' : undefined
+    );
+  };
 
   const label = 'text-xs uppercase tracking-[0.18em] text-foreground/45';
 
@@ -148,9 +191,20 @@ export default function Practices() {
           <section className="mb-5 rounded-3xl border border-border/40 bg-foreground/[0.025] py-4" data-testid="practices-mine">
             <div className="mb-2 flex items-center justify-between gap-3 px-4">
               <p className="text-[15px] font-semibold text-foreground/90">Your practices</p>
-              <button type="button" onClick={() => navigate('/rhythm', { state: { adjust: true, from: '/practices' } })} className="inline-flex items-center gap-1.5 text-[13px] text-foreground/55 hover:text-foreground">
-                <Clock className="size-3.5" /> Times
-              </button>
+              <span className="flex items-center gap-4">
+                {!editingMine && (
+                  <button type="button" onClick={() => navigate('/rhythm', { state: { adjust: true, from: '/practices' } })} className="inline-flex items-center gap-1.5 text-[13px] text-foreground/55 hover:text-foreground">
+                    <Clock className="size-3.5" /> Times
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => (setEditingMine(e => !e), setConfirming(null))}
+                  className={`text-[13px] ${editingMine ? 'rounded-full bg-foreground px-3 py-1 font-medium text-background' : 'text-foreground/55 hover:text-foreground'}`}
+                >
+                  {editingMine ? 'Done' : 'Edit'}
+                </button>
+              </span>
             </div>
             {focus && (
               <p className="mb-3 flex items-center gap-2 px-4 text-[13px] text-foreground/55">
@@ -163,7 +217,7 @@ export default function Practices() {
             </div>
             <p className="px-4 pt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/45">Every day</p>
             {daily.length ? (
-              <ul className="mt-1">{daily.map(p => mine(p.id, p.name, [p.minutes ? `${p.minutes} min` : null].filter(Boolean).join(''), isPracticeDone(p, undefined, events), () => start(p)))}</ul>
+              <ul className="mt-1">{daily.map(p => mine(p.id, p.name, [p.minutes ? `${p.minutes} min` : null].filter(Boolean).join(''), isPracticeDone(p, undefined, events), () => start(p), () => setPlace(p, null)))}</ul>
             ) : (
               <p className="px-4 py-2 text-[13px] text-foreground/50">Nothing yet. Tap + on any practice below.</p>
             )}
