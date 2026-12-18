@@ -1,13 +1,12 @@
 // ============ Practices: Live whole ============
 //
-// Every way to meet God in the whole of life, in one place: Scripture meditation first (the
-// Meditate experience, unchanged), then the practices of knowing God, then those that grow from
-// it in each part of life. Try one now, or add it to your rhythm (daily) or this week (weekly).
+// One short page to filter, not a long one to scroll: this week's focus (up to three things), a
+// slim card into Scripture meditation, journeys as cards (those under way first), then all
+// practices one part of life at a time. Rows are one line; tap to read more and begin, + to add.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, ChevronRight, Plus, Wind } from 'lucide-react';
-import { MEDITATION_CATALOG } from '@/lib/meditation/catalog';
 import { breathTarget } from '@/lib/today/practiceContent';
 import { getActivities } from '@/lib/activityLog';
 import { PRACTICES, addToRhythm, inRhythm, isDoneThisWeek, isPracticeDone, removeFromRhythm, type Practice } from '@/lib/today/practices';
@@ -17,7 +16,10 @@ import { usePracticeRunner } from '@/components/rhythm/usePracticeRunner';
 import { JOURNEYS, JOURNEYS_EVENT, allDays, nextDay, progressOf } from '@/lib/wholeness/journeys';
 import type { Journey } from '@/lib/wholeness/types';
 
-const CADENCE: Record<Practice['cadence'], string> = { daily: 'Daily', weekly: 'Weekly', 'when-needed': 'When you need it' };
+const CADENCE: Record<Practice['cadence'], string> = { daily: 'Daily', weekly: 'Weekly', 'when-needed': 'When needed' };
+
+// The line under the area chips
+const areaLine = (area: AreaId) => (area === 'god' ? 'Where everything begins.' : AREAS[area].example + '.');
 
 export default function Practices() {
   const navigate = useNavigate();
@@ -40,172 +42,199 @@ export default function Practices() {
 
   const start = (p: Practice) => (p.id === 'scripture' ? navigate('/reading') : begin(p));
   const of = (area: AreaId) => PRACTICES.filter(p => p.area === area);
-  const forYou = focus ? of(focus).filter(p => p.id !== 'scripture') : [];
+  const journeysFor = (area: AreaId) => JOURNEYS.filter(j => j.area === area);
+
+  // This week: at most three things for their focus (a journey under way counts first)
+  const forYouJourneys = focus ? journeysFor(focus).slice(0, 1) : [];
+  const forYou = focus ? of(focus).filter(p => p.id !== 'scripture' && p.id !== 'meditate').slice(0, 3 - forYouJourneys.length) : [];
+  const shownAbove = new Set(forYou.map(p => p.id));
+
+  // All practices: one area at a time, opening on their focus
+  const [area, setArea] = useState<AreaId>(() => focus ?? 'god');
+  const [open, setOpen] = useState<string | null>(null);
+  const listed = of(area).filter(p => !shownAbove.has(p.id));
+
+  // Journeys: those under way first
+  const journeys = useMemo(() => {
+    const rank = (j: Journey) => {
+      const p = progressOf(j.id);
+      return p && !p.finishedAt ? 0 : p ? 2 : 1;
+    };
+    const above = new Set(forYouJourneys.map(j => j.id));
+    return JOURNEYS.filter(j => !above.has(j.id)).sort((a, b) => rank(a) - rank(b));
+  }, [version, focus]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const meta = (p: Practice) => [CADENCE[p.cadence], p.minutes ? `${p.minutes} min` : null].filter(Boolean).join(' · ');
+
+  const addButton = (p: Practice) => {
+    if (p.cadence === 'when-needed') return <span className="size-8 shrink-0" aria-hidden />;
+    const added = inRhythm(p);
+    const label = added ? (p.cadence === 'weekly' ? `${p.name} is in this week` : `${p.name} is in your rhythm`) : p.cadence === 'weekly' ? `Add ${p.name} to this week` : `Add ${p.name} to your rhythm`;
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          if (added) removeFromRhythm(p);
+          else addToRhythm(p);
+          refresh();
+        }}
+        aria-pressed={added}
+        aria-label={label}
+        title={label}
+        className={`flex size-8 shrink-0 items-center justify-center rounded-full transition-colors ${
+          added ? 'bg-hl-green/15 text-hl-green' : 'border border-foreground/15 text-foreground/60 hover:bg-foreground/[0.05] hover:text-foreground'
+        }`}
+      >
+        {added ? <Check className="size-4" /> : <Plus className="size-4" />}
+      </button>
+    );
+  };
 
   const row = (p: Practice) => {
     const done = p.cadence === 'weekly' ? isDoneThisWeek(p, events) : isPracticeDone(p, undefined, events);
-    const added = inRhythm(p);
+    const expanded = open === p.id;
     return (
-      <li key={p.id} className="flex items-center gap-3 rounded-2xl px-4 py-3.5 transition-colors hover:bg-foreground/[0.035]">
-        <button type="button" onClick={() => start(p)} className="flex min-w-0 flex-1 flex-col text-left">
-          <span className="flex items-center gap-2 text-[15px] font-medium text-foreground/90">
-            {p.name}
-            {done && (
-              <span className="inline-flex items-center gap-1 text-xs font-normal text-hl-green">
-                <Check className="size-3.5" /> {p.cadence === 'weekly' ? 'This week' : 'Today'}
-              </span>
-            )}
-          </span>
-          <span className="text-[13px] leading-snug text-foreground/55">{p.description}</span>
-          <span className="mt-0.5 text-[12px] text-foreground/40">
-            {p.minutes ? `About ${p.minutes} min · ` : ''}
-            {CADENCE[p.cadence]}
-          </span>
-        </button>
-        {p.cadence !== 'when-needed' && (
-          <button
-            type="button"
-            onClick={() => {
-              if (added) removeFromRhythm(p);
-              else addToRhythm(p);
-              refresh();
-            }}
-            aria-pressed={added}
-            className={`shrink-0 inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs transition-colors ${
-              added ? 'border-transparent bg-foreground/[0.07] text-foreground/70' : 'border-foreground/15 text-foreground/70 hover:bg-foreground/[0.05]'
-            }`}
-          >
-            {added ? <Check className="size-3.5" /> : <Plus className="size-3.5" />}
-            {added ? (p.cadence === 'weekly' ? 'This week' : 'In your rhythm') : p.cadence === 'weekly' ? 'Add to this week' : 'Add to rhythm'}
+      <li key={p.id} className="rounded-2xl transition-colors hover:bg-foreground/[0.03]" data-testid={`practice-${p.id}`}>
+        <div className="flex items-center gap-3 px-4 py-2.5">
+          <button type="button" onClick={() => setOpen(expanded ? null : p.id)} aria-expanded={expanded} className="flex min-w-0 flex-1 items-center gap-2 text-left">
+            <span className="truncate text-[15px] font-medium text-foreground/90">{p.name}</span>
+            {done && <Check className="size-3.5 shrink-0 text-hl-green" aria-label={p.cadence === 'weekly' ? 'Done this week' : 'Done today'} />}
+            <span className="ml-auto shrink-0 pl-2 text-[12px] text-foreground/45">{meta(p)}</span>
           </button>
+          {addButton(p)}
+        </div>
+        {expanded && (
+          <div className="px-4 pb-3.5 -mt-0.5">
+            <p className="text-[13px] leading-relaxed text-foreground/60">{p.description}</p>
+            <button type="button" onClick={() => start(p)} className="mt-2.5 inline-flex items-center gap-1 rounded-full bg-foreground px-4 py-1.5 text-[13px] font-medium text-background hover:opacity-90">
+              Begin <ChevronRight className="size-3.5" />
+            </button>
+          </div>
         )}
-        <button type="button" onClick={() => start(p)} aria-label={`Begin ${p.name}`} className="shrink-0 text-foreground/40 hover:text-foreground">
-          <ChevronRight className="size-4" />
+      </li>
+    );
+  };
+
+  const journeyStatus = (j: Journey) => {
+    const p = progressOf(j.id);
+    const n = allDays(j).length;
+    const next = p ? nextDay(j, p) : null;
+    if (!p) return { text: `${n} ${n === 1 ? 'day' : 'days'} · ${j.minutesPerDay} min a day`, active: false };
+    if (p.finishedAt || !next) return { text: 'Finished', active: false };
+    return { text: `Day ${next.number} of ${n}`, active: true };
+  };
+
+  const journeyCard = (j: Journey) => {
+    const s = journeyStatus(j);
+    return (
+      <li key={j.id} className="w-[220px] shrink-0 snap-start">
+        <button
+          type="button"
+          onClick={() => navigate(`/practices/journey/${j.id}`)}
+          className="flex h-full w-full flex-col rounded-2xl border border-border/40 bg-foreground/[0.025] px-4 py-4 text-left transition-colors hover:bg-foreground/[0.05]"
+        >
+          <span className="mb-2 size-2 rounded-full" style={{ background: AREAS[j.area].colour }} aria-hidden />
+          <span className="text-[15px] font-medium leading-snug text-foreground/90">{j.name}</span>
+          <span className="mt-1 line-clamp-2 text-[12.5px] leading-snug text-foreground/55">{j.description}</span>
+          <span className={`mt-auto pt-3 text-[12px] ${s.active ? 'font-medium text-hl-green' : 'text-foreground/45'}`}>{s.text}</span>
         </button>
       </li>
     );
   };
 
   const journeyRow = (j: Journey) => {
-    const p = progressOf(j.id);
-    const n = allDays(j).length;
-    const next = p ? nextDay(j, p) : null;
-    const status = !p ? `${n} ${n === 1 ? 'day' : 'days'} · about ${j.minutesPerDay} min a day` : p.finishedAt || !next ? 'Finished' : `Day ${next.number} of ${n}`;
+    const s = journeyStatus(j);
     return (
-      <li key={j.id}>
-        <button type="button" onClick={() => navigate(`/practices/journey/${j.id}`)} className="flex w-full items-center gap-3 rounded-2xl px-4 py-3.5 text-left transition-colors hover:bg-foreground/[0.035]">
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-[15px] font-medium text-foreground/90">{j.name}</span>
-            <span className="text-[13px] leading-snug text-foreground/55">{j.description}</span>
-            <span className={`mt-0.5 text-[12px] ${p && !p.finishedAt ? 'text-hl-green' : 'text-foreground/40'}`}>{status}</span>
+      <li key={j.id} className="rounded-2xl transition-colors hover:bg-foreground/[0.03]">
+        <button type="button" onClick={() => navigate(`/practices/journey/${j.id}`)} className="flex w-full items-center gap-2 px-4 py-2.5 text-left">
+          <span className="truncate text-[15px] font-medium text-foreground/90">{j.name}</span>
+          <span className={`ml-auto shrink-0 pl-2 text-[12px] ${s.active ? 'text-hl-green' : 'text-foreground/45'}`}>{s.text}</span>
+          <span className="flex size-8 shrink-0 items-center justify-center text-foreground/40">
+            <ChevronRight className="size-4" />
           </span>
-          <ChevronRight className="size-4 shrink-0 text-foreground/40" />
         </button>
       </li>
     );
   };
-  const journeysFor = (area: AreaId) => JOURNEYS.filter(j => j.area === area);
 
-  const areaHeading = (area: AreaId) => (
-    <div className="mb-1 flex items-baseline gap-2.5 px-4">
-      <span className="size-2.5 shrink-0 translate-y-[-1px] rounded-full" style={{ background: AREAS[area].colour }} aria-hidden />
-      <h4 className="text-[15px] font-semibold text-foreground/85">{AREAS[area].name}</h4>
-      <span className="truncate text-[13px] text-foreground/45">{AREAS[area].example}</span>
-    </div>
-  );
+  const label = 'text-xs uppercase tracking-[0.18em] text-foreground/45';
 
   return (
     <div className="h-full flex flex-col">
       <div className="flex-1 overflow-auto">
         <div className="max-w-3xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
-          <div className="mb-10">
+          <div className="mb-8">
             <h2 className="text-2xl font-semibold text-foreground mb-2">Practices</h2>
-            <p className="text-foreground/55 leading-relaxed max-w-xl">
-              Ways to meet God in every part of your life. Each one starts with Him and leads back to Him. Try one now, or add it to your rhythm.
-            </p>
+            <p className="text-foreground/55 leading-relaxed max-w-xl">Ways to meet God in every part of your life. Each one starts with Him and leads back to Him.</p>
           </div>
 
-          {/* This week's focus, from their weekly check-in */}
-          {focus && forYou.length > 0 && (
-            <section className="mb-12" data-testid="practices-for-you">
-              <p className="text-xs uppercase tracking-[0.18em] text-foreground/45 mb-3">This week for you</p>
-              <div className="rounded-3xl border border-border/40 bg-foreground/[0.025] py-4">
-                <div className="mb-2 px-4">
-                  <p className="text-[15px] text-foreground/85">
-                    Your focus: <span className="font-semibold">{AREAS[focus].name}</span>
-                  </p>
-                  <p className="mt-1 font-serif text-[15px] italic leading-relaxed text-foreground/60">
-                    “{AREAS[focus].verse.text}” <span className="not-italic font-sans text-xs text-foreground/45">{AREAS[focus].verse.ref}</span>
-                  </p>
-                </div>
-                <ul>
-                  {forYou.map(row)}
-                  {journeysFor(focus).map(journeyRow)}
-                </ul>
+          {/* This week: their focus, from the weekly check-in */}
+          {focus && forYou.length + forYouJourneys.length > 0 && (
+            <section className="mb-5 rounded-3xl border border-border/40 bg-foreground/[0.025] py-4" data-testid="practices-for-you">
+              <div className="mb-1 px-4">
+                <p className="flex items-center gap-2 text-[15px] text-foreground/85">
+                  <span className="size-2.5 rounded-full" style={{ background: AREAS[focus].colour }} aria-hidden />
+                  This week: <span className="font-semibold">{AREAS[focus].name}</span>
+                </p>
+                <p className="mt-1 font-serif text-[15px] italic leading-relaxed text-foreground/60">
+                  “{AREAS[focus].verse.text}” <span className="not-italic font-sans text-xs text-foreground/45">{AREAS[focus].verse.ref}</span>
+                </p>
               </div>
+              <ul>
+                {forYouJourneys.map(journeyRow)}
+                {forYou.map(row)}
+              </ul>
             </section>
           )}
 
-          {/* Scripture meditation: the Meditate experience, first */}
-          <section className="mb-12" data-testid="practices-meditation">
-            <p className="text-xs uppercase tracking-[0.18em] text-foreground/45 mb-3">Scripture meditation</p>
-            <div className="rounded-3xl border border-border/40 bg-foreground/[0.025] px-6 py-6">
-              {today && (
-                <button type="button" onClick={() => begin(PRACTICES.find(p => p.id === 'meditate')!)} className="group block w-full text-left">
-                  <p className="text-[12px] text-foreground/45">For today</p>
-                  <p className="mt-1 font-serif text-xl leading-snug text-foreground/90">
-                    {today.inhale} {today.exhale}
-                  </p>
-                  <span className="mt-3 inline-flex items-center gap-1.5 text-sm text-foreground/65 group-hover:text-foreground">
-                    <Wind className="size-4" /> Breathe with me
-                  </span>
-                </button>
-              )}
-              <p className="mt-6 mb-2.5 text-[13px] text-foreground/55">What are you carrying today?</p>
-              <div className="flex flex-wrap gap-2">
-                {MEDITATION_CATALOG.map(c => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => navigate('/practices/meditate', { state: { category: c.id } })}
-                    className="rounded-full border border-foreground/12 px-3 py-1.5 text-[13px] text-foreground/70 transition-colors hover:bg-foreground/[0.05] hover:text-foreground"
-                  >
-                    {c.need}
-                  </button>
-                ))}
-              </div>
-              <button type="button" onClick={() => navigate('/practices/meditate')} className="mt-5 inline-flex items-center gap-1 text-sm text-foreground/60 hover:text-foreground">
-                All meditations and your verses <ChevronRight className="size-4" />
+          {/* Scripture meditation: one slim card into the Meditate experience */}
+          <section className="mb-10" data-testid="practices-meditation">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-3xl border border-border/40 bg-foreground/[0.025] px-5 py-4">
+              <button type="button" onClick={() => begin(PRACTICES.find(p => p.id === 'meditate')!)} className="group flex min-w-0 flex-1 items-center gap-3 text-left">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-foreground/[0.06] text-foreground/70 group-hover:text-foreground">
+                  <Wind className="size-4" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[12px] text-foreground/45">Scripture meditation for today</span>
+                  <span className="block truncate font-serif text-[17px] text-foreground/90">{today ? `${today.inhale} ${today.exhale}` : 'Breathe with Scripture'}</span>
+                </span>
+              </button>
+              <button type="button" onClick={() => navigate('/practices/meditate')} className="inline-flex shrink-0 items-center gap-0.5 text-[13px] text-foreground/55 hover:text-foreground">
+                All meditations <ChevronRight className="size-4" />
               </button>
             </div>
           </section>
 
-          {/* Know God: the root */}
-          <section className="mb-12" data-testid="practices-know-god">
-            <p className="text-xs uppercase tracking-[0.18em] text-foreground/45 mb-1">Know God</p>
-            <p className="mb-3 text-[13px] text-foreground/50">Where everything begins.</p>
-            <ul>{of('god').map(row)}</ul>
+          {/* Journeys: a few days or weeks */}
+          <section className="mb-10" data-testid="practices-journeys">
+            <p className={`${label} mb-1`}>Journeys</p>
+            <p className="mb-3 text-[13px] text-foreground/50">A few days or weeks with God, one day at a time.</p>
+            <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 [scrollbar-width:thin]">{journeys.map(journeyCard)}</ul>
           </section>
 
-          {/* Live whole: what grows from it */}
-          <section data-testid="practices-live-whole">
-            <p className="text-xs uppercase tracking-[0.18em] text-foreground/45 mb-1">Live whole</p>
-            <p className="mb-5 text-[13px] text-foreground/50">Knowing Him, in every part of your life.</p>
-            <div className="space-y-7">
-              {LIVE_WHOLE.map(area => (
-                <div key={area}>
-                  {areaHeading(area)}
-                  <ul>{of(area).map(row)}</ul>
-                </div>
+          {/* All practices: one area at a time */}
+          <section data-testid="practices-all">
+            <p className={`${label} mb-3`}>All practices</p>
+            <div className="mb-3 flex flex-wrap gap-2" role="tablist" aria-label="Part of life">
+              {(['god', ...LIVE_WHOLE] as AreaId[]).map(a => (
+                <button
+                  key={a}
+                  type="button"
+                  role="tab"
+                  aria-selected={area === a}
+                  onClick={() => (setArea(a), setOpen(null))}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] transition-colors ${
+                    area === a ? 'bg-foreground text-background' : 'border border-foreground/12 text-foreground/70 hover:bg-foreground/[0.05]'
+                  }`}
+                >
+                  <span className="size-2 rounded-full" style={{ background: AREAS[a].colour }} aria-hidden />
+                  {a === 'god' ? 'Know God' : AREAS[a].name}
+                </button>
               ))}
             </div>
-          </section>
-
-          {/* Journeys: a few days or weeks */}
-          <section className="mt-12" data-testid="practices-journeys">
-            <p className="text-xs uppercase tracking-[0.18em] text-foreground/45 mb-1">Journeys</p>
-            <p className="mb-3 text-[13px] text-foreground/50">A few days or weeks with God, one day at a time. Stop whenever you need to.</p>
-            <ul>{JOURNEYS.map(journeyRow)}</ul>
+            <p className="mb-2 px-4 text-[13px] text-foreground/50">{areaLine(area)}</p>
+            <ul role="tabpanel">{listed.map(row)}</ul>
+            {listed.length === 0 && <p className="px-4 py-2 text-[13px] text-foreground/45">Everything for {AREAS[area].name} is in This week, above.</p>}
           </section>
         </div>
       </div>
