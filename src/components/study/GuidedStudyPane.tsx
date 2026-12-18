@@ -7,6 +7,8 @@
 // to the journal. Progress is saved as they go, so leaving and coming back
 // (or switching to Sophia) picks up where they were.
 
+import { toast } from 'sonner';
+import { groupGuide } from '@/lib/study/studyStart';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Check, ChevronDown, ChevronRight, Clock, NotebookPen, RotateCcw, Trash2, User, X } from 'lucide-react';
@@ -813,6 +815,21 @@ function Summary({ session, onAnother, onDone, onOpenJournal }: { session: Study
         <button type="button" onClick={onAnother} className="rounded-full border border-border/60 px-4 py-2 text-sm text-foreground/75 hover:bg-foreground/[0.04]">
           Another study
         </button>
+        {/* Leaders and group members: the same study as questions for a group (their own answers left out) */}
+        {['lead', 'group', 'both'].includes(getExperience().sharing) && (
+          <button
+            type="button"
+            onClick={() => {
+              navigator.clipboard
+                ?.writeText(groupGuide(session.methodId, session.passage, session.person, session.word))
+                .then(() => toast.success('Copied: the study as questions for your group'))
+                .catch(() => toast.error('Couldn’t copy. Please try again.'));
+            }}
+            className="rounded-full border border-border/60 px-4 py-2 text-sm text-foreground/75 hover:bg-foreground/[0.04]"
+          >
+            Copy for your group
+          </button>
+        )}
       </div>
     </div>
   );

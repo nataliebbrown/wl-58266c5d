@@ -511,8 +511,8 @@ export function HomeDashboard() {
         queueTour('plan');
         return navigate('/reading');
       case 'guided-study':
-        queueTour('guided-study');
-        return navigate('/bible', { state: { guided: {} } });
+        // Sophia asks the time and the passage, picks a method, and the study opens already started
+        return navigate('/study-start');
       case 'sophia':
         // A first conversation: Sophia speaks first (once its opening lines are reviewed)
         if (firstConversationAvailable()) return navigate('/talk');
