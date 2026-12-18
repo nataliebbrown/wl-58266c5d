@@ -1,22 +1,27 @@
-// ============ Practices: Live whole ============
+// ============ Practices ============
 //
-// One short page to filter, not a long one to scroll: this week's focus (up to three things), a
-// slim card into Scripture meditation, journeys as cards (those under way first), then all
-// practices one part of life at a time. Rows are one line; tap to read more and begin, + to add.
+// Your practices first, the same as Home's card: Sophia's suggestion for the week (until it's
+// answered), every day, and this week. Then a slim card into Scripture meditation, journeys as
+// cards, and every practice one part of life at a time, each with a + to add it just this week,
+// every week or every day. "Times" opens the clock: your day with God.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Check, ChevronRight, Plus, Wind } from 'lucide-react';
+import { Check, ChevronRight, Clock, Wind } from 'lucide-react';
 import { breathTarget } from '@/lib/today/practiceContent';
 import { getActivities } from '@/lib/activityLog';
-import { PRACTICES, addToRhythm, inRhythm, isDoneThisWeek, isPracticeDone, removeFromRhythm, type Practice } from '@/lib/today/practices';
+import { PRACTICES, getPractice, getRhythm, isDoneThisWeek, isPracticeDone, orderForTime, type Practice } from '@/lib/today/practices';
+import { useTimePeriod } from '@/lib/timeAwareness';
+import { getTimes, rhythmByTime } from '@/lib/today/rhythmTimes';
+import { askAgain, journeyStatus, weekItems, weekSuggestion, type WeekItem } from '@/lib/wholeness/plan';
+import { PlaceMenu } from '@/components/practices/PlaceMenu';
+import { WeekSuggestionBox } from '@/components/practices/WeekSuggestionBox';
 import { AREAS, LIVE_WHOLE, type AreaId } from '@/lib/wholeness/areas';
 import { WHOLENESS_EVENT, currentFocus } from '@/lib/wholeness/weekly';
 import { usePracticeRunner } from '@/components/rhythm/usePracticeRunner';
-import { JOURNEYS, JOURNEYS_EVENT, allDays, nextDay, progressOf } from '@/lib/wholeness/journeys';
+import { JOURNEYS, JOURNEYS_EVENT, progressOf } from '@/lib/wholeness/journeys';
 import type { Journey } from '@/lib/wholeness/types';
 
-const CADENCE: Record<Practice['cadence'], string> = { daily: 'Daily', weekly: 'Weekly', 'when-needed': 'When needed' };
 
 // The line under the area chips
 const areaLine = (area: AreaId) => (area === 'god' ? 'Where everything begins.' : AREAS[area].example + '.');
@@ -42,17 +47,21 @@ export default function Practices() {
 
   const start = (p: Practice) => (p.id === 'scripture' ? navigate('/reading') : begin(p));
   const of = (area: AreaId) => PRACTICES.filter(p => p.area === area);
-  const journeysFor = (area: AreaId) => JOURNEYS.filter(j => j.area === area);
+  const { period } = useTimePeriod();
 
-  // This week: at most three things for their focus (a journey under way counts first)
-  const forYouJourneys = focus ? journeysFor(focus).slice(0, 1) : [];
-  const forYou = focus ? of(focus).filter(p => p.id !== 'scripture' && p.id !== 'meditate').slice(0, 3 - forYouJourneys.length) : [];
-  const shownAbove = new Set(forYou.map(p => p.id));
+  // Your practices: the same lists as Home's card
+  const daily = useMemo(() => {
+    const ids = getRhythm();
+    const times = getTimes();
+    return Object.keys(times).length ? rhythmByTime(ids, times).map(x => getPractice(x.id)).filter((p): p is Practice => !!p) : orderForTime(ids, period);
+  }, [version, period]); // eslint-disable-line react-hooks/exhaustive-deps
+  const week = useMemo(() => weekItems(events), [version, events]); // eslint-disable-line react-hooks/exhaustive-deps
+  const suggestion = useMemo(() => weekSuggestion(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // All practices: one area at a time, opening on their focus
   const [area, setArea] = useState<AreaId>(() => focus ?? 'god');
   const [open, setOpen] = useState<string | null>(null);
-  const listed = of(area).filter(p => !shownAbove.has(p.id));
+  const listed = of(area);
 
   // Journeys: those under way first
   const journeys = useMemo(() => {
@@ -60,35 +69,10 @@ export default function Practices() {
       const p = progressOf(j.id);
       return p && !p.finishedAt ? 0 : p ? 2 : 1;
     };
-    const above = new Set(forYouJourneys.map(j => j.id));
-    return JOURNEYS.filter(j => !above.has(j.id)).sort((a, b) => rank(a) - rank(b));
-  }, [version, focus]); // eslint-disable-line react-hooks/exhaustive-deps
+    return [...JOURNEYS].sort((a, b) => rank(a) - rank(b));
+  }, [version]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const meta = (p: Practice) => [CADENCE[p.cadence], p.minutes ? `${p.minutes} min` : null].filter(Boolean).join(' · ');
-
-  const addButton = (p: Practice) => {
-    if (p.cadence === 'when-needed') return <span className="size-8 shrink-0" aria-hidden />;
-    const added = inRhythm(p);
-    const label = added ? (p.cadence === 'weekly' ? `${p.name} is in this week` : `${p.name} is in your rhythm`) : p.cadence === 'weekly' ? `Add ${p.name} to this week` : `Add ${p.name} to your rhythm`;
-    return (
-      <button
-        type="button"
-        onClick={() => {
-          if (added) removeFromRhythm(p);
-          else addToRhythm(p);
-          refresh();
-        }}
-        aria-pressed={added}
-        aria-label={label}
-        title={label}
-        className={`flex size-8 shrink-0 items-center justify-center rounded-full transition-colors ${
-          added ? 'bg-hl-green/15 text-hl-green' : 'border border-foreground/15 text-foreground/60 hover:bg-foreground/[0.05] hover:text-foreground'
-        }`}
-      >
-        {added ? <Check className="size-4" /> : <Plus className="size-4" />}
-      </button>
-    );
-  };
+  const meta = (p: Practice) => [p.cadence === 'when-needed' ? 'When needed' : null, p.minutes ? `${p.minutes} min` : null].filter(Boolean).join(' · ');
 
   const row = (p: Practice) => {
     const done = p.cadence === 'weekly' ? isDoneThisWeek(p, events) : isPracticeDone(p, undefined, events);
@@ -101,7 +85,7 @@ export default function Practices() {
             {done && <Check className="size-3.5 shrink-0 text-hl-green" aria-label={p.cadence === 'weekly' ? 'Done this week' : 'Done today'} />}
             <span className="ml-auto shrink-0 pl-2 text-[12px] text-foreground/45">{meta(p)}</span>
           </button>
-          {addButton(p)}
+          <PlaceMenu practice={p} onChange={refresh} />
         </div>
         {expanded && (
           <div className="px-4 pb-3.5 -mt-0.5">
@@ -113,15 +97,6 @@ export default function Practices() {
         )}
       </li>
     );
-  };
-
-  const journeyStatus = (j: Journey) => {
-    const p = progressOf(j.id);
-    const n = allDays(j).length;
-    const next = p ? nextDay(j, p) : null;
-    if (!p) return { text: `${n} ${n === 1 ? 'day' : 'days'} · ${j.minutesPerDay} min a day`, active: false };
-    if (p.finishedAt || !next) return { text: 'Finished', active: false };
-    return { text: `Day ${next.number} of ${n}`, active: true };
   };
 
   const journeyCard = (j: Journey) => {
@@ -142,20 +117,21 @@ export default function Practices() {
     );
   };
 
-  const journeyRow = (j: Journey) => {
-    const s = journeyStatus(j);
-    return (
-      <li key={j.id} className="rounded-2xl transition-colors hover:bg-foreground/[0.03]">
-        <button type="button" onClick={() => navigate(`/practices/journey/${j.id}`)} className="flex w-full items-center gap-2 px-4 py-2.5 text-left">
-          <span className="truncate text-[15px] font-medium text-foreground/90">{j.name}</span>
-          <span className={`ml-auto shrink-0 pl-2 text-[12px] ${s.active ? 'text-hl-green' : 'text-foreground/45'}`}>{s.text}</span>
-          <span className="flex size-8 shrink-0 items-center justify-center text-foreground/40">
-            <ChevronRight className="size-4" />
-          </span>
-        </button>
-      </li>
-    );
-  };
+  // A row in Your practices: tick when done, tap to begin
+  const mine = (key: string, name: string, sub: string, done: boolean, go: () => void) => (
+    <li key={key}>
+      <button type="button" onClick={go} className="group flex w-full items-center gap-3 rounded-2xl px-4 py-2.5 text-left transition-colors hover:bg-foreground/[0.035]">
+        <span className={`flex size-5 shrink-0 items-center justify-center rounded-md border ${done ? 'border-hl-green/40 bg-hl-green/15 text-hl-green' : 'border-foreground/20'}`}>{done && <Check className="size-3.5" />}</span>
+        <span className={`min-w-0 truncate text-[15px] font-medium ${done ? 'text-foreground/55' : 'text-foreground/90'}`}>{name}</span>
+        <span className="ml-auto shrink-0 pl-2 text-[12px] text-foreground/45">{sub}</span>
+        <ChevronRight className="size-4 shrink-0 text-foreground/35 group-hover:text-foreground" />
+      </button>
+    </li>
+  );
+  const weekRow = (item: WeekItem) =>
+    item.kind === 'journey'
+      ? mine(`journey:${item.journey.id}`, item.journey.name, item.status, item.done, () => navigate(`/practices/journey/${item.journey.id}`))
+      : mine(item.practice.id, item.practice.name, item.done ? 'Done this week' : item.place === 'weekly' ? 'Every week' : 'Just this week', item.done, () => start(item.practice));
 
   const label = 'text-xs uppercase tracking-[0.18em] text-foreground/45';
 
@@ -168,24 +144,41 @@ export default function Practices() {
             <p className="text-foreground/55 leading-relaxed max-w-xl">Ways to meet God in every part of your life. Each one starts with Him and leads back to Him.</p>
           </div>
 
-          {/* This week: their focus, from the weekly check-in */}
-          {focus && forYou.length + forYouJourneys.length > 0 && (
-            <section className="mb-5 rounded-3xl border border-border/40 bg-foreground/[0.025] py-4" data-testid="practices-for-you">
-              <div className="mb-1 px-4">
-                <p className="flex items-center gap-2 text-[15px] text-foreground/85">
-                  <span className="size-2.5 rounded-full" style={{ background: AREAS[focus].colour }} aria-hidden />
-                  This week: <span className="font-semibold">{AREAS[focus].name}</span>
-                </p>
-                <p className="mt-1 font-serif text-[15px] italic leading-relaxed text-foreground/60">
-                  “{AREAS[focus].verse.text}” <span className="not-italic font-sans text-xs text-foreground/45">{AREAS[focus].verse.ref}</span>
-                </p>
-              </div>
-              <ul>
-                {forYouJourneys.map(journeyRow)}
-                {forYou.map(row)}
-              </ul>
-            </section>
-          )}
+          {/* Your practices: the same as Home's card */}
+          <section className="mb-5 rounded-3xl border border-border/40 bg-foreground/[0.025] py-4" data-testid="practices-mine">
+            <div className="mb-2 flex items-center justify-between gap-3 px-4">
+              <p className="text-[15px] font-semibold text-foreground/90">Your practices</p>
+              <button type="button" onClick={() => navigate('/rhythm', { state: { adjust: true, from: '/practices' } })} className="inline-flex items-center gap-1.5 text-[13px] text-foreground/55 hover:text-foreground">
+                <Clock className="size-3.5" /> Times
+              </button>
+            </div>
+            {focus && (
+              <p className="mb-3 flex items-center gap-2 px-4 text-[13px] text-foreground/55">
+                <span className="size-2 rounded-full" style={{ background: AREAS[focus].colour }} aria-hidden />
+                Your focus this week: {AREAS[focus].name}
+              </p>
+            )}
+            <div className="mb-3 px-4">
+              <WeekSuggestionBox version={version} onDone={refresh} />
+            </div>
+            <p className="px-4 pt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/45">Every day</p>
+            {daily.length ? (
+              <ul className="mt-1">{daily.map(p => mine(p.id, p.name, [p.minutes ? `${p.minutes} min` : null].filter(Boolean).join(''), isPracticeDone(p, undefined, events), () => start(p)))}</ul>
+            ) : (
+              <p className="px-4 py-2 text-[13px] text-foreground/50">Nothing yet. Tap + on any practice below.</p>
+            )}
+            <p className="mt-3 px-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/45">This week</p>
+            {week.length ? (
+              <ul className="mt-1">{week.map(weekRow)}</ul>
+            ) : (
+              <p className="px-4 py-2 text-[13px] text-foreground/50">Nothing yet this week.</p>
+            )}
+            {suggestion?.status !== 'pending' && (
+              <button type="button" onClick={() => (askAgain(), refresh())} className="mt-2 inline-flex items-center gap-1 px-4 text-[13px] text-foreground/55 hover:text-foreground">
+                {suggestion?.status === 'accepted' ? 'Ask Sophia for more' : 'Ask Sophia for this week'} <ChevronRight className="size-4" />
+              </button>
+            )}
+          </section>
 
           {/* Scripture meditation: one slim card into the Meditate experience */}
           <section className="mb-10" data-testid="practices-meditation">
@@ -234,7 +227,6 @@ export default function Practices() {
             </div>
             <p className="mb-2 px-4 text-[13px] text-foreground/50">{areaLine(area)}</p>
             <ul role="tabpanel">{listed.map(row)}</ul>
-            {listed.length === 0 && <p className="px-4 py-2 text-[13px] text-foreground/45">Everything for {AREAS[area].name} is in This week, above.</p>}
           </section>
         </div>
       </div>

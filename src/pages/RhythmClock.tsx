@@ -8,14 +8,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, BookOpen, Check, Coffee, Gift, GraduationCap, HandHeart, HeartHandshake, MessageCircleHeart, Moon, Plus, UtensilsCrossed, Wind, X, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, Coffee, Gift, GraduationCap, HandHeart, HeartHandshake, MessageCircleHeart, Moon, Plus, UtensilsCrossed, Wind, X, type LucideIcon, Brain, Sparkles, BedDouble, Heart, Footprints, PhoneOff, Coins, Users, Church } from 'lucide-react';
 import { DarkModeContext } from '@/components/layout/DarkModeContext';
 import { TYPE } from '@/components/home/homeTheme';
 import { Panel, PrimaryButton, SophiaLine, TasteFor } from '@/components/rhythm/PracticeTaste';
 import { usePracticeRunner } from '@/components/rhythm/usePracticeRunner';
 import { useTimePeriod } from '@/lib/timeAwareness';
 import { getExperience } from '@/lib/experience';
-import { getPractice, getRhythm, isPracticeDone, saveRhythm } from '@/lib/today/practices';
+import { PRACTICES, getPractice, getRhythm, isPracticeDone, saveRhythm } from '@/lib/today/practices';
+import { placeOf, setPlace } from '@/lib/wholeness/plan';
 import { DAY_PRACTICES, TASTES, queueRhythmTour, suggestFirst } from '@/lib/today/rhythmStart';
 import { DAY_COLOURS, at } from '@/lib/today/dayDial';
 import { DEFAULT_TIME, formatTime, getTimes, remindersOn, saveTimes, setRemindersOn, snap, timeOf } from '@/lib/today/rhythmTimes';
@@ -31,6 +32,15 @@ const ICONS: Record<string, LucideIcon> = {
   serve: HeartHandshake,
   fast: UtensilsCrossed,
   share: MessageCircleHeart,
+  memory: Brain,
+  'whatever-true': Sparkles,
+  'wind-down': BedDouble,
+  'gratitude-body': Heart,
+  'prayer-walk': Footprints,
+  'digital-sabbath': PhoneOff,
+  'money-moment': Coins,
+  'relational-examen': Users,
+  'after-sunday': Church,
 };
 
 
@@ -52,7 +62,10 @@ const minutesNow = () => {
 export default function RhythmClock() {
   const navigate = useNavigate();
   const location = useLocation();
-  const adjust = !!(location.state as { adjust?: boolean } | null)?.adjust;
+  const state = location.state as { adjust?: boolean; from?: string } | null;
+  const adjust = !!state?.adjust;
+  // Back to where they came from: Home, or the Practices page
+  const back = state?.from ?? '/dashboard';
   const reduce = useReducedMotion();
   const { period } = useTimePeriod();
   const { w, h } = useViewport();
@@ -78,11 +91,18 @@ export default function RhythmClock() {
     setIds(x => x.filter(y => y !== id));
     setSelected(null);
   };
+  // Any daily practice can join the day, in the order of the day
+  const addable = PRACTICES.filter(p => p.cadence === 'daily' && !ids.includes(p.id)).sort((a, b) => timeOf(a.id, {}) - timeOf(b.id, {}));
   const move = (id: string, m: number) => setTimes(t => ({ ...t, [id]: snap(m) }));
 
   const save = () => {
     const ordered = [...ids].sort((a, b) => times[a] - times[b]);
     saveRhythm(ordered);
+    // Added here from the weekly lists: it's every day now
+    for (const id of ordered) {
+      const p = getPractice(id);
+      if (p && placeOf(p) !== 'daily') setPlace(p, 'daily');
+    }
     saveTimes(Object.fromEntries(ordered.map(id => [id, times[id]])));
     setRemindersOn(remind);
     if (remind && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => undefined);
@@ -116,7 +136,7 @@ export default function RhythmClock() {
   const { begin, players } = usePracticeRunner(finish);
   const leave = () => {
     if (!adjust) queueRhythmTour(null);
-    navigate('/dashboard');
+    navigate(adjust ? back : '/dashboard');
   };
   // What comes next after the one they did
   const after = done ? [...ids].filter(id => id !== done && times[id] > (times[done] ?? 0)).sort((a, b) => times[a] - times[b])[0] : undefined;
@@ -170,7 +190,7 @@ export default function RhythmClock() {
           <div className={`flex flex-col ${narrow ? 'w-full' : 'w-[400px] shrink-0 self-center'}`}>
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className={`${TYPE.label} text-white/70`}>{adjust ? 'Your rhythm' : 'Build a daily rhythm'}</p>
+                <p className={`${TYPE.label} text-white/70`}>{adjust ? 'Your practices' : 'Your daily practices'}</p>
                 <h1 className={`${TYPE.display} mt-1`}>Your day with God</h1>
               </div>
               {narrow && (
@@ -199,9 +219,9 @@ export default function RhythmClock() {
                       {adjust ? 'Drag a practice to a new time, add one, or take one off your day.' : 'Drag each one to when you’d really do it. Tap one to see it, or add another below.'}
                     </p>
                     {/* More practices */}
-                    {DAY_PRACTICES.some(p => !ids.includes(p.id)) && (
+                    {addable.length > 0 && (
                       <div className="mt-4 flex flex-wrap gap-2">
-                        {DAY_PRACTICES.filter(p => !ids.includes(p.id)).map(p => (
+                        {addable.map(p => (
                           <button key={p.id} type="button" onClick={() => add(p.id)} className={`flex items-center gap-1 rounded-full border border-white/20 px-3 py-1 text-white/80 transition-colors hover:border-white/50 hover:text-white ${TYPE.small}`}>
                             <Plus className="size-3.5" /> {p.name}
                           </button>
@@ -224,7 +244,7 @@ export default function RhythmClock() {
                       <PrimaryButton
                         onClick={() => {
                           save();
-                          if (adjust) return navigate('/dashboard');
+                          if (adjust) return navigate(back);
                           setSelected(null);
                           setPhase('do');
                         }}

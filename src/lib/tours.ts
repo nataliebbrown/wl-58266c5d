@@ -67,11 +67,11 @@ export const TOURS: Record<TourId, TourStepDef[]> = {
     { target: id('nav-search'), title: 'Search', text: 'Find any verse, passage or insight.' },
     { target: id('nav-profile'), title: 'You', text: 'Your profile and settings, including light and dark mode.' },
     { target: '[data-tour="scripture-card"]', title: 'Today', text: 'Today’s reading and your next steps, in the middle of Home.' },
-    { target: '[data-tour="rhythm-card"]', title: 'Your rhythm', text: 'A few simple practices each day. They check off as you do them.' },
+    { target: '[data-tour="rhythm-card"]', title: 'Your practices', text: 'A few simple practices each day. They check off as you do them.' },
     { target: '[data-tour="sophia-panel"]', title: 'Sophia', text: 'Sophia is here on Home too, following your day. Ask her anything.' },
   ],
   rhythm: [
-    { target: '[data-tour="rhythm-card"]', title: 'Your daily rhythm', text: 'Four simple practices to start: reading Scripture, prayer, gratitude, and an evening look back. Morning ones come first in the morning, evening ones at night.' },
+    { target: '[data-tour="rhythm-card"]', title: 'Your daily practices', text: 'Four simple practices to start: reading Scripture, prayer, gratitude, and an evening look back. Morning ones come first in the morning, evening ones at night.' },
     { target: id('rhythm-edit'), title: 'Make it yours', text: 'Add or remove practices here: meditation, rest, fasting, serving and more.' },
     { target: '[data-tour="rhythm-card"]', title: 'How they check off', text: 'Guided practices check off when you finish them, reading when you’ve read a chapter, and the rest when you mark them done. A fresh start every day.' },
     { target: '[data-tour="scripture-card"]', title: 'Today’s reading', text: 'Your reading for today is here in the middle.' },

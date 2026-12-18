@@ -22,7 +22,7 @@ export const STARTING_POINTS: StartingPoint[] = [
   { id: 'plan', title: 'Read through the Bible', description: 'A reading plan through the whole Bible, a few chapters a day, at your own pace.' },
   { id: 'anywhere', title: 'Start wherever you want', description: 'Open the Bible to any book or chapter and read.' },
   { id: 'guided-study', title: 'Follow a guided study', description: 'SOAP, Inductive, Lectio Divina and more: a passage, step by step, beside the text.' },
-  { id: 'rhythm', title: 'Build a daily rhythm', description: 'A few simple ways to spend time with God each day: prayer, gratitude, an evening look back.' },
+  { id: 'rhythm', title: 'Choose your daily practices', description: 'A few simple ways to spend time with God each day: prayer, gratitude, an evening look back.' },
   { id: 'sophia', title: 'Talk with Sophia', description: 'Bring a question, a doubt, or whatever’s on your heart. No pressure, just conversation.' },
 ];
 
@@ -213,7 +213,7 @@ const COMMUNITY_INSIGHT: Record<CommunityPreference, string> = {
 };
 
 const SEASON_INSIGHT: Record<CurrentSeason, string> = {
-  deeper_relationship: 'Your rhythm and your constellation keep your attention on knowing God Himself, not just facts about Him.',
+  deeper_relationship: 'Your practices and your constellation keep your attention on knowing God Himself, not just facts about Him.',
   questions_doubts: 'Hard questions get honest answers from Scripture, and no one will rush you past them.',
   difficult_situation: 'Psalms of lament, words of comfort and a gentler pace. Sophia leads with presence, not advice.',
   ministry_preparation: 'Deeper study tools, original languages and help preparing to teach.',

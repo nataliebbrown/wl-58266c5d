@@ -33,7 +33,7 @@ export const CARD_INFO: Record<CardId, { name: string; about: string }> = {
   breathe: { name: 'A minute to breathe', about: 'A short, quiet pause' },
   deeper: { name: 'Go deeper', about: 'Threads and patterns across Scripture' },
   today: { name: 'Today', about: 'Your heart and God today' },
-  rhythm: { name: 'Your rhythm', about: 'Today’s practices' },
+  rhythm: { name: 'Your practices', about: 'Every day, and this week' },
   week: { name: 'This week', about: 'Your week at a glance' },
 };
 

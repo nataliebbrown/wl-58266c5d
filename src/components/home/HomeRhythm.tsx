@@ -7,9 +7,10 @@ import { ChevronRight } from 'lucide-react';
 import { useTimePeriod } from '@/lib/timeAwareness';
 import { dateKey, getActivities, removeActivity } from '@/lib/activityLog';
 import { formatDay, getActivePlan, getPlanDay, getTodayPlanDay, type PlanDayState } from '@/lib/readingPlan';
-import { PRACTICES, addToRhythm, checkIn, getPractice, getRhythm, getWeekly, isDoneThisWeek, isPracticeDone, orderForTime, saveRhythm, type Practice } from '@/lib/today/practices';
-import { AREAS } from '@/lib/wholeness/areas';
-import { currentFocus } from '@/lib/wholeness/weekly';
+import { PRACTICES, checkIn, getPractice, getRhythm, isPracticeDone, orderForTime, type Practice } from '@/lib/today/practices';
+import { askAgain, setPlace, weekItems, weekSuggestion, type WeekItem } from '@/lib/wholeness/plan';
+import { JOURNEYS_EVENT } from '@/lib/wholeness/journeys';
+import { WeekSuggestionBox } from '@/components/practices/WeekSuggestionBox';
 import { usePracticeRunner } from '@/components/rhythm/usePracticeRunner';
 import { getGuidedPractice, type GuidedPractice } from '@/lib/today/guided';
 import { formatTime, getTimes, nextUp, rhythmByTime, timeOf } from '@/lib/today/rhythmTimes';
@@ -18,7 +19,7 @@ import { GuidedPracticePlayer } from '@/components/today/GuidedPracticePlayer';
 import { Check } from './homeIcons';
 import { TYPE, type HomeTheme } from './homeTheme';
 
-/** "Your rhythm": the practices you have chosen, checked off through the day */
+/** "Your practices": every day (in the order of their day), and this week, checked off as they go */
 export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstReading?: { book: string; chapter: number } }) {
   const navigate = useNavigate();
   const { period } = useTimePeriod();
@@ -29,9 +30,11 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
   useEffect(() => {
     window.addEventListener('focus', refresh);
     window.addEventListener('home:progress', refresh);
+    window.addEventListener(JOURNEYS_EVENT, refresh);
     return () => {
       window.removeEventListener('focus', refresh);
       window.removeEventListener('home:progress', refresh);
+      window.removeEventListener(JOURNEYS_EVENT, refresh);
     };
   }, [refresh]);
 
@@ -102,15 +105,9 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
   const practices = timed ? rhythmByTime(rhythmIds, times).map(x => getPractice(x.id)).filter((p): p is Practice => !!p) : orderForTime(rhythmIds, period);
   const next = useMemo(() => nextUp(rhythmIds, times), [version, rhythmIds, times]); // eslint-disable-line react-hooks/exhaustive-deps
   const doneCount = practices.filter(p => isPracticeDone(p, undefined, events)).length;
-  // Weekly practices they've chosen (a money moment, a relational examen…)
-  const weekly = useMemo(() => getWeekly().map(getPractice).filter((p): p is Practice => !!p), [version]); // eslint-disable-line react-hooks/exhaustive-deps
-  // One suggestion for this week's focus (from the weekly check-in), when it isn't in their rhythm yet
-  const suggestion = useMemo(() => {
-    const focus = currentFocus();
-    if (!focus || focus === 'god') return null;
-    const p = PRACTICES.find(x => x.area === focus && x.kind === 'guided' && !getRhythm().includes(x.id) && !getWeekly().includes(x.id));
-    return p ? { p, area: AREAS[focus].name } : null;
-  }, [version, rhythmIds]); // eslint-disable-line react-hooks/exhaustive-deps
+  // This week: journeys they're on, every-week practices, and what they chose for just this week
+  const week = useMemo(() => weekItems(events), [version, events]); // eslint-disable-line react-hooks/exhaustive-deps
+  const suggestion = useMemo(() => weekSuggestion(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
   const runner = usePracticeRunner(refresh);
   // A hard season: no counting
   const { gentle } = useExperience();
@@ -140,6 +137,7 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
     // Memory verses, a thought taken captive, a prayer walk: their own players
     runner.begin(p);
   };
+  const startWeekItem = (item: WeekItem) => (item.kind === 'journey' ? navigate(`/practices/journey/${item.journey.id}`) : startPractice(item.practice));
 
   const detail = (p: Practice) => {
     const at = timed ? `${formatTime(timeOf(p.id, times))} · ` : '';
@@ -161,7 +159,7 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
     <section data-tour="rhythm-card" className="flex w-full flex-[0_1_auto] flex-col gap-6 overflow-hidden rounded-[28px] border p-8 lg:min-h-0" style={{ background: r.bg, borderColor: r.border, backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)' }}>
       <div className="flex shrink-0 items-center justify-between gap-3">
         <p className={`${TYPE.label} text-white`}>
-          YOUR RHYTHM
+          YOUR PRACTICES
           {practices.length > 0 && !editing && !gentle && (
             <span className="font-normal normal-case tracking-normal" style={{ color: r.heading }}>
               {' '}
@@ -185,7 +183,8 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
       <div ref={listRef} onScroll={updateFade} className="home-scroll -mx-8 -mb-8 min-h-0 flex-1 overflow-y-auto px-8 pb-8" style={fadeMask}>
       {editing ? (
         <ul className="flex flex-col gap-4">
-          {PRACTICES.filter(p => p.cadence === 'daily').map(p => {
+          <li className={`${TYPE.label} text-white/80`}>EVERY DAY</li>
+          {PRACTICES.filter(p => p.cadence === 'daily' || rhythmIds.includes(p.id)).map(p => {
             const on = rhythmIds.includes(p.id);
             return (
               <li key={p.id}>
@@ -193,9 +192,8 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
                   type="button"
                   aria-pressed={on}
                   onClick={() => {
-                    const next = on ? rhythmIds.filter(id => id !== p.id) : [...rhythmIds, p.id];
-                    setRhythmIds(next);
-                    saveRhythm(next);
+                    setPlace(p, on ? null : 'daily');
+                    setRhythmIds(getRhythm());
                   }}
                   className="flex w-full items-start gap-3.5 text-left"
                 >
@@ -208,6 +206,30 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
               </li>
             );
           })}
+          {week.some(i => i.kind === 'practice') && <li className={`mt-3 ${TYPE.label} text-white/80`}>THIS WEEK</li>}
+          {week.flatMap(i =>
+            i.kind === 'practice'
+              ? [
+                  <li key={i.practice.id}>
+                    <button
+                      type="button"
+                      aria-pressed
+                      onClick={() => {
+                        setPlace(i.practice, null);
+                        refresh();
+                      }}
+                      className="flex w-full items-start gap-3.5 text-left"
+                    >
+                      {box(true)}
+                      <span className="flex min-w-0 flex-1 flex-col gap-px text-white">
+                        <span className={`font-medium ${TYPE.bodyL}`}>{i.practice.name}</span>
+                        <span className={`${TYPE.small} opacity-90`}>{i.place === 'weekly' ? 'Every week' : 'Just this week'}</span>
+                      </span>
+                    </button>
+                  </li>,
+                ]
+              : []
+          )}
           <li>
             <button type="button" onClick={() => navigate('/practices')} className={`flex items-center gap-1 font-medium text-white/75 hover:text-white ${TYPE.body}`}>
               Browse all practices <ChevronRight className="size-4" />
@@ -215,7 +237,7 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
           </li>
         </ul>
       ) : practices.length === 0 ? (
-        <p className={`${TYPE.body} text-white/80`}>Your rhythm is empty. Tap Edit to choose a few practices.</p>
+        <p className={`${TYPE.body} text-white/80`}>No daily practices yet. Tap Edit to choose a few.</p>
       ) : (
         <ul className="flex flex-col gap-5">
           {practices.map(p => {
@@ -244,21 +266,23 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
           })}
         </ul>
       )}
-      {!editing && weekly.length > 0 && (
+      {!editing && week.length > 0 && (
         <div className="mt-7 flex flex-col gap-4">
           <p className={`${TYPE.label} text-white/80`}>THIS WEEK</p>
           <ul className="flex flex-col gap-5">
-            {weekly.map(p => {
-              const done = isDoneThisWeek(p, events);
+            {week.map(item => {
+              const id = item.kind === 'journey' ? `journey:${item.journey.id}` : item.practice.id;
+              const name = item.kind === 'journey' ? item.journey.name : item.practice.name;
+              const sub = item.kind === 'journey' ? item.status : item.done ? 'Done this week' : item.practice.description;
               return (
-                <li key={p.id}>
-                  <button type="button" onClick={() => runner.begin(p)} className="group flex w-full items-start gap-3.5 text-left">
-                    {box(done)}
+                <li key={id}>
+                  <button type="button" onClick={() => startWeekItem(item)} className="group flex w-full items-start gap-3.5 text-left">
+                    {box(item.done)}
                     <span className="flex min-w-0 flex-1 flex-col gap-px text-white">
-                      <span className={`font-medium ${TYPE.bodyL} ${done ? 'opacity-70' : ''}`}>{p.name}</span>
-                      <span className={`truncate ${TYPE.small} opacity-90`}>{done ? 'Done this week' : p.description}</span>
+                      <span className={`font-medium ${TYPE.bodyL} ${item.done ? 'opacity-70' : ''}`}>{name}</span>
+                      <span className={`truncate ${TYPE.small} opacity-90`}>{sub}</span>
                     </span>
-                    {!done && <ChevronRight className="mt-1 size-4 shrink-0 text-white/50 group-hover:text-white" />}
+                    {!item.done && <ChevronRight className="mt-1 size-4 shrink-0 text-white/50 group-hover:text-white" />}
                   </button>
                 </li>
               );
@@ -266,25 +290,14 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
           </ul>
         </div>
       )}
-      {!editing && suggestion && (
-        <div className="mt-7 flex items-start gap-3 rounded-2xl border border-white/15 px-4 py-3" data-testid="rhythm-suggestion">
-          <span className="flex min-w-0 flex-1 flex-col gap-px text-white">
-            <span className={`${TYPE.small} text-white/70`}>For your week · {suggestion.area}</span>
-            <button type="button" onClick={() => runner.begin(suggestion.p)} className={`text-left font-medium hover:underline ${TYPE.body}`}>
-              {suggestion.p.name}
+      {!editing && (
+        <div className="mt-7">
+          <WeekSuggestionBox tone="home" version={version} onDone={refresh} />
+          {suggestion?.status !== 'pending' && (
+            <button type="button" onClick={() => (askAgain(), refresh())} className={`flex items-center gap-1 font-medium text-white/70 hover:text-white ${TYPE.small}`}>
+              {suggestion?.status === 'accepted' ? 'Ask Sophia for more' : 'Ask Sophia for this week'} <ChevronRight className="size-4" />
             </button>
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              addToRhythm(suggestion.p);
-              setRhythmIds(getRhythm());
-              refresh();
-            }}
-            className={`shrink-0 rounded-full border border-white/25 px-3 py-1 text-white hover:bg-white/10 ${TYPE.small}`}
-          >
-            Add
-          </button>
+          )}
         </div>
       )}
       </div>

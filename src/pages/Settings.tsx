@@ -359,7 +359,7 @@ function AppAwareRow() {
     <div className="flex items-center gap-3 px-4 py-3.5">
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-foreground">Let Sophia see what you’re doing</p>
-        <p className="text-xs text-muted-foreground">Today’s reading, what you’ve read, your lesson and studies, your intention and your rhythm, so she can help without asking. Your writing is only shared if you let her notice what you write.</p>
+        <p className="text-xs text-muted-foreground">Today’s reading, what you’ve read, your lesson and studies, your intention and your practices, so she can help without asking. Your writing is only shared if you let her notice what you write.</p>
       </div>
       <div role="radiogroup" aria-label="Let Sophia see what you’re doing" className="inline-flex shrink-0 rounded-full border border-foreground/10 p-0.5">
         {([true, false] as const).map(v => (

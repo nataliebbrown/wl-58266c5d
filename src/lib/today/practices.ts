@@ -68,6 +68,11 @@ function matches(practice: Practice, e: ActivityEvent, onPlan = false): boolean 
   return practice.kind === 'check' ? e.practiceId === practice.id : true;
 }
 
+/** How many times it was done since a day (a date key)? */
+export function timesDoneSince(practice: Practice, since: string, events = getActivities()): number {
+  return events.filter(e => dateKey(e.at) >= since && matches(practice, e)).length;
+}
+
 /** Done at any point this week (their week starts on their check-in day)? For weekly practices */
 export function isDoneThisWeek(practice: Practice, events = getActivities(), now = new Date()): boolean {
   const start = weekOf(now);
@@ -145,6 +150,7 @@ const RHYTHM_KEY = 'wl-today-rhythm';
 const OLD_STARTER_RHYTHMS = ['pray,scripture', 'gratitude,scripture', 'examen,scripture', 'rest,scripture'];
 /** Set once the upgrade has looked at their rhythm (v3: the first pass missed starters saved in another order) */
 const RHYTHM_V2_KEY = 'wl-today-rhythm-v3';
+const SERVE_MOVED_KEY = 'wl-serve-weekly';
 
 export function getRhythm(): string[] {
   try {
@@ -159,9 +165,15 @@ export function getRhythm(): string[] {
       }
     }
     if (Array.isArray(ids)) {
-      // Serve became weekly (Loving your neighbor): it moves to this week's list
-      if (ids.includes('serve') && !getWeekly().includes('serve')) saveWeekly([...getWeekly(), 'serve']);
-      return ids.filter((id): id is string => typeof id === 'string' && !!getPractice(id) && getPractice(id)!.cadence !== 'weekly');
+      // Serve became weekly (Loving your neighbor): moved to the weekly list, once
+      if (ids.includes('serve') && localStorage.getItem(SERVE_MOVED_KEY) !== '1') {
+        localStorage.setItem(SERVE_MOVED_KEY, '1');
+        if (!getWeekly().includes('serve')) saveWeekly([...getWeekly(), 'serve']);
+        const rest = ids.filter(id => id !== 'serve');
+        localStorage.setItem(RHYTHM_KEY, JSON.stringify(rest));
+        return rest.filter((id): id is string => typeof id === 'string' && !!getPractice(id));
+      }
+      return ids.filter((id): id is string => typeof id === 'string' && !!getPractice(id));
     }
   } catch {
     /* fall through */
@@ -170,14 +182,14 @@ export function getRhythm(): string[] {
   return getExperience().rhythm.filter(id => !!getPractice(id) && getPractice(id)!.cadence !== 'weekly');
 }
 
-// ---- This week's practices (weekly ones they've chosen) ----
+// ---- Every week: practices they do once a week (src/lib/wholeness/plan.ts has "just this week") ----
 
 const WEEKLY_KEY = 'wl-rhythm-weekly';
 
 export function getWeekly(): string[] {
   try {
     const v: unknown = JSON.parse(localStorage.getItem(WEEKLY_KEY) ?? '[]');
-    return Array.isArray(v) ? v.filter((id): id is string => typeof id === 'string' && getPractice(id)?.cadence === 'weekly') : [];
+    return Array.isArray(v) ? v.filter((id): id is string => typeof id === 'string' && !!getPractice(id)) : [];
   } catch {
     return [];
   }
@@ -189,24 +201,6 @@ export function saveWeekly(ids: string[]) {
     /* ignore */
   }
   window.dispatchEvent(new Event('home:progress'));
-}
-
-/** Add a practice to their rhythm (daily) or this week's list (weekly) */
-export function addToRhythm(p: Practice) {
-  if (p.cadence === 'weekly') {
-    if (!getWeekly().includes(p.id)) saveWeekly([...getWeekly(), p.id]);
-  } else if (!getRhythm().includes(p.id)) {
-    saveRhythm([...getRhythm(), p.id]);
-    window.dispatchEvent(new Event('home:progress'));
-  }
-}
-export const inRhythm = (p: Practice) => (p.cadence === 'weekly' ? getWeekly() : getRhythm()).includes(p.id);
-export function removeFromRhythm(p: Practice) {
-  if (p.cadence === 'weekly') saveWeekly(getWeekly().filter(id => id !== p.id));
-  else {
-    saveRhythm(getRhythm().filter(id => id !== p.id));
-    window.dispatchEvent(new Event('home:progress'));
-  }
 }
 
 export function saveRhythm(ids: string[]) {

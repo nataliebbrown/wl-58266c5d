@@ -2,16 +2,15 @@
 //
 // "Search me, O God, and know my heart" (Psalm 139:23). Their walk with God first, then each part
 // of life (Flourishing, Okay, Needs care, any can be skipped), then one area for His help this
-// week. It ends with a prayer for that area and one practice to try. No scores.
+// week. It ends with a prayer for that area and Sophia's suggestion for the week. No scores.
 
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AREAS, ALL_AREAS, LIVE_WHOLE, STATES, type AreaId, type AreaState } from '@/lib/wholeness/areas';
 import { saveCheck, skipThisWeek, type WholenessCheck } from '@/lib/wholeness/weekly';
-import { PRACTICES, addToRhythm, inRhythm, type Practice } from '@/lib/today/practices';
-import { getGuidedPractice } from '@/lib/today/guided';
-import { GuidedPracticePlayer } from '@/components/today/GuidedPracticePlayer';
+import { PRACTICES, type Practice } from '@/lib/today/practices';
+import { WeekSuggestionBox } from '@/components/practices/WeekSuggestionBox';
 import { TYPE } from '@/components/home/homeTheme';
 import { WholenessFlower } from './WholenessFlower';
 
@@ -29,29 +28,20 @@ export function WholenessCheckIn({ onClose }: { onClose: () => void }) {
   const [focus, setFocus] = useState<AreaId | null>(null);
   const [note, setNote] = useState('');
   const [saved, setSaved] = useState<WholenessCheck | null>(null);
-  const [running, setRunning] = useState<Practice | null>(null);
-  const [added, setAdded] = useState(false);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !running && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, running]);
+  }, [onClose]);
 
   const preview = useMemo(() => ({ god, areas, focus: focus ?? 'god' }), [god, areas, focus]);
-  const suggestion = focus ? practiceFor(focus) : undefined;
 
   const save = () => {
     if (!focus) return;
     setSaved(saveCheck({ god, areas, focus, note: note.trim() || undefined }));
-    setAdded(suggestion ? inRhythm(suggestion) : false);
     setStep('done');
   };
-
-  if (running) {
-    const guided = getGuidedPractice(running.id);
-    return guided ? createPortal(<GuidedPracticePlayer practice={guided} onClose={onClose} />, document.body) : null;
-  }
 
   const stateButtons = (value: AreaState | undefined, set: (s: AreaState) => void, big = false) => (
     <div className={`flex ${big ? 'w-full flex-col gap-2.5 sm:flex-row' : 'gap-1.5'}`} role="radiogroup">
@@ -215,31 +205,9 @@ export function WholenessCheckIn({ onClose }: { onClose: () => void }) {
               <p className={`mt-3 max-w-md text-white/55 ${TYPE.small}`}>
                 “{AREAS[saved.focus].verse.text}” {AREAS[saved.focus].verse.ref}
               </p>
-              {suggestion && (
-                <div className="mt-7 flex w-full flex-col items-start gap-3 rounded-2xl border border-white/15 px-5 py-4 text-left sm:flex-row sm:items-center">
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className={`text-white/55 ${TYPE.small}`}>A practice for your week</span>
-                    <span className={`font-medium ${TYPE.bodyL}`}>{suggestion.name}</span>
-                    <span className={`text-white/65 ${TYPE.small}`}>{suggestion.description}</span>
-                  </span>
-                  <span className="flex shrink-0 gap-2">
-                    <button
-                      type="button"
-                      disabled={added}
-                      onClick={() => {
-                        addToRhythm(suggestion);
-                        setAdded(true);
-                      }}
-                      className={`rounded-full border border-white/25 px-3.5 py-1.5 text-white hover:bg-white/10 disabled:opacity-60 ${TYPE.small}`}
-                    >
-                      {added ? 'Added' : suggestion.cadence === 'weekly' ? 'Add to this week' : 'Add to rhythm'}
-                    </button>
-                    <button type="button" onClick={() => setRunning(suggestion)} className={`rounded-full bg-white px-3.5 py-1.5 font-medium text-[#1b1726] hover:opacity-90 ${TYPE.small}`}>
-                      Begin now
-                    </button>
-                  </span>
-                </div>
-              )}
+              <div className="mt-7 w-full text-left">
+                <WeekSuggestionBox tone="home" />
+              </div>
               <button type="button" onClick={onClose} className={`mt-6 text-white/65 hover:text-white ${TYPE.body}`}>
                 Done
               </button>

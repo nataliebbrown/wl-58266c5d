@@ -19,6 +19,15 @@ export const DEFAULT_TIME: Record<string, number> = {
   rest: 17 * 60,
   gratitude: 20 * 60,
   examen: 21 * 60 + 30,
+  memory: 8 * 60,
+  'whatever-true': 21 * 60,
+  'wind-down': 22 * 60,
+  'gratitude-body': 20 * 60 + 30,
+  'prayer-walk': 18 * 60,
+  'digital-sabbath': 19 * 60,
+  'money-moment': 13 * 60,
+  'relational-examen': 20 * 60,
+  'after-sunday': 13 * 60,
 };
 
 const TIMES_KEY = 'wl-rhythm-times';

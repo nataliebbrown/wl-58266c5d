@@ -7,7 +7,8 @@ import { MEMORY_VERSES } from '@/lib/wholeness/content/memoryVerses';
 import { ALL_AREAS, AREAS, type AreaId } from '@/lib/wholeness/areas';
 import { LEARNED_STAGE, MEMORY_EVENT, addMemoryVerse, dueVerses, getLearning, removeMemoryVerse } from '@/lib/wholeness/memory';
 import { MemoryPlayer } from '@/components/wholeness/MemoryPlayer';
-import { PRACTICES, addToRhythm, inRhythm } from '@/lib/today/practices';
+import { PRACTICES } from '@/lib/today/practices';
+import { placeOf, setPlace } from '@/lib/wholeness/plan';
 
 export default function MemoryVerses() {
   const navigate = useNavigate();
@@ -22,7 +23,7 @@ export default function MemoryVerses() {
   const [area, setArea] = useState<AreaId | 'all'>('all');
   const [playing, setPlaying] = useState(false);
   const practice = PRACTICES.find(p => p.id === 'memory')!;
-  const [added, setAdded] = useState(() => inRhythm(practice));
+  const [added, setAdded] = useState(() => !!placeOf(practice));
   const ids = new Set(learning.map(l => l.id));
   const choices = MEMORY_VERSES.filter(m => area === 'all' || m.area === area);
 
@@ -45,12 +46,12 @@ export default function MemoryVerses() {
               type="button"
               disabled={added}
               onClick={() => {
-                addToRhythm(practice);
+                setPlace(practice, 'daily');
                 setAdded(true);
               }}
               className="inline-flex items-center gap-1 rounded-full border border-foreground/15 px-4 py-2 text-sm text-foreground/70 hover:bg-foreground/[0.05] disabled:opacity-60"
             >
-              {added ? <Check className="size-4" /> : <Plus className="size-4" />} {added ? 'In your rhythm' : 'Add to rhythm'}
+              {added ? <Check className="size-4" /> : <Plus className="size-4" />} {added ? 'In your practices' : 'Add to your practices'}
             </button>
           </div>
 

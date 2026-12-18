@@ -402,8 +402,8 @@ export function HomeDashboard() {
     return {
       messages: {
         'rhythm-card': did
-          ? `${TASTES[did]?.done ?? 'Done.'} It’s checked off here, and your rhythm is in the order of your day now, each at its time${nextTimed ? `: next is ${getPractice(nextTimed.id)?.name} at ${formatTime(nextTimed.at)}` : ''}. Tap any practice to start it, Times to move them, or Edit to change them. No streaks here, just time with Him.`
-          : 'This is your rhythm, in the order of your day. Tap any practice to start it, Times to move them, or Edit to change them. No streaks here, just time with Him.',
+          ? `${TASTES[did]?.done ?? 'Done.'} It’s checked off here, and your practices are in the order of your day now, each at its time${nextTimed ? `: next is ${getPractice(nextTimed.id)?.name} at ${formatTime(nextTimed.at)}` : ''}. Tap any practice to start it, Times to move them, or Edit to change them. No streaks here, just time with Him.`
+          : 'These are your practices, in the order of your day. Tap any practice to start it, Times to move them, or Edit to change them. No streaks here, just time with Him.',
       },
       ending: {
         text: did ? 'That’s a good start to your day. What would you like to do next?' : 'That’s Home. What would you like to do first?',

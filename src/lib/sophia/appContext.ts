@@ -12,6 +12,7 @@ import type { SuggestedTopic, UserPersona } from '@/types/chat';
 import { dateKey } from '@/lib/activityLog';
 import { getReadingHistory } from '@/lib/bibleApi';
 import { formatDay, getActivePlan, getPlanDay, getTodayPlanDay, isPlanFinished } from '@/lib/readingPlan';
+import { weekItems, type WeekItem } from '@/lib/wholeness/plan';
 import { chaptersReadToday, getIntention, getPractice, getRhythm, isPracticeDone, INTENTION_FOCUSES, type Intention } from '@/lib/today/practices';
 import { comfortForToday, questionsForToday } from '@/lib/home/comfort';
 import { beginnerPlanFor, isBeginner } from '@/lib/home/beginner';
@@ -169,7 +170,14 @@ export function appContextNotes(now = new Date()): string[] {
   if (rhythm.length) {
     const done = rhythm.filter(p => isPracticeDone(p, key)).map(p => p.name);
     const left = rhythm.filter(p => !done.includes(p.name)).map(p => p.name);
-    notes.push(`Their daily rhythm: ${done.length ? `done today: ${done.join(', ')}` : 'nothing done yet today'}${left.length ? `; still to do: ${left.join(', ')}` : ''}. Never treat this as a score.`);
+    notes.push(`Their daily practices (the app calls them "Your practices"): ${done.length ? `done today: ${done.join(', ')}` : 'nothing done yet today'}${left.length ? `; still to do: ${left.join(', ')}` : ''}. Never treat this as a score.`);
+  }
+  const weekList = weekItems();
+  if (weekList.length) {
+    const name = (i: WeekItem) => (i.kind === 'journey' ? `${i.journey.name} (${i.status})` : i.practice.name);
+    const done = weekList.filter(i => i.done).map(name);
+    const left = weekList.filter(i => !i.done).map(name);
+    notes.push(`Their practices this week: ${[done.length ? `done: ${done.join(', ')}` : null, left.length ? `not yet: ${left.join(', ')}` : null].filter(Boolean).join('; ')}.`);
   }
 
   // Living whole: this week's focus, their weekly check-in (as words), and the practices they've done this week

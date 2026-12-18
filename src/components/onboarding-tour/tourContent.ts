@@ -52,7 +52,7 @@ export const TOUR_STEPS: Record<string, StepMessages> = {
     curriculum:
       "This is your personal learning path — a step-by-step course I've built around your goals. Each lesson introduces a new idea, walks you through it, and helps you see God more clearly and respond to Him. It's designed to build on itself, so the further you go, the more everything starts to connect.",
     rhythm:
-      "This is your rhythm: a few simple practices to make a little room for God each day, like reading, prayer, and gratitude. Tap one to start it or check it off. You can change them anytime with Edit. There are no streaks here; it's about time with Him, not keeping score.",
+      "These are your practices: a few simple ways to make a little room for God each day, like reading, prayer, and gratitude. Tap one to start it or check it off. You can change them anytime with Edit. There are no streaks here; it's about time with Him, not keeping score.",
   },
   believer_going_deeper: {
     sophia:
@@ -62,7 +62,7 @@ export const TOUR_STEPS: Record<string, StepMessages> = {
     curriculum:
       "This is your personal learning path — designed to stretch your understanding and connect ideas across Scripture. Each lesson builds on the last, taking you deeper into themes that matter for your growth. It's structured but flexible — go at your own pace, and I'll guide you through every step.",
     rhythm:
-      "This is your rhythm: the practices you've chosen for meeting God each day, like Scripture, prayer, gratitude, and the evening examen. Tap one to begin or mark it done, and use Edit to shape it to your season. It's not about streaks, just steady time with Him.",
+      "These are your practices: the ways you've chosen to meet God each day, like Scripture, prayer, gratitude, and the evening examen. Tap one to begin or mark it done, and use Edit to shape it to your season. It's not about streaks, just steady time with Him.",
   },
   pastor_leader: {
     sophia:
@@ -72,7 +72,7 @@ export const TOUR_STEPS: Record<string, StepMessages> = {
     curriculum:
       "This is your personal learning path — practical theology, pastoral care, and spiritual depth woven together. Each lesson is designed for leaders like you, balancing the demands of ministry with the need to care for your own soul. Work through it at your own pace — I'll guide you through every step.",
     rhythm:
-      "This is your rhythm, for your own walk with God, not your ministry to-do list. Choose the practices that keep you close to Him, like Scripture, prayer, examen, or rest, then start or check them off each day. Edit them as your season changes. No streaks, just faithfulness.",
+      "These are your practices, for your own walk with God, not your ministry to-do list. Choose the practices that keep you close to Him, like Scripture, prayer, examen, or rest, then start or check them off each day. Edit them as your season changes. No streaks, just faithfulness.",
   },
   seminary_student: {
     sophia:
@@ -82,7 +82,7 @@ export const TOUR_STEPS: Record<string, StepMessages> = {
     curriculum:
       "This is your personal learning path — rigorous content that connects academic study with spiritual formation. Each lesson is designed to challenge your thinking while nourishing your spirit. It builds progressively, so the further you go, the more your studies and your faith inform each other.",
     rhythm:
-      "This is your rhythm: the daily practices that keep study and devotion together, like Scripture, prayer, and the evening examen. Start one or check it off, and use Edit to fit your season. It's deliberately free of streaks, so it stays about knowing God rather than performance.",
+      "These are your practices: the daily ones that keep study and devotion together, like Scripture, prayer, and the evening examen. Start one or check it off, and use Edit to fit your season. It's deliberately free of streaks, so it stays about knowing God rather than performance.",
   },
   exploring_faith: {
     sophia:
@@ -92,7 +92,7 @@ export const TOUR_STEPS: Record<string, StepMessages> = {
     curriculum:
       "This is your personal learning path — a gentle, step-by-step journey designed for explorers like you. Each lesson opens a new window into what faith is really about, without assumptions or pressure. It builds on itself, so the more you explore, the more the pieces start to make sense.",
     rhythm:
-      "This is your rhythm: a few small, simple practices for making room for God, if you'd like to try them. Tap one to start or check it off, and use Edit to choose what fits you. There's no pressure and no streaks, just an open door.",
+      "These are your practices: a few small, simple ways to make room for God, if you'd like to try them. Tap one to start or check it off, and use Edit to choose what fits you. There's no pressure and no streaks, just an open door.",
   },
   default: {
     sophia:
@@ -102,7 +102,7 @@ export const TOUR_STEPS: Record<string, StepMessages> = {
     curriculum:
       "This is your personal learning path — a step-by-step course tailored to your journey. Each lesson is designed to build on the last, helping you grow in your understanding of God and respond to what you're learning. Go at your own pace — I'll guide you through every step.",
     rhythm:
-      "This is your rhythm: a few practices for making room for God each day, like Scripture, prayer, and gratitude. Tap one to start it or check it off, and use Edit to choose what fits your season. There are no streaks, just steady time with Him.",
+      "These are your practices: a few ways to make room for God each day, like Scripture, prayer, and gratitude. Tap one to start it or check it off, and use Edit to choose what fits your season. There are no streaks, just steady time with Him.",
   },
 };
 

@@ -12,11 +12,12 @@ Object.defineProperty(globalThis, 'localStorage', {
   },
 });
 const { checkInDue, checkThisWeek, currentFocus, saveCheck, setWholenessProfile, skipThisWeek, weekOf } = await import('./weekly');
-const { PRACTICES, addToRhythm, getRhythm, getWeekly, isDoneThisWeek, isPracticeDone } = await import('@/lib/today/practices');
+const { PRACTICES, getRhythm, getWeekly, isDoneThisWeek, isPracticeDone } = await import('@/lib/today/practices');
 const { logActivity } = await import('@/lib/activityLog');
 const { getGuidedPractice } = await import('@/lib/today/guided');
 const { WHOLENESS_GUIDE_IDS } = await import('./practiceGuides');
 const { ALL_AREAS, AREAS } = await import('./areas');
+const plan = await import('./plan');
 
 // Wednesday 16 December 2026
 const wed = new Date(2026, 11, 16, 10);
@@ -71,12 +72,52 @@ describe('the practices', () => {
     expect(isDoneThisWeek(money)).toBe(true);
   });
 
-  it('daily ones join the rhythm, weekly ones this week’s list', () => {
-    addToRhythm(PRACTICES.find(p => p.id === 'wind-down')!);
-    addToRhythm(PRACTICES.find(p => p.id === 'relational-examen')!);
+  it('a practice sits in one place: every day, every week, or just this week', () => {
+    const wind = PRACTICES.find(p => p.id === 'wind-down')!;
+    const rel = PRACTICES.find(p => p.id === 'relational-examen')!;
+    plan.setPlace(wind, 'daily');
+    plan.setPlace(rel, 'weekly');
     expect(getRhythm()).toContain('wind-down');
     expect(getWeekly()).toEqual(['relational-examen']);
-    expect(getRhythm()).not.toContain('relational-examen');
+    // Moving it takes it out of the other list
+    plan.setPlace(rel, 'daily');
+    expect(getWeekly()).toEqual([]);
+    expect(getRhythm()).toContain('relational-examen');
+    plan.setPlace(wind, 'this-week');
+    expect(plan.placeOf(wind)).toBe('this-week');
+    expect(getRhythm()).not.toContain('wind-down');
+    plan.setPlace(wind, null);
+    expect(plan.placeOf(wind)).toBeNull();
+  });
+
+  it('"when needed" practices can only be added for this week', () => {
+    expect(plan.placesFor(PRACTICES.find(p => p.id === 'lament')!)).toEqual(['this-week']);
+  });
+
+  it('Sophia suggests up to three for the week, led by the focus, and nothing is added until accepted', () => {
+    setWholenessProfile({ day: 3 });
+    saveCheck({ god: 'okay', areas: { money: 'care', body: 'care' }, focus: 'money' }, wed);
+    const s = plan.weekSuggestion(wed)!;
+    expect(s.status).toBe('pending');
+    expect(s.items.length).toBeGreaterThan(0);
+    expect(s.items.length).toBeLessThanOrEqual(3);
+    expect(s.items.some(i => i.reason.includes('money'))).toBe(true);
+    expect(s.items.filter(i => i.id.startsWith('journey:')).length).toBeLessThanOrEqual(1);
+    expect(plan.getThisWeek(wed)).toEqual([]);
+    // The same suggestion on reload
+    expect(plan.weekSuggestion(wed)!.items).toEqual(s.items);
+    plan.acceptSuggestion([s.items[0].id], wed);
+    expect(plan.getThisWeek(wed)).toEqual([s.items[0].id]);
+    expect(plan.weekSuggestion(wed)!.status).toBe('accepted');
+  });
+
+  it('just this week starts fresh the next week', () => {
+    setWholenessProfile({ day: 3 });
+    plan.setPlace(PRACTICES.find(p => p.id === 'lament')!, 'this-week');
+    expect(plan.getThisWeek()).toContain('lament');
+    const nextWeek = new Date();
+    nextWeek.setDate(nextWeek.getDate() + 7);
+    expect(plan.getThisWeek(nextWeek)).toEqual([]);
   });
 
   it('each guide starts from God and leads back to Him', () => {

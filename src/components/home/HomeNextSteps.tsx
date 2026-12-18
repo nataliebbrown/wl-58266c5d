@@ -57,7 +57,7 @@ export function HomeNextSteps({ theme, discovery, curriculum, showRevisit }: { t
       detail: `Lesson 1 of ${curriculum.title}${firstLesson?.estimatedMinutes ? ` · about ${firstLesson.estimatedMinutes} minutes` : ''}`,
       go: () => navigate('/learn'),
     },
-    { icon: Repeat, tag: 'Your rhythm', title: 'Today’s practices', detail: 'A few simple ways to spend time with God today.', go: showRhythm },
+    { icon: Repeat, tag: 'Your practices', title: 'Today’s practices', detail: 'A few simple ways to spend time with God today.', go: showRhythm },
     { icon: NotebookPen, tag: 'Journal', title: 'A page for today', detail: 'Write down what you noticed about God, or a prayer.', go: openJournal },
   ].filter(Boolean) as { icon: typeof Sparkles; tag: string; title: string; detail: string; go: () => void }[];
 
