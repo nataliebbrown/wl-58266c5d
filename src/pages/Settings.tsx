@@ -6,7 +6,7 @@ import { adaptOn, getLayout, resetLayout, setAdapt } from '@/lib/home/layout';
 import { readingConsent, setReadingConsent } from '@/lib/constellation/notice';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { User, Moon, Sun, RotateCcw, ChevronRight, BookOpen, Heart, GraduationCap, Users, Compass, FileText } from 'lucide-react';
+import { User, Moon, Sun, RotateCcw, ChevronRight, BookOpen, Heart, GraduationCap, Users, Compass, FileText, Shield } from 'lucide-react';
 import { getQuizData, resetOnboarding, clearQuizData, setQuizData } from '@/lib/onboardingState';
 import { getReadingHistory } from '@/lib/bibleApi';
 import { getInsightCount } from '@/lib/insights';
@@ -286,6 +286,11 @@ export default function Settings() {
               icon={FileText}
               label="Terms of Service"
               onClick={() => navigate('/terms')}
+            />
+            <SettingsRow
+              icon={Shield}
+              label="Privacy Policy"
+              onClick={() => navigate('/privacy')}
             />
           </div>
         </div>

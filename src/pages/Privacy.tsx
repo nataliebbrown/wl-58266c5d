@@ -22,7 +22,7 @@ export default function Privacy() {
           <h2 className="text-2xl font-semibold text-foreground mb-2" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
             Privacy Policy
           </h2>
-          <p className="text-xs text-foreground/40 mb-8">Last updated: December 16, 2026</p>
+          <p className="text-xs text-foreground/40 mb-8">Last updated: December 18, 2026</p>
 
           <div className="space-y-6 text-sm text-foreground/70 leading-relaxed">
             <section>
@@ -47,7 +47,10 @@ export default function Privacy() {
                 When you talk with Sophia, your messages and the passage you're reading are sent to an AI service to write her
                 replies: Anthropic's Claude, with Google's Gemini as a backup when Claude is unavailable. On the paid plans we use,
                 neither uses what you send to train its models; each keeps requests only briefly for safety and abuse monitoring
-                under its own terms. Please don't share anything with Sophia you wouldn't want stored.
+                under its own terms. Unless you turn off “Let Sophia see what you're doing” in Settings, each message also carries a
+                short summary of where you are in the app (today's reading, chapters you've read, your lesson and studies, your
+                intention and your daily rhythm) so she can help without asking. Please don't share anything with Sophia you
+                wouldn't want stored.
               </p>
             </section>
 
