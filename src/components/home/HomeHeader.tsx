@@ -1,3 +1,4 @@
+import { eraseEverything } from '@/lib/eraseEverything';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { Bell, ChevronDown, RotateCcw, Search, User } from 'lucide-react';
@@ -168,24 +169,20 @@ export function HomeHeader({ look, onSearch, navClassName = 'xl:gap-[28px]' }: {
         <button type="button" data-tour-id="nav-profile" className={iconButton} aria-label="Your profile and settings" onClick={() => navigate('/settings')}>
           <User className="size-5" strokeWidth={1.75} />
         </button>
-        {/* For testing: wipe everything saved on this device and start the experience over from the very beginning */}
-        <button
-          type="button"
-          className={iconButton}
-          aria-label="Restart the experience from the beginning (testing)"
-          title="Restart from the beginning (testing)"
-          onClick={() => {
-            try {
-              localStorage.clear();
-              sessionStorage.clear();
-            } catch {
-              /* ignore */
-            }
-            window.location.href = '/';
-          }}
-        >
-          <RotateCcw className="size-5" strokeWidth={1.75} />
-        </button>
+        {/* For testing only (never in the published app): wipe this device and start over, after asking */}
+        {import.meta.env.DEV && (
+          <button
+            type="button"
+            className={iconButton}
+            aria-label="Restart the experience from the beginning (testing)"
+            title="Restart from the beginning (testing)"
+            onClick={() => {
+              if (window.confirm('Testing: erase everything on this device and start from the beginning?')) eraseEverything();
+            }}
+          >
+            <RotateCcw className="size-5" strokeWidth={1.75} />
+          </button>
+        )}
 
       </div>
     </header>

@@ -143,7 +143,8 @@ export default function Journey() {
               <ol className="flex flex-col">
                 {part.days.map((day, i) => {
                   const done = progress?.done.includes(dayKey(part, i));
-                  const isNext = next?.part.id === part.id && next.index === i;
+                  // Safety questions come first: no day can be opened around them (or after a redirect)
+                  const isNext = next?.part.id === part.id && next.index === i && !safety && !redirected;
                   const number = days.find(d => d.part.id === part.id && d.index === i)!.number;
                   return (
                     <li key={i}>

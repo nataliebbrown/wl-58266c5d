@@ -1,3 +1,4 @@
+import { eraseEverything } from '@/lib/eraseEverything';
 import { CheckInMonth } from '@/components/checkin/CheckInMonth';
 import { noticingOn, setNoticing } from '@/lib/checkin/overTime';
 import { appAwareOn, setAppAware } from '@/lib/sophia/appContext';
@@ -9,7 +10,7 @@ import { readingConsent, setReadingConsent } from '@/lib/constellation/notice';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { User, Moon, Sun, RotateCcw, ChevronRight, BookOpen, Heart, GraduationCap, Users, Compass, FileText, Shield, Info } from 'lucide-react';
-import { getQuizData, resetOnboarding, clearQuizData, setQuizData } from '@/lib/onboardingState';
+import { getQuizData, setQuizData } from '@/lib/onboardingState';
 import { getReadingHistory } from '@/lib/bibleApi';
 import { getInsightCount } from '@/lib/insights';
 import { useTheme, type Theme } from '@/lib/theme';
@@ -191,17 +192,8 @@ export default function Settings() {
   const insightCount = getInsightCount();
   const [showResetConfirm, setShowResetConfirm] = useState(false);
 
-  const handleReset = () => {
-    resetOnboarding();
-    clearQuizData();
-    // Clear other user data
-    localStorage.removeItem('wl-profile');
-    localStorage.removeItem('wl-stats');
-    localStorage.removeItem('wl-insights');
-    localStorage.removeItem('wl-first-action-taken');
-    localStorage.removeItem('wholelicity-reading-history');
-    navigate('/');
-  };
+  // Everything on this device: journal, practices, check-ins, highlights, notes, progress
+  const handleReset = () => eraseEverything();
 
   return (
     <div className="h-full flex flex-col">
@@ -293,22 +285,22 @@ export default function Settings() {
             {!showResetConfirm ? (
               <SettingsRow
                 icon={RotateCcw}
-                label="Reset All Data"
-                value="Clear onboarding, reading history, and insights"
+                label="Erase everything on this device"
+                value="Your journal, practices, check-ins, notes and progress"
                 onClick={() => setShowResetConfirm(true)}
                 destructive
               />
             ) : (
               <div className="px-4 py-4">
                 <p className="text-sm text-foreground/70 mb-3">
-                  This will erase all your data and restart the onboarding experience. This cannot be undone.
+                  This erases everything saved in this browser: your journal, practices, check-ins, highlights, notes, conversations with Sophia and progress. Then you’ll start from the beginning. It can’t be undone.
                 </p>
                 <div className="flex gap-2">
                   <button
                     onClick={handleReset}
                     className="flex-1 py-2 rounded-xl text-sm font-medium bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20 hover:bg-red-500/20 transition-colors"
                   >
-                    Confirm Reset
+                    Erase everything
                   </button>
                   <button
                     onClick={() => setShowResetConfirm(false)}
