@@ -1,6 +1,6 @@
 # A Mac desktop app (.dmg)
 
-**Status:** researched. Not started. Needs your decisions (below).
+**Status:** browser install (A) is built (2026-12-17). A downloadable .dmg is for later.
 
 ## Three ways to put the app on the desktop
 
@@ -52,12 +52,12 @@
   - Optionally a menu bar icon showing today's rhythm.
 - **Licences:** the ESV API licence is non-commercial, so a paid desktop app has the same Crossway issue as the web app.
 
-## Decisions needed from you
+## Decisions (2026-12-17)
 
-1. Browser install only (A), or a downloadable .dmg (B or C)?
-2. Apple developer account as an individual or an organization?
-3. The app's name and identifier (for example `com.yourcompany.appname`), and the icon.
-4. Mac only, or Windows too? Windows needs its own code-signing certificate, which is a separate cost.
+1. **Browser install first (A).** It's built: a web app manifest (`public/manifest.webmanifest`), app icons (`public/icons/`), a service worker that caches nothing (`public/sw.js`), and "Get the app" in Settings (`src/lib/app/install.ts`).
+2. **Apple developer account:** decide later, when a .dmg is wanted.
+3. **Name:** Wholelicity. The identifier and icon will be settled with the .dmg; the browser install already uses the WL mark on deep olive.
+4. **Platform:** Mac only.
 
 ## Order of work (for B, Tauri)
 

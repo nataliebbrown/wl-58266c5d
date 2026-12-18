@@ -1,3 +1,4 @@
+import { useInstall } from '@/lib/app/install';
 import { readingConsent, setReadingConsent } from '@/lib/constellation/notice';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -183,6 +184,12 @@ export default function Settings() {
             <ThemeRow />
           </div>
 
+          {/* The app in its own window, with an icon in the Dock */}
+          <SectionHeader label="Get the app" />
+          <div className="rounded-2xl border border-foreground/[0.06] dark:border-wl-olive-300/10 mb-8 overflow-hidden">
+            <InstallRow />
+          </div>
+
           {/* Prayer */}
           <SectionHeader label="Before Scripture" />
           <div className="rounded-2xl border border-foreground/[0.06] dark:border-wl-olive-300/10 mb-8 overflow-hidden">
@@ -356,6 +363,39 @@ function ThemeRow() {
             </button>
           );
         })}
+      </div>
+    </div>
+  );
+}
+
+/** Install Wholelicity: Chrome's own dialog, or how to add it in Safari */
+function InstallRow() {
+  const { installed, canPrompt, browser, install } = useInstall();
+  return (
+    <div className="flex items-start gap-3.5 px-4 py-3.5">
+      <img src="/icons/icon-192.png" alt="" className="size-10 shrink-0 rounded-[10px]" />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium text-foreground">{installed ? 'You’re in the Wholelicity app' : 'Wholelicity on your Mac'}</p>
+        {installed ? (
+          <p className="text-xs text-muted-foreground">It opens in its own window, with its icon in your Dock.</p>
+        ) : canPrompt ? (
+          <>
+            <p className="text-xs text-muted-foreground">Open it from your Dock in its own window, like any other app.</p>
+            <button type="button" onClick={() => install()} className="mt-3 rounded-full bg-foreground px-4 py-1.5 text-[13px] font-medium text-background transition-opacity hover:opacity-90">
+              Install Wholelicity
+            </button>
+          </>
+        ) : browser === 'safari' ? (
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            In Safari, choose <span className="font-medium text-foreground/80">File › Add to Dock</span> (macOS Sonoma or later). Wholelicity then opens in its own window from your Dock.
+          </p>
+        ) : browser === 'chromium' ? (
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            In Chrome, click the install icon at the right of the address bar, or open the <span className="font-medium text-foreground/80">⋮ menu › Cast, save, and share › Install page as app</span>.
+          </p>
+        ) : (
+          <p className="text-xs leading-relaxed text-muted-foreground">This browser can’t install apps on a Mac. Open Wholelicity in Safari or Chrome to add it to your Dock.</p>
+        )}
       </div>
     </div>
   );
