@@ -17,6 +17,7 @@ import { useTimePeriod } from '@/lib/timeAwareness';
 import { getExperience } from '@/lib/experience';
 import { getPractice, getRhythm, isPracticeDone, saveRhythm } from '@/lib/today/practices';
 import { DAY_PRACTICES, TASTES, queueRhythmTour, suggestFirst } from '@/lib/today/rhythmStart';
+import { DAY_COLOURS, at } from '@/lib/today/dayDial';
 import { DEFAULT_TIME, formatTime, getTimes, remindersOn, saveTimes, setRemindersOn, snap, timeOf } from '@/lib/today/rhythmTimes';
 
 const ICONS: Record<string, LucideIcon> = {
@@ -32,12 +33,6 @@ const ICONS: Record<string, LucideIcon> = {
   share: MessageCircleHeart,
 };
 
-/** The day's colours around the dial, from midnight (the bottom) clockwise */
-const DAY_COLOURS = 'conic-gradient(from 180deg, #0d1330 0%, #1b2150 19%, #8a6380 24%, #e7a98b 27%, #f3cf92 32%, #f8e6b4 42%, #fdf4dc 50%, #f6e2b0 60%, #f2b46e 71%, #c8697a 77%, #5a3f7e 83%, #1d2250 91%, #0d1330 100%)';
-
-/** Angle (radians, clockwise from the top) for a time of day: noon at the top, 6 am left, 6 pm right */
-const angleOf = (m: number) => ((m - 720) / 1440) * Math.PI * 2;
-const at = (m: number, r: number, c: number) => ({ x: c + r * Math.sin(angleOf(m)), y: c - r * Math.cos(angleOf(m)) });
 
 function useViewport() {
   const [size, setSize] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }));

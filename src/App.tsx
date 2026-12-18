@@ -12,6 +12,7 @@ import Chat from "./pages/Chat";
 import Bible from "./pages/Bible";
 import OrbTest from "./pages/OrbTest";
 import RhythmClock from "./pages/RhythmClock";
+import ReadingStart from "./pages/ReadingStart";
 import Learn from "./pages/Learn";
 import Horizon from "./pages/Horizon";
 import Constellation from "./pages/Constellation";
@@ -96,6 +97,8 @@ function AppContent() {
 
       {/* Full-screen: "Build a daily rhythm" from the welcome */}
       <Route path="/rhythm" element={<RhythmClock />} />
+      {/* Full-screen: "Read through the Bible" from the welcome */}
+      <Route path="/story" element={<ReadingStart />} />
       <Route path="/orb-test" element={<OrbTest />} />
       {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
       <Route path="*" element={<NotFound />} />

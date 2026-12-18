@@ -56,8 +56,8 @@ export function PrimaryButton({ children, onClick, disabled }: { children: React
 // ================================================================
 // A taste of each practice, and doing it here
 
-export function TasteFor({ practice, onBegin, onDone, onGift }: { practice: Practice; onBegin: () => void; onDone: () => void; onGift?: (text: string) => void }) {
-  if (practice.id === 'scripture') return <ReadTaste onDone={onDone} />;
+export function TasteFor({ practice, onBegin, onDone, onGift, hideLabel }: { practice: Practice; onBegin: () => void; onDone: () => void; onGift?: (text: string) => void; hideLabel?: boolean }) {
+  if (practice.id === 'scripture') return <ReadTaste onDone={onDone} hideLabel={hideLabel} />;
   if (practice.id === 'gratitude') return <GratitudeTaste onDone={onDone} onGuided={onBegin} onGift={onGift} />;
   if (practice.id === 'meditate') return <BreathTaste onBegin={onBegin} />;
   if (practice.kind === 'guided') return <MovementsTaste id={practice.id} onBegin={onBegin} />;
@@ -224,7 +224,7 @@ function GratitudeTaste({ onDone, onGuided, onGift }: { onDone: () => void; onGu
 
 // ---- Read Scripture, right here ----
 
-function ReadTaste({ onDone }: { onDone: () => void }) {
+function ReadTaste({ onDone, hideLabel }: { onDone: () => void; hideLabel?: boolean }) {
   const reading = useMemo(() => todaysReading(), []);
   const [passages, setPassages] = useState<BiblePassage[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -251,10 +251,13 @@ function ReadTaste({ onDone }: { onDone: () => void }) {
   const first = passages?.[0]?.verses.slice(0, 2) ?? [];
   return (
     <div className="mt-4">
-      <p className={`${TYPE.small} text-white/65`}>
-        {reading.label}
-        {reading.title ? ` · ${reading.title}` : ''}
-      </p>
+      {/* The passage, unless the page around it already says */}
+      {!hideLabel && (
+        <p className={`${TYPE.small} text-white/65`}>
+          {reading.label}
+          {reading.title ? ` · ${reading.title}` : ''}
+        </p>
+      )}
       {failed ? (
         <p className={`${TYPE.body} mt-3 text-white/80`}>The passage didn’t load. Check your connection and try again.</p>
       ) : !passages ? (

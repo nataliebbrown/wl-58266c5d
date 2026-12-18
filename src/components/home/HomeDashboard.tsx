@@ -19,7 +19,9 @@ import { beginnerPlanFor, forPassage, isBeginner, personaFor, recordVisitDay } f
 import { getActivities } from '@/lib/activityLog';
 import { chaptersReadToday, getPractice, getRhythm, isPracticeDone, orderForTime, scriptureReadToday, weekDots } from '@/lib/today/practices';
 import { TASTES, clearRhythmTour, peekRhythmTour } from '@/lib/today/rhythmStart';
-import { formatTime, nextUp as nextByTime } from '@/lib/today/rhythmTimes';
+import { bigStoryAvailable } from '@/lib/reading/bigStory';
+import { clearReadingTour, peekReadingTour } from '@/lib/reading/readingStart';
+import { formatTime, getTimes, nextUp as nextByTime } from '@/lib/today/rhythmTimes';
 import { HomeHeader } from './HomeHeader';
 import { HomeSophia, type SophiaReflection } from './HomeSophia';
 import { HomeRhythm } from './HomeRhythm';
@@ -413,6 +415,49 @@ export function HomeDashboard() {
       },
     };
   }, [rhythmTour]);
+
+  // Back from "Read through the Bible": the tour starts on today's reading and ends with Sophia asking what's next
+  const [readingTour, setReadingTour] = useState(() => (peekRhythmTour() ? null : peekReadingTour()));
+  useEffect(() => {
+    if (!readingTour) return;
+    clearReadingTour();
+    setTourOffer('done');
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const readingTourParts = useMemo(() => {
+    if (!readingTour) return null;
+    const plan = getActivePlan();
+    const times = getTimes();
+    const at = times.scripture !== undefined ? formatTime(times.scripture) : null;
+    const read = plan ? getTodayPlanDay(plan) : null;
+    const day = plan && read ? getPlanDay(plan.planId, read.day) : undefined;
+    const passage = day?.chapters[0] ? `${day.chapters[0].book === 'Psalms' ? 'Psalm' : day.chapters[0].book} ${day.chapters[0].chapter}` : null;
+    const done = readingTour.done && !!read?.doneToday;
+    return {
+      messages: {
+        'scripture-card': done
+          ? `Day ${read!.day} is done. Your reading lives here: each day, the next one is waiting for you. There are no dates or deadlines. Miss a day and you simply pick up where you left off.`
+          : plan
+            ? 'Your reading plan lives here: each day, the next reading is waiting for you. There are no dates or deadlines. Miss a day and you simply pick up where you left off.'
+            : 'Today’s reading lives here. Choose a reading plan whenever you like, and each day’s reading will wait for you here.',
+        'rhythm-card': `Read Scripture is part of your daily rhythm${at ? `, at ${at}` : ''}, and it checks itself off when you read. Tap Times to move it, or Edit to change your practices.`,
+      },
+      ending: {
+        text: done ? 'You’ve begun. What would you like to do next?' : 'That’s Home. What would you like to do first?',
+        choices:
+          done && passage
+            ? [
+                { label: `Ask me about ${passage}`, action: `ask:Help me understand ${passage}. I just read it for the first time in my reading plan.` },
+                { label: 'See the whole plan', action: 'reading' },
+                { label: 'Just look around', action: 'close' },
+              ]
+            : [
+                { label: plan ? 'See the whole plan' : 'Choose a reading plan', action: 'reading' },
+                { label: 'Ask me something', action: 'sophia' },
+                { label: 'Just look around', action: 'close' },
+              ],
+      },
+    };
+  }, [readingTour]);
   /** The welcome is over: Home from here on, with the tour offered */
   const finishWelcome = () => {
     markFullyOnboarded();
@@ -440,6 +485,8 @@ export function HomeDashboard() {
         return navigate('/bible', { state: { initialReference: { book: d.walkthrough.book, chapter: d.walkthrough.chapter, verse: first.n }, walkthrough: d.id } });
       }
       case 'plan':
+        // The whole story first, then a plan, a pace and a time, and Day 1 (once the big story is reviewed)
+        if (bigStoryAvailable()) return navigate('/story');
         queueTour('plan');
         return navigate('/reading');
       case 'guided-study':
@@ -705,6 +752,23 @@ export function HomeDashboard() {
             if (action === 'sophia') homeEvent('home:focus-sophia');
           }}
           onSkip={() => setRhythmTour(null)}
+        />
+      )}
+      {readingTour && readingTourParts && !rhythmTour && !tourActive && !showWelcome && (
+        <DashboardTour
+          skipIntro
+          userName={data.quiz.name || ''}
+          spiritualBackground={data.quiz.spiritualBackground || ''}
+          order={['scripture-card', 'rhythm-card', 'curriculum-card', 'sophia-panel']}
+          messages={readingTourParts.messages}
+          ending={readingTourParts.ending}
+          onComplete={action => {
+            setReadingTour(null);
+            if (action === 'reading') return navigate('/reading');
+            if (action.startsWith('ask:')) return homeEvent('home:ask-sophia', action.slice('ask:'.length));
+            if (action === 'sophia') homeEvent('home:focus-sophia');
+          }}
+          onSkip={() => setReadingTour(null)}
         />
       )}
       {tourRunning && (

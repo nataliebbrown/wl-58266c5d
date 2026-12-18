@@ -6,8 +6,9 @@
 import { BIBLE_BOOKS } from './bibleApi';
 import { type ActivityEvent, dateKey, getActivities, logActivity, removeActivity } from './activityLog';
 import { lightPassage } from './constellation/light';
+import { BIG_STORY, bigStoryAvailable } from './reading/bigStory';
 
-export type ReadingPlanId = 'canonical' | 'chronological';
+export type ReadingPlanId = 'canonical' | 'chronological' | 'story';
 
 export interface ReadingPlanInfo {
   id: ReadingPlanId;
@@ -27,7 +28,17 @@ export const READING_PLANS: ReadingPlanInfo[] = [
     description:
       'The story in the order events happened — Job alongside the patriarchs, the prophets within the history of the kings, and Paul’s letters woven into Acts.',
   },
+  {
+    id: 'story',
+    name: 'The big story',
+    description: 'Thirty key chapters, one a day, from creation to the new creation. A gentle way in before reading the whole Bible.',
+  },
 ];
+
+/** The plans people can choose: the big story only once its chapters are reviewed (src/lib/reading/bigStory.ts) */
+export function availablePlans(): ReadingPlanInfo[] {
+  return READING_PLANS.filter(p => p.id !== 'story' || bigStoryAvailable());
+}
 
 export interface ChapterRef {
   book: string;
@@ -39,7 +50,15 @@ export interface ReadingDay {
   chapters: ChapterRef[];
 }
 
-const CHAPTERS_PER_DAY = 3;
+/** The usual pace: about 15 minutes a day, about a year through the Bible */
+export const CHAPTERS_PER_DAY = 3;
+
+/** How many chapters a day this plan was started with (the big story is always one) */
+export function paceOf(planId: ReadingPlanId): number {
+  if (planId === 'story') return 1;
+  const n = load().plans[planId]?.chaptersPerDay;
+  return n && n >= 1 && n <= 10 ? n : CHAPTERS_PER_DAY;
+}
 
 // ---- Chapter sequences ----
 
@@ -146,20 +165,23 @@ function chronologicalSequence(): ChapterRef[] {
 }
 
 export function getPlanSequence(planId: ReadingPlanId): ChapterRef[] {
+  if (planId === 'story') return BIG_STORY.map(d => ({ book: d.book, chapter: d.chapter }));
   return planId === 'chronological' ? chronologicalSequence() : canonicalSequence();
 }
 
-const dayCache = new Map<ReadingPlanId, ReadingDay[]>();
+const dayCache = new Map<string, ReadingDay[]>();
 
-export function getPlanDays(planId: ReadingPlanId): ReadingDay[] {
-  let days = dayCache.get(planId);
+/** The plan's days, at the pace it was started with */
+export function getPlanDays(planId: ReadingPlanId, perDay = paceOf(planId)): ReadingDay[] {
+  const key = `${planId}:${perDay}`;
+  let days = dayCache.get(key);
   if (!days) {
     const seq = getPlanSequence(planId);
     days = [];
-    for (let i = 0; i < seq.length; i += CHAPTERS_PER_DAY) {
-      days.push({ day: days.length + 1, chapters: seq.slice(i, i + CHAPTERS_PER_DAY) });
+    for (let i = 0; i < seq.length; i += perDay) {
+      days.push({ day: days.length + 1, chapters: seq.slice(i, i + perDay) });
     }
-    dayCache.set(planId, days);
+    dayCache.set(key, days);
   }
   return days;
 }
@@ -196,6 +218,8 @@ export interface PlanProgress {
   lastCompletedDay?: number;
   /** Days they unmarked by hand, so reading never marks them again on its own */
   unmarkedDays?: number[];
+  /** Chapters a day, chosen when they started (3 if not) */
+  chaptersPerDay?: number;
 }
 
 const PROGRESS_KEY = 'wl-reading-plan';
@@ -228,18 +252,24 @@ export function getActivePlan(): PlanProgress | null {
   return data.activePlanId ? data.plans[data.activePlanId] ?? null : null;
 }
 
-/** Start (or switch to) a plan. Progress in each plan is kept separately. */
-export function choosePlan(planId: ReadingPlanId): PlanProgress {
+/**
+ * Start (or switch to) a plan. Progress in each plan is kept separately. A pace can be set when
+ * starting, or changed before any day is read (after that the day numbers would shift).
+ */
+export function choosePlan(planId: ReadingPlanId, chaptersPerDay?: number): PlanProgress {
   const data = load();
   const existing = data.plans[planId];
-  const progress = existing ?? { planId, startedAt: new Date().toISOString(), completedDays: [] };
+  let progress: PlanProgress = existing ?? { planId, startedAt: new Date().toISOString(), completedDays: [] };
+  if (chaptersPerDay && planId !== 'story' && (!existing || existing.completedDays.length === 0)) progress = { ...progress, chaptersPerDay };
   store({ activePlanId: planId, plans: { ...data.plans, [planId]: progress } });
   return progress;
 }
 
 export function restartPlan(planId: ReadingPlanId): PlanProgress {
   const data = load();
-  const progress: PlanProgress = { planId, startedAt: new Date().toISOString(), completedDays: [] };
+  // Starting again keeps the pace they chose
+  const pace = data.plans[planId]?.chaptersPerDay;
+  const progress: PlanProgress = { planId, startedAt: new Date().toISOString(), completedDays: [], ...(pace ? { chaptersPerDay: pace } : {}) };
   store({ activePlanId: planId, plans: { ...data.plans, [planId]: progress } });
   return progress;
 }

@@ -5,6 +5,8 @@ import { ReadingLine } from '@/components/patterns/ReadingLine';
 import { BookOpen, BookOpenCheck, Check, ChevronRight, RotateCcw, Undo2 } from 'lucide-react';
 import {
   READING_PLANS,
+  availablePlans,
+  paceOf,
   type PlanProgress,
   type ReadingDay,
   type PlanDayState,
@@ -55,7 +57,7 @@ export default function ReadingPlan() {
           </p>
           {/* The plan that suits them first (chronological for those wanting to understand the story) */}
           <div data-tour-id="plan-choices" className="grid gap-3 sm:grid-cols-2">
-            {[...READING_PLANS].sort((a, b) => Number(b.id === suggested) - Number(a.id === suggested)).map(plan => {
+            {[...availablePlans()].sort((a, b) => Number(b.id === suggested) - Number(a.id === suggested)).map(plan => {
               const isCurrent = progress?.planId === plan.id;
               return (
                 <button
@@ -112,7 +114,9 @@ export default function ReadingPlan() {
         <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
           <div>
             <h2 className="text-2xl font-semibold text-foreground">Daily Bible reading</h2>
-            <p className="text-sm text-foreground/50 mt-1">{plan.name} · at your own pace</p>
+            <p className="text-sm text-foreground/50 mt-1">
+              {plan.name} · {paceOf(plan.id) === 1 ? 'a chapter a day' : `${paceOf(plan.id)} chapters a day`}, at your own pace
+            </p>
           </div>
           <button
             type="button"
@@ -126,9 +130,11 @@ export default function ReadingPlan() {
         {/* Today */}
         {finished || !today ? (
           <div className="rounded-3xl border border-border/40 bg-foreground/[0.025] px-6 py-8 text-center mb-10">
-            <p className="font-serif text-3xl text-foreground/90 mb-2">You’ve read the whole Bible</p>
+            <p className="font-serif text-3xl text-foreground/90 mb-2">{plan.id === 'story' ? 'You’ve walked through the big story' : 'You’ve read the whole Bible'}</p>
             <p className="text-foreground/55 max-w-md mx-auto mb-6">
-              From Genesis to Revelation, God has been revealing Himself on every page. Thank Him for what you’ve seen of Him.
+              {plan.id === 'story'
+                ? 'From creation to the new creation, in thirty days. When you’re ready, a whole-Bible plan walks through every chapter. Choose one with Change plan.'
+                : 'From Genesis to Revelation, God has been revealing Himself on every page. Thank Him for what you’ve seen of Him.'}
             </p>
             <button
               type="button"
