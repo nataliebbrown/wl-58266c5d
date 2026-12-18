@@ -15,8 +15,6 @@ export function homeEvent(name: 'home:edit-intention' | 'home:start-practice' | 
 
 /** The beginner's "Start here" card: three first steps, chosen for who they are */
 export function HomeStartHere({ theme, plan, onGraduate, firstWeek }: { theme: HomeTheme; plan: BeginnerPlan; onGraduate: () => void; firstWeek?: { persona: PersonaId; title: string } }) {
-  // Which step's "Why?" is open
-  const [openWhy, setOpenWhy] = useState<string | null>(null);
   const navigate = useNavigate();
   const [, setVersion] = useState(0);
   // Closing it, or its second day (it steps aside on the third: src/lib/home/beginner.ts)
@@ -131,20 +129,10 @@ export function HomeStartHere({ theme, plan, onGraduate, firstWeek }: { theme: H
               {!done[i] && <ChevronRight className="mt-1 size-4 shrink-0 text-white/50 group-hover:text-white" />}
             </button>
             {/* New to all this: why it matters and how, and questions to start with */}
-            {(step.more || step.examples) && (
+            {((step.more && !done[i]) || step.examples) && (
               <div className="ml-[42px] mt-1.5 flex flex-col gap-2">
-                {step.more && (
-                  <button
-                    type="button"
-                    aria-expanded={openWhy === step.id}
-                    onClick={() => setOpenWhy(o => (o === step.id ? null : step.id))}
-                    className={`self-start font-medium underline-offset-4 hover:underline ${TYPE.small}`}
-                    style={{ color: theme.card.title, opacity: 0.85 }}
-                  >
-                    {openWhy === step.id ? 'Less' : 'Why this?'}
-                  </button>
-                )}
-                {openWhy === step.id && (
+                {/* Always open, until the step is done */}
+                {step.more && !done[i] && (
                   <div className={`flex flex-col gap-1.5 rounded-2xl px-4 py-3 ${TYPE.small}`} style={{ background: 'rgba(255,255,255,0.06)', color: theme.portraits.desc }}>
                     <p>{step.more}</p>
                     {step.how && <p className="text-white/85">{step.how}</p>}
