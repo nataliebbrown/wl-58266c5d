@@ -386,7 +386,6 @@ export function HomeDashboard() {
           : 'This is your rhythm, in the order of your day. Tap any practice to start it, Times to move them, or Edit to change them. No streaks here, just time with Him.',
       },
       ending: {
-        at: 'sophia-panel' as const,
         text: did ? 'That’s a good start to your day. What would you like to do next?' : 'That’s Home. What would you like to do first?',
         choices: [
           ...(nextUp ? [{ label: TASTES[nextUp.id]?.next ?? nextUp.name, action: `practice:${nextUp.id}` }] : []),

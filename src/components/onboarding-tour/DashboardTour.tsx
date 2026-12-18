@@ -33,8 +33,8 @@ interface DashboardTourProps {
   order?: readonly TourStepId[];
   /** Sophia's words for a card, in place of her usual ones */
   messages?: Partial<Record<TourStepId, string>>;
-  /** How it ends: Sophia, beside a card, asking what's next (all choices as equal outline buttons) */
-  ending?: { at: TourStepId; text: string; choices: { label: string; action: string }[] };
+  /** How it ends: Sophia asking what's next (all choices as equal outline buttons), beside a card, or centred under the header when `at` is left out */
+  ending?: { at?: TourStepId; text: string; choices: { label: string; action: string }[] };
 }
 
 // step: -1 = welcome overlay, 0–2 = tour steps, 3 = closing
@@ -65,6 +65,12 @@ const PREFERRED_SIDE: Partial<Record<TourStepId, 'left' | 'right' | 'below'>> = 
   'curriculum-card': 'right',
   'rhythm-card': 'right',
 };
+
+/** Centred just under the page header, with no pointer (an ending that isn't about one card) */
+function topCenterPosition(): { x: number; y: number; arrow: ArrowSide } {
+  const header = document.querySelector('header')?.getBoundingClientRect();
+  return { x: Math.max(16, window.innerWidth / 2 - 170), y: (header?.bottom ?? 96) + 16, arrow: null };
+}
 
 function getBubblePosition(stepId: TourStepId): { x: number; y: number; arrow: ArrowSide } {
   const rect = getElementRect(stepId);
@@ -272,6 +278,7 @@ export function DashboardTour({
 
   // Selector for the finale card (based on persona recommendation)
   const finaleSelector = ending?.at ?? ACTION_TO_SELECTOR[finale.action] ?? 'sophia-panel';
+  const centredEnding = !!ending && !ending.at;
 
   useEffect(() => {
     if (isCardStep(step)) {
@@ -297,13 +304,13 @@ export function DashboardTour({
       // Closing: no dim/glow — full dashboard visible, bubble next to recommended card
       clearCardClasses();
       onClosing?.();
-      // Ring the recommended card so it's clear what the closing bubble points to
-      const finaleEl = document.querySelector(`[data-tour="${finaleSelector}"]`);
+      // Ring the recommended card so it's clear what the closing bubble points to (unless it's centred, about no one card)
+      const finaleEl = centredEnding ? null : document.querySelector(`[data-tour="${finaleSelector}"]`);
       finaleEl?.classList.add('tour-finale');
       // Defer position calculation so the orientation banner renders first and shifts layout
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
-          setBubblePos(getBubblePosition(finaleSelector));
+          setBubblePos(centredEnding ? topCenterPosition() : getBubblePosition(finaleSelector));
         });
       });
       return () => {
@@ -329,7 +336,7 @@ export function DashboardTour({
         if (isCardStep(step)) {
           setBubblePos(getBubblePosition(steps[step]));
         } else if (step === CLOSING_STEP) {
-          setBubblePos(getBubblePosition(finaleSelector));
+          setBubblePos(centredEnding ? topCenterPosition() : getBubblePosition(finaleSelector));
         }
       }, 100);
     };
@@ -339,7 +346,7 @@ export function DashboardTour({
       window.removeEventListener('resize', handleResize);
       if (resizeTimerRef.current) clearTimeout(resizeTimerRef.current);
     };
-  }, [step, finaleSelector, steps, isCardStep, CLOSING_STEP]);
+  }, [step, finaleSelector, steps, isCardStep, CLOSING_STEP, centredEnding]);
 
   // Lock body scroll during tour (release during closing step)
   useEffect(() => {
@@ -631,7 +638,7 @@ export function DashboardTour({
                 dismissButton={
                   <button
                     onClick={handleSkip}
-                    className="absolute top-2 right-2 p-1 rounded-lg text-foreground/30 hover:text-foreground/60 hover:bg-foreground/[0.06] transition-colors"
+                    className="absolute top-2 right-2 p-1 rounded-lg text-foreground/30 outline-none hover:text-foreground/60 hover:bg-foreground/[0.06] focus-visible:ring-2 focus-visible:ring-foreground/30 transition-colors"
                     aria-label="Dismiss"
                   >
                     <X className="w-3.5 h-3.5" />

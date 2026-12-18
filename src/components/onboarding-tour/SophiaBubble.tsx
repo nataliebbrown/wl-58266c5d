@@ -91,7 +91,7 @@ export function SophiaBubble({
         </div>
 
         {/* Text + Actions */}
-        <div className="flex-1 min-w-0">
+        <div className={`flex-1 min-w-0 ${dismissButton ? 'pr-4' : ''}`}>
           <p className="text-sm leading-relaxed text-foreground/80">
             {message}
           </p>
