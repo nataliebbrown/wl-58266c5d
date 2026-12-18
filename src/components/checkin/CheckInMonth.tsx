@@ -3,7 +3,7 @@
 // A gentle look back: each day as two small colours (their heart, and where they were with God),
 // the words they chose most, any day's words and note, and (if they turn it on) something Sophia noticed.
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { TYPE } from '@/components/home/homeTheme';
@@ -19,6 +19,11 @@ export function CheckInMonth({ onClose }: { onClose: () => void }) {
   const [day, setDay] = useState<number | null>(now.getDate());
   const [noticing, setNoticingState] = useState(() => noticingOn());
   const all = useMemo(() => getCheckIns(), []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
   const month = monthOf(ym.y, ym.m, all);
   const often = mostOften([...month.values()]);
   const pattern = noticing ? noticePattern(all) : null;
@@ -36,8 +41,16 @@ export function CheckInMonth({ onClose }: { onClose: () => void }) {
   const picked = day ? month.get(day) : undefined;
 
   return createPortal(
-    <div className="dark fixed inset-0 z-[70] overflow-y-auto bg-[#110f17]/[0.985] text-white backdrop-blur-md" role="dialog" aria-modal="true" aria-label="Your month of check-ins">
-      <div className="mx-auto flex max-w-[560px] flex-col px-5 pb-10 pt-6">
+    // A dialog over a dimmed Home: click outside or press Escape to close
+    <div className="dark fixed inset-0 z-[70] flex items-center justify-center bg-black/55 p-4 backdrop-blur-[3px]" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Your month of check-ins"
+        onClick={e => e.stopPropagation()}
+        className="flex max-h-[90vh] w-full max-w-[600px] flex-col overflow-y-auto rounded-[28px] border border-white/12 px-7 pb-7 pt-6 text-white shadow-[0_30px_90px_rgba(0,0,0,0.5)]"
+        style={{ background: 'linear-gradient(to bottom, #1f1b2b, #15121e)' }}
+      >
         <div className="flex items-center justify-between">
           <p className={`${TYPE.label} text-white/65`}>Your heart this month</p>
           <button type="button" onClick={onClose} className="rounded-full p-1.5 text-white/60 hover:bg-white/10 hover:text-white" aria-label="Close">
@@ -80,7 +93,7 @@ export function CheckInMonth({ onClose }: { onClose: () => void }) {
                 disabled={future}
                 onClick={() => setDay(d)}
                 aria-label={`${MONTHS[ym.m]} ${d}${h && g ? `: ${h.word}, ${g.word} with God` : ''}`}
-                className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-xl transition-colors ${day === d ? 'bg-white/15 ring-1 ring-white/40' : 'hover:bg-white/[0.06]'} disabled:opacity-25`}
+                className={`flex h-12 flex-col items-center justify-center gap-1 rounded-xl transition-colors ${day === d ? 'bg-white/15 ring-1 ring-white/40' : 'hover:bg-white/[0.06]'} disabled:opacity-25`}
               >
                 <span className={`text-[11px] ${c ? 'text-white/80' : 'text-white/35'}`}>{d}</span>
                 {h && g ? (
