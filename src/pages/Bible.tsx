@@ -782,6 +782,8 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
           onSkip={() => setStartChoice(false)}
           onPick={m => {
             handleModeChange(m);
+            // Studying: open on the Study overview (two ways to study, then Look closer), whatever tab their profile prefers
+            if (m === 'study') setStudyTab('tools');
             setStartChoice(false);
             // Give the page a moment to open its panes, then show it from that angle
             window.setTimeout(() => setStartTour(TOURS[m === 'read' ? 'bible-read' : 'bible-study']), 500);
