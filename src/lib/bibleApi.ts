@@ -158,10 +158,17 @@ export function parseReference(input: string): BibleReference | null {
 
 // ============ API Config ============
 
-const ESV_API_URL = 'https://api.esv.org/v3/passage/text/';
-const ESV_API_KEY = import.meta.env.VITE_ESV_API_KEY as string | undefined;
-/** True when the ESV API key is configured (otherwise the BSB is used) */
-export const HAS_ESV = !!ESV_API_KEY;
+// The ESV is fetched through our own server (supabase/functions/esv), so its key is never in the
+// app. If it's unavailable, the reader falls back to the BSB rather than showing an error.
+const ESV_FUNCTION_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/esv`;
+const esvRequest = (kind: 'text' | 'search', q: string) =>
+  fetch(ESV_FUNCTION_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}` },
+    body: JSON.stringify({ kind, q }),
+  });
+/** The ESV is offered (through the server); the BSB is always there underneath */
+export const HAS_ESV = true;
 
 const HELLOAO_API_URL = 'https://bible.helloao.org/api';
 const HELLOAO_TRANSLATION = 'BSB'; // Berean Standard Bible
@@ -185,16 +192,19 @@ export async function fetchPassage(ref: BibleReference, opts?: { translation?: '
     return cached.data;
   }
 
-  // Use ESV when key is available, otherwise fall back to HelloAO (BSB)
-  const passage = ESV_API_KEY && !forceBSB
-    ? await fetchFromEsv(ref)
-    : await fetchFromHelloAO(ref);
+  // The ESV through our server; if it's unavailable (or busy), the BSB, so reading never stops
+  const passage = forceBSB
+    ? await fetchFromHelloAO(ref)
+    : await fetchFromEsv(ref).catch(e => {
+        console.warn('ESV unavailable, reading the BSB:', e);
+        return fetchFromHelloAO(ref);
+      });
 
   passageCache.set(cacheKey, { data: passage, timestamp: Date.now() });
   return passage;
 }
 
-// ============ ESV API (primary — requires VITE_ESV_API_KEY) ============
+// ============ ESV (primary, through supabase/functions/esv) ============
 
 async function fetchFromEsv(ref: BibleReference): Promise<BiblePassage> {
   // For single-chapter books (Obadiah, Philemon, 2 John, 3 John, Jude) the ESV
@@ -202,14 +212,7 @@ async function fetchFromEsv(ref: BibleReference): Promise<BiblePassage> {
   const isWholeSingleChapterBook = !ref.verse && getBook(ref.book)?.chapters === 1;
   const query = isWholeSingleChapterBook ? ref.book : formatReference(ref);
 
-  const response = await fetch(
-    `${ESV_API_URL}?q=${encodeURIComponent(query)}&include-passage-references=true&include-verse-numbers=true&include-footnotes=false&include-headings=true&include-short-copyright=true`,
-    {
-      headers: {
-        Authorization: `Token ${ESV_API_KEY}`,
-      },
-    }
-  );
+  const response = await esvRequest('text', query);
 
   if (!response.ok) {
     throw new Error(`ESV API error: ${response.status}`);
@@ -418,23 +421,9 @@ function parseHelloAOResponse(data: { chapter?: { content?: HelloAOVerse[] } }, 
 
 // ============ Search (ESV only — HelloAO has no search endpoint) ============
 
-const ESV_SEARCH_URL = 'https://api.esv.org/v3/passage/search/';
-
 export async function searchBible(query: string): Promise<BibleSearchResult[]> {
-  if (!ESV_API_KEY) {
-    return [];
-  }
-
-  const response = await fetch(
-    `${ESV_SEARCH_URL}?q=${encodeURIComponent(query)}&page-size=10`,
-    {
-      headers: {
-        Authorization: `Token ${ESV_API_KEY}`,
-      },
-    }
-  );
-
-  if (!response.ok) return [];
+  const response = await esvRequest('search', query).catch(() => null);
+  if (!response?.ok) return [];
 
   const data = await response.json();
   const results = data.results as Array<{ reference: string; content: string }> | undefined;

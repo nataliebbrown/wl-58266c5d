@@ -16,3 +16,6 @@ verify_jwt = false
 
 [functions.sophia-voice]
 verify_jwt = false
+
+[functions.esv]
+verify_jwt = false
