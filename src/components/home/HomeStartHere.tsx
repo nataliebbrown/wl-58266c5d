@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useExperience } from '@/lib/experience';
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
-import { graduateHome, isStepDone, markVisited, type BeginnerPlan, type BeginnerStep, type PersonaId } from '@/lib/home/beginner';
+import { ChevronRight, Sparkles, X } from 'lucide-react';
+import { graduateHome, isStepDone, lastDayOfStartHere, markVisited, type BeginnerPlan, type BeginnerStep, type PersonaId } from '@/lib/home/beginner';
 import { startFirstWeek } from '@/lib/home/firstSteps';
 import { getSessions } from '@/lib/studyMethods/sessions';
 import { Check } from './homeIcons';
@@ -19,6 +19,12 @@ export function HomeStartHere({ theme, plan, onGraduate, firstWeek }: { theme: H
   const [openWhy, setOpenWhy] = useState<string | null>(null);
   const navigate = useNavigate();
   const [, setVersion] = useState(0);
+  // Closing it, or its second day (it steps aside on the third: src/lib/home/beginner.ts)
+  const dismiss = () => {
+    graduateHome();
+    onGraduate();
+  };
+  const [lastDay] = useState(() => lastDayOfStartHere());
   const refresh = useCallback(() => setVersion(v => v + 1), []);
 
   // Steps are done elsewhere (a reading, a prayer, a question), so re-check when anything changes
@@ -68,11 +74,25 @@ export function HomeStartHere({ theme, plan, onGraduate, firstWeek }: { theme: H
 
   return (
     <section className="flex w-full flex-col gap-5 overflow-hidden rounded-[28px] border px-[30px] py-7 max-sm:px-5" style={{ background: theme.constellation.bg, borderColor: theme.card.border }}>
+      {/* Their second day: the card says it'll step aside tomorrow, so its going isn't a surprise */}
+      {lastDay && (
+        <p data-testid="start-here-last-day" className={`-mx-1 -mt-1 flex items-start gap-2.5 rounded-2xl px-4 py-3 ${TYPE.small}`} style={{ background: 'rgba(255,255,255,0.08)', color: theme.portraits.desc }}>
+          <Sparkles className="mt-0.5 size-4 shrink-0 text-white/80" />
+          <span>
+            <span className="font-medium text-white">You’re getting the hang of it.</span> This card was just here to help you get started, so it’ll step aside tomorrow. Everything it pointed to stays right here on Home.
+          </span>
+        </p>
+      )}
       <div className="flex w-full flex-col gap-[15px]">
         {/* Says what this card is: a few first steps, gone once they've settled in */}
-        <span className={`-mb-2 ${TYPE.label}`} style={{ color: theme.portraits.desc, opacity: 0.8 }}>
-          First steps
-        </span>
+        <div className="-mb-2 flex items-center justify-between gap-3">
+          <span className={TYPE.label} style={{ color: theme.portraits.desc, opacity: 0.8 }}>
+            First steps
+          </span>
+          <button type="button" onClick={dismiss} className="-mr-2 -mt-1 rounded-full p-1.5 text-white/50 transition-colors hover:bg-white/10 hover:text-white" aria-label="Close first steps">
+            <X className="size-4" />
+          </button>
+        </div>
         <div className="flex items-baseline justify-between gap-3">
           <h3 className={TYPE.heading} style={{ color: theme.card.title }}>
             {allDone ? (firstWeek ? 'You’ve taken your first steps' : 'You’ve found your footing') : plan.title}
@@ -159,16 +179,6 @@ export function HomeStartHere({ theme, plan, onGraduate, firstWeek }: { theme: H
           >
             Begin {firstWeek.title.toLowerCase().startsWith('your') ? firstWeek.title.replace(/^Your/, 'your') : firstWeek.title.replace(/^A/, 'a')}
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              graduateHome();
-              onGraduate();
-            }}
-            className={`text-white/60 underline-offset-4 hover:text-white hover:underline ${TYPE.small}`}
-          >
-            Not now, show me everything
-          </button>
         </div>
       ) : allDone ? (
         <button
@@ -182,18 +192,7 @@ export function HomeStartHere({ theme, plan, onGraduate, firstWeek }: { theme: H
         >
           Show everything
         </button>
-      ) : (
-        <button
-          type="button"
-          onClick={() => {
-            graduateHome();
-            onGraduate();
-          }}
-          className={`self-start text-white/60 underline-offset-4 hover:text-white hover:underline ${TYPE.small}`}
-        >
-          I’ve been here before. Show me everything
-        </button>
-      )}
+      ) : null}
     </section>
   );
 }

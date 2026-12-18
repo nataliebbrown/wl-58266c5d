@@ -5,9 +5,9 @@
 // once the three steps are done a first week of short readings follows. Explorers get their own
 // version that doesn't assume belief.
 //
-// DRAFTS: hand-written spiritual content. Shown only once `reviewed` is true, or when previewing with
-// ?drafts=1. Until then these people see the plain "Start here" card. Review list:
-// docs/first-steps-review.md. Every quoted verse is the BSB's wording.
+// Hand-written spiritual content, reviewed and approved 2026-12-17 (docs/first-steps-review.md).
+// New wording added here starts as `reviewed: false` (shown only with ?drafts=1) until it's reviewed.
+// Every quoted verse is the BSB's wording.
 
 import { previewingDrafts } from '@/lib/drafts';
 import { dateKey, getActivities } from '@/lib/activityLog';
@@ -184,7 +184,7 @@ const NEW_TO_FAITH: FirstStepsCopy = {
       },
     ],
   },
-  reviewed: false,
+  reviewed: true,
 };
 
 const EXPLORING: FirstStepsCopy = {
@@ -284,7 +284,7 @@ const EXPLORING: FirstStepsCopy = {
       },
     ],
   },
-  reviewed: false,
+  reviewed: true,
 };
 
 export const FIRST_STEPS: Partial<Record<PersonaId, FirstStepsCopy>> = {

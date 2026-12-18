@@ -20,13 +20,20 @@ const { FIRST_STEPS, firstPrayer, firstStepsFor, guideById, weekProgress, withFi
 describe('first steps for someone new', () => {
   beforeEach(() => store.clear());
 
-  it('stays hidden until reviewed, unless previewing drafts', () => {
-    expect(firstStepsFor('new_to_faith')).toBeNull();
-    expect(withFirstSteps(BEGINNER_PLANS.new_to_faith, 'new_to_faith')).toBe(BEGINNER_PLANS.new_to_faith);
-    expect(guideById('first-john-1')).toBeNull();
-    store.set('wl-preview-drafts', '1');
+  it('is live once reviewed; unreviewed wording only shows when previewing drafts', () => {
     expect(firstStepsFor('new_to_faith')?.title).toBe('Your first steps with Jesus');
+    expect(firstStepsFor('exploring_faith')?.title).toBe('A few ways to look around');
     expect(firstStepsFor('believer_going_deeper')).toBeNull();
+    const copy = FIRST_STEPS.new_to_faith!;
+    copy.reviewed = false;
+    try {
+      expect(firstStepsFor('new_to_faith')).toBeNull();
+      expect(guideById('first-john-1')).toBeNull();
+      store.set('wl-preview-drafts', '1');
+      expect(firstStepsFor('new_to_faith')).not.toBeNull();
+    } finally {
+      copy.reviewed = true;
+    }
   });
 
   it('explains every step, guides the first reading, and offers the first prayer', () => {

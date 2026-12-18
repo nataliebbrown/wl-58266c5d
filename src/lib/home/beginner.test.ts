@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { getPractice, getRhythm, saveRhythm } from '@/lib/today/practices';
 import { createSession, saveSession } from '@/lib/studyMethods/sessions';
-import { BEGINNER_PLANS, activeDayCount, beginnerPlanFor, forPassage, graduateHome, isBeginner, isStepDone, markAskedSophia, personaFor } from './beginner';
+import { BEGINNER_PLANS, activeDayCount, beginnerPlanFor, daysWithUs, forPassage, graduateHome, isBeginner, isStepDone, lastDayOfStartHere, markAskedSophia, personaFor, recordVisitDay } from './beginner';
 
 // A plain in-memory store, so the test doesn't depend on the runtime's localStorage
 const store = new Map<string, string>();
@@ -89,5 +89,18 @@ describe('beginner Home', () => {
     expect(isStepDone(word)).toBe(false);
     saveSession({ ...w, word: 'righteousness', original: { strong: 'G1343', word: 'δικαιοσύνη', translit: 'dikaiosynē', gloss: 'righteousness', verse: 21 } });
     expect(isStepDone(word)).toBe(true);
+  });
+
+  it('counts days they open Home too, says so on day two, and steps aside on day three', () => {
+    recordVisitDay(new Date('2026-12-01T09:00:00'));
+    recordVisitDay(new Date('2026-12-01T21:00:00'));
+    expect(daysWithUs()).toBe(1);
+    expect(lastDayOfStartHere()).toBe(false);
+    recordVisitDay(new Date('2026-12-02T09:00:00'));
+    expect(daysWithUs()).toBe(2);
+    expect(lastDayOfStartHere()).toBe(true);
+    expect(isBeginner()).toBe(true);
+    recordVisitDay(new Date('2026-12-03T09:00:00'));
+    expect(isBeginner()).toBe(false);
   });
 });

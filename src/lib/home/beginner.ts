@@ -221,12 +221,48 @@ export function activeDayCount(): number {
   return days.size;
 }
 
-/** Three days of use is enough to show everything */
+// ---- Days with us: days they opened Home, or did anything ----
+
+const VISITS_KEY = 'wl-home-days';
+
+function visitDays(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(VISITS_KEY) ?? '[]');
+    return Array.isArray(v) ? v.filter((d): d is string => typeof d === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Home was opened today (once a day is enough) */
+export function recordVisitDay(now = new Date()) {
+  const today = dateKey(now);
+  const days = visitDays();
+  if (days.includes(today)) return;
+  try {
+    localStorage.setItem(VISITS_KEY, JSON.stringify([...days, today].slice(-30)));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+/** On how many different days they've been here: opened Home, read, practiced or saved */
+export function daysWithUs(): number {
+  const days = new Set(visitDays());
+  getActivities().forEach(e => days.add(dateKey(e.at)));
+  getReadingHistory().forEach(h => h.timestamp && days.add(dateKey(h.timestamp)));
+  return days.size;
+}
+
+/** The "Start here" card is for getting started: on their third day it steps aside */
 export const GRADUATE_AFTER_DAYS = 3;
 
 export function isBeginner(): boolean {
-  return !flag(GRADUATED_KEY) && activeDayCount() < GRADUATE_AFTER_DAYS;
+  return !flag(GRADUATED_KEY) && daysWithUs() < GRADUATE_AFTER_DAYS;
 }
+
+/** Their last day with the card: it says so, so its going isn't a surprise */
+export const lastDayOfStartHere = (): boolean => daysWithUs() === GRADUATE_AFTER_DAYS - 1;
 
 
 export { getRhythm };

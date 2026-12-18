@@ -15,7 +15,7 @@ import { dateKey } from '@/lib/activityLog';
 import { BIBLE_BOOKS, getReadingHistory, type BibleReference } from '@/lib/bibleApi';
 import { getInsightCount, getTopThemes } from '@/lib/insights';
 import { getBookFocus, getDayVerse, parseFocusRef } from '@/lib/home/bookFocus';
-import { beginnerPlanFor, forPassage, isBeginner, personaFor } from '@/lib/home/beginner';
+import { beginnerPlanFor, forPassage, isBeginner, personaFor, recordVisitDay } from '@/lib/home/beginner';
 import { getActivities } from '@/lib/activityLog';
 import { chaptersReadToday, getPractice, getRhythm, isPracticeDone, orderForTime, scriptureReadToday, weekDots } from '@/lib/today/practices';
 import { TASTES, clearRhythmTour, peekRhythmTour } from '@/lib/today/rhythmStart';
@@ -311,6 +311,8 @@ export function HomeDashboard() {
   // Beginner view until they graduate; preview with ?beginner=1 or ?beginner=0
   const [graduated, setGraduated] = useState(false);
   const forcedBeginner = params.get('beginner');
+  // Today counts as a day with us (the Start here card steps aside on the third)
+  useState(() => recordVisitDay());
   const beginner = !graduated && (forcedBeginner === '1' || (forcedBeginner !== '0' && isBeginner()));
   const data = useHomeData(night, beginner, params.get('persona'), forcedBeginner === '1');
   // The first week: offered when the first steps are done, shown once begun
