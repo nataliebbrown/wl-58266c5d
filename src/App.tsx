@@ -13,6 +13,7 @@ import Bible from "./pages/Bible";
 import OrbTest from "./pages/OrbTest";
 import RhythmClock from "./pages/RhythmClock";
 import ReadingStart from "./pages/ReadingStart";
+import FirstConversation from "./pages/FirstConversation";
 import Learn from "./pages/Learn";
 import Horizon from "./pages/Horizon";
 import Constellation from "./pages/Constellation";
@@ -99,6 +100,8 @@ function AppContent() {
       <Route path="/rhythm" element={<RhythmClock />} />
       {/* Full-screen: "Read through the Bible" from the welcome */}
       <Route path="/story" element={<ReadingStart />} />
+      {/* Full-screen: "Talk with Sophia" from the welcome */}
+      <Route path="/talk" element={<FirstConversation />} />
       <Route path="/orb-test" element={<OrbTest />} />
       {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
       <Route path="*" element={<NotFound />} />

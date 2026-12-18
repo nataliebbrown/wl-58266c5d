@@ -150,10 +150,11 @@ export const TOUR_FINALE: Record<string, FinaleContent> = {
 // ============ Tour Step Order ============
 
 export const TOUR_STEP_ORDER = ['sophia-panel', 'scripture-card', 'curriculum-card', 'rhythm-card'] as const;
-export type TourStepId = (typeof TOUR_STEP_ORDER)[number];
+/** The usual cards, plus Home's Constellation (visited only with words of its own, e.g. after a first star) */
+export type TourStepId = (typeof TOUR_STEP_ORDER)[number] | 'constellation-card';
 
 // Map step id to the key used in TOUR_STEPS
-export const STEP_TO_KEY: Record<TourStepId, keyof StepMessages> = {
+export const STEP_TO_KEY: Partial<Record<TourStepId, keyof StepMessages>> = {
   'sophia-panel': 'sophia',
   'scripture-card': 'scripture',
   'curriculum-card': 'curriculum',
@@ -166,7 +167,8 @@ export function getGreeting(persona: string | null): GreetingContent {
 
 export function getStepMessage(persona: string | null, stepId: TourStepId): string {
   const steps = TOUR_STEPS[persona ?? ''] ?? TOUR_STEPS.default;
-  return steps[STEP_TO_KEY[stepId]];
+  const key = STEP_TO_KEY[stepId];
+  return key ? steps[key] : '';
 }
 
 export function getFinale(persona: string | null): FinaleContent {

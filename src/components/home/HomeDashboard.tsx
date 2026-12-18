@@ -21,6 +21,7 @@ import { chaptersReadToday, getPractice, getRhythm, isPracticeDone, orderForTime
 import { TASTES, clearRhythmTour, peekRhythmTour } from '@/lib/today/rhythmStart';
 import { bigStoryAvailable } from '@/lib/reading/bigStory';
 import { clearReadingTour, peekReadingTour } from '@/lib/reading/readingStart';
+import { clearTalkTour, firstConversationAvailable, peekTalkTour } from '@/lib/sophia/firstConversation';
 import { formatTime, getTimes, nextUp as nextByTime } from '@/lib/today/rhythmTimes';
 import { HomeHeader } from './HomeHeader';
 import { HomeSophia, type SophiaReflection } from './HomeSophia';
@@ -418,6 +419,13 @@ export function HomeDashboard() {
 
   // Back from "Read through the Bible": the tour starts on today's reading and ends with Sophia asking what's next
   const [readingTour, setReadingTour] = useState(() => (peekRhythmTour() ? null : peekReadingTour()));
+  // Back from "Talk with Sophia": the tour starts on her panel (and the first star, if they kept one)
+  const [talkTour, setTalkTour] = useState(() => (peekRhythmTour() || peekReadingTour() ? null : peekTalkTour()));
+  useEffect(() => {
+    if (!talkTour) return;
+    clearTalkTour();
+    setTourOffer('done');
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!readingTour) return;
     clearReadingTour();
@@ -493,6 +501,8 @@ export function HomeDashboard() {
         queueTour('guided-study');
         return navigate('/bible', { state: { guided: {} } });
       case 'sophia':
+        // A first conversation: Sophia speaks first (once its opening lines are reviewed)
+        if (firstConversationAvailable()) return navigate('/talk');
         queueTour('chat');
         return navigate('/chat');
       // These stay on Home and tour it (in place of the tour banner)
@@ -752,6 +762,33 @@ export function HomeDashboard() {
             if (action === 'sophia') homeEvent('home:focus-sophia');
           }}
           onSkip={() => setRhythmTour(null)}
+        />
+      )}
+      {talkTour && !rhythmTour && !readingTour && !tourActive && !showWelcome && (
+        <DashboardTour
+          skipIntro
+          userName={data.quiz.name || ''}
+          spiritualBackground={data.quiz.spiritualBackground || ''}
+          order={talkTour.kept ? ['sophia-panel', 'constellation-card', 'scripture-card', 'rhythm-card'] : ['sophia-panel', 'scripture-card', 'rhythm-card']}
+          messages={{
+            'sophia-panel': 'I’m here on Home too, following your day. Our conversation is saved in Chat, so you can pick it up any time.',
+            'constellation-card': 'Here’s the star you kept. Your Constellation is where what you learn about God gathers: everything you keep lights another star.',
+          }}
+          ending={{
+            text: 'What would you like to do next?',
+            choices: [
+              { label: 'Keep talking with me', action: 'talk' },
+              { label: 'Read today’s passage', action: 'read' },
+              { label: 'Just look around', action: 'close' },
+            ],
+          }}
+          onComplete={action => {
+            const id = talkTour.conversationId;
+            setTalkTour(null);
+            if (action === 'talk') return navigate('/chat', id ? { state: { conversationId: id } } : undefined);
+            if (action === 'read') return data.startReading();
+          }}
+          onSkip={() => setTalkTour(null)}
         />
       )}
       {readingTour && readingTourParts && !rhythmTour && !tourActive && !showWelcome && (

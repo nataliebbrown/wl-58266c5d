@@ -403,7 +403,7 @@ export function Constellation({ theme, onExplore }: T & { onExplore: (state?: { 
   }, []);
   const { notice, met, recap, latest } = state;
   return (
-    <section className="flex w-full flex-col gap-2.5 overflow-hidden rounded-[28px] border px-[30px] pb-5 pt-7 max-sm:px-5" style={{ background: c.bg, borderColor: theme.card.border }}>
+    <section data-tour="constellation-card" className="flex w-full flex-col gap-2.5 overflow-hidden rounded-[28px] border px-[30px] pb-5 pt-7 max-sm:px-5" style={{ background: c.bg, borderColor: theme.card.border }}>
       <CardHeading theme={theme} gap={16} icon={<Sparkle color={c.icon} />} title="Your Constellation" />
       <div className="flex w-full items-start gap-5">
         <div className="flex min-w-0 flex-1 flex-col gap-4 pt-3">

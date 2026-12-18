@@ -5,6 +5,8 @@
 // POST { book, chapter, start, end, step }   step: "intro" | "s1".."s6" | "thread" | "god"
 //   -> { url, text }   (the saved recording, and the exact words it says)
 // POST { scene }   a TimeWalk scene's setting (saved by sophia-scene), read the same way
+// POST { opening }   Sophia's first words in "Talk with Sophia" (fixed lines in _shared/first-conversation.json)
+// POST { reply, sig }   one of her chat replies, signed by chat-sophia (so only her words are ever read)
 //
 // The words come from the saved teaching on the server, never from the request,
 // so this can only ever read Sophia's own checked teachings. Each step is recorded
@@ -14,6 +16,21 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { PAUSE_PARAGRAPH, PAUSE_SENTENCE, silence, speakLines, wav } from "../_shared/voice.ts";
+import { replyIsSophias } from "../_shared/replySig.ts";
+import FIRST from "../_shared/first-conversation.json" with { type: "json" };
+
+/** A chat reply as it should sound: no markdown marks, lists as sentences */
+function spoken(md: string): string {
+  return md
+    .replace(/```[\s\S]*?```/g, "")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/^\s{0,3}#{1,6}\s*/gm, "")
+    .replace(/^\s*>\s?/gm, "")
+    .replace(/^\s*(?:[-*•]|\d+[.)])\s+/gm, "")
+    .replace(/[*_`~]/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -67,7 +84,19 @@ serve(async req => {
     const body = await req.json();
     let text: string | null;
     let path: string;
-    if (body.scene) {
+    if (body.opening) {
+      // Sophia's first words in "Talk with Sophia": fixed lines, chosen by key
+      const k = String(body.opening);
+      text = (FIRST as { openings: Record<string, { text: string }> }).openings[k]?.text ?? null;
+      if (!text) return json({ error: "That line wasn't found." }, 404);
+      path = `${VOICE_VERSION}/openings/${k}-${await sha(text)}.wav`;
+    } else if (body.reply !== undefined) {
+      // One of Sophia's chat replies: only with chat-sophia's signature, so only her words
+      const raw = String(body.reply ?? "").trim();
+      if (!raw || raw.length > 4000 || !(await replyIsSophias(raw, String(body.sig ?? "")))) return json({ error: "That reply can’t be read aloud." }, 403);
+      text = spoken(raw);
+      path = `${VOICE_VERSION}/replies/${await sha(raw)}.wav`;
+    } else if (body.scene) {
       // A TimeWalk scene: the words are the scene's saved setting, never the request's
       const sceneKey = String(body.scene);
       if (!/^[a-z0-9:_-]{3,80}$/.test(sceneKey)) return json({ error: "That scene wasn't found." }, 400);

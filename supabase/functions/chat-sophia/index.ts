@@ -1,6 +1,7 @@
 // @ts-nocheck - Deno runtime file, not processed by VS Code TypeScript
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { ModelError, streamChat } from "../_shared/sophiaModel.ts";
+import { signReply } from "../_shared/replySig.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -168,7 +169,43 @@ Adapt your responses to match their background and learning preferences. For exa
 
 
     
-    return new Response(response.body, {
+    // Pass the reply through as it streams, and sign it at the end (just before [DONE]) so the app
+    // can ask for it to be read aloud in Sophia's voice (sophia-voice checks the signature)
+    const decoder = new TextDecoder();
+    const encoder = new TextEncoder();
+    let pending = "";
+    let reply = "";
+    let signed = false;
+    const sigEvent = async () => encoder.encode(`data: ${JSON.stringify({ wl_sig: await signReply(reply) })}\n\n`);
+    const signedStream = response.body!.pipeThrough(
+      new TransformStream({
+        async transform(chunk, controller) {
+          pending += decoder.decode(chunk, { stream: true });
+          let nl: number;
+          while ((nl = pending.indexOf("\n")) !== -1) {
+            const line = pending.slice(0, nl);
+            pending = pending.slice(nl + 1);
+            const data = line.startsWith("data: ") ? line.slice(6).trim() : null;
+            if (data === "[DONE]" && !signed) {
+              signed = true;
+              controller.enqueue(await sigEvent());
+            } else if (data) {
+              try {
+                reply += JSON.parse(data).choices?.[0]?.delta?.content ?? "";
+              } catch {
+                /* not a reply chunk */
+              }
+            }
+            controller.enqueue(encoder.encode(line + "\n"));
+          }
+        },
+        async flush(controller) {
+          if (pending) controller.enqueue(encoder.encode(pending));
+          if (!signed && reply) controller.enqueue(await sigEvent());
+        },
+      })
+    );
+    return new Response(signedStream, {
       headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
     });
   } catch (error) {

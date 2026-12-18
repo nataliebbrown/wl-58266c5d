@@ -64,6 +64,7 @@ const PREFERRED_SIDE: Partial<Record<TourStepId, 'left' | 'right' | 'below'>> = 
   'scripture-card': 'left',
   'curriculum-card': 'right',
   'rhythm-card': 'right',
+  'constellation-card': 'left',
 };
 
 /** Centred just under the page header, with no pointer (an ending that isn't about one card) */

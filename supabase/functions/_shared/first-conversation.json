@@ -1,0 +1,38 @@
+{
+  "note": "Sophia's first words in 'Talk with Sophia' (where to begin). The app shows these and the voice function reads them (only these words, by key). Hand-written: drafts until reviewed (reviewed below; review list docs/first-conversation-review.md).",
+  "reviewed": false,
+  "openings": {
+    "new_to_faith": {
+      "text": "You said you’re new to all of this, and I’m really glad you’re here. What made you curious about God?",
+      "replies": ["Something happened in my life", "Someone I know believes", "I want to know who Jesus is", "I’m not sure yet"]
+    },
+    "exploring_faith": {
+      "text": "You’re exploring, and that’s a good place to be. What question would you most like an honest answer to?",
+      "replies": ["Is God real?", "Who was Jesus, really?", "Can I trust the Bible?", "Why does any of this matter?"]
+    },
+    "believer_going_deeper": {
+      "text": "It’s good to meet you. What’s a passage or a question you’ve been sitting with lately?",
+      "replies": ["A passage I keep coming back to", "A question about God", "I feel stuck in my faith", "Help me pick something"]
+    },
+    "pastor_leader": {
+      "text": "It’s good to meet you. Before anything you’re preparing for others: how is your own soul doing?",
+      "replies": ["Honestly, I’m tired", "I’m doing well", "Help me prepare a passage", "I’d like to grow in prayer"]
+    },
+    "seminary_student": {
+      "text": "Good to meet you. What are you studying right now, and where is it meeting your heart, not just your head?",
+      "replies": ["A passage for class", "A theological question", "Keeping devotion alive while I study", "The original languages"]
+    },
+    "questions_doubts": {
+      "text": "You mentioned you’re wrestling with some questions. That’s welcome here. Which one has been on your mind the most?",
+      "replies": ["Is God real?", "Can I trust the Bible?", "Why does God allow suffering?", "Something else"]
+    },
+    "difficult_situation": {
+      "text": "You said things are hard right now, and I’m glad you’re here. Would you like to tell me about it, or would you rather have a quiet moment with God first?",
+      "replies": ["I’d like to talk about it", "A quiet moment first", "I’m not sure"]
+    },
+    "default": {
+      "text": "It’s good to meet you. What’s on your heart today?",
+      "replies": ["A question about God", "Something I’m going through", "Help me get started with the Bible", "I’m not sure yet"]
+    }
+  }
+}

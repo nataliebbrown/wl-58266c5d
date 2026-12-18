@@ -61,6 +61,19 @@ function updateLocalConversationCount(convId: string, count: number) {
   }
 }
 
+/** Save one message to a conversation (their account when signed in, this browser otherwise) */
+export async function persistMessage(convId: string, msg: Message) {
+  const userId = await getAuthUserId();
+  if (userId) {
+    await supabase.from('messages').insert({ id: msg.id, conversation_id: convId, user_id: userId, role: msg.role, content: msg.content });
+  } else {
+    const existing = loadLocalMessages(convId);
+    existing.push({ id: msg.id, role: msg.role, content: msg.content, createdAt: msg.createdAt });
+    saveLocalMessages(convId, existing);
+    updateLocalConversationCount(convId, existing.length);
+  }
+}
+
 // ============ Hook ============
 
 interface UseSophiaChatOptions {
@@ -155,17 +168,7 @@ export function useSophiaChat({
 
     // Save their message now, not with the reply: if they leave mid-answer, what they wrote is kept
     const savingConvId = conversationIdOverride ?? conversationIdRef.current;
-    const saveMessage = async (convId: string, msg: Message) => {
-      const userId = await getAuthUserId();
-      if (userId) {
-        await supabase.from('messages').insert({ id: msg.id, conversation_id: convId, user_id: userId, role: msg.role, content: msg.content });
-      } else {
-        const existing = loadLocalMessages(convId);
-        existing.push({ id: msg.id, role: msg.role, content: msg.content, createdAt: msg.createdAt });
-        saveLocalMessages(convId, existing);
-        updateLocalConversationCount(convId, existing.length);
-      }
-    };
+    const saveMessage = persistMessage;
     if (savingConvId) await saveMessage(savingConvId, userMessage).catch(e => console.error('Failed to save message:', e));
 
     // Cancel any ongoing request
@@ -241,6 +244,12 @@ export function useSophiaChat({
 
           try {
             const parsed = JSON.parse(jsonStr);
+            // At the end: Sophia's signature on the reply (to read it aloud in her voice)
+            if (typeof parsed.wl_sig === 'string') {
+              const sig = parsed.wl_sig;
+              setMessages(prev => prev.map((m, i) => (i === prev.length - 1 ? { ...m, sig } : m)));
+              continue;
+            }
             const deltaContent = parsed.choices?.[0]?.delta?.content;
             if (deltaContent) {
               assistantContent += deltaContent;
