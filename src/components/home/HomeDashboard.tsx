@@ -496,15 +496,9 @@ export function HomeDashboard() {
   const beginAt = (id: StartId | 'persona') => {
     finishWelcome();
     switch (id) {
-      case 'deep-dive': {
-        // Their first discovery: the hand-written one for their profile (Romans 8 for most)
-        const d = data.starter.discovery ?? DISCOVERIES[0];
-        setFirstPassage(d.id);
-        setFirstPassageState(d.id);
-        queueTour('deep-dive');
-        const first = d.walkthrough.verses.find(v => !v.context) ?? d.walkthrough.verses[0];
-        return navigate('/bible', { state: { initialReference: { book: d.walkthrough.book, chapter: d.walkthrough.chapter, verse: first.n }, walkthrough: d.id } });
-      }
+      case 'deep-dive':
+        // Three familiar passages picked for them (or one they love), then Sophia's discovery of it
+        return navigate('/deeper');
       case 'plan':
         // The whole story first, then a plan, a pace and a time, and Day 1 (once the big story is reviewed)
         if (bigStoryAvailable()) return navigate('/story');

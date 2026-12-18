@@ -16,6 +16,7 @@ import ReadingStart from "./pages/ReadingStart";
 import FirstConversation from "./pages/FirstConversation";
 import StartAnywhere from "./pages/StartAnywhere";
 import StudyStart from "./pages/StudyStart";
+import DeeperStart from "./pages/DeeperStart";
 import Learn from "./pages/Learn";
 import Horizon from "./pages/Horizon";
 import Constellation from "./pages/Constellation";
@@ -108,6 +109,8 @@ function AppContent() {
       <Route path="/start" element={<StartAnywhere />} />
       {/* Full-screen: "Follow a guided study" from the welcome */}
       <Route path="/study-start" element={<StudyStart />} />
+      {/* Full-screen: "Go deeper in a familiar passage" from the welcome */}
+      <Route path="/deeper" element={<DeeperStart />} />
       <Route path="/orb-test" element={<OrbTest />} />
       {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
       <Route path="*" element={<NotFound />} />
