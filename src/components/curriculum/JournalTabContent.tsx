@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { NotebookPen } from 'lucide-react';
 import { useLessonJournal } from '@/hooks/useLessonJournal';
 import { getReflectionAnswers } from '@/lib/journalStorage';
+import { CrisisCard } from '@/components/safety/CrisisCard';
 
 interface JournalTabContentProps {
   lessonId: string;
@@ -53,6 +54,7 @@ export function JournalTabContent({ lessonId, reflectionQuestions }: JournalTabC
           placeholder="Write your notes, reflections, and insights..."
           className="w-full min-h-[240px] p-4 rounded-xl border border-border/20 bg-white/50 dark:bg-wl-olive-300/5 text-sm text-foreground leading-relaxed placeholder:text-foreground/30 resize-y focus:outline-none focus:ring-1 focus:ring-hl-green/30 focus:border-hl-green/30 transition-colors"
         />
+        <CrisisCard text={text} />
       </div>
 
       {/* Link to full journal */}

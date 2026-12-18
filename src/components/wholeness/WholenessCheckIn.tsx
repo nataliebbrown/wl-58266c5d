@@ -14,6 +14,7 @@ import { WeekSuggestionBox } from '@/components/practices/WeekSuggestionBox';
 import { weekSuggestion } from '@/lib/wholeness/plan';
 import { TYPE } from '@/components/home/homeTheme';
 import { WholenessFlower } from './WholenessFlower';
+import { CrisisCard } from '@/components/safety/CrisisCard';
 
 type Step = 'intro' | 'god' | 'areas' | 'focus' | 'done';
 
@@ -189,6 +190,7 @@ export function WholenessCheckIn({ onClose }: { onClose: () => void }) {
                 className={`mt-2 w-full resize-none rounded-2xl border border-white/15 bg-white/[0.04] px-4 py-3 text-white outline-none placeholder:text-white/35 focus:border-white/35 ${TYPE.body}`}
                 placeholder="Lord, this week…"
               />
+              <CrisisCard text={note} />
               <div className="mt-6 flex items-center justify-between">
                 <button type="button" onClick={() => setStep('areas')} className={`text-white/60 hover:text-white ${TYPE.small}`}>
                   Back

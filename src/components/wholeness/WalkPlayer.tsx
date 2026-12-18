@@ -11,6 +11,7 @@ import { WALKS } from '@/lib/wholeness/content/walks';
 import type { WalkScript } from '@/lib/wholeness/types';
 import { logActivity } from '@/lib/activityLog';
 import { saveGeneralJournalEntry } from '@/lib/journalStorage';
+import { CrisisCard } from '@/components/safety/CrisisCard';
 
 const LENGTHS = [10, 20, 30];
 
@@ -123,6 +124,7 @@ export function WalkPlayer({ onClose }: { onClose: (done: boolean) => void }) {
             <p className="font-serif text-2xl leading-snug text-white/90">{walk.closing}</p>
             <p className="mt-8 text-sm text-white/60">What did you notice of God on your walk?</p>
             <textarea value={noticed} onChange={e => setNoticed(e.target.value)} rows={3} placeholder="God is…" className="mt-2 w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-[15px] text-white outline-none focus:border-white/35" />
+            <CrisisCard text={noticed} />
             <div className="mt-6 flex flex-wrap gap-2">
               {noticed.trim() &&
                 (saved ? (

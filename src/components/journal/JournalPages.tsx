@@ -11,6 +11,7 @@ import { trashItem } from '@/lib/journal/organize';
 import { JournalEntryEditor } from './JournalEntryEditor';
 import { RichEditor, fromPlainText } from './editor/RichEditor';
 import { TeachingJournalPage } from './TeachingJournalPage';
+import { CrisisCard } from '@/components/safety/CrisisCard';
 
 const ACCENT = 'text-[#3977C4] dark:text-[#79A4D8]';
 const longDate = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : '');
@@ -84,6 +85,7 @@ export function NoteEditor({ id, defaultTitle, onChanged, onDeleted, autoFocus }
       />
       <div className="mt-4">
         <RichEditor value={initial} title={title} onChange={md => setText(md.replace(/&nbsp;/g, ' ').trimEnd() === '' ? '' : md)} autoFocus={autoFocus && !!title} />
+        <CrisisCard text={text} />
       </div>
     </div>
       {/* Saved status and Delete: quiet, in the page's bottom-left corner, once there's something written */}
@@ -204,6 +206,7 @@ function PortraitPage({ id, onChanged, onDeleted }: { id: string; onChanged: () 
         className="w-full resize-y bg-transparent font-scripture text-[18px] leading-8 text-foreground/90 outline-none"
         aria-label="What you saw of God"
       />
+      <CrisisCard text={text} />
       <input value={reference} onChange={e => setReference(e.target.value)} placeholder="Passage (optional), e.g. Genesis 16" className="w-full rounded-xl border border-foreground/15 bg-transparent px-3 py-2 text-[14px] text-foreground outline-none placeholder:text-foreground/35 focus:border-foreground/35" />
       <div>
         <p className="mb-2 text-[12px] text-foreground/55">Shows God as (up to three)</p>

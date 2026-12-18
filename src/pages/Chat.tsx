@@ -122,7 +122,7 @@ export default function Chat() {
 
   // State
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [crisisModal, setCrisisModal] = useState<{ open: boolean; level: 'low' | 'medium' | 'high' }>({
+  const [crisisModal, setCrisisModal] = useState<{ open: boolean; level: 'low' | 'medium' | 'high'; abuse?: boolean }>({
     open: false,
     level: 'low'
   });
@@ -167,8 +167,8 @@ export default function Chat() {
     conversationId: currentConversation?.id,
     // What their constellation suggests, so Sophia can lean in (gently)
     systemContext: constellationContext() || undefined,
-    onCrisisDetected: (level) => {
-      setCrisisModal({ open: true, level });
+    onCrisisDetected: (c) => {
+      setCrisisModal({ open: true, level: c.level === 'high' ? 'high' : 'medium', abuse: c.abuse });
     }
   });
 
@@ -431,6 +431,7 @@ export default function Chat() {
         open={crisisModal.open}
         onOpenChange={(open) => setCrisisModal(prev => ({ ...prev, open }))}
         level={crisisModal.level}
+        abuse={crisisModal.abuse}
       />
 
       <SaveInsightModal

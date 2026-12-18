@@ -7,6 +7,7 @@ import { dailyPrompt } from '@/lib/journal/prompts';
 import { getIntention } from '@/lib/today/practices';
 import { Expand } from './homeIcons';
 import { TYPE, type HomeTheme } from './homeTheme';
+import { CrisisCard } from '@/components/safety/CrisisCard';
 
 /** Height of each ruled line on the page */
 const LINE = 30;
@@ -74,6 +75,7 @@ export function HomeJournal({ theme, readingPlace }: { theme: HomeTheme; /** Tod
           </h3>
           <button type="button" onClick={() => open(id)} aria-label="Open today’s page in your full journal" className="rounded-full p-1.5 transition-colors hover:bg-white/10">
             <Expand color={theme.constellation.link} />
+        <CrisisCard text={text} dark />
           </button>
         </div>
         <span className="h-px w-full" style={{ background: theme.card.divider }} />

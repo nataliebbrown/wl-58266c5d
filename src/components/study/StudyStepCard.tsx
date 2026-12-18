@@ -9,6 +9,7 @@ import { getOccurrences, displayStrong, languageOf, type OriginalWord, type Occu
 import { fetchVerse } from '@/lib/translations';
 import { LexiconCard } from '@/components/original/LexiconCard';
 import type { BibleReference } from '@/lib/bibleApi';
+import { CrisisCard } from '@/components/safety/CrisisCard';
 
 interface StudyStepCardProps {
   method: StudyMethod;
@@ -176,6 +177,7 @@ export function StudyStepCard({
 
       {/* Writing area (all steps except the pickers) */}
       {step.kind !== 'pick-verse' && step.kind !== 'pick-word' && (
+        <>
         <textarea
           value={answer}
           onChange={e => setAnswer(e.target.value)}
@@ -183,6 +185,8 @@ export function StudyStepCard({
           rows={step.kind === 'rest' ? 3 : 6}
           className="w-full rounded-xl border border-border/50 bg-card/60 px-4 py-3 text-[15px] leading-relaxed text-foreground placeholder:text-foreground/35 focus:outline-none focus:border-foreground/30 focus:ring-2 focus:ring-foreground/5 resize-y"
         />
+        <CrisisCard text={answer} />
+        </>
       )}
 
       {/* Portraits of God tagging */}

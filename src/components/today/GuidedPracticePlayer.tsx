@@ -7,6 +7,7 @@ import { logActivity } from '@/lib/activityLog';
 import { GOD_ATTRIBUTES, addPortraitEntry, getPortraitEntries } from '@/lib/portraits';
 import { saveGeneralJournalEntry } from '@/lib/journalStorage';
 import { useDarkMode } from '@/components/layout/DarkModeContext';
+import { CrisisCard } from '@/components/safety/CrisisCard';
 
 interface GuidedPracticePlayerProps {
   practice: GuidedPractice;
@@ -173,6 +174,7 @@ export function GuidedPracticePlayer({ practice, onClose }: GuidedPracticePlayer
               )}
 
               {(step.kind === 'write' || step.kind === 'adore' || step.kind === 'reveals-god') && (
+                <>
                 <textarea
                   value={answers[step.id] ?? ''}
                   onChange={e => setAnswers(prev => ({ ...prev, [step.id]: e.target.value }))}
@@ -180,6 +182,8 @@ export function GuidedPracticePlayer({ practice, onClose }: GuidedPracticePlayer
                   rows={5}
                   className="w-full rounded-xl border border-border/50 bg-card/60 px-4 py-3 text-[15px] leading-relaxed placeholder:text-foreground/35 focus:outline-none focus:border-foreground/30 resize-y"
                 />
+                <CrisisCard text={answers[step.id] ?? ''} />
+                </>
               )}
 
               {step.ideas && step.ideas.length > 0 && (

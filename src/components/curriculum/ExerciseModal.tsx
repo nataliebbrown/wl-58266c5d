@@ -30,6 +30,7 @@ import {
   type StepAnswer,
 } from '@/lib/curriculum/exercises';
 import { exerciseTypeMeta } from './exerciseTypes';
+import { CrisisCard } from '@/components/safety/CrisisCard';
 
 const fresh = (): ExerciseProgress => ({ answers: {}, feedback: {}, step: 0, done: false, updatedAt: new Date().toISOString() });
 
@@ -120,16 +121,20 @@ function Workspace({ step, answer, set, onCaret }: { step: ExerciseStep; answer:
   const a = answer ?? {};
   const words = wordCount(a.text);
   const notes = (label: string, placeholder: string, minRows = 3) => (
+    <>
     <label className="block">
       <span className="mb-1.5 block text-[12px] font-medium text-foreground/55">{label}</span>
       <Grow minRows={minRows} value={a.text ?? ''} onChange={text => set({ ...a, text })} onCaret={(start, end) => onCaret({ target: { kind: 'text' }, start, end })} placeholder={placeholder} className={field} />
     </label>
+      <CrisisCard text={a.text ?? ''} />
+    </>
   );
 
   if (step.kind === 'write')
     return (
       <div>
         <Grow aria-label={step.title} minRows={8} value={a.text ?? ''} onChange={text => set({ ...a, text })} onCaret={(start, end) => onCaret({ target: { kind: 'text' }, start, end })} placeholder={step.placeholder || 'Write here…'} className={`${field} min-h-[220px]`} />
+        <CrisisCard text={a.text ?? ''} />
         <p className="mt-1.5 text-right text-[11px] text-foreground/40">
           {words} {step.words ? `of about ${step.words} words` : words === 1 ? 'word' : 'words'}
           {step.words > 0 && words >= step.words && <Check className="ml-1 inline h-3 w-3" />}

@@ -2,6 +2,7 @@ import { Trash2 } from 'lucide-react';
 import { useLessonJournal } from '@/hooks/useLessonJournal';
 import { useGeneralJournal } from '@/hooks/useGeneralJournal';
 import { getReflectionAnswers } from '@/lib/journalStorage';
+import { CrisisCard } from '@/components/safety/CrisisCard';
 
 // ============ General Entry Editor ============
 
@@ -45,6 +46,7 @@ function GeneralEditor({
         rows={6}
         className="w-full p-3 rounded-lg border border-border/20 bg-white/50 dark:bg-wl-olive-300/5 text-sm text-foreground leading-relaxed placeholder:text-foreground/25 resize-y focus:outline-none focus:ring-1 focus:ring-hl-green/30 focus:border-hl-green/30 transition-colors"
       />
+      <CrisisCard text={entry.text} />
     </div>
   );
 }
@@ -106,6 +108,7 @@ function LessonEditor({
           rows={5}
           className="w-full p-3 rounded-lg border border-border/20 bg-white/50 dark:bg-wl-olive-300/5 text-sm text-foreground leading-relaxed placeholder:text-foreground/25 resize-y focus:outline-none focus:ring-1 focus:ring-hl-green/30 focus:border-hl-green/30 transition-colors"
         />
+        <CrisisCard text={text} />
       </div>
     </div>
   );

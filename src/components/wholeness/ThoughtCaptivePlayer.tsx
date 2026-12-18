@@ -9,7 +9,7 @@ import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react';
 import { THOUGHTS } from '@/lib/wholeness/content/thoughts';
 import type { ThoughtCategory, ThoughtTruth } from '@/lib/wholeness/types';
-import { detectCrisis, type CrisisLevel } from '@/lib/crisisDetection';
+import { detectCrisis, needsHelp, type CrisisResult } from '@/lib/crisisDetection';
 import { CrisisModal } from '@/components/chat/CrisisModal';
 import { logActivity } from '@/lib/activityLog';
 import { addMemoryVerse } from '@/lib/wholeness/memory';
@@ -40,7 +40,7 @@ export function ThoughtCaptivePlayer({ onClose }: { onClose: (done: boolean) => 
   const [hold, setHold] = useState('');
   const [learn, setLearn] = useState(false);
   const [god, setGod] = useState('');
-  const [crisis, setCrisis] = useState<CrisisLevel>('none');
+  const [crisis, setCrisis] = useState<CrisisResult | null>(null);
   const [saved, setSaved] = useState(false);
   const suggested = useMemo(() => closest(thought), [thought]);
   const list = category ? THOUGHTS.filter(t => t.category === category) : suggested.length ? suggested : THOUGHTS.slice(0, 4);
@@ -48,7 +48,7 @@ export function ThoughtCaptivePlayer({ onClose }: { onClose: (done: boolean) => 
   const toStep = (n: number) => {
     if (step === 0) {
       const c = detectCrisis(thought);
-      if (c.detected && c.level !== 'low') return setCrisis(c.level);
+      if (needsHelp(c)) return setCrisis(c);
     }
     setStep(n);
   };
@@ -214,7 +214,7 @@ export function ThoughtCaptivePlayer({ onClose }: { onClose: (done: boolean) => 
           )}
         </div>
       </div>
-      <CrisisModal open={crisis !== 'none'} onOpenChange={o => !o && setCrisis('none')} level={crisis === 'none' ? 'low' : crisis} />
+      <CrisisModal open={!!crisis} onOpenChange={o => !o && setCrisis(null)} level={crisis?.level === 'high' ? 'high' : 'medium'} abuse={crisis?.abuse} />
     </div>
   );
   return createPortal(content, document.body);

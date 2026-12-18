@@ -11,6 +11,7 @@ import { Check, HandHeart, Plus, Trash2, UserRound } from 'lucide-react';
 import { PEOPLE_EVENT, addPerson, addRequest, answerRequest, followUps, followedUp, getPeople, removePerson, removeRequest, reopenRequest, updatePerson, type Person } from '@/lib/wholeness/people';
 import { prayForPerson } from '@/lib/wholeness/practiceGuides';
 import { GuidedPracticePlayer } from '@/components/today/GuidedPracticePlayer';
+import { CrisisCard } from '@/components/safety/CrisisCard';
 import type { GuidedPractice } from '@/lib/today/guided';
 
 export function usePeople(): Person[] {
@@ -204,6 +205,7 @@ export function PersonDetail({ id, onRemoved }: { id: string | null; onRemoved: 
         placeholder="Anything you want to remember about them"
         className="mt-2 w-full resize-y rounded-xl border border-foreground/10 bg-transparent px-3 py-2 text-[14px] outline-none focus:border-foreground/25"
       />
+      <CrisisCard text={[person.notes ?? '', ...open.map(r => r.text)].join('. ')} />
 
       <div className="mt-8 text-[13px] text-foreground/50">
         {confirm ? (

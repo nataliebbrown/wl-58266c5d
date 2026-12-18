@@ -4,6 +4,7 @@ import { NotebookPen } from 'lucide-react';
 import { useLessonJournal } from '@/hooks/useLessonJournal';
 import { getGeneralJournalEntry, saveGeneralJournalEntry } from '@/lib/journalStorage';
 import { FloatingWindow } from './FloatingWindow';
+import { CrisisCard } from '@/components/safety/CrisisCard';
 
 // ============ The journal, floating over the page ============
 //
@@ -66,6 +67,7 @@ export function FloatingLessonJournal({ lessonId, lessonTitle, onClose }: { less
       }
     >
       <textarea autoFocus value={text} onChange={e => setText(e.target.value)} placeholder="Notes as you go: what stands out, questions, prayers…" className={area} />
+      <CrisisCard text={text} className="mx-3 mb-3" />
     </FloatingWindow>
   );
 }
@@ -117,6 +119,7 @@ export function FloatingPassageJournal({ book, chapter, onClose }: { book: strin
       }
     >
       <textarea autoFocus value={text} onChange={e => change(e.target.value)} placeholder={`What is God showing you in ${book === 'Psalms' ? 'Psalm' : book} ${chapter}?`} className={area} />
+      <CrisisCard text={text} className="mx-3 mb-3" />
     </FloatingWindow>
   );
 }

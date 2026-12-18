@@ -9,6 +9,7 @@ import { BookOpen, Trash2 } from 'lucide-react';
 import { getLocalTeaching } from '@/lib/teaching/generate';
 import { getSession, saveAnswer, saveDebrief, type TeachingSession } from '@/lib/teaching/session';
 import { trashItem } from '@/lib/journal/organize';
+import { CrisisCard } from '@/components/safety/CrisisCard';
 
 export function TeachingJournalPage({ sessionId, onDelete }: { sessionId: string; onDelete: () => void }) {
   const navigate = useNavigate();
@@ -121,6 +122,7 @@ function Field({ label, prompt, value, onSave }: { label: string; prompt: string
         placeholder="Not answered yet"
         className="w-full resize-y rounded-xl border border-foreground/15 bg-transparent px-3 py-2 font-scripture text-[15px] leading-relaxed text-foreground outline-none placeholder:text-foreground/30 focus:border-foreground/35"
       />
+      <CrisisCard text={text} />
     </div>
   );
 }

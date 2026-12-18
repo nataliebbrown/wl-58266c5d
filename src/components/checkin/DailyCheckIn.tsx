@@ -11,6 +11,7 @@ import { ArrowRight } from 'lucide-react';
 import { TYPE } from '@/components/home/homeTheme';
 import { CrisisModal } from '@/components/chat/CrisisModal';
 import { GOD_WORDS, HEART_AREAS, HEART_WORDS, nearest, saveCheckIn, shapeOf, skipToday, sophiaReply, type GodWord, type HeartWord } from '@/lib/checkin/checkin';
+import { CrisisCard } from '@/components/safety/CrisisCard';
 
 const NoiseOrb = lazy(() => import('@/components/NoiseOrb'));
 const clamp = (v: number) => Math.max(-1, Math.min(1, v));
@@ -129,6 +130,7 @@ export function DailyCheckIn({ onDone }: { onDone: () => void }) {
                   className={`mt-1.5 w-full resize-none rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none placeholder:text-white/35 focus:border-white/35 ${TYPE.bodyL}`}
                 />
               </label>
+              <CrisisCard text={note} />
               <button type="button" onClick={finish} className={`mt-5 flex h-11 items-center gap-2 rounded-[22px] bg-white px-6 font-medium text-[#111] hover:opacity-90 ${TYPE.body}`}>
                 Begin my day <ArrowRight className="size-4" />
               </button>

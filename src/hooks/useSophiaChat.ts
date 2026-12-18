@@ -5,7 +5,8 @@ import { appContextNotes } from '@/lib/sophia/appContext';
 import { useState, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Message, UserPersona } from '@/types/chat';
-import { detectCrisis } from '@/lib/crisisDetection';
+import { detectCrisis, needsHelp, type CrisisResult } from '@/lib/crisisDetection';
+import { reportCrisis } from '@/lib/safety/crisisEvents';
 import { toast } from 'sonner';
 import { markAskedSophia } from '@/lib/home/beginner';
 import { getExperience } from '@/lib/experience';
@@ -83,7 +84,8 @@ interface UseSophiaChatOptions {
   userPersona?: UserPersona | null;
   conversationId?: string | null;
   systemContext?: string;
-  onCrisisDetected?: (level: 'low' | 'medium' | 'high') => void;
+  /** Show help yourself; without it, the app's one crisis pop-up (CrisisHost) shows it */
+  onCrisisDetected?: (result: CrisisResult) => void;
 }
 
 export function useSophiaChat({
@@ -149,10 +151,11 @@ export function useSophiaChat({
 
     setError(null);
 
-    // Check for crisis keywords (with spiritual false-positive filtering)
+    // In danger? Help comes first, wherever they're talking with Sophia
     const crisis = detectCrisis(content);
-    if (crisis.detected && crisis.level !== 'none' && onCrisisDetected) {
-      onCrisisDetected(crisis.level as 'low' | 'medium' | 'high');
+    if (needsHelp(crisis)) {
+      if (onCrisisDetected) onCrisisDetected(crisis);
+      else reportCrisis(crisis);
     }
 
     // Create user message

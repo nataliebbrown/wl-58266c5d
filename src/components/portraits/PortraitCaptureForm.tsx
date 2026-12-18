@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check } from 'lucide-react';
 import { GOD_ATTRIBUTES, addPortraitEntry, type PortraitSource } from '@/lib/portraits';
+import { CrisisCard } from '@/components/safety/CrisisCard';
 
 interface PortraitCaptureFormProps {
   source: PortraitSource;
@@ -47,6 +48,7 @@ export function PortraitCaptureForm({ source, reference, placeholder, onSaved, o
         rows={compact ? 2 : 3}
         className="w-full rounded-xl border border-border/50 bg-card/60 px-3.5 py-2.5 text-sm leading-relaxed text-foreground placeholder:text-foreground/35 focus:outline-none focus:border-foreground/30 resize-y"
       />
+      <CrisisCard text={text} />
       <p className="text-xs text-foreground/50 mt-2.5 mb-1.5">Which attributes of God? (up to {MAX})</p>
       <div className="flex flex-wrap gap-1.5">
         {GOD_ATTRIBUTES.map(a => {
