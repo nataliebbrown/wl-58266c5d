@@ -1,3 +1,5 @@
+import { CheckInMonth } from '@/components/checkin/CheckInMonth';
+import { noticingOn, setNoticing } from '@/lib/checkin/overTime';
 import { useInstall } from '@/lib/app/install';
 import { readingConsent, setReadingConsent } from '@/lib/constellation/notice';
 import { useState } from 'react';
@@ -188,6 +190,12 @@ export default function Settings() {
           <SectionHeader label="Get the app" />
           <div className="rounded-2xl border border-foreground/[0.06] dark:border-wl-olive-300/10 mb-8 overflow-hidden">
             <InstallRow />
+          </div>
+
+          {/* The daily check-in: their month, and whether Sophia may notice patterns */}
+          <SectionHeader label="Daily check-in" />
+          <div className="rounded-2xl border border-foreground/[0.06] dark:border-wl-olive-300/10 mb-8 overflow-hidden">
+            <CheckInRow />
           </div>
 
           {/* Prayer */}
@@ -397,6 +405,36 @@ function InstallRow() {
           <p className="text-xs leading-relaxed text-muted-foreground">This browser can’t install apps on a Mac. Open Wholelicity in Safari or Chrome to add it to your Dock.</p>
         )}
       </div>
+    </div>
+  );
+}
+
+/** The daily check-in: their month, and Sophia noticing patterns (off unless they turn it on) */
+function CheckInRow() {
+  const [month, setMonth] = useState(false);
+  const [on, setOn] = useState(() => noticingOn());
+  return (
+    <div className="px-4 py-3.5">
+      <p className="text-sm font-medium text-foreground">How is your heart today?</p>
+      <p className="text-xs text-muted-foreground">Each day you can tell Sophia how your heart is, and how you’re feeling about God. It shapes how she and the app show up for you. Your check-ins stay on this device.</p>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <button type="button" onClick={() => setMonth(true)} className="rounded-full border border-foreground/15 px-3.5 py-1.5 text-[13px] text-foreground/80 hover:bg-foreground/[0.04]">
+          Your month
+        </button>
+        <label className="flex cursor-pointer items-center gap-2.5 text-[13px] text-foreground/75">
+          <input
+            type="checkbox"
+            checked={on}
+            onChange={e => {
+              setNoticing(e.target.checked);
+              setOn(e.target.checked);
+            }}
+            className="size-4 accent-current"
+          />
+          Let Sophia notice patterns
+        </label>
+      </div>
+      {month && <CheckInMonth onClose={() => setMonth(false)} />}
     </div>
   );
 }

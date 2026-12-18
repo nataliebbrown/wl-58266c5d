@@ -123,6 +123,14 @@ export const GOD_WORDS: GodWord[] = [
   g('angry-god', 'Angry at God', 'Upset with Him, and that’s allowed', 'far-wrestling', 70),
 ];
 
+/** Where they were with God, as a colour (the month view) */
+export const GOD_PLACES: Record<GodPlace, { name: string; colour: string }> = {
+  'near-settled': { name: 'Close and settled', colour: '#fff4cf' },
+  'near-wrestling': { name: 'Close and wrestling', colour: '#f2a7c6' },
+  'far-settled': { name: 'Far and settled', colour: '#b5b5bd' },
+  'far-wrestling': { name: 'Far and wrestling', colour: '#a98df0' },
+};
+
 // ---- Storage (this device) ----
 
 export interface CheckIn {
