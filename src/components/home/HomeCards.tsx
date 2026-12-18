@@ -60,7 +60,7 @@ export function CurriculumGauge({ theme, title, percent, onClick, resume, onResu
         if (e.key === 'Enter') onClick();
       }}
       data-tour="curriculum-card"
-      className="flex h-[340px] w-full cursor-pointer [.home-left_&]:h-auto [.home-left_&]:max-h-[360px] [.home-left_&]:min-h-[200px] [.home-left_&]:flex-[1_1_0] flex-col gap-4 overflow-hidden rounded-[27px] border px-[30px] pb-6 pt-6 text-left max-sm:px-5"
+      className="flex w-full cursor-pointer [.home-left_&]:h-auto [.home-left_&]:max-h-[360px] [.home-left_&]:min-h-[200px] [.home-left_&]:flex-[1_1_0] flex-col gap-4 overflow-hidden rounded-[27px] border px-[30px] pb-5 pt-6 text-left max-sm:px-5"
       style={{ background: theme.glass.bg, borderColor: theme.glass.border, color: theme.glass.text }}
       aria-label={percent > 0 ? `${title}, your learning path: ${percent}% complete` : `${title}, your learning path: start your first lesson`}
     >
@@ -94,7 +94,7 @@ export function CurriculumGauge({ theme, title, percent, onClick, resume, onResu
       <span className="h-px w-full shrink-0" style={{ background: theme.card.divider }} />
 
       {/* Progress: an arc with the percentage inside it, or one row when the card is short */}
-      <span ref={areaRef} className="relative flex min-h-0 w-full flex-1 items-center justify-center">
+      <span ref={areaRef} className="relative flex h-[150px] min-h-0 w-full items-center justify-center [.home-left_&]:h-auto [.home-left_&]:flex-1">
         {compact ? (
           <span className="flex w-full items-center gap-3">
             <span className="relative h-1 flex-1 overflow-hidden rounded-full" style={{ background: theme.gauge.track, opacity: 0.9 }}>
