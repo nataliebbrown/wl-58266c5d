@@ -109,9 +109,9 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
       return 'read';
     }
   });
-  // Arriving with a guided study to open (from Home, a reading plan, the dictionary…): the study pane opens on it
+  // The study pane opens on its overview, unless they arrive with a guided study to open (from Home, a reading plan, the dictionary…): the study pane opens on it
   // Or with a study tool to open (e.g. Threads, from Home's "see where it goes")
-  const [studyTab, setStudyTab] = useState<StudyTab>(() => (locationState?.guided ? 'guided' : locationState?.studyTool ?? getExperience().bible.studyTab));
+  const [studyTab, setStudyTab] = useState<StudyTab>(() => (locationState?.guided ? 'guided' : locationState?.studyTool ?? 'tools'));
   const [guidedLaunch, setGuidedLaunch] = useState<GuidedLaunch | null>(() => locationState?.guided ?? null);
   const [studySheetOpen, setStudySheetOpen] = useState(() => !!(locationState?.guided || locationState?.studyTool) && !window.matchMedia('(min-width: 1024px)').matches);
   const [focusVerse, setFocusVerse] = useState<{ chapter: number; verse: number } | null>(() =>
@@ -125,8 +125,11 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
 
   const handleModeChange = useCallback((next: BibleMode) => {
     setMode(next);
-    // Study mode always shows its pane on desktop (it has no separate open/close button there)
-    if (next === 'study') setStudyPaneOpen(true);
+    // Study mode always shows its pane on desktop (it has no separate open/close button there), on its overview
+    if (next === 'study') {
+      setStudyPaneOpen(true);
+      setStudyTab('tools');
+    }
     try {
       localStorage.setItem('wl-bible-mode', next);
     } catch {
