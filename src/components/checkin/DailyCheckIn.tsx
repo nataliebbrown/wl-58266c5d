@@ -33,8 +33,8 @@ export function DailyCheckIn({ onDone }: { onDone: () => void }) {
   const [note, setNote] = useState('');
   const [crisis, setCrisis] = useState(false);
 
-  const heartNear = nearest(HEART_WORDS, heart.x, heart.y, 5);
-  const godNear = nearest(GOD_WORDS, god.x, god.y, 5);
+  const heartNear = nearest(HEART_WORDS, heart.x, heart.y, 9);
+  const godNear = nearest(GOD_WORDS, god.x, god.y, 8);
   const heartPick = heartNear[0];
   const godPick = godNear[0];
   const shape = shapeOf({ date: '', at: '', heart: { id: heartPick.id, ...heart }, god: { id: godPick.id, ...god } });
@@ -178,13 +178,13 @@ function Choice({ word, meaning, colour, action, onGo, back }: { word: string; m
 }
 
 /** Drag (or arrow keys) to move a point around a field from -1…1 in both directions */
-function useDrag(onMove: (p: { x: number; y: number }) => void, flipY: boolean) {
+function useDrag(onMove: (p: { x: number; y: number }) => void, flipY: boolean, pad = { x: 0, y: 0 }) {
   const ref = useRef<HTMLDivElement>(null);
   const down = useRef(false);
   const at = (e: React.PointerEvent) => {
     const r = ref.current!.getBoundingClientRect();
-    const x = clamp(((e.clientX - r.left) / r.width) * 2 - 1);
-    const y = clamp(((e.clientY - r.top) / r.height) * 2 - 1);
+    const x = clamp(((e.clientX - r.left - pad.x) / (r.width - 2 * pad.x)) * 2 - 1);
+    const y = clamp(((e.clientY - r.top - pad.y) / (r.height - 2 * pad.y)) * 2 - 1);
     onMove({ x, y: flipY ? -y : y });
   };
   return {
@@ -216,10 +216,13 @@ function keys(pos: { x: number; y: number }, onMove: (p: { x: number; y: number 
 /** The inner weather: storm (top left), bright (top right), rain (bottom left), still water (bottom right) */
 function HeartField({ pos, onMove, words, pick }: { pos: { x: number; y: number }; onMove: (p: { x: number; y: number }) => void; words: HeartWord[]; pick: HeartWord }) {
   const { w, h } = useFieldSize();
-  const { ref, handlers } = useDrag(onMove, true);
-  const px = (x: number) => ((x + 1) / 2) * w;
-  const py = (y: number) => ((1 - y) / 2) * h;
+  // The map sits inset from the edges, clear of the edge and corner labels
+  const pad = { x: w < 500 ? 34 : 52, y: 44 };
+  const { ref, handlers } = useDrag(onMove, true, pad);
+  const px = (x: number) => pad.x + ((x + 1) / 2) * (w - 2 * pad.x);
+  const py = (y: number) => pad.y + ((1 - y) / 2) * (h - 2 * pad.y);
   const a = HEART_AREAS;
+  const glow = (at: string, c: string) => `radial-gradient(85% 85% at ${at}, ${c}c4 0%, ${c}4d 48%, transparent 78%)`;
   return (
     <div
       ref={ref}
@@ -229,26 +232,59 @@ function HeartField({ pos, onMove, words, pick }: { pos: { x: number; y: number 
       role="slider"
       aria-label="Your heart today"
       aria-valuetext={pick.word}
-      className="relative mt-6 cursor-pointer touch-none select-none overflow-hidden rounded-[32px] outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+      className="relative mt-6 cursor-pointer touch-none select-none overflow-hidden rounded-[28px] border border-white/10 outline-none focus-visible:ring-2 focus-visible:ring-white/60"
       style={{
         width: w,
         height: h,
-        background: `radial-gradient(circle at 0% 0%, ${a.storm.colour}cc, transparent 62%), radial-gradient(circle at 100% 0%, ${a.bright.colour}cc, transparent 62%), radial-gradient(circle at 0% 100%, ${a.rain.colour}cc, transparent 62%), radial-gradient(circle at 100% 100%, ${a.still.colour}cc, transparent 62%), #2a2433`,
+        background: `${glow('0% 0%', a.storm.colour)}, ${glow('100% 0%', a.bright.colour)}, ${glow('0% 100%', a.rain.colour)}, ${glow('100% 100%', a.still.colour)}, #221d2b`,
       }}
     >
+      {/* A soft centre, so the four areas read apart */}
+      <span className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(45% 45% at 50% 50%, rgba(28,23,36,0.3), transparent 100%)' }} aria-hidden />
+      {/* The axes */}
+      <span className="pointer-events-none absolute inset-x-6 top-1/2 h-px" style={{ background: 'linear-gradient(to right, transparent, rgba(255,255,255,0.16) 20%, rgba(255,255,255,0.16) 80%, transparent)' }} aria-hidden />
+      <span className="pointer-events-none absolute inset-y-6 left-1/2 w-px" style={{ background: 'linear-gradient(to bottom, transparent, rgba(255,255,255,0.16) 20%, rgba(255,255,255,0.16) 80%, transparent)' }} aria-hidden />
+      {/* The four areas, named in their corners */}
+      <Area label={a.storm.name} className="left-5 top-4" />
+      <Area label={a.bright.name} className="right-5 top-4 text-right" />
+      <Area label={a.rain.name} className="bottom-4 left-5" />
+      <Area label={a.still.name} className="bottom-4 right-5 text-right" />
       <Edge label="More energy" className="left-1/2 top-3 -translate-x-1/2" />
       <Edge label="Less energy" className="bottom-3 left-1/2 -translate-x-1/2" />
-      <Edge label="Heavy" className="left-3 top-1/2 -translate-y-1/2" />
-      <Edge label="Light" className="right-3 top-1/2 -translate-y-1/2" />
-      <Words words={words} pick={pick.id} px={px} py={py} onPick={wd => onMove({ x: wd.x, y: wd.y })} />
-      <motion.span
-        className="pointer-events-none absolute -ml-5 -mt-5 size-10 rounded-full"
-        animate={{ left: px(pos.x), top: py(pos.y) }}
-        transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-        style={{ background: 'radial-gradient(circle, #ffffff, #fff4dc 45%, rgba(255,244,220,0))', boxShadow: '0 0 40px 14px rgba(255,248,230,0.45)' }}
-      />
+      <Edge label="Heavy" className="left-3 top-1/2 -translate-y-1/2 [writing-mode:vertical-rl] rotate-180" />
+      <Edge label="Light" className="right-3 top-1/2 -translate-y-1/2 [writing-mode:vertical-rl]" />
+      {/* Every feeling, as a small point where it lives */}
+      {HEART_WORDS.map(wd => (
+        <span
+          key={wd.id}
+          className="pointer-events-none absolute -ml-[3px] -mt-[3px] size-1.5 rounded-full transition-opacity"
+          style={{ left: px(wd.x), top: py(wd.y), background: '#fff', opacity: words.some(n => n.id === wd.id) ? 0.75 : 0.3 }}
+          aria-hidden
+        />
+      ))}
+      {/* The light sits under the words, so it never covers the one chosen */}
+      <Light left={px(pos.x)} top={py(pos.y)} />
+      <Words words={words} pick={pick.id} px={px} py={py} w={w} h={h} colour={wd => a[(wd as HeartWord).area].colour} onPick={wd => onMove({ x: wd.x, y: wd.y })} />
     </div>
   );
+}
+
+/** Your light: a bright core with a slow, soft halo */
+function Light({ left, top }: { left: number; top: number }) {
+  return (
+    <motion.span className="pointer-events-none absolute -ml-4 -mt-4 size-8" animate={{ left, top }} transition={{ type: 'spring', stiffness: 400, damping: 32 }} aria-hidden>
+      <motion.span
+        className="absolute inset-0 rounded-full border border-white/50"
+        animate={{ scale: [1, 1.9], opacity: [0.55, 0] }}
+        transition={{ duration: 2.4, repeat: Infinity, ease: 'easeOut' }}
+      />
+      <span className="absolute inset-0 rounded-full" style={{ background: 'radial-gradient(circle, #ffffff 0%, #fff6e2 42%, rgba(255,246,226,0) 72%)', boxShadow: '0 0 34px 10px rgba(255,248,230,0.4)' }} />
+    </motion.span>
+  );
+}
+
+function Area({ label, className }: { label: string; className: string }) {
+  return <span className={`pointer-events-none absolute font-playfair text-[15px] italic text-white/55 ${className}`}>{label}</span>;
 }
 
 /** You and God: His light in the centre, your star placed near or far, settled (left) or wrestling (right) */
@@ -283,7 +319,7 @@ function GodField({ pos, onMove, words, pick }: { pos: { x: number; y: number };
       <Edge label="Wrestling" className="bottom-3 right-4" />
       {/* His light */}
       <span className="pointer-events-none absolute left-1/2 top-1/2 -ml-6 -mt-6 size-12 rounded-full" style={{ background: 'radial-gradient(circle, #fffdf3, #f6e7b4 40%, rgba(246,231,180,0))', boxShadow: '0 0 70px 26px rgba(246,231,180,0.35)' }} aria-hidden />
-      <Words words={words} pick={pick.id} px={px} py={py} onPick={wd => onMove({ x: wd.x, y: wd.y })} />
+      <Words words={words} pick={pick.id} px={px} py={py} w={w} h={h} onPick={wd => onMove({ x: wd.x, y: wd.y })} />
       {/* Your star */}
       <motion.span
         className="pointer-events-none absolute -ml-4 -mt-4 flex size-8 items-center justify-center"
@@ -302,27 +338,72 @@ function Edge({ label, className }: { label: string; className: string }) {
   return <span className={`pointer-events-none absolute ${className} ${TYPE.label} text-white/60`}>{label}</span>;
 }
 
-/** The words nearest the light, where they live on the field; the nearest is the one chosen */
-function Words<T extends { id: string; word: string; x: number; y: number }>({ words, pick, px, py, onPick }: { words: T[]; pick: string; px: (x: number) => number; py: (y: number) => number; onPick: (w: T) => void }) {
+/**
+ * The words nearest the light, each just above its point on the field (so the light never covers one).
+ * The chosen word is always shown; the others only where they fit without overlapping.
+ */
+function Words<T extends { id: string; word: string; x: number; y: number }>({
+  words,
+  pick,
+  px,
+  py,
+  w,
+  h,
+  colour,
+  onPick,
+}: {
+  words: T[];
+  pick: string;
+  px: (x: number) => number;
+  py: (y: number) => number;
+  w: number;
+  h: number;
+  colour?: (wd: T) => string;
+  onPick: (w: T) => void;
+}) {
+  const ordered = [...words.filter(x => x.id === pick), ...words.filter(x => x.id !== pick)];
+  const placed: { l: number; r: number; t: number; b: number }[] = [];
+  const shown: { wd: T; left: number; top: number }[] = [];
+  for (const wd of ordered) {
+    const bw = wd.word.length * 7.8 + (wd.id === pick ? 46 : 28);
+    const bh = 30;
+    const x = px(wd.x);
+    const y = py(wd.y);
+    // Above its point, else below it; kept inside the field, clear of its edge labels
+    const left = Math.min(Math.max(x, bw / 2 + 34), w - bw / 2 - 34);
+    const spot = [y - 24, y + 24]
+      .map(t => Math.min(Math.max(t, 46), h - 46))
+      .map(top => ({ top, box: { l: left - bw / 2 - 4, r: left + bw / 2 + 4, t: top - bh / 2 - 3, b: top + bh / 2 + 3 } }))
+      .find(({ box }) => !placed.some(o => box.l < o.r && box.r > o.l && box.t < o.b && box.b > o.t));
+    if (!spot) continue;
+    placed.push(spot.box);
+    shown.push({ wd, left, top: spot.top });
+    if (shown.length >= 6) break;
+  }
   return (
     <AnimatePresence>
-      {words.map(wd => (
-        <motion.button
-          key={wd.id}
-          type="button"
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: wd.id === pick ? 1 : 0.7, scale: wd.id === pick ? 1.08 : 1 }}
-          exit={{ opacity: 0, scale: 0.8 }}
-          transition={{ duration: 0.25 }}
-          onPointerDown={e => e.stopPropagation()}
-          onClick={() => onPick(wd)}
-          className={`absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full px-3 py-1 font-medium ${TYPE.body} ${wd.id === pick ? 'bg-white text-[#1b1520] shadow-lg' : 'bg-black/30 text-white backdrop-blur-sm'}`}
-          // Kept inside the field, clear of its edge labels
-          style={{ left: Math.min(Math.max(px(wd.x), 70), px(1) - 70), top: Math.min(Math.max(py(wd.y), 40), Math.max(py(1), py(-1)) - 40) }}
-        >
-          {wd.word}
-        </motion.button>
-      ))}
+      {shown.map(({ wd, left, top }) => {
+        const chosen = wd.id === pick;
+        return (
+          <motion.button
+            key={wd.id}
+            type="button"
+            initial={{ opacity: 0, scale: 0.85 }}
+            animate={{ opacity: chosen ? 1 : 0.85, scale: chosen ? 1.06 : 1 }}
+            style={{ left, top, x: '-50%', y: '-50%' }}
+            exit={{ opacity: 0, scale: 0.85 }}
+            transition={{ duration: 0.22 }}
+            onPointerDown={e => e.stopPropagation()}
+            onClick={() => onPick(wd)}
+            className={`absolute flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${TYPE.small} ${
+              chosen ? 'bg-white font-semibold text-[#1b1520] shadow-[0_6px_20px_rgba(0,0,0,0.3)]' : 'bg-[#15111c]/45 font-medium text-white/95 backdrop-blur-sm hover:bg-[#15111c]/65'
+            }`}
+          >
+            {chosen && colour && <span className="size-2 rounded-full" style={{ background: colour(wd) }} />}
+            {wd.word}
+          </motion.button>
+        );
+      })}
     </AnimatePresence>
   );
 }

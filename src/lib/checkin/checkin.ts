@@ -49,6 +49,11 @@ export const HEART_WORDS: HeartWord[] = [
   h('angry', 'Angry', 'Hurt or wronged, and fired up about it', -0.8, 0.45, 'angry'),
   h('restless', 'Restless', 'Unable to settle', -0.2, 0.7, 'anxious'),
   h('afraid', 'Afraid', 'Sensing danger or loss ahead', -0.65, 0.2, 'afraid'),
+  h('stressed', 'Stressed', 'Pulled in too many directions', -0.15, 0.5, 'anxious'),
+  h('irritable', 'Irritable', 'Easily rubbed the wrong way', -0.55, 0.38, 'angry'),
+  h('panicked', 'Panicked', 'Alarmed, your heart racing', -0.5, 0.9, 'afraid'),
+  h('guilty', 'Guilty', 'Carrying something you regret', -0.5, 0.05, 'ashamed'),
+  h('confused', 'Confused', 'Not sure what to make of things', -0.1, 0.15, 'doubting'),
   // Bright: light, lots of energy
   h('joyful', 'Joyful', 'Full of gladness', 0.75, 0.6, 'joyful'),
   h('hopeful', 'Hopeful', 'Expecting good things', 0.35, 0.35, 'hopeful'),
@@ -56,6 +61,12 @@ export const HEART_WORDS: HeartWord[] = [
   h('grateful', 'Grateful', 'Aware of the gifts in your life', 0.7, 0.25, 'grateful'),
   h('inspired', 'Inspired', 'Stirred to create or to act', 0.25, 0.7, 'joyful'),
   h('confident', 'Confident', 'Steady and sure of yourself', 0.45, 0.15, 'hopeful'),
+  h('loved', 'Loved', 'Known and cared for', 0.65, 0.05, 'grateful'),
+  h('playful', 'Playful', 'Light and ready to laugh', 0.9, 0.45, 'joyful'),
+  h('energized', 'Energized', 'Ready to go', 0.2, 0.92, 'joyful'),
+  h('curious', 'Curious', 'Wanting to know more', 0.05, 0.4, 'curious'),
+  h('encouraged', 'Encouraged', 'Strengthened to keep going', 0.55, 0.42, 'hopeful'),
+  h('awe', 'In awe', 'Struck by something bigger than you', 0.85, 0.85, 'joyful'),
   // Rain: heavy, low energy
   h('sad', 'Sad', 'Feeling a loss', -0.55, -0.4, 'sad'),
   h('tired', 'Tired', 'Low on energy and worn out', -0.25, -0.65, 'tired'),
@@ -63,6 +74,12 @@ export const HEART_WORDS: HeartWord[] = [
   h('discouraged', 'Discouraged', 'Losing heart', -0.4, -0.2, 'sad'),
   h('numb', 'Numb', 'Feeling very little at all', -0.3, -0.85, 'sad', true),
   h('hopeless', 'Hopeless', 'Unable to see a way forward', -0.8, -0.7, 'sad', true),
+  h('ashamed', 'Ashamed', 'Wanting to hide', -0.75, -0.05, 'ashamed'),
+  h('grieving', 'Grieving', 'Mourning someone or something', -0.9, -0.45, 'sad'),
+  h('disappointed', 'Disappointed', 'It didn’t go the way you hoped', -0.15, -0.3, 'sad'),
+  h('weary', 'Weary', 'Tired deep down, not just in body', -0.55, -0.72, 'tired'),
+  h('bored', 'Bored', 'Nothing much is stirring', -0.05, -0.75, 'tired'),
+  h('stuck', 'Stuck', 'Not sure how to move forward', -0.3, -0.05, 'lost'),
   // Still water: light, low energy
   h('peaceful', 'Peaceful', 'Quiet inside', 0.55, -0.45, 'peaceful'),
   h('content', 'Content', 'Things are enough as they are', 0.75, -0.25, 'peaceful'),
@@ -70,6 +87,11 @@ export const HEART_WORDS: HeartWord[] = [
   h('calm', 'Calm', 'Steady and unhurried', 0.25, -0.25, 'peaceful'),
   h('secure', 'Secure', 'Safe and held', 0.8, -0.65, 'peaceful'),
   h('reflective', 'Reflective', 'Thoughtful, looking inward', 0.15, -0.5, 'curious'),
+  h('relieved', 'Relieved', 'A weight has lifted', 0.55, -0.1, 'peaceful'),
+  h('comforted', 'Comforted', 'Held through something hard', 0.3, -0.9, 'peaceful'),
+  h('prayerful', 'Prayerful', 'Turning your heart toward God', 0.02, -0.25, 'peaceful'),
+  h('tender', 'Tender', 'Soft-hearted and open', 0.6, -0.85, 'peaceful'),
+  h('patient', 'Patient', 'Willing to wait', 0.95, -0.4, 'peaceful'),
 ];
 
 export const HEART_AREAS: Record<HeartArea, { name: string; colour: string }> = {

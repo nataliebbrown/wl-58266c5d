@@ -361,22 +361,6 @@ export function HomeDashboard() {
 
   const isDesktop = vp.w >= DESKTOP_MIN;
 
-  // Sophia's panel is at least as tall as the left column's cards, so both columns end together
-  const leftRef = useRef<HTMLDivElement>(null);
-  const [leftHeight, setLeftHeight] = useState(0);
-  useEffect(() => {
-    const el = leftRef.current;
-    if (!el) return;
-    const measure = () => {
-      const last = el.lastElementChild as HTMLElement | null;
-      setLeftHeight(last ? last.offsetTop + last.offsetHeight : 0);
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    Array.from(el.children).forEach(c => ro.observe(c));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [isDesktop]);
   const [tourActive, setTourActive] = useState(() => shouldShowWelcomeDashboard());
 
   // Every persona gets the same intro (Sophia's tour, in their own wording)
@@ -764,14 +748,14 @@ export function HomeDashboard() {
 
             <div className="absolute inset-x-[58px] bottom-0 top-[271px] mx-auto max-w-[1730px]">
               {/* Each card is raised above the bottom fade on its own (not the column), so the tour can lift one card at a time */}
-              <div ref={leftRef} className="home-left absolute left-0 top-0 flex w-[400px] flex-col gap-8" style={{ bottom: SIDE_BOTTOM }}>{leftColumn}</div>
+              <div className="home-left absolute left-0 top-0 flex w-[400px] flex-col gap-8" style={{ bottom: SIDE_BOTTOM }}>{leftColumn}</div>
 
               <CenterColumn theme={theme} width={centerW}>
                 {readingCards}
               </CenterColumn>
 
-              {/* The right column: this week, then Sophia's pane (hugs its content; never taller than the space above the bottom margin) */}
-              <div className="absolute right-0 top-0 z-[2] flex w-[400px] flex-col gap-8" style={{ maxHeight: `calc(100% - ${SIDE_BOTTOM}px)`, minHeight: leftHeight || undefined }}>
+              {/* The right column: this week (once there is one), then Sophia's pane filling the rest, down to the bottom margin */}
+              <div className="absolute right-0 top-0 z-[2] flex w-[400px] flex-col gap-8" style={{ bottom: SIDE_BOTTOM }}>
                 {weekCard}
                 <HomeSophia theme={theme} reflection={null} questions={sophiaQuestions} day={data.day} className={`min-h-0 flex-1${sophiaRest}`} />
               </div>
