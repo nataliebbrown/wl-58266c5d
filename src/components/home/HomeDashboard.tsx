@@ -639,7 +639,8 @@ export function HomeDashboard() {
       case 'constellation':
         return !beginner || data.insightCount > 0 || hasLight ? <Constellation theme={theme} onExplore={state => navigate('/constellation', state ? { state } : undefined)} /> : null;
       case 'journal':
-        return !beginner ? <HomeJournal theme={theme} readingPlace={data.day.place} /> : null;
+        // Today's page, with the day's prompt: for everyone from the first day
+        return <HomeJournal theme={theme} readingPlace={data.day.place} />;
       case 'lead':
         return <HomeLead theme={theme} passage={data.chapters?.[0] ?? getReadingHistory()[0]} />;
       case 'community':
