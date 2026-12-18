@@ -1,6 +1,6 @@
 // ============ The check-in over time ============
 //
-// - Your month: a gentle look back at their check-ins (colours and words, no scores).
+// - Your month: a gentle look back at their check-ins (colors and words, no scores).
 // - Sophia noticing: if they turn it on, simple patterns between what they did and how they felt,
 //   worded as an observation, never as if God rewards a practice.
 // - Season checks: when weeks of check-ins suggest their season has changed, Sophia gently asks.

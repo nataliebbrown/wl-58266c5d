@@ -1,6 +1,6 @@
 // ============ Writing in the lesson, like a textbook ============
 //
-// Highlights (four highlighter colours), margin comments and sticky notes on a lesson's text.
+// Highlights (four highlighter colors), margin comments and sticky notes on a lesson's text.
 // Each is kept with the words it marks and a little of the text either side, so it finds its place
 // again even if the page is laid out differently. Kept on this device for now.
 

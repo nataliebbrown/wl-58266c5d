@@ -100,7 +100,7 @@ This passage became a kind of creed for Israel. Moses appeals to it when interce
 
 ## From Information to Adoration
 
-Studying the attributes is meant to end in worship. Psalm 145 is the model: it names God's greatness, goodness, grace, compassion, righteousness and nearness, and every description becomes praise (Psalm 145:3-9, 17-18). The attributes are not a museum catalogue but a vocabulary for prayer.
+Studying the attributes is meant to end in worship. Psalm 145 is the model: it names God's greatness, goodness, grace, compassion, righteousness and nearness, and every description becomes praise (Psalm 145:3-9, 17-18). The attributes are not a museum catalog but a vocabulary for prayer.
 
 Each attribute also lands in ordinary life:
 
@@ -1801,7 +1801,7 @@ Paul also writes that Christ redeemed us from the curse of the law by becoming a
 
 ## Penal Substitution and Its Critics
 
-Many evangelicals regard penal substitution as the heart of the atonement, the reason the other images work. Christ defeats the accuser, for instance, by cancelling the record of debt that stood against us (Colossians 2:14-15). John Stott argued in *The Cross of Christ* (1986) that the essence of the cross is the **self-substitution of God**: it is God Himself in the person of His Son who takes our place.
+Many evangelicals regard penal substitution as the heart of the atonement, the reason the other images work. Christ defeats the accuser, for instance, by canceling the record of debt that stood against us (Colossians 2:14-15). John Stott argued in *The Cross of Christ* (1986) that the essence of the cross is the **self-substitution of God**: it is God Himself in the person of His Son who takes our place.
 
 Some Christians question or reject this model. Common criticisms are that it portrays an angry Father punishing an innocent third party, that it reduces salvation to a legal transaction, or that it neglects Christ's life and resurrection. Defenders reply that the caricature misrepresents the doctrine. The Son is not a third party but God Himself, freely laying down His life (John 10:17-18), sent by the Father's love (John 3:16; 1 John 4:10), offering Himself through the eternal Spirit (Hebrews 9:14). Fleming Rutledge's *The Crucifixion* (2015) offers a nuanced treatment that affirms substitution while giving full weight to the theme of victory over the powers.
 

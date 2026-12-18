@@ -11,7 +11,7 @@ const SIZE = 420;
 const C = SIZE / 2;
 const MAX_NODES = 16;
 
-/** A person in the centre, ringed by the people most often named in the same verses. */
+/** A person in the center, ringed by the people most often named in the same verses. */
 export function PeopleWeb({ onOpen, initialId = 'david_994' }: { onOpen: (ref: BibleReference) => void; initialId?: string }) {
   const [web, setWeb] = useState<Record<string, [string, number][]> | null>(null);
   const [people, setPeople] = useState<Map<string, PersonSummary> | null>(null);
@@ -19,7 +19,7 @@ export function PeopleWeb({ onOpen, initialId = 'david_994' }: { onOpen: (ref: B
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<PersonSummary[]>([]);
   const [profile, setProfile] = useState(false);
-  // The person hovered in the ring (or the list): how they're connected to the centre
+  // The person hovered in the ring (or the list): how they're connected to the center
   const [hover, setHover] = useState<string | null>(null);
   const hideTimer = useRef<number>();
   const showLink = (id: string) => {
@@ -63,7 +63,7 @@ export function PeopleWeb({ onOpen, initialId = 'david_994' }: { onOpen: (ref: B
     });
   }, [web, centerId]);
 
-  // Profiles for the centre and whoever is hovered (family ties and verses)
+  // Profiles for the center and whoever is hovered (family ties and verses)
   useEffect(() => {
     for (const id of [centerId, hover]) {
       if (!id || id in details) continue;
@@ -201,7 +201,7 @@ export function PeopleWeb({ onOpen, initialId = 'david_994' }: { onOpen: (ref: B
   );
 }
 
-/** How the hovered person is connected to the one in the centre: Sophia's explanation, the events they share, and the verses naming both */
+/** How the hovered person is connected to the one in the center: Sophia's explanation, the events they share, and the verses naming both */
 function LinkCard({
   x,
   y,

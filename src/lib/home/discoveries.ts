@@ -428,7 +428,7 @@ export const SHEPHERD: Discovery = {
   },
   questions: [
     { label: 'Why does David call God a shepherd?', prompt: 'Why does David, a king, call God his shepherd in Psalm 23? What would that have meant then?' },
-    { label: 'What does Ezekiel 34 promise?', prompt: 'What does God promise in Ezekiel 34, and how does Jesus fulfil it in John 10?' },
+    { label: 'What does Ezekiel 34 promise?', prompt: 'What does God promise in Ezekiel 34, and how does Jesus fulfill it in John 10?' },
   ],
   steps: [
     {

@@ -231,7 +231,7 @@ export function ChapterMap({ book, chapter, onGoToVerse }: ChapterMapProps) {
       return { k, x: cx - (cx - v.x) * f, y: cy - (cy - v.y) * f };
     });
   }, []);
-  /** Where the +/- buttons zoom toward: the selected place, else the centre of the places */
+  /** Where the +/- buttons zoom toward: the selected place, else the center of the places */
   const focusPoint = (): [number, number] => {
     const pts = (selectedId ? places?.filter(p => p.id === selectedId) : places) ?? [];
     const xy = pts.map(p => projection([p.lon, p.lat])).filter((d): d is [number, number] => !!d);
@@ -240,7 +240,7 @@ export function ChapterMap({ book, chapter, onGoToVerse }: ChapterMapProps) {
     const py = xy.reduce((a, d) => a + d[1], 0) / xy.length;
     return [px * view.k + view.x, py * view.k + view.y];
   };
-  /** Zoom with the buttons, gently drawing the focus point toward the centre */
+  /** Zoom with the buttons, gently drawing the focus point toward the center */
   const zoomButton = (factor: number) => {
     const [fx, fy] = focusPoint();
     setView(v => {

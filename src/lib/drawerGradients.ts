@@ -3,13 +3,13 @@
  * than raster images so they stay crisp at any viewport size and cost no
  * network request.
  *
- * Each mesh is a 4x4 grid of soft colour blobs anchored to the edges, over a
- * base colour. The blob colours are not sampled from the source artwork
+ * Each mesh is a 4x4 grid of soft color blobs anchored to the edges, over a
+ * base color. The blob colors are not sampled from the source artwork
  * directly — overlapping translucent layers average toward the mean, which
  * washes the result out. They were solved for instead, so that compositing all
- * sixteen layers reproduces the original's colour placement and saturation.
+ * sixteen layers reproduces the original's color placement and saturation.
  *
- * Stops fade to the same colour at zero alpha rather than to `transparent`,
+ * Stops fade to the same color at zero alpha rather than to `transparent`,
  * which some engines interpolate through black.
  */
 
@@ -84,7 +84,7 @@ export function getDrawerGradient(pathname: string): DrawerGradient | undefined 
   )?.[1];
 }
 
-/** Composes the drawer background: grain over tint over the colour mesh. */
+/** Composes the drawer background: grain over tint over the color mesh. */
 export function drawerBackground(gradient: DrawerGradient, tintRgb: string) {
   const tint = `rgba(${tintRgb}, ${gradient.tintAlpha})`;
   return `${GRAIN_LAYER}, linear-gradient(${tint}, ${tint}), ${gradient.mesh.trim()}`;

@@ -2,10 +2,10 @@ import { Link } from 'react-router-dom';
 
 /**
  * The short footer at the bottom of every page: copyright, About, Terms and Privacy.
- * On Home, the colour the landscape fades to at the bottom (it changes with the time of day);
+ * On Home, the color the landscape fades to at the bottom (it changes with the time of day);
  * elsewhere white in light mode and black in dark.
  */
-export function SiteFooter({ tone, bg }: { tone: 'home' | 'light' | 'dark'; /** Home: the colour the scene fades to at the bottom */ bg?: string }) {
+export function SiteFooter({ tone, bg }: { tone: 'home' | 'light' | 'dark'; /** Home: the color the scene fades to at the bottom */ bg?: string }) {
   const look =
     tone === 'home'
       ? { bg: bg ?? '#000000', text: 'text-white/55', link: 'hover:text-white' }
@@ -15,7 +15,7 @@ export function SiteFooter({ tone, bg }: { tone: 'home' | 'light' | 'dark'; /** 
 
   return (
     <footer
-      // Home's colour follows the landscape's slow crossfade; elsewhere it switches with the theme at once
+      // Home's color follows the landscape's slow crossfade; elsewhere it switches with the theme at once
       className={`flex h-[38px] shrink-0 items-center justify-center gap-4 px-4 font-sans text-[12px] ${tone === 'home' ? 'transition-colors duration-[2500ms]' : ''} ${look.text}`}
       style={{ background: look.bg }}
     >

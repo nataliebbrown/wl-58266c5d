@@ -1,8 +1,8 @@
 // ============ Writing in the lesson ============
 //
-// Select any words in the lesson to highlight them (four highlighter colours), add a comment in the
+// Select any words in the lesson to highlight them (four highlighter colors), add a comment in the
 // margin, or stick a note beside them, like writing in a textbook. Tap a highlight to change its
-// colour, add a note, or remove it. Highlights are painted with the browser's highlight layer
+// color, add a note, or remove it. Highlights are painted with the browser's highlight layer
 // (CSS Custom Highlights), so the lesson's text itself is never changed.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';

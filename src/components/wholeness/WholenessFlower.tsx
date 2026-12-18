@@ -1,6 +1,6 @@
 // ============ The wholeness flower ============
 //
-// Their walk with God at the centre, the five areas as petals around it (root and branches).
+// Their walk with God at the center, the five areas as petals around it (root and branches).
 // A petal glows when it's flourishing, softens when it's okay, and shows only its outline when it
 // needs care. No numbers, no scores.
 

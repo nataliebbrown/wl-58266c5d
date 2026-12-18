@@ -328,7 +328,7 @@ export default function RhythmClock() {
                 setDragging(null);
               }}
             >
-              {/* The day's colours */}
+              {/* The day's colors */}
               <div
                 className="absolute inset-0 rounded-full"
                 style={{

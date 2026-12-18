@@ -52,7 +52,7 @@ export function removeMemoryVerse(id: string) {
   write(read().filter(x => x.id !== id));
 }
 
-/** Verses to practise today (at most three, oldest first) */
+/** Verses to practice today (at most three, oldest first) */
 export function dueVerses(now = new Date(), max = 3): Learning[] {
   const today = dateKey(now);
   return read()
@@ -61,7 +61,7 @@ export function dueVerses(now = new Date(), max = 3): Learning[] {
     .slice(0, max);
 }
 
-/** After practising: forward a stage (and further apart), or back a little to see it again tomorrow */
+/** After practicing: forward a stage (and further apart), or back a little to see it again tomorrow */
 export function reviewVerse(id: string, knewIt: boolean, now = new Date()) {
   write(
     read().map(x => {

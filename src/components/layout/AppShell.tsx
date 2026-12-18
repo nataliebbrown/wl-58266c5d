@@ -106,7 +106,7 @@ export function AppShell() {
     );
   }
 
-  // Every module: one soft glow of the module's colour fading to charcoal (dark) or
+  // Every module: one soft glow of the module's color fading to charcoal (dark) or
   // white (light), the same floating header as Home, and the page below. Colours
   // don't follow the time of day.
   return (

@@ -1405,7 +1405,7 @@ This lesson sets out the biblical foundation of forgiveness, examines its vocabu
 
 The Old Testament uses several words. **Nasa'** means to lift or carry away, as in Psalm 32:1, where the one whose transgression is forgiven is blessed. **Salach** is used almost exclusively of God's forgiveness (for example Jeremiah 31:34). **Kaphar**, to cover or atone, is linked with the sacrificial system (Leviticus 16:30).
 
-In the New Testament, the main verb is **aphiēmi**, to release, send away or let go; it is used of cancelling debts (Matthew 18:27) and of forgiving sins (Mark 2:5). Paul often uses **charizomai**, to give freely or graciously, from the same root as **charis**, grace (Ephesians 4:32; Colossians 2:13). Forgiveness is thus pictured as a release of a debt and as an act of grace.
+In the New Testament, the main verb is **aphiēmi**, to release, send away or let go; it is used of canceling debts (Matthew 18:27) and of forgiving sins (Mark 2:5). Paul often uses **charizomai**, to give freely or graciously, from the same root as **charis**, grace (Ephesians 4:32; Colossians 2:13). Forgiveness is thus pictured as a release of a debt and as an act of grace.
 
 ### God the Forgiver
 

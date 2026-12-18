@@ -207,7 +207,7 @@ export function suggestForWeek(now = new Date()): SuggestedItem[] {
       score += 0.5;
       reason ||= 'Something new to try.';
     }
-    reason ||= p.area === 'god' ? 'To keep your walk with God at the centre.' : `For ${lower(p.area)}.`;
+    reason ||= p.area === 'god' ? 'To keep your walk with God at the center.' : `For ${lower(p.area)}.`;
     scored.push({ id: p.id, reason, score, area: p.area, journey: false });
   }
 

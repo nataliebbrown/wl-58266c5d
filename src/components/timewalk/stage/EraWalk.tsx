@@ -70,7 +70,7 @@ function onFoot(km: number): string {
 const prefersReducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /**
- * Walk through an era: arrive by travelling back through time, then the era plays out on a living
+ * Walk through an era: arrive by traveling back through time, then the era plays out on a living
  * map as you scroll — journeys drawing themselves, places lighting up, the powers of the day shaded
  * in — with everything TimeWalk knows about the era woven through the story.
  */
@@ -339,7 +339,7 @@ export function EraWalk({
           <div className="relative text-center">
             {phase === 'counting' ? (
               <>
-                <p className="text-[11px] uppercase tracking-[0.3em] text-[#f3e7d3]/55">Travelling back</p>
+                <p className="text-[11px] uppercase tracking-[0.3em] text-[#f3e7d3]/55">Traveling back</p>
                 <p className="mt-3 font-serif text-6xl tabular-nums tracking-tight sm:text-8xl">{yearLabel(year)}</p>
               </>
             ) : (

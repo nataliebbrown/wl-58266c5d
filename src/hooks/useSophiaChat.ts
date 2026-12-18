@@ -113,7 +113,7 @@ export function useSophiaChat({
   const [error, setError] = useState<string | null>(null);
   const [failure, setFailure] = useState<ReplyFailure | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
-  /** Why the current request was stopped (they cancelled, or it took too long) */
+  /** Why the current request was stopped (they canceled, or it took too long) */
   const stopReasonRef = useRef<'timeout' | 'cancelled' | null>(null);
 
   // Keep a ref so the save logic always reads the latest conversationId,

@@ -616,7 +616,7 @@ export function HomeDashboard() {
         ))}
     </>
   );
-  // Their learning path (or, on a discovery journey, that journey): in the centre column
+  // Their learning path (or, on a discovery journey, that journey): in the center column
   const pathCard = discovery ? (
     <DiscoveryJourney theme={theme} day={journeyDay(DEEP_DIVE_PLAN.days.length)} />
   ) : (
@@ -636,7 +636,7 @@ export function HomeDashboard() {
   const sophiaQuestions = beginner ? (data.discovery?.questions ?? data.starter.questions) : undefined;
   // Study steps follow the passage in focus: today's plan reading, or their first reading
   const startHerePlan = data.discovery ? { ...data.starter, steps: data.discovery.steps } : forPassage(data.starter, data.chapters?.[0] ?? data.starter.firstReading);
-  /** A centre card, or null when it has nothing to show right now */
+  /** A center card, or null when it has nothing to show right now */
   const centerCard = (card: CenterId): React.ReactNode => {
     switch (card) {
       case 'study':
@@ -831,7 +831,7 @@ export function HomeDashboard() {
         )}
       </div>
 
-      {/* The footer, in the colour the landscape fades to (it follows the time of day) */}
+      {/* The footer, in the color the landscape fades to (it follows the time of day) */}
       <div
         className="relative shrink-0 overflow-hidden transition-[height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{ height: footerShown ? 38 : 0 }}
@@ -963,7 +963,7 @@ export function HomeDashboard() {
 
 /** Height of the bottom fade, from transparent to dark, behind "Scroll for more" */
 const FADE_H = 160;
-/** The colour at the very bottom of the scene: where its bottom fade ends */
+/** The color at the very bottom of the scene: where its bottom fade ends */
 const sceneBottom = (theme: HomeTheme) => theme.fade.match(/#[0-9a-f]{6}(?![\s\S]*#[0-9a-f]{6})/i)?.[0] ?? '#000000';
 
 /** The scrolling reading space in the middle, with the bottom fade and "Scroll for more" cue */
@@ -999,7 +999,7 @@ function CenterColumn({ theme, width, children }: { theme: HomeTheme; width: num
         className="home-scroll absolute bottom-0 overflow-y-auto overflow-x-hidden"
         style={{ top: -DIVIDER_GAP, width, left: `calc(50% - ${width / 2}px)`, ...(scrolled ? TOP_FADE : {}) }}
       >
-        {/* The whole centre column is step 2 of the welcome tour */}
+        {/* The whole center column is step 2 of the welcome tour */}
         <div data-tour="scripture-card" className="flex flex-col items-start gap-12" style={{ paddingTop: DIVIDER_GAP, paddingBottom: FADE_H }}>
           {children}
         </div>

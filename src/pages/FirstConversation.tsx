@@ -154,7 +154,7 @@ export default function FirstConversation() {
 
   return (
     <DarkModeContext.Provider value>
-      {/* Dark, so Sophia's formatted words (bold, quotes, verse links) use their light colours */}
+      {/* Dark, so Sophia's formatted words (bold, quotes, verse links) use their light colors */}
       <div className="dark fixed inset-0 overflow-y-auto text-white" style={{ background: 'radial-gradient(ellipse at 50% 18%, #3a2f45 0%, #221c2e 45%, #120f19 100%)' }}>
         <div className="mx-auto flex min-h-full max-w-[720px] flex-col px-5 pb-6 pt-6 sm:px-8">
           <header className="flex items-center justify-between gap-3">

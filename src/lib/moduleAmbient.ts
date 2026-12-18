@@ -1,8 +1,8 @@
 // ============ Module ambient backgrounds ============
 //
 // Every module page (everything except Home) sits on a soft black (#0A0A0A) base with one
-// soft, muted glow of colour shining down from just above the header, like a dim
-// lamp off-screen. The colour is fixed per module (it does not change with the
+// soft, muted glow of color shining down from just above the header, like a dim
+// lamp off-screen. The color is fixed per module (it does not change with the
 // time of day) and was drawn from the matching photo in the landscape library,
 // then deepened (dark but saturated, like coloured light in shadow), so the modules
 // feel like a quieter extension of Home's photography.
@@ -60,7 +60,7 @@ export function contrastRatio(a: RGB, b: RGB): number {
 const WHITE: RGB = [255, 255, 255];
 
 /**
- * The lightest tint of a colour that still reaches `ratio` against white
+ * The lightest tint of a color that still reaches `ratio` against white
  * (4.5:1 for text, 3:1 for icons, borders and other UI parts).
  */
 export function readableOnWhite(rgb: RGB, ratio: number): RGB {
@@ -85,7 +85,7 @@ export function readableOnWhite(rgb: RGB, ratio: number): RGB {
 /**
  * The full page background: a soft elliptical glow that is strongest in the
  * top 15% and gone by about half-way down, over charcoal (dark) or white (light).
- * In light mode the glow is a pale tint of the module's colour.
+ * In light mode the glow is a pale tint of the module's color.
  */
 export function moduleBackground(pathname: string, theme: Theme = 'dark'): string {
   const base = moduleColor(pathname);
@@ -101,7 +101,7 @@ export function moduleBackground(pathname: string, theme: Theme = 'dark'): strin
   const [r, g, b] = base;
   const c = (a: number) => `rgba(${r},${g},${b},${a})`;
   return [
-    // the lamp: a wide, shallow pool of light centred just above the header
+    // the lamp: a wide, shallow pool of light centered just above the header
     `radial-gradient(ellipse 72% 50% at 50% 0%, ${c(1)} 0%, ${c(0.62)} 28%, ${c(0.22)} 60%, ${c(0)} 100%)`,
     // a fainter, wider spill for tonal depth
     `radial-gradient(ellipse 120% 62% at 50% 0%, ${c(0.22)} 0%, ${c(0.08)} 55%, ${c(0)} 100%)`,
@@ -122,7 +122,7 @@ const mix = ([r, g, b]: [number, number, number], white: number) =>
   [r, g, b].map(v => Math.round(v + (255 - v) * white)).join(' ');
 const css = (rgb: RGB) => rgb.join(' ');
 
-/** Light mode's text and surface tokens (HSL): neutral greys, with black as the darkest */
+/** Light mode's text and surface tokens (HSL): neutral grays, with black as the darkest */
 export const LIGHT_GREYS: Record<string, string> = {
   '--foreground': '0 0% 0%',
   '--card-foreground': '0 0% 0%',
@@ -156,7 +156,7 @@ const INK_DARK: RGB = ACCENT_BLUE.dark;
 export const INK_LIGHT: RGB = readableOnWhite(ACCENT_BLUE.light, 4.5);
 
 /**
- * CSS variables for a module page: the glow colour itself (for lower cards and
+ * CSS variables for a module page: the glow color itself (for lower cards and
  * chart washes), and the accent on buttons, icons and links, which is the same
  * Bible blue on every page. In dark mode the accents are lighter shades; in
  * light mode they're the lightest shades that still meet WCAG AA on white
@@ -176,9 +176,9 @@ export function moduleVars(pathname: string, theme: Theme = 'dark'): Record<stri
       '--wl-ink': css(INK_LIGHT),
       '--module-card-border': 'rgba(15,23,42,0.09)',
       '--module-card-bg': 'rgba(255,255,255,0.62)',
-      // The page fades to white, so the page colour is white too
+      // The page fades to white, so the page color is white too
       '--background': '0 0% 100%',
-      // Text and the surfaces around it in neutral greys, not the brand's warm browns.
+      // Text and the surfaces around it in neutral grays, not the brand's warm browns.
       // Secondary text (#5C5C5C) still meets 4.5:1 on white.
       ...LIGHT_GREYS,
     };

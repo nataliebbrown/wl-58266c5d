@@ -38,7 +38,9 @@ function claude() {
 
 /** Claude takes the system prompt on its own, and turns alternating between user and assistant */
 function forClaude(messages: ChatMessage[]) {
-  const system = messages.filter(m => m.role === "system").map(m => m.content).join("\n\n");
+  const system = messages.filter(m => m.role === "system").map(m => m.content).join("\n\n")
+    // Everything Sophia writes is in American English
+    + "\n\nWrite in American English: US spelling (color, center, honor, practice as a verb), US punctuation and US terms.";
   const turns: { role: "user" | "assistant"; content: string }[] = [];
   for (const m of messages) {
     if (m.role === "system" || !m.content?.trim()) continue;

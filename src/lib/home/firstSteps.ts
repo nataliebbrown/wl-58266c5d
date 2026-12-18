@@ -67,7 +67,7 @@ const NEW_TO_FAITH: FirstStepsCopy = {
   steps: {
     read: {
       why: 'Meet Jesus, the one the whole Bible points to.',
-      more: 'The Bible is one long story about God and people, and Jesus is at the centre of it. John wrote his book so readers could come to know who Jesus is: “These are written so that you may believe that Jesus is the Christ, the Son of God” (John 20:31). Chapter 1 starts at the very beginning.',
+      more: 'The Bible is one long story about God and people, and Jesus is at the center of it. John wrote his book so readers could come to know who Jesus is: “These are written so that you may believe that Jesus is the Christ, the Son of God” (John 20:31). Chapter 1 starts at the very beginning.',
       how: 'About 5 minutes. It’s okay if parts are confusing: tap any verse and ask Sophia.',
     },
     sophia: {

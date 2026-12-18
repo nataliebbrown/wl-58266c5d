@@ -88,7 +88,7 @@ const PHIL_4_8 = 'Finally, brothers, whatever is true, whatever is honorable, wh
 /** The eight words of Philippians 4:8, each first a truth about God */
 const WORDS: { word: string; god: string; verse: { text: string; reference: string }; notice: string }[] = [
   { word: 'True', god: 'God is true. Jesus is the truth itself, and every word of His holds.', verse: { text: 'I am the way and the truth and the life.', reference: 'John 14:6' }, notice: 'Where did you meet something true today? Something you could rely on, or a truth that steadied you?' },
-  { word: 'Honorable', god: 'God is honourable. Splendour and majesty surround Him, and He is worthy of all honour.', verse: { text: 'Splendor and majesty are before Him; strength and beauty fill His sanctuary.', reference: 'Psalm 96:6' }, notice: 'Where did you see something honourable today: someone acting with integrity, or worth respecting?' },
+  { word: 'Honorable', god: 'God is honorable. Splendor and majesty surround Him, and He is worthy of all honor.', verse: { text: 'Splendor and majesty are before Him; strength and beauty fill His sanctuary.', reference: 'Psalm 96:6' }, notice: 'Where did you see something honorable today: someone acting with integrity, or worth respecting?' },
   { word: 'Right', god: 'God is right. All His ways are just, and He never does wrong.', verse: { text: 'He is the Rock, His work is perfect; all His ways are just. A God of faithfulness without injustice, righteous and upright is He.', reference: 'Deuteronomy 32:4' }, notice: 'Where did you see something right today: justice done, a wrong put right, a fair choice?' },
   { word: 'Pure', god: 'God is pure. His words are flawless, with nothing false or mixed in them.', verse: { text: 'The words of the LORD are flawless, like silver refined in a furnace, like gold purified sevenfold.', reference: 'Psalm 12:6' }, notice: 'Where did you see something pure today: simple goodness, an honest motive, something unspoiled?' },
   { word: 'Lovely', god: 'God is lovely. Beauty begins with Him, and the psalmist longed just to gaze at it.', verse: { text: 'One thing I have asked of the LORD; this is what I desire: to dwell in the house of the LORD all the days of my life, to gaze on the beauty of the LORD and seek Him in His temple.', reference: 'Psalm 27:4' }, notice: 'Where did you see something lovely today: in creation, in a person, in a moment?' },
@@ -224,7 +224,7 @@ const MONEY_MOMENT: GuidedPractice = {
 const RELATIONAL_EXAMEN: GuidedPractice = {
   id: 'relational-examen',
   name: 'Relational examen',
-  intro: '“We love because He first loved us” (1 John 4:19). Look back on your week with the people God has given you: family, friends, church, neighbours. About 8 minutes.',
+  intro: '“We love because He first loved us” (1 John 4:19). Look back on your week with the people God has given you: family, friends, church, neighbors. About 8 minutes.',
   activity: 'practice',
   closing: '“As I have loved you, so you also must love one another.” John 13:34',
   steps: [

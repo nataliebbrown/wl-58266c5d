@@ -46,7 +46,7 @@ export function MemoryPlayer({ onClose }: { onClose: (done: boolean) => void }) 
         <div className="mx-auto w-full max-w-lg py-8">
           {queue.length === 0 ? (
             <div className="text-center">
-              <p className="font-serif text-2xl text-foreground/85">Nothing to practise today.</p>
+              <p className="font-serif text-2xl text-foreground/85">Nothing to practice today.</p>
               <p className="mt-3 text-foreground/55">Choose a verse to learn, or come back tomorrow.</p>
             </div>
           ) : done ? (

@@ -7,7 +7,7 @@ import { playAmbient, setSoundOn, soundOn, stopAmbient } from '@/lib/sound/ambie
 import { DraftBadge } from './FindCard';
 import { PhotoCredit } from './PhotoViewer';
 
-/** The sky's colour at a clock hour: night, dawn, day, dusk */
+/** The sky's color at a clock hour: night, dawn, day, dusk */
 function skyAt(h: number): string {
   const t = ((h % 24) + 24) % 24;
   if (t < 5 || t >= 20.5) return 'linear-gradient(to bottom, #030712, #0b1530)';
@@ -19,7 +19,7 @@ function skyAt(h: number): string {
 
 /**
  * A day in the life: hour by hour through a place and time, the sky turning with the hours, each
- * hour tied to the passages that mention it. The place's photo sits under the sky's colour.
+ * hour tied to the passages that mention it. The place's photo sits under the sky's color.
  */
 export function DayInLife({ day, photo, onClose, onOpenBible }: { day: DayInTheLife; photo?: Photo; onClose: () => void; onOpenBible: (ref: BibleReference) => void }) {
   const [i, setI] = useState(0);

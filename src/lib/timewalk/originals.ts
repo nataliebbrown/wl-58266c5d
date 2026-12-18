@@ -4,8 +4,8 @@
 // Hebrew or Greek voice when it has one, labeled as modern pronunciation (no recording of ancient
 // pronunciation exists). DRAFT until reviewed.
 //
-// Objects: 3D scans shown in Sketchfab's viewer, only those whose licence allows commercial use
-// (checked on each model's page), each credited as its licence requires. On a phone, Sketchfab's own
+// Objects: 3D scans shown in Sketchfab's viewer, only those whose license allows commercial use
+// (checked on each model's page), each credited as its license requires. On a phone, Sketchfab's own
 // page can place the object in your room (AR).
 
 import type { BibleReference } from '@/lib/bibleApi';

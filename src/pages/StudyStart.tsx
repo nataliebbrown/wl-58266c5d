@@ -103,7 +103,7 @@ export default function StudyStart() {
             </button>
           </header>
 
-          {/* Sophia and the question, centred in the space below the header */}
+          {/* Sophia and the question, centered in the space below the header */}
           <div className="flex flex-1 flex-col justify-center py-10">
             <div className="flex flex-col items-center text-center">
               <Suspense

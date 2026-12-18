@@ -1,6 +1,6 @@
 // ============ Your month of check-ins ============
 //
-// A gentle look back: each day as two small colours (their heart, and where they were with God),
+// A gentle look back: each day as two small colors (their heart, and where they were with God),
 // the words they chose most, any day's words and note, and (if they turn it on) something Sophia noticed.
 
 import { useEffect, useMemo, useState } from 'react';
@@ -70,7 +70,7 @@ export function CheckInMonth({ onClose }: { onClose: () => void }) {
           </button>
         </div>
 
-        {/* The month: two colours a day */}
+        {/* The month: two colors a day */}
         <div className="mt-4 grid grid-cols-7 gap-1.5 text-center">
           {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
             <span key={i} className={`${TYPE.label} pb-1 text-white/40`}>
@@ -197,7 +197,7 @@ export function CheckInMonth({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** Where they were with God: a small star, so it never reads as a second heart colour */
+/** Where they were with God: a small star, so it never reads as a second heart color */
 function GodMark({ colour }: { colour: string }) {
   return (
     <svg viewBox="0 0 24 24" className="size-3" aria-hidden>

@@ -3,7 +3,7 @@
 type P = { color?: string; className?: string };
 const s = { strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
 
-/** The W monogram; light cream by default, or any colour (dark on light pages) */
+/** The W monogram; light cream by default, or any color (dark on light pages) */
 export const Monogram = ({ className, color = '#F7F6F3' }: P & { color?: string }) => (
   <svg className={className} width="36.3" height="40" viewBox="0 0 36.3058 40" fill="none" aria-hidden>
     <path d="M26.1287 31.4498C24.7754 35.1686 24.1864 37.5329 24.3615 38.5427L24.3174 38.664L20.6585 37.332L30.6317 9.92612C31.475 7.6086 30.7315 6.02568 28.4011 5.17735C27.6607 4.90778 26.704 4.75788 25.5311 4.72764C24.8526 4.69429 24.276 4.65222 23.8012 4.60144C23.3362 4.52372 22.8423 4.38972 22.3196 4.19944C21.3614 3.85059 20.7015 3.42727 20.34 2.92947C19.9884 2.40472 19.891 1.92677 20.0479 1.4956C20.4107 0.498534 21.9969 0.511379 24.8064 1.53414C27.7901 2.62032 29.9004 3.93786 31.1373 5.48675C32.3959 7.04357 33.0512 8.56386 33.1032 10.0476C33.1552 11.5314 32.9289 12.8986 32.4245 14.1493L26.1287 31.4498Z" fill={color} />

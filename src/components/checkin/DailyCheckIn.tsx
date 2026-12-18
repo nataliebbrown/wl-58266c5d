@@ -241,7 +241,7 @@ function HeartField({ pos, onMove, words, pick }: { pos: { x: number; y: number 
         background: `${glow('0% 0%', a.storm.colour)}, ${glow('100% 0%', a.bright.colour)}, ${glow('0% 100%', a.rain.colour)}, ${glow('100% 100%', a.still.colour)}, #221d2b`,
       }}
     >
-      {/* A soft centre, so the four areas read apart */}
+      {/* A soft center, so the four areas read apart */}
       <span className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(45% 45% at 50% 50%, rgba(28,23,36,0.3), transparent 100%)' }} aria-hidden />
       {/* The axes */}
       <span className="pointer-events-none absolute inset-x-6 top-1/2 h-px" style={{ background: 'linear-gradient(to right, transparent, rgba(255,255,255,0.16) 20%, rgba(255,255,255,0.16) 80%, transparent)' }} aria-hidden />
@@ -289,7 +289,7 @@ function Area({ label, className }: { label: string; className: string }) {
   return <span className={`pointer-events-none absolute font-playfair text-[15px] italic text-white/55 ${className}`}>{label}</span>;
 }
 
-/** You and God: His light in the centre, your star placed near or far, settled (left) or wrestling (right) */
+/** You and God: His light in the center, your star placed near or far, settled (left) or wrestling (right) */
 function GodField({ pos, onMove, words, pick }: { pos: { x: number; y: number }; onMove: (p: { x: number; y: number }) => void; words: GodWord[]; pick: GodWord }) {
   const { w, h } = useFieldSize();
   const { ref, handlers } = useDrag(onMove, false);

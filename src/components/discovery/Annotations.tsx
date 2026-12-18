@@ -335,7 +335,7 @@ export function AnnotationOverlay({
     const endRects = end.getClientRects();
     const focusBottom = (endRects[endRects.length - 1]?.bottom ?? end.getBoundingClientRect().bottom) - box.top;
 
-    // Notes: one stack, in order, centred on the passage, so some sit above it and some below
+    // Notes: one stack, in order, centered on the passage, so some sit above it and some below
     const tops: Record<MarkId, number> = {};
     const noteEls = Array.from(container.querySelectorAll<HTMLElement>('[data-note]'));
     const stackH = noteEls.reduce((h, n) => h + n.offsetHeight, 0) + NOTE_SPACE * Math.max(0, noteEls.length - 1);

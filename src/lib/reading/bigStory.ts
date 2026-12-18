@@ -14,14 +14,14 @@ export const BIG_STORY_REVIEWED = true;
 
 export const bigStoryAvailable = () => BIG_STORY_REVIEWED || previewingDrafts();
 
-/** One moment in the story, with the colours of its scene */
+/** One moment in the story, with the colors of its scene */
 export interface StoryMoment {
   id: string;
   title: string;
   line: string;
   /** Where it's told ("Genesis 1–2") */
   told: string;
-  /** Scene colours: top and bottom of the sky, and its light */
+  /** Scene colors: top and bottom of the sky, and its light */
   sky: [string, string];
   glow: string;
 }

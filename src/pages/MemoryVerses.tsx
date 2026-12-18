@@ -40,7 +40,7 @@ export default function MemoryVerses() {
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             <button type="button" disabled={!due.length} onClick={() => setPlaying(true)} className="rounded-full bg-foreground px-5 py-2 text-sm font-medium text-background hover:opacity-90 disabled:opacity-40">
-              {due.length ? `Practise now · ${due.length} today` : learning.length ? 'Nothing due today' : 'Choose a verse below to begin'}
+              {due.length ? `Practice now · ${due.length} today` : learning.length ? 'Nothing due today' : 'Choose a verse below to begin'}
             </button>
             <button
               type="button"

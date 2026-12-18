@@ -178,7 +178,7 @@ export function CinematicIntro({ onComplete, onSkip }: CinematicIntroProps) {
       <motion.div 
         className="absolute inset-0 pointer-events-none"
         style={{
-          // Fades toward the colour at the very bottom of the clouds image (#040405);
+          // Fades toward the color at the very bottom of the clouds image (#040405);
           // the sky stays nearly clear, and the fade starts about a third of the way down
           background: 'linear-gradient(to bottom, rgba(4, 4, 5, 0.12) 0%, rgba(4, 4, 5, 0.12) 32%, rgba(4, 4, 5, 0.55) 66%, rgba(4, 4, 5, 0.82) 100%)',
         }}
@@ -196,7 +196,7 @@ export function CinematicIntro({ onComplete, onSkip }: CinematicIntroProps) {
       <motion.div
         className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[300vw] h-[60vh] pointer-events-none"
         style={{
-          // The colour at the very bottom of the clouds image (#040405), like the rest of the fade
+          // The color at the very bottom of the clouds image (#040405), like the rest of the fade
           background: 'radial-gradient(ellipse at center bottom, rgba(4, 4, 5, 0.6) 0%, rgba(4, 4, 5, 0.36) 20%, rgba(4, 4, 5, 0.16) 40%, transparent 70%)',
         }}
         initial={{ opacity: 0 }}

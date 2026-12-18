@@ -105,7 +105,7 @@ export default function About() {
                   you, and every day is a fresh start with Him.
                 </li>
                 <li>
-                  <span className="text-foreground/85">Scripture at the centre.</span> Every practice grows out of the Bible, not out of
+                  <span className="text-foreground/85">Scripture at the center.</span> Every practice grows out of the Bible, not out of
                   self-help with a verse attached.
                 </li>
                 <li>

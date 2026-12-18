@@ -33,7 +33,7 @@ interface DashboardTourProps {
   order?: readonly TourStepId[];
   /** Sophia's words for a card, in place of her usual ones */
   messages?: Partial<Record<TourStepId, string>>;
-  /** How it ends: Sophia asking what's next (all choices as equal outline buttons), beside a card, or centred under the header when `at` is left out */
+  /** How it ends: Sophia asking what's next (all choices as equal outline buttons), beside a card, or centered under the header when `at` is left out */
   ending?: { at?: TourStepId; text: string; choices: { label: string; action: string }[] };
 }
 
@@ -58,7 +58,7 @@ const ACTION_TO_SELECTOR: Record<string, TourStepId> = {
 };
 
 /** Where each card's bubble sits on Home's layout: beside Sophia's panel (right column),
- *  beside the centre column, and beside the curriculum card (left column). */
+ *  beside the center column, and beside the curriculum card (left column). */
 const PREFERRED_SIDE: Partial<Record<TourStepId, 'left' | 'right' | 'below'>> = {
   'sophia-panel': 'left',
   'scripture-card': 'left',
@@ -289,7 +289,7 @@ export function DashboardTour({
       const el = document.querySelector(`[data-tour="${stepId}"]`);
       if (el) {
         const r = el.getBoundingClientRect();
-        // Only when its top is out of view (a tall card like the centre column stays put)
+        // Only when its top is out of view (a tall card like the center column stays put)
         if (r.top < 0 || r.top > window.innerHeight - 160) el.scrollIntoView({ block: r.height > window.innerHeight * 0.8 ? 'start' : 'center', behavior: 'auto' });
       }
       // Measure once the highlight has been applied, and again after the card's
@@ -305,7 +305,7 @@ export function DashboardTour({
       // Closing: no dim/glow — full dashboard visible, bubble next to recommended card
       clearCardClasses();
       onClosing?.();
-      // Ring the recommended card so it's clear what the closing bubble points to (unless it's centred, about no one card)
+      // Ring the recommended card so it's clear what the closing bubble points to (unless it's centered, about no one card)
       const finaleEl = centredEnding ? null : document.querySelector(`[data-tour="${finaleSelector}"]`);
       finaleEl?.classList.add('tour-finale');
       // Defer position calculation so the orientation banner renders first and shifts layout

@@ -149,7 +149,7 @@ export function appContextNotes(now = new Date()): string[] {
   const intention = getIntention();
   if (intention)
     notes.push(
-      `Their intention for this season, in their words: "${intention.text}" (${intentionFocusLabel(intention)}). Let it shape what you emphasise where it truly fits; don't force it into every answer.`,
+      `Their intention for this season, in their words: "${intention.text}" (${intentionFocusLabel(intention)}). Let it shape what you emphasize where it truly fits; don't force it into every answer.`,
     );
 
   const key = dateKey(now);
@@ -180,8 +180,8 @@ export function appContextNotes(now = new Date()): string[] {
     const parts = [week.god && `walk with God: ${stateName(week.god).toLowerCase()}`, ...LIVE_WHOLE.map(a => week.areas[a] && `${AREAS[a].name.toLowerCase()}: ${stateName(week.areas[a]!).toLowerCase()}`)].filter(Boolean);
     if (parts.length) notes.push(`In this week's check-in before God they said: ${parts.join('; ')}. Never treat this as a score.`);
   }
-  const practised = PRACTICES.filter(p => p.area !== 'god' && isDoneThisWeek(p)).map(p => p.name);
-  if (practised.length) notes.push(`Practices they've done this week: ${practised.join(', ')}.`);
+  const practiced = PRACTICES.filter(p => p.area !== 'god' && isDoneThisWeek(p)).map(p => p.name);
+  if (practiced.length) notes.push(`Practices they've done this week: ${practiced.join(', ')}.`);
   for (const j of journeysUnderway()) {
     const next = nextDay(j);
     if (next) notes.push(`They're on a journey in Practices: "${j.name}", day ${next.number} of ${allDays(j).length} next ("${next.day.title}").`);
@@ -189,7 +189,7 @@ export function appContextNotes(now = new Date()): string[] {
   const people = getPeople().length;
   if (people) notes.push(`They keep a private list of ${people} ${people === 1 ? 'person' : 'people'} they pray for (in Journal, People). You don't know who; don't ask for names unless they bring someone up.`);
   const verses = getLearning();
-  if (verses.length) notes.push(`They're memorising Scripture: ${verses.map(v => v.reference).slice(0, 6).join(', ')}${verses.filter(v => v.stage >= LEARNED_STAGE).length ? ' (some already hidden in their heart)' : ''}.`);
+  if (verses.length) notes.push(`They're memorizing Scripture: ${verses.map(v => v.reference).slice(0, 6).join(', ')}${verses.filter(v => v.stage >= LEARNED_STAGE).length ? ' (some already hidden in their heart)' : ''}.`);
   const { church, smallGroup } = getWholenessProfile();
   if (church || smallGroup) notes.push(`Their church: ${[church, smallGroup && `small group: ${smallGroup}`].filter(Boolean).join(', ')}. Encourage them toward their church community; never replace it.`);
   const library = PRACTICES.filter(p => p.kind === 'guided' && p.area !== 'god').map(p => `${p.name} (${AREAS[p.area].name.toLowerCase()})`);

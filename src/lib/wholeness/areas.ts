@@ -1,6 +1,6 @@
 // ============ Living whole: the areas of life ============
 //
-// Know God. Know yourself. Live whole. Their walk with God is the root, at the centre; the five
+// Know God. Know yourself. Live whole. Their walk with God is the root, at the center; the five
 // other areas are what grows from it (Mark 12:30–31, with Matthew 6:21 for money). Every practice
 // belongs to one of these. Verses are Berean Standard Bible.
 
@@ -17,7 +17,7 @@ export interface AreaInfo {
   example: string;
   /** As an answer to "Which part of your life would you most like God's help with?" */
   choice: string;
-  /** Its colour in the wholeness flower */
+  /** Its color in the wholeness flower */
   colour: string;
   /** The truth about God it grows from */
   verse: { text: string; ref: string };
@@ -56,7 +56,7 @@ export const AREAS: Record<AreaId, AreaInfo> = {
     choice: 'My body and health',
     colour: '#9FD8B4',
     verse: { text: 'You are not your own; you were bought at a price. Therefore glorify God with your body.', ref: '1 Corinthians 6:19–20' },
-    prayer: 'Creator God, You made this body and You care for it. Help me rest, receive and honour You in how I live in it this week.',
+    prayer: 'Creator God, You made this body and You care for it. Help me rest, receive and honor You in how I live in it this week.',
   },
   money: {
     name: 'Money',
@@ -68,7 +68,7 @@ export const AREAS: Record<AreaId, AreaInfo> = {
   },
   relationships: {
     name: 'Relationships',
-    example: 'Family, friends, church and neighbours',
+    example: 'Family, friends, church and neighbors',
     choice: 'My relationships',
     colour: '#C3A6F0',
     verse: { text: 'As I have loved you, so you also must love one another.', ref: 'John 13:34' },

@@ -4,11 +4,11 @@
 @tailwind components;
 @tailwind utilities;
 
-/* WL (Wholelicity) Design System - black, white and greys, with the Bible's blue as the one accent */
+/* WL (Wholelicity) Design System - black, white and grays, with the Bible's blue as the one accent */
 
 @layer base {
   :root {
-    /* WL palette: black, white and neutral greys, with one accent, the Bible's blue
+    /* WL palette: black, white and neutral grays, with one accent, the Bible's blue
        (213°, the hue of the Bible page's glow). The older brand names below are kept
        so existing classes still work, but they now resolve to greys (and the old gold
        "ochre" to the blue). */
@@ -431,7 +431,7 @@
   border-radius: 16px;
 }
 
-/* Grayscale card: everything inside uses neutral greys instead of warm or
+/* Grayscale card: everything inside uses neutral grays instead of warm or
    module-tinted colours (the Bible page's side columns, Chat's sidebar, the
    welcome tour). Light greys on dark pages, dark greys on light pages. */
 .neutral-card {
@@ -500,7 +500,7 @@
 }
 
 /* Learn pages: one card style (dark glass on dark pages, white on light), paired with .neutral-card
-   so everything inside is neutral grey; blue is the only accent */
+   so everything inside is neutral gray; blue is the only accent */
 .learn-card {
   background: hsl(var(--card) / 0.74);
   border: 1px solid hsl(0 0% 0% / 0.08);

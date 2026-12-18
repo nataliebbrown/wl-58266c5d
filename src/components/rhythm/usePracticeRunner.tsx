@@ -26,7 +26,7 @@ export function usePracticeRunner(onDone: (id: string) => void) {
   const [custom, setCustom] = useState<'memory' | 'thought-captive' | 'prayer-walk' | null>(null);
   const begin = (p: Practice) => {
     if (p.kind === 'guided') return setGuided(getGuidedPractice(p.id) ?? null);
-    // Memory verses: practise what's due, or choose verses first
+    // Memory verses: practice what's due, or choose verses first
     if (p.id === 'memory') return dueVerses().length ? setCustom('memory') : navigate('/practices/memory');
     if (p.id === 'thought-captive' || p.id === 'prayer-walk') return setCustom(p.id);
     if (p.id === 'meditate') return setBreath(breathTarget());

@@ -25,7 +25,7 @@ export const HILLS = {
   background: {
     backgroundImage: `url("${morningHills}")`,
     // Figma crops in close (2.8× the frame width); zoomed out to 1.6× so the
-    // photo stays sharp (3840×2160 source), keeping the same centre and sunlit hillside
+    // photo stays sharp (3840×2160 source), keeping the same center and sunlit hillside
     backgroundSize: 'max(160vw, 177.8vh) auto',
     backgroundPosition: '50% 62%',
   },
@@ -76,7 +76,7 @@ export const HILLS = {
     track: 'rgba(255,235,214,0.18)',
     fill: '#f3bd84',
     button: 'rgba(117,71,37,0.94)',
-    /** Primary buttons on the cards: this scene's second accent (its progress colour), with black text */
+    /** Primary buttons on the cards: this scene's second accent (its progress color), with black text */
     cta: '#f3bd84',
     ctaText: '#000000',
   },
@@ -154,7 +154,7 @@ export const NIGHT: HomeTheme = {
     track: 'rgba(226,232,255,0.18)',
     fill: '#b0bcff',
     button: 'rgba(52,79,136,0.94)',
-    /** Primary buttons on the cards: this scene's second accent (its progress colour), with black text */
+    /** Primary buttons on the cards: this scene's second accent (its progress color), with black text */
     cta: '#b0bcff',
     ctaText: '#000000',
   },
@@ -184,7 +184,7 @@ export const ALPINE: HomeTheme = {
   name: 'alpine',
   background: {
     backgroundImage: `url("${morningAlpine}")`,
-    // Figma: 2347×1320 image in a 1843.6×1253 frame, centred, anchored to the bottom
+    // Figma: 2347×1320 image in a 1843.6×1253 frame, centered, anchored to the bottom
     backgroundSize: 'max(127.3vw, 177.8vh) auto',
     backgroundPosition: '50% 100%',
   },
@@ -227,7 +227,7 @@ export const ALPINE: HomeTheme = {
     track: 'rgba(231,243,253,0.18)',
     fill: '#9cd5e6',
     button: 'rgba(49,84,116,0.94)',
-    /** Primary buttons on the cards: this scene's second accent (its progress colour), with black text */
+    /** Primary buttons on the cards: this scene's second accent (its progress color), with black text */
     cta: '#9cd5e6',
     ctaText: '#000000',
   },
@@ -302,7 +302,7 @@ export const SAGE: HomeTheme = {
     track: 'rgba(240,243,220,0.18)',
     fill: '#e9cf7f',
     button: 'rgba(80,95,54,0.94)',
-    /** Primary buttons on the cards: this scene's second accent (its progress colour), with black text */
+    /** Primary buttons on the cards: this scene's second accent (its progress color), with black text */
     cta: '#e9cf7f',
     ctaText: '#000000',
   },
@@ -377,7 +377,7 @@ export const COAST: HomeTheme = {
     track: 'rgba(250,234,236,0.18)',
     fill: '#f3a397',
     button: 'rgba(98,60,82,0.94)',
-    /** Primary buttons on the cards: this scene's second accent (its progress colour), with black text */
+    /** Primary buttons on the cards: this scene's second accent (its progress color), with black text */
     cta: '#f3a397',
     ctaText: '#000000',
   },

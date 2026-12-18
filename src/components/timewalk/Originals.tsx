@@ -52,7 +52,7 @@ export function OriginalNames({ names, onGoTo, dark = false }: { names: Original
   );
 }
 
-/** An object to hold: a 3D scan in Sketchfab's viewer, credited as its licence requires */
+/** An object to hold: a 3D scan in Sketchfab's viewer, credited as its license requires */
 export function ArtifactViewer({ artifact, onGoTo, dark = false }: { artifact: Artifact3D; onGoTo: (ref: BibleReference) => void; dark?: boolean }) {
   const [open, setOpen] = useState(false);
   const page = `https://sketchfab.com/3d-models/${artifact.sketchfabId}`;

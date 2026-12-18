@@ -18,7 +18,7 @@ import { TryAgainNote } from '@/components/ui/try-again-note';
 
 const placeName = (n: string) => n.replace(/\s*\([^)]*\)\s*$/, '');
 
-/** The light of the hour, and the colour of the season, laid over the photo */
+/** The light of the hour, and the color of the season, laid over the photo */
 const LIGHT: Record<string, string> = {
   dawn: 'linear-gradient(to bottom, rgba(255,170,130,.28), rgba(120,90,140,.10) 45%, rgba(10,8,20,.55))',
   day: 'linear-gradient(to bottom, rgba(255,240,210,.06), rgba(0,0,0,0) 40%, rgba(0,0,0,.55))',
@@ -50,7 +50,7 @@ function phrases(text: string): string[] {
 
 /**
  * "Be there": one moment, full screen. The place as it is today (slowly panning, in the light of the
- * hour and the colour of the season) or the real night sky over it; the verse appearing phrase by
+ * hour and the color of the season) or the real night sky over it; the verse appearing phrase by
  * phrase; Sophia's picture of the setting (and her voice); what has been found there, and how artists
  * have imagined it. Imagined parts are labeled.
  */

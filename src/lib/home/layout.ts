@@ -37,14 +37,14 @@ export const CARD_INFO: Record<CardId, { name: string; about: string }> = {
   week: { name: 'This week', about: 'Your week at a glance' },
 };
 
-/** Every centre card someone could choose (Prepare to lead only for those who lead) */
+/** Every center card someone could choose (Prepare to lead only for those who lead) */
 const ALL_CENTER: CenterId[] = ['path', 'intention', 'study', 'continue', 'timewalk', 'constellation', 'journal', 'community', 'breathe', 'deeper', 'lead', 'word', 'wholeness'];
 const LEFT: LeftId[] = ['today', 'rhythm'];
 /** Cards that never show unless they choose them in Edit Home */
 export const OFF_BY_DEFAULT: CardId[] = ['intention', 'word', 'wholeness'];
 
 export interface Layout {
-  /** Their own centre order, once they've arranged it (otherwise the suggested order is used) */
+  /** Their own center order, once they've arranged it (otherwise the suggested order is used) */
   center?: CenterId[];
   left?: LeftId[];
   hidden: CardId[];
@@ -165,14 +165,14 @@ export function climbers(base: CardId[], adapted: CardId[]): CardId[] {
 
 // ---- The orders Home uses ----
 
-/** The centre cards their profile suggests, in order */
+/** The center cards their profile suggests, in order */
 export function baseCenter(order: HomeCard[], opts: { breatheFirst: boolean }): CenterId[] {
   const rest = order.filter((c): c is Exclude<HomeCard, 'week'> => c !== 'week' && !(opts.breatheFirst && c === 'breathe'));
   // Cards that start hidden are offered to everyone, so Edit Home can add them
   return ['path', 'intention', ...rest, 'word', 'wholeness'];
 }
 
-/** The suggested centre order for today (worked out once a day, so it never shuffles mid-visit) */
+/** The suggested center order for today (worked out once a day, so it never shuffles mid-visit) */
 export function suggestedCenter(base: CenterId[], now = new Date()): CenterId[] {
   if (!adaptOn()) return base;
   const day = now.toDateString();
@@ -183,7 +183,7 @@ export function suggestedCenter(base: CenterId[], now = new Date()): CenterId[] 
   return order;
 }
 
-/** Every centre card on offer for them (Prepare to lead only when they lead) */
+/** Every center card on offer for them (Prepare to lead only when they lead) */
 export const everyCenter = (base: CenterId[]): CenterId[] => [...base, ...ALL_CENTER.filter(c => !base.includes(c) && c !== 'lead')];
 
 /** A starting layout, from the suggested order */
