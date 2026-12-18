@@ -7,8 +7,8 @@ import { ChevronRight } from 'lucide-react';
 import { useTimePeriod } from '@/lib/timeAwareness';
 import { dateKey, getActivities, removeActivity } from '@/lib/activityLog';
 import { formatDay, getActivePlan, getPlanDay, getTodayPlanDay, type PlanDayState } from '@/lib/readingPlan';
-import { PRACTICES, checkIn, getPractice, getRhythm, isPracticeDone, orderForTime, type Practice } from '@/lib/today/practices';
-import { askAgain, setPlace, weekItems, weekSuggestion, type WeekItem } from '@/lib/wholeness/plan';
+import { checkIn, getPractice, getRhythm, isPracticeDone, orderForTime, type Practice } from '@/lib/today/practices';
+import { askAgain, weekItems, weekSuggestion, type WeekItem } from '@/lib/wholeness/plan';
 import { JOURNEYS_EVENT } from '@/lib/wholeness/journeys';
 import { WeekSuggestionBox } from '@/components/practices/WeekSuggestionBox';
 import { usePracticeRunner } from '@/components/rhythm/usePracticeRunner';
@@ -43,7 +43,6 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
   useEffect(() => {
     if (version) setRhythmIds(getRhythm());
   }, [version]);
-  const [editing, setEditing] = useState(false);
   const [guided, setGuided] = useState<GuidedPractice | null>(null);
 
   // "Pray for one minute" on the Start here card opens the guided prayer here
@@ -56,18 +55,14 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
     };
     window.addEventListener('home:start-practice', onStart);
     // "Build a daily rhythm" (where to begin): bring the card forward, open for choosing
-    const onBuild = () => {
-      const el = document.querySelector<HTMLElement>('[data-tour="rhythm-card"]');
-      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      el?.animate([{ boxShadow: '0 0 0 0 rgba(255,255,255,0)' }, { boxShadow: '0 0 0 3px rgba(255,255,255,0.4)' }, { boxShadow: '0 0 0 0 rgba(255,255,255,0)' }], { duration: 1400 });
-      setEditing(true);
-    };
+    // "Choose your daily practices" (where to begin): the Practices page
+    const onBuild = () => navigate('/practices');
     window.addEventListener('home:build-rhythm', onBuild);
     return () => {
       window.removeEventListener('home:start-practice', onStart);
       window.removeEventListener('home:build-rhythm', onBuild);
     };
-  }, []);
+  }, [navigate]);
 
   // Fade the list's top or bottom edge only when there's more to scroll that way
   const listRef = useRef<HTMLDivElement>(null);
@@ -87,7 +82,7 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
     ro.observe(el);
     if (el.firstElementChild) ro.observe(el.firstElementChild);
     return () => ro.disconnect();
-  }, [updateFade, editing, rhythmIds]);
+  }, [updateFade, rhythmIds]);
   const fadeMask = fade.top || fade.bottom
     ? (() => {
         const m = `linear-gradient(to bottom, ${fade.top ? 'transparent 0, #000 24px' : '#000 0'}, ${fade.bottom ? '#000 calc(100% - 56px), transparent calc(100% - 8px)' : '#000 100%'})`;
@@ -160,7 +155,7 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
       <div className="flex shrink-0 items-center justify-between gap-3">
         <p className={`${TYPE.label} text-white`}>
           YOUR PRACTICES
-          {practices.length > 0 && !editing && !gentle && (
+          {practices.length > 0 && !gentle && (
             <span className="font-normal normal-case tracking-normal" style={{ color: r.heading }}>
               {' '}
               · {doneCount} of {practices.length} today
@@ -168,75 +163,18 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
           )}
         </p>
         <span className="flex items-center gap-4">
-          {!editing && (
-            <button type="button" onClick={() => navigate('/rhythm', { state: { adjust: true } })} className={`font-medium text-white/75 hover:text-white ${TYPE.body}`}>
-              Times
-            </button>
-          )}
-          <button type="button" data-tour-id="rhythm-edit" onClick={() => setEditing(e => !e)} className={`font-medium text-white/75 hover:text-white ${TYPE.body}`}>
-            {editing ? 'Done' : 'Edit'}
+          <button type="button" onClick={() => navigate('/rhythm', { state: { adjust: true } })} className={`font-medium text-white/75 hover:text-white ${TYPE.body}`}>
+            Times
+          </button>
+          <button type="button" data-tour-id="rhythm-edit" onClick={() => navigate('/practices')} className={`font-medium text-white/75 hover:text-white ${TYPE.body}`}>
+            Edit
           </button>
         </span>
       </div>
 
       {/* The header stays put; the practices scroll under it, fading at the edges when there's more */}
       <div ref={listRef} onScroll={updateFade} className="home-scroll -mx-8 -mb-8 min-h-0 flex-1 overflow-y-auto px-8 pb-8" style={fadeMask}>
-      {editing ? (
-        <ul className="flex flex-col gap-4">
-          <li className={`${TYPE.label} text-white/80`}>EVERY DAY</li>
-          {PRACTICES.filter(p => p.cadence === 'daily' || rhythmIds.includes(p.id)).map(p => {
-            const on = rhythmIds.includes(p.id);
-            return (
-              <li key={p.id}>
-                <button
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => {
-                    setPlace(p, on ? null : 'daily');
-                    setRhythmIds(getRhythm());
-                  }}
-                  className="flex w-full items-start gap-3.5 text-left"
-                >
-                  {box(on)}
-                  <span className="flex min-w-0 flex-1 flex-col gap-px text-white">
-                    <span className={`font-medium ${TYPE.bodyL}`}>{p.name}</span>
-                    <span className={`${TYPE.small} opacity-90`}>{p.description}</span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-          {week.some(i => i.kind === 'practice') && <li className={`mt-3 ${TYPE.label} text-white/80`}>THIS WEEK</li>}
-          {week.flatMap(i =>
-            i.kind === 'practice'
-              ? [
-                  <li key={i.practice.id}>
-                    <button
-                      type="button"
-                      aria-pressed
-                      onClick={() => {
-                        setPlace(i.practice, null);
-                        refresh();
-                      }}
-                      className="flex w-full items-start gap-3.5 text-left"
-                    >
-                      {box(true)}
-                      <span className="flex min-w-0 flex-1 flex-col gap-px text-white">
-                        <span className={`font-medium ${TYPE.bodyL}`}>{i.practice.name}</span>
-                        <span className={`${TYPE.small} opacity-90`}>{i.place === 'weekly' ? 'Every week' : 'Just this week'}</span>
-                      </span>
-                    </button>
-                  </li>,
-                ]
-              : []
-          )}
-          <li>
-            <button type="button" onClick={() => navigate('/practices')} className={`flex items-center gap-1 font-medium text-white/75 hover:text-white ${TYPE.body}`}>
-              Browse all practices <ChevronRight className="size-4" />
-            </button>
-          </li>
-        </ul>
-      ) : practices.length === 0 ? (
+      {practices.length === 0 ? (
         <p className={`${TYPE.body} text-white/80`}>No daily practices yet. Tap Edit to choose a few.</p>
       ) : (
         <ul className="flex flex-col gap-5">
@@ -266,7 +204,7 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
           })}
         </ul>
       )}
-      {!editing && week.length > 0 && (
+      {week.length > 0 && (
         <div className="mt-7 flex flex-col gap-4">
           <p className={`${TYPE.label} text-white/80`}>THIS WEEK</p>
           <ul className="flex flex-col gap-5">
@@ -290,16 +228,14 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
           </ul>
         </div>
       )}
-      {!editing && (
-        <div className="mt-7">
-          <WeekSuggestionBox tone="home" version={version} onDone={refresh} />
-          {suggestion?.status === 'dismissed' && (
-            <button type="button" onClick={() => (askAgain(), refresh())} className={`flex items-center gap-1 font-medium text-white/70 hover:text-white ${TYPE.small}`}>
-              Ask Sophia for this week <ChevronRight className="size-4" />
-            </button>
-          )}
-        </div>
-      )}
+      <div className="mt-7">
+        <WeekSuggestionBox tone="home" version={version} onDone={refresh} />
+        {suggestion?.status === 'dismissed' && (
+          <button type="button" onClick={() => (askAgain(), refresh())} className={`flex items-center gap-1 font-medium text-white/70 hover:text-white ${TYPE.small}`}>
+            Ask Sophia for this week <ChevronRight className="size-4" />
+          </button>
+        )}
+      </div>
       </div>
       {createPortal(runner.players, document.body)}
 
