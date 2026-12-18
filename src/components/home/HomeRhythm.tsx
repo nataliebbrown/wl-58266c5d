@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useExperience } from '@/lib/experience';
 import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
 import { useTimePeriod } from '@/lib/timeAwareness';
@@ -132,6 +132,18 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
     // Memory verses, a thought taken captive, a prayer walk: their own players
     runner.begin(p);
   };
+  // A reminder's "Begin" (src/components/rhythm/useRhythmReminders.ts): start that practice here
+  const location = useLocation();
+  const startFromReminder = (location.state as { startPractice?: string } | null)?.startPractice;
+  const startRef = useRef(startPractice);
+  startRef.current = startPractice;
+  useEffect(() => {
+    if (!startFromReminder) return;
+    const { startPractice: _, ...rest } = location.state as Record<string, unknown>;
+    navigate(location.pathname, { replace: true, state: Object.keys(rest).length ? rest : null });
+    const p = getPractice(startFromReminder);
+    if (p) startRef.current(p);
+  }, [startFromReminder]); // eslint-disable-line react-hooks/exhaustive-deps
   const startWeekItem = (item: WeekItem) => (item.kind === 'journey' ? navigate(`/practices/journey/${item.journey.id}`) : startPractice(item.practice));
 
   const detail = (p: Practice) => {

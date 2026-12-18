@@ -8,6 +8,7 @@
 
 import { STARS, STAR_IDS, getStar } from './stars';
 import { starsForPassage } from './passageStars';
+import { appAwareOn } from '@/lib/sophia/awareness';
 
 export type LightSource = 'reading' | 'plan' | 'discovery' | 'study' | 'highlight' | 'insight' | 'portrait' | 'journal' | 'chat' | 'practice';
 
@@ -105,6 +106,55 @@ export function addLight(m: { stars: string[]; source: LightSource; label: strin
     /* not in a browser */
   }
   return moment;
+}
+
+// ---- Taking light back (a deleted entry leaves the sky) ----
+
+const REMOVED_KEY = 'wl-constellation-removed';
+const MAX_REMOVED = 5000;
+
+/** Ids of moments taken back on purpose, so syncing never brings them back */
+export function getRemovedIds(): Set<string> {
+  try {
+    const raw = localStorage.getItem(REMOVED_KEY);
+    const ids: unknown = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(ids) ? ids.filter((x): x is string => typeof x === 'string') : []);
+  } catch {
+    return new Set();
+  }
+}
+
+export function rememberRemoved(ids: Iterable<string>) {
+  const all = getRemovedIds();
+  const before = all.size;
+  for (const id of ids) all.add(id);
+  if (all.size === before) return;
+  try {
+    localStorage.setItem(REMOVED_KEY, JSON.stringify([...all].slice(-MAX_REMOVED)));
+  } catch {
+    /* storage full */
+  }
+}
+
+/**
+ * Take back the light from these pieces (by refId), e.g. when a journal entry or
+ * portrait is deleted. Returns what was removed, so a restore can put it back.
+ */
+export function removeLight(refIds: string[]): LightMoment[] {
+  const gone = new Set(refIds);
+  const all = getMoments();
+  const removed = all.filter(m => m.refId && gone.has(m.refId));
+  if (!removed.length) return [];
+  rememberRemoved(removed.map(m => m.id));
+  replaceMoments(all.filter(m => !(m.refId && gone.has(m.refId))));
+  return removed;
+}
+
+/** Put light back (restoring a deleted entry): as new moments, on their original dates */
+export function restoreLight(moments: LightMoment[]) {
+  for (const m of moments) {
+    addLight({ stars: m.stars, source: m.source, label: m.label, ref: m.ref, refId: m.refId, at: m.at, weight: m.weight, tender: m.tender, replace: true });
+  }
 }
 
 /** Light from a passage (reading, plan, highlight, discovery…) */
@@ -311,7 +361,8 @@ export function noticings(moments = getMoments(), now = Date.now()): Noticing[] 
 
 /** For Sophia: where the reader is, so she can lean in gently (never presume, always invite) */
 export function constellationContext(moments = getMoments(), now = Date.now()): string {
-  if (!moments.length) return '';
+  // Only once they've let Sophia see what they're doing in the app
+  if (!appAwareOn() || !moments.length) return '';
   const n = noticings(moments, now);
   // Something they wrote this week sounded heavy
   const tender = moments.some(m => m.tender && now - new Date(m.at).getTime() < 7 * DAY);

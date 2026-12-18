@@ -15,4 +15,12 @@ describe('syncing the constellation', () => {
     const out = mergeMoments([m('l-100-a', '2026-12-01T00:00:00Z', 'journal-7')], [m('l-200-b', '2026-12-01T00:00:00Z', 'journal-7')]);
     expect(out.map(x => x.id)).toEqual(['l-200-b']);
   });
+
+  it('never brings back a moment that was taken back (its entry deleted), on either device', () => {
+    const a = [m('l-1-a', '2026-12-01T00:00:00Z', 'journal:x'), m('l-2-b', '2026-12-02T00:00:00Z')];
+    const b = [m('l-1-a', '2026-12-01T00:00:00Z', 'journal:x'), { id: 'l-2-b', at: '2026-12-02T00:00:00Z', removed: true } as never];
+    expect(mergeMoments(a, b).map(x => x.id)).toEqual(['l-1-a']);
+    expect(mergeMoments(a, [], new Set(['l-1-a'])).map(x => x.id)).toEqual(['l-2-b']);
+  });
 });
+

@@ -15,7 +15,7 @@ import { dateKey, getActivities } from '@/lib/activityLog';
 import { PRACTICES, getPractice, getRhythm, getWeekly, isDoneThisWeek, saveRhythm, saveWeekly, timesDoneSince, type Practice } from '@/lib/today/practices';
 import type { AreaId } from './areas';
 import { checkThisWeek, currentFocus, getChecks, getWholenessProfile, weekOf } from './weekly';
-import { JOURNEYS, allDays, getJourney, journeysUnderway, nextDay, progressOf } from './journeys';
+import { JOURNEYS, allDays, getJourney, journeyState, journeysUnderway, nextDay, progressOf } from './journeys';
 import type { Journey } from './types';
 
 export type Place = 'daily' | 'weekly' | 'this-week';
@@ -80,6 +80,14 @@ export function setPlace(p: Practice, place: Place | null) {
   changed();
 }
 
+/** The day's practices from the clock, in order: each one only in Every day (out of the weekly lists) */
+export function setDaily(ids: string[]) {
+  saveRhythm(ids);
+  saveWeekly(getWeekly().filter(id => !ids.includes(id)));
+  saveThisWeek(getThisWeek().filter(id => !ids.includes(id)));
+  changed();
+}
+
 /** The place a practice is first offered: its usual cadence */
 export const usualPlace = (p: Practice): Place => (p.cadence === 'daily' ? 'daily' : p.cadence === 'weekly' ? 'weekly' : 'this-week');
 
@@ -98,13 +106,15 @@ export type WeekItem =
   | { kind: 'practice'; practice: Practice; place: 'weekly' | 'this-week'; done: boolean }
   | { kind: 'journey'; journey: Journey; status: string; done: boolean };
 
-export function journeyStatus(j: Journey): { text: string; active: boolean; finished: boolean } {
+export function journeyStatus(j: Journey): { text: string; active: boolean; finished: boolean; redirected: boolean } {
   const p = progressOf(j.id);
   const n = allDays(j).length;
+  const state = journeyState(j, p);
+  if (state === 'finished') return { text: 'Finished', active: false, finished: true, redirected: false };
+  if (state === 'redirected') return { text: 'Another way suggested', active: false, finished: false, redirected: true };
   const next = p ? nextDay(j, p) : null;
-  if (!p) return { text: `${n} ${n === 1 ? 'day' : 'days'} · ${j.minutesPerDay} min a day`, active: false, finished: false };
-  if (p.finishedAt || !next) return { text: 'Finished', active: false, finished: true };
-  return { text: `Day ${next.number} of ${n}`, active: true, finished: false };
+  if (state === 'underway' && next) return { text: `Day ${next.number} of ${n}`, active: true, finished: false, redirected: false };
+  return { text: `${n} ${n === 1 ? 'day' : 'days'} · ${j.minutesPerDay} min a day`, active: false, finished: false, redirected: false };
 }
 
 /** Journeys they're on first, then every-week practices, then just-this-week ones */
@@ -114,6 +124,8 @@ export function weekItems(events = getActivities(), now = new Date()): WeekItem[
   const journeys = journeyIds
     .map(getJourney)
     .filter((j): j is Journey => !!j)
+    // Not for them (a safety answer suggested another way): nothing to do this week
+    .filter(j => journeyState(j) !== 'redirected')
     .map(j => {
       const s = journeyStatus(j);
       return { kind: 'journey' as const, journey: j, status: s.text, done: s.finished };
@@ -202,7 +214,7 @@ export function suggestForWeek(now = new Date()): SuggestedItem[] {
   const underway = new Set(journeysUnderway().map(j => j.id));
   for (const j of JOURNEYS) {
     // Food fasts are chosen, never suggested (they ask health questions first)
-    if (FOOD_FASTS.includes(j.id) || underway.has(j.id) || placed.has(`journey:${j.id}`) || progressOf(j.id)?.finishedAt) continue;
+    if (FOOD_FASTS.includes(j.id) || underway.has(j.id) || placed.has(`journey:${j.id}`) || ['finished', 'redirected'].includes(journeyState(j))) continue;
     const state = stateOf(j.area);
     if (j.area !== focus && state !== 'care') continue;
     const score = 4 + (j.area === focus ? 1 : 0) + (state === 'care' ? 1 : 0) + jitter(week, j.id) * 1.5 - (allDays(j).length > 14 ? 0.5 : 0);

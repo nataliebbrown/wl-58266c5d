@@ -541,8 +541,8 @@ export function HomeDashboard() {
     }
   };
 
-  // Placeholder until every profile has a name
-  const name = data.quiz.name?.trim() || 'Nia';
+  // Their name if they gave one (onboarding or Settings); with none, Home just says hello
+  const name = data.quiz.name?.trim() || '';
   const date = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 
   const desktop = isDesktop;
@@ -558,7 +558,7 @@ export function HomeDashboard() {
   const salutation = hour >= 5 && hour < 12 ? 'Good morning' : hour >= 12 && hour < 17 ? 'Good afternoon' : 'Good evening';
   const greeting = (
     <h1 className={`lg:whitespace-nowrap ${TYPE.display}`} style={{ color: theme.greeting }}>
-      {`${salutation}, ${name}`}
+      {name ? `${salutation}, ${name}` : salutation}
     </h1>
   );
   const dateLine = (

@@ -9,6 +9,7 @@ import { getChapterWords } from '@/lib/originalLanguage';
 import { fetchCrossRefs } from '@/lib/studyResources';
 import { getChapterPlaces } from '@/lib/bibleGeo';
 import type { Teaching, TeachingRequest } from './types';
+import { AiRequestError, TEACHING_TIMEOUT_MS, postJson, serverMessage } from '@/lib/aiRequest';
 
 const FUNCTION_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/sophia-teaching`;
 const LOCAL_KEY = 'wl-teachings';
@@ -85,21 +86,16 @@ export async function requestTeaching(req: TeachingRequest, signal?: AbortSignal
   const local = getLocalTeaching(teachingId(req));
   if (local?.verses && (local.context === null || local.context?.parts)) return local;
   const g = await grounding(req);
-  let res: Response;
+  let res: { ok: boolean; body: { teaching?: Teaching; error?: string } };
   try {
-    res = await fetch(FUNCTION_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}` },
-      body: JSON.stringify({ ...req, ...g }),
-      signal,
-    });
+    // Teaching a block can take ~35 seconds; after 75 it's stuck
+    res = await postJson(FUNCTION_URL, { ...req, ...g }, { signal, timeoutMs: TEACHING_TIMEOUT_MS });
   } catch (e) {
     if ((e as Error).name === 'AbortError') throw e;
-    throw new TeachingError("Couldn't reach Sophia. Check your connection and try again.");
+    throw new TeachingError(e instanceof AiRequestError ? e.message : 'Couldn’t reach Sophia. Check your connection and try again.');
   }
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok || !body.teaching) throw new TeachingError(body.error ?? 'Something went wrong with this teaching. Please try again.');
-  const t = body.teaching as Teaching;
+  if (!res.ok || !res.body.teaching) throw new TeachingError(serverMessage(res.body, 'Something went wrong with this teaching. Please try again.'));
+  const t = res.body.teaching;
   keepLocal(t);
   return t;
 }

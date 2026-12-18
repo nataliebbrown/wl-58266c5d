@@ -94,10 +94,13 @@ const SUGGESTIONS = ['Genesis', 'Grace', 'Prayer', 'Covenant'];
 
 interface SearchOverlayProps {
   isOpen: boolean;
-  onClose: () => void;
+  /** `navigating` is true when a result was chosen (the app is about to go there) */
+  onClose: (navigating?: boolean) => void;
+  /** Fills the search box when it opens (the /search?q= page) */
+  initialQuery?: string;
 }
 
-export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
+export function SearchOverlay({ isOpen, onClose, initialQuery }: SearchOverlayProps) {
   const [query, setQuery] = useState('');
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
     new Set(),
@@ -129,6 +132,11 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
       setVerseSearchLoading(false);
     }
   }, [isOpen]);
+
+  // Start from the given query (e.g. /search?q=John 3:16)
+  useEffect(() => {
+    if (isOpen && initialQuery) setQuery(initialQuery);
+  }, [isOpen, initialQuery]);
 
   // Auto-focus input when overlay opens
   useEffect(() => {
@@ -293,7 +301,7 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
   const handleSelect = useCallback(
     (result: SearchResult) => {
       if (query.trim()) addRecentSearch(query.trim());
-      onClose();
+      onClose(true);
       navigate(
         result.navigateTo,
         result.navigateState ? { state: result.navigateState } : undefined,
@@ -305,7 +313,7 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
   const handlePassageNavigate = useCallback(() => {
     if (!passageRef) return;
     if (query.trim()) addRecentSearch(query.trim());
-    onClose();
+    onClose(true);
     navigate('/bible', {
       state: { initialReference: passageRef },
     });
@@ -368,7 +376,7 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
                 )}
               </div>
               <button
-                onClick={onClose}
+                onClick={() => onClose()}
                 className="flex-shrink-0 text-sm text-foreground/45 hover:text-foreground/70 transition-colors"
               >
                 Cancel
@@ -413,7 +421,7 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
                           onToggleExpand={() => toggleCategory('verse-search')}
                           onNavigate={(ref) => {
                             if (query.trim()) addRecentSearch(query.trim());
-                            onClose();
+                            onClose(true);
                             navigate('/bible', { state: { initialReference: ref } });
                           }}
                         />

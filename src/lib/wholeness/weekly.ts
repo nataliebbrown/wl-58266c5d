@@ -54,8 +54,33 @@ const write = (key: string, value: unknown) => {
 };
 
 export const getWholenessProfile = (): WholenessProfile => read<WholenessProfile>(PROFILE_KEY, {});
-export function setWholenessProfile(patch: Partial<WholenessProfile>) {
-  write(PROFILE_KEY, { ...getWholenessProfile(), ...patch });
+export function setWholenessProfile(patch: Partial<WholenessProfile>, now = new Date()) {
+  const before = getWholenessProfile();
+  // A new check-in day moves the start of this week: what this week already holds moves with it
+  if (patch.day !== undefined && patch.day !== before.day) rekeyWeek(weekOf(now, before.day ?? 0), weekOf(now, patch.day));
+  write(PROFILE_KEY, { ...before, ...patch });
+}
+
+/** This week's things are stored by the week's first day; keep them when that day changes */
+const WEEK_KEYED = ['wl-this-week', 'wl-week-suggestion'];
+function rekeyWeek(from: string, to: string) {
+  if (from === to) return;
+  const set = (key: string, value: unknown) => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      /* storage unavailable */
+    }
+  };
+  // Just this week, and Sophia's suggestion for it (src/lib/wholeness/plan.ts)
+  for (const key of WEEK_KEYED) {
+    const v = read<{ week?: string } | null>(key, null);
+    if (v && v.week === from) set(key, { ...v, week: to });
+  }
+  // This week's check-in (one a week: it takes the new week's place)
+  const checks = getChecks();
+  if (checks.some(c => c.week === from)) set(CHECKS_KEY, checks.filter(c => c.week !== to).map(c => (c.week === from ? { ...c, week: to } : c)));
+  if (read<string | null>(SKIPPED_KEY, null) === from) set(SKIPPED_KEY, to);
 }
 
 export const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

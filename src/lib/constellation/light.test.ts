@@ -56,6 +56,9 @@ describe('the constellation', () => {
     expect(season(getMoments(), NOW)[0]).toMatch(/hope|peace/);
     expect(shift(getMoments(), NOW)).toEqual({ from: 'provider', to: expect.stringMatching(/hope|peace/) });
     expect(newStars(getMoments(), NOW)).not.toContain('provider');
+    // Only once they've let Sophia see what they're doing
+    expect(constellationContext(getMoments(), NOW)).toBe('');
+    store.set('wl-sophia-app-aware', 'on');
     expect(constellationContext(getMoments(), NOW)).toContain('God of hope');
   });
 

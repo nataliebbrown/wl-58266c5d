@@ -12,6 +12,7 @@ import { TYPE } from '@/components/home/homeTheme';
 import { CrisisModal } from '@/components/chat/CrisisModal';
 import { GOD_WORDS, HEART_AREAS, HEART_WORDS, nearest, saveCheckIn, shapeOf, skipToday, sophiaReply, type GodWord, type HeartWord } from '@/lib/checkin/checkin';
 import { CrisisCard } from '@/components/safety/CrisisCard';
+import { useLeaveGuard } from '@/components/today/useLeaveGuard';
 
 const NoiseOrb = lazy(() => import('@/components/NoiseOrb'));
 const clamp = (v: number) => Math.max(-1, Math.min(1, v));
@@ -48,13 +49,11 @@ export function DailyCheckIn({ onDone }: { onDone: () => void }) {
     skipToday();
     onDone();
   };
-  // Escape skips for today (unless the crisis dialog is open)
+  // Escape, a click outside or Skip skips for today; once they've moved the light or written, it
+  // asks first (and Escape is the crisis dialog's while it's open)
   const downOutside = useRef(false);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !crisis && skip();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
+  const dirty = step !== 'heart' || heart.x !== 0 || heart.y !== 0 || !!note.trim();
+  const guard = useLeaveGuard(dirty, skip, { escape: !crisis, dark: true });
 
   return createPortal(
     // A dialog over a dimmed Home: Escape or a click outside skips for today
@@ -62,7 +61,7 @@ export function DailyCheckIn({ onDone }: { onDone: () => void }) {
       className="dark fixed inset-0 z-[70] flex items-center justify-center bg-black/55 p-4 text-white backdrop-blur-[3px]"
       onPointerDown={e => (downOutside.current = e.target === e.currentTarget)}
       onClick={e => {
-        if (downOutside.current && e.target === e.currentTarget) skip();
+        if (downOutside.current && e.target === e.currentTarget) guard.request();
       }}
     >
       <div
@@ -75,7 +74,7 @@ export function DailyCheckIn({ onDone }: { onDone: () => void }) {
         <header className="flex w-full items-center justify-between">
           <p className={`${TYPE.label} text-white/65`}>{step === 'heart' ? '1 of 2' : step === 'god' ? '2 of 2' : 'Today'}</p>
           {step !== 'done' && (
-            <button type="button" onClick={skip} className={`rounded-full bg-white/10 px-3.5 py-1.5 text-white/80 hover:bg-white/15 ${TYPE.small}`}>
+            <button type="button" onClick={() => guard.request()} className={`rounded-full bg-white/10 px-3.5 py-1.5 text-white/80 hover:bg-white/15 ${TYPE.small}`}>
               Skip for today
             </button>
           )}
@@ -142,6 +141,7 @@ export function DailyCheckIn({ onDone }: { onDone: () => void }) {
         </AnimatePresence>
       </div>
       <CrisisModal open={crisis} onOpenChange={setCrisis} level="low" />
+      {guard.confirm}
     </div>,
     document.body
   );

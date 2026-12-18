@@ -5,6 +5,7 @@
 // (sophia-reach) and shared.
 
 import type { BibleReference } from '@/lib/bibleApi';
+import { AiRequestError, postJson, serverMessage } from '@/lib/aiRequest';
 
 const FUNCTION_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/sophia-reach`;
 
@@ -26,14 +27,9 @@ export function getReach(book: string, chapter: number, verse: number | null, li
   const key = JSON.stringify(body);
   let p = known.get(key);
   if (!p) {
-    p = fetch(FUNCTION_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}` },
-      body: JSON.stringify(body),
-    }).then(async res => {
-      const out = await res.json().catch(() => ({}));
-      if (!res.ok || !out.reach) throw new Error(out.error ?? 'Couldn’t explain these links.');
-      return out.reach as Reach;
+    p = postJson<{ reach?: Reach; error?: string }>(FUNCTION_URL, body).then(({ ok, body: out }) => {
+      if (!ok || !out.reach) throw new AiRequestError(serverMessage(out, 'Sophia couldn’t explain these links just now.'));
+      return out.reach;
     });
     p.catch(() => known.delete(key));
     known.set(key, p);

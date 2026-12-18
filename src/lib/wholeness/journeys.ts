@@ -21,6 +21,8 @@ export interface JourneyProgress {
   done: string[];
   /** Safety answers by part ('journey' for the whole journey): passed, or redirected */
   safety: Record<string, 'ok' | 'redirected'>;
+  /** They began day 1 (answering the safety questions alone isn't beginning) */
+  begun?: boolean;
   finishedAt?: string;
 }
 
@@ -48,7 +50,8 @@ export const progressOf = (id: string): JourneyProgress | null => readAll()[id] 
 
 export function startJourney(id: string) {
   const all = readAll();
-  if (!all[id] || all[id].finishedAt) all[id] = { startedAt: new Date().toISOString(), done: [], safety: all[id]?.safety ?? {} };
+  if (!all[id] || all[id].finishedAt) all[id] = { startedAt: new Date().toISOString(), done: [], safety: all[id]?.safety ?? {}, begun: true };
+  else all[id] = { ...all[id], begun: true };
   writeAll(all);
 }
 
@@ -63,6 +66,9 @@ export function answerSafety(id: string, part: string, result: 'ok' | 'redirecte
   const all = readAll();
   const p = all[id] ?? { startedAt: new Date().toISOString(), done: [], safety: {} };
   p.safety = { ...p.safety, [part]: result };
+  // A later part set aside for safety, after days already walked: the journey is complete
+  const j = getJourney(id);
+  if (result === 'redirected' && j && p.done.length && !p.finishedAt && !nextDay(j, p)) p.finishedAt = new Date().toISOString();
   all[id] = p;
   writeAll(all);
 }
@@ -101,11 +107,24 @@ export function completeDay(j: Journey, part: JourneyPart, index: number) {
   writeAll(all);
 }
 
-/** Journeys underway (started, not finished) */
-export const journeysUnderway = () => JOURNEYS.filter(j => {
-  const p = progressOf(j.id);
-  return p && !p.finishedAt && p.safety.journey !== 'redirected';
-});
+/**
+ * Where they are with a journey:
+ *   new: not begun (safety questions answered or not)
+ *   underway: day 1 begun or done, days still to come
+ *   finished: every day they could walk is done (a part set aside for safety counts as complete)
+ *   redirected: a safety answer meant another way was suggested before any day was walked
+ */
+export type JourneyState = 'new' | 'underway' | 'finished' | 'redirected';
+export function journeyState(j: Journey, p = progressOf(j.id)): JourneyState {
+  if (!p) return 'new';
+  if (p.finishedAt) return 'finished';
+  if (nextDay(j, p)) return p.begun || p.done.length ? 'underway' : 'new';
+  if (p.done.length) return 'finished';
+  return Object.values(p.safety).includes('redirected') ? 'redirected' : 'new';
+}
+
+/** Journeys underway (begun, not finished, not redirected) */
+export const journeysUnderway = () => JOURNEYS.filter(j => journeyState(j) === 'underway');
 
 /** A day, as a guided practice: the teaching and passage, the day's steps, then back to God */
 export function dayPractice(j: Journey, part: JourneyPart, index: number): GuidedPractice {

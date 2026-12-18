@@ -63,7 +63,7 @@ export function DiscoveryHero({ theme, discovery, name }: T & { name: string }) 
       </p>
       <span className="h-1" />
       <p className={TYPE.small} style={{ color: t.soft }}>
-        {`Welcome, ${name}. Something new in a passage you know.`}
+        {`Welcome${name ? `, ${name}` : ''}. Something new in a passage you know.`}
       </p>
       <span className="h-3" />
       <h2 className={TYPE.display} style={{ color: t.text }}>

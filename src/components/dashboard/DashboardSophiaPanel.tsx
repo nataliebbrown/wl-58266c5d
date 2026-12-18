@@ -7,6 +7,7 @@ import { CollapsingCardHeader } from './CollapsingCardHeader';
 import { useCollapsingHeader } from '@/hooks/useCollapsingHeader';
 import { ExpandButton } from '@/components/ui/ExpandButton';
 import { useSophiaChat } from '@/hooks/useSophiaChat';
+import { AppAwareAsk } from '@/components/sophia/AppAwareAsk';
 import { useConversations } from '@/hooks/useConversations';
 import { useUserProfile } from '@/hooks/useUserProfile';
 import { useDarkMode } from '@/components/layout/DarkModeContext';
@@ -403,6 +404,8 @@ export function DashboardSophiaPanel() {
 
         {/* Input + Link */}
         <div className="p-4 pt-2 space-y-3">
+          {/* Asked once: may Sophia see what they're doing in the app? */}
+          <AppAwareAsk compact onDark={isDarkMode} />
           <PillChatInput
             onSend={handleSend}
             isLoading={isTyping}

@@ -1,98 +1,66 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import {
-  getReflectionAnswers,
-  saveReflectionAnswer,
-  saveJournalEntry,
-  getJournalEntry,
-} from '@/lib/journalStorage';
+import { getReflectionAnswers, saveReflectionAnswer } from '@/lib/journalStorage';
 
 const DEBOUNCE_MS = 600;
 
 /**
  * Manages reflection answers for a lesson with debounced auto-save.
- * Also syncs answered reflections into the journal entry.
+ * Answers are kept on their own (the Journal tab shows them above the lesson's
+ * notes); they are never written into the notes, so neither overwrites the other.
  */
-export function useReflectionAnswers(lessonId: string, questions: string[]) {
+export function useReflectionAnswers(lessonId: string, _questions?: string[]) {
   const [answers, setAnswers] = useState<Record<number, string>>(() =>
     getReflectionAnswers(lessonId)
   );
   const [savingIndex, setSavingIndex] = useState<number | null>(null);
+  /** Questions whose answer the browser couldn't keep (the words stay on screen) */
+  const [failed, setFailed] = useState<Record<number, boolean>>({});
   const timersRef = useRef<Record<number, ReturnType<typeof setTimeout>>>({});
+  const pendingRef = useRef<Record<number, string>>({});
+  const lessonRef = useRef(lessonId);
 
-  // Reset when lessonId changes
+  const flush = useCallback(() => {
+    for (const [i, t] of Object.entries(timersRef.current)) {
+      clearTimeout(t);
+      const text = pendingRef.current[Number(i)];
+      if (text !== undefined) saveReflectionAnswer(lessonRef.current, Number(i), text);
+    }
+    timersRef.current = {};
+    pendingRef.current = {};
+  }, []);
+
+  // Another lesson: save what was waiting, then load its answers
   useEffect(() => {
+    if (lessonRef.current !== lessonId) flush();
+    lessonRef.current = lessonId;
     setAnswers(getReflectionAnswers(lessonId));
     setSavingIndex(null);
-    // Clear pending timers
-    Object.values(timersRef.current).forEach(clearTimeout);
-    timersRef.current = {};
-  }, [lessonId]);
-
-  const syncToJournal = useCallback(
-    (updatedAnswers: Record<number, string>) => {
-      // Build a formatted reflection section
-      const lines: string[] = [];
-      questions.forEach((q, i) => {
-        const answer = updatedAnswers[i];
-        if (answer && answer.trim()) {
-          lines.push(`Q: ${q}`);
-          lines.push(`A: ${answer.trim()}`);
-          lines.push('');
-        }
-      });
-
-      if (lines.length === 0) return;
-
-      const reflectionBlock = `--- Reflection Answers ---\n${lines.join('\n')}`;
-      const existingJournal = getJournalEntry(lessonId);
-
-      // Replace existing reflection block or append
-      const marker = '--- Reflection Answers ---';
-      if (existingJournal.includes(marker)) {
-        const before = existingJournal.slice(0, existingJournal.indexOf(marker)).trimEnd();
-        const updated = before ? `${before}\n\n${reflectionBlock}` : reflectionBlock;
-        saveJournalEntry(lessonId, updated);
-      } else {
-        const updated = existingJournal.trim()
-          ? `${existingJournal.trim()}\n\n${reflectionBlock}`
-          : reflectionBlock;
-        saveJournalEntry(lessonId, updated);
-      }
-    },
-    [lessonId, questions]
-  );
+    setFailed({});
+  }, [lessonId, flush]);
 
   const setAnswer = useCallback(
     (questionIndex: number, text: string) => {
       setAnswers(prev => ({ ...prev, [questionIndex]: text }));
       setSavingIndex(questionIndex);
+      pendingRef.current[questionIndex] = text;
 
-      // Clear existing timer for this question
       if (timersRef.current[questionIndex]) {
         clearTimeout(timersRef.current[questionIndex]);
       }
 
       timersRef.current[questionIndex] = setTimeout(() => {
-        saveReflectionAnswer(lessonId, questionIndex, text);
-        // Sync all answers to journal
-        setAnswers(current => {
-          const latest = { ...current, [questionIndex]: text };
-          syncToJournal(latest);
-          return current; // no state change, just reading
-        });
-        setSavingIndex(null);
+        const ok = saveReflectionAnswer(lessonId, questionIndex, text);
+        setFailed(prev => ({ ...prev, [questionIndex]: !ok }));
+        setSavingIndex(current => (current === questionIndex ? null : current));
         delete timersRef.current[questionIndex];
+        delete pendingRef.current[questionIndex];
       }, DEBOUNCE_MS);
     },
-    [lessonId, syncToJournal]
+    [lessonId]
   );
 
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      Object.values(timersRef.current).forEach(clearTimeout);
-    };
-  }, []);
+  // Leaving: nothing typed is lost to the wait
+  useEffect(() => flush, [flush]);
 
-  return { answers, setAnswer, savingIndex };
+  return { answers, setAnswer, savingIndex, failed };
 }

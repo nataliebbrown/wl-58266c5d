@@ -5,6 +5,7 @@
 // so they can be walked again without asking twice.
 
 import type { Theme } from './themes';
+import { AiRequestError, postJson, serverMessage } from '@/lib/aiRequest';
 
 const FUNCTION_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/sophia-thread`;
 const KEY = 'wl-sophia-threads';
@@ -43,13 +44,8 @@ export async function traceThread(topic: string): Promise<TraceResult> {
   const id = slug(topic);
   const kept = getSophiaThreads().find(t => t.id === id);
   if (kept) return { thread: kept };
-  const res = await fetch(FUNCTION_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}` },
-    body: JSON.stringify({ topic }),
-  });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error ?? 'Sophia couldn’t trace that just now. Please try again.');
+  const { ok, body } = await postJson<{ notFound?: string; thread?: unknown; error?: string }>(FUNCTION_URL, { topic });
+  if (!ok || (!body.notFound && !body.thread)) throw new AiRequestError(serverMessage(body, 'Sophia couldn’t trace that just now. Please try again.'));
   if (body.notFound) return { notFound: body.notFound };
   const t = body.thread as { title: string; summary: string; aboutGod: string; points: { book: string; chapter: number; verse: number; endVerse?: number; note: string }[] };
   const thread = {

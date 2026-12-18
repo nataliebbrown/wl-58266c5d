@@ -6,7 +6,7 @@
 
 import { useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { getMoments, replaceMoments, type LightMoment } from './light';
+import { getMoments, getRemovedIds, rememberRemoved, replaceMoments, type LightMoment } from './light';
 
 interface Row {
   id: string;
@@ -29,10 +29,16 @@ const table = () =>
 /** When a moment was made (ids are "l-<ms>-…") */
 const madeAt = (m: LightMoment) => Number(m.id.split('-')[1]) || new Date(m.at).getTime();
 
-/** Both copies together: each moment once, and for an edited entry only its newest reading */
-export function mergeMoments(a: LightMoment[], b: LightMoment[]): LightMoment[] {
+/** A moment taken back (its entry was deleted): kept in their account as a marker so no device brings it back */
+type Tombstone = { id: string; at: string; removed: true };
+const isTombstone = (m: unknown): m is Tombstone => !!m && typeof m === 'object' && (m as { removed?: unknown }).removed === true;
+
+/** Both copies together: each moment once, and for an edited entry only its newest reading. Removed moments stay removed. */
+export function mergeMoments(a: LightMoment[], b: LightMoment[], removed: Set<string> = new Set()): LightMoment[] {
+  const gone = new Set(removed);
+  for (const m of [...a, ...b]) if (isTombstone(m)) gone.add(m.id);
   const byId = new Map<string, LightMoment>();
-  for (const m of [...a, ...b]) if (m?.id && Array.isArray(m.stars)) byId.set(m.id, m);
+  for (const m of [...a, ...b]) if (m?.id && Array.isArray(m.stars) && !isTombstone(m) && !gone.has(m.id)) byId.set(m.id, m);
   const byRef = new Map<string, LightMoment>();
   const out: LightMoment[] = [];
   for (const m of byId.values()) {
@@ -54,14 +60,25 @@ export async function syncConstellation(userId: string): Promise<void> {
     const { data, error } = await table().select('id, data').eq('user_id', userId);
     if (error || !data) return;
     const local = getMoments();
-    const remote = data.map(r => r.data);
-    const merged = mergeMoments(local, remote);
+    const remoteAll = data.map(r => r.data as LightMoment | Tombstone);
+    const remoteTombstones = new Set(remoteAll.filter(isTombstone).map(t => t.id));
+    const remote = remoteAll.filter((m): m is LightMoment => !isTombstone(m));
+    // Taken back here or on another device
+    const removed = getRemovedIds();
+    for (const id of remoteTombstones) removed.add(id);
+    rememberRemoved(remoteTombstones);
+    const merged = mergeMoments(local, remote, removed);
     const keep = new Set(merged.map(m => m.id));
     const remoteIds = new Set(remote.map(m => m.id));
     const push = merged.filter(m => !remoteIds.has(m.id));
-    const drop = remote.filter(m => !keep.has(m.id)).map(m => m.id);
+    // Removed here: marked in their account (so other devices drop it too)
+    const mark: Tombstone[] = [...removed].filter(id => !remoteTombstones.has(id)).map(id => ({ id, at: remote.find(m => m.id === id)?.at ?? new Date().toISOString(), removed: true }));
+    const drop = remote.filter(m => !keep.has(m.id) && !removed.has(m.id)).map(m => m.id);
     for (let i = 0; i < push.length; i += 500) {
       await table().upsert(push.slice(i, i + 500).map(m => ({ user_id: userId, id: m.id, at: m.at, data: m })), { onConflict: 'user_id,id' });
+    }
+    for (let i = 0; i < mark.length; i += 500) {
+      await table().upsert(mark.slice(i, i + 500).map(t => ({ user_id: userId, id: t.id, at: t.at, data: t })), { onConflict: 'user_id,id' });
     }
     if (drop.length) await table().delete().eq('user_id', userId).in('id', drop);
     const localIds = new Set(local.map(m => m.id));

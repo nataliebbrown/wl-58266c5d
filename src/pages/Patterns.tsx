@@ -32,6 +32,8 @@ import { PersonCard } from '@/components/timewalk/PersonCard';
 import { PhotoCredit, PhotoThumb } from '@/components/timewalk/PhotoViewer';
 import { DraftBadge } from '@/components/timewalk/FindCard';
 import { useDraftPreview } from '@/components/timewalk/useDateSystem';
+import { friendlyError } from '@/lib/aiRequest';
+import { TryAgainNote } from '@/components/ui/try-again-note';
 
 const PENDING = 'These notes are being reviewed and will appear here soon. The data-driven views (Every connection, OT in the NT, Promised line, Word threads, People web) are ready now.';
 const INTRO_KEY = 'wl-patterns-intro-seen';
@@ -342,17 +344,20 @@ function TraceBox({ initialTopic, onTraced }: { initialTopic?: string | null; on
   const [topic, setTopic] = useState(initialTopic ?? '');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  /** It didn't work (no connection, too slow, Sophia busy): said kindly, with Try again */
+  const [failed, setFailed] = useState<{ topic: string; message: string } | null>(null);
   const trace = async (t: string) => {
     const q = t.trim();
     if (!q || busy) return;
     setBusy(true);
     setNote(null);
+    setFailed(null);
     try {
       const r = await traceThread(q);
       if ('thread' in r) onTraced(r.thread.id);
       else setNote(r.notFound);
     } catch (e) {
-      setNote((e as Error).message);
+      setFailed({ topic: q, message: friendlyError(e, 'Sophia couldn’t trace that just now. Please try again.') });
     } finally {
       setBusy(false);
     }
@@ -401,6 +406,7 @@ function TraceBox({ initialTopic, onTraced }: { initialTopic?: string | null; on
       )}
       {busy && <p className="mt-3 text-xs text-foreground/50">Sophia is tracing “{topic}” and checking each passage. This takes about half a minute.</p>}
       {note && <p className="mt-3 rounded-2xl bg-foreground/[0.04] px-4 py-3 text-sm leading-relaxed text-foreground/75">{note}</p>}
+      {failed && !busy && <TryAgainNote message={failed.message} onRetry={() => (setTopic(failed.topic), trace(failed.topic))} className="mt-3 rounded-2xl bg-foreground/[0.04] px-4" />}
     </section>
   );
 }

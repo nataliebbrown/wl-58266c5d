@@ -72,6 +72,8 @@ interface ReadingViewProps {
 export type BibleMode = 'read' | 'study';
 
 /** A chapter in view this long counts as reading Scripture for the day */
+/** Shown when the chapter can’t be fetched (never the raw server error) */
+const CHAPTER_LOAD_ERROR = 'We couldn’t load this chapter just now. Check your connection and try again.';
 const READ_COUNTS_AFTER_MS = 60_000;
 
 interface LoadedChapter {
@@ -574,7 +576,8 @@ export function ReadingView({
       })
       .catch(err => {
         if (cancelled) return;
-        setError(err.message);
+        console.error('Chapter failed to load:', err);
+        setError(CHAPTER_LOAD_ERROR);
         setInitialLoading(false);
       });
 
@@ -670,6 +673,8 @@ export function ReadingView({
           if (prev.find(c => c.chapter === next.chapter)) return prev;
           return [...prev, next];
         });
+      }).catch(() => {
+        /* the next chapter loads again as they scroll */
       });
     }
   }, [chapters.length, initialLoading, totalChapters, loadChapter, chapters]);
@@ -771,9 +776,9 @@ export function ReadingView({
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           if (entry.target === topEl) {
-            loadPreviousChapter();
+            loadPreviousChapter().catch(() => {});
           } else if (entry.target === bottomEl) {
-            loadNextChapter();
+            loadNextChapter().catch(() => {});
           }
         }
       },
@@ -1122,8 +1127,8 @@ export function ReadingView({
               <div className="w-6 h-6 border-2 border-hl-green/30 border-t-hl-green rounded-full animate-spin" />
             </div>
           ) : error ? (
-            <div className="text-center py-20">
-              <p className="text-destructive text-sm">{error}</p>
+            <div className="text-center py-20 px-4" role="alert">
+              <p className="text-sm text-foreground/70 max-w-sm mx-auto leading-relaxed">{error}</p>
               <Button
                 variant="outline"
                 size="sm"
@@ -1135,14 +1140,17 @@ export function ReadingView({
                     .then(loaded => {
                       setChapters([loaded]);
                       setInitialLoading(false);
+                      addToReadingHistory(reference.book, reference.chapter);
+                      lastReferenceRef.current = reference;
                     })
                     .catch(err => {
-                      setError(err.message);
+                      console.error('Chapter failed to load:', err);
+                      setError(CHAPTER_LOAD_ERROR);
                       setInitialLoading(false);
                     });
                 }}
               >
-                Retry
+                Try again
               </Button>
             </div>
           ) : (

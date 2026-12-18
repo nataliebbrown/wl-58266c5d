@@ -1,7 +1,7 @@
 import { Trash2 } from 'lucide-react';
 import { useLessonJournal } from '@/hooks/useLessonJournal';
 import { useGeneralJournal } from '@/hooks/useGeneralJournal';
-import { getReflectionAnswers } from '@/lib/journalStorage';
+import { getReflectionAnswers, SAVE_FAILED_MESSAGE } from '@/lib/journalStorage';
 import { CrisisCard } from '@/components/safety/CrisisCard';
 
 // ============ General Entry Editor ============
@@ -13,7 +13,7 @@ function GeneralEditor({
   entryId: string;
   onDelete: () => void;
 }) {
-  const { entry, setTitle, setText, isSaving } = useGeneralJournal(entryId);
+  const { entry, setTitle, setText, isSaving, saveFailed } = useGeneralJournal(entryId);
   if (!entry) return null;
 
   return (
@@ -27,9 +27,13 @@ function GeneralEditor({
           className="flex-1 text-sm font-medium text-foreground bg-transparent border-none outline-none placeholder:text-foreground/25"
         />
         <div className="flex items-center gap-2">
-          <span className="text-[10px] text-foreground/30">
-            {isSaving ? 'Saving...' : 'Saved'}
-          </span>
+          {!isSaving && saveFailed ? (
+            <span role="alert" className="text-[11px] text-destructive">{SAVE_FAILED_MESSAGE}</span>
+          ) : (
+            <span className="text-[10px] text-foreground/30">
+              {isSaving ? 'Saving...' : 'Saved'}
+            </span>
+          )}
           <button
             onClick={onDelete}
             className="p-1 rounded hover:bg-destructive/10 text-foreground/25 hover:text-destructive transition-colors"
@@ -62,7 +66,7 @@ function LessonEditor({
   lessonTitle: string;
   reflectionQuestions?: string[];
 }) {
-  const { text, setText, isSaving, lastSaved } = useLessonJournal(lessonId);
+  const { text, setText, isSaving, lastSaved, saveFailed } = useLessonJournal(lessonId);
   const reflectionAnswers = getReflectionAnswers(lessonId);
   const answeredQuestions = reflectionQuestions
     ? reflectionQuestions
@@ -97,9 +101,13 @@ function LessonEditor({
           <span className="text-[10px] font-medium text-foreground/30 uppercase tracking-wider">
             Notes
           </span>
-          <span className="text-[10px] text-foreground/30">
-            {isSaving ? 'Saving...' : lastSaved ? 'Saved' : ''}
-          </span>
+          {!isSaving && saveFailed ? (
+            <span role="alert" className="text-[11px] text-destructive">{SAVE_FAILED_MESSAGE}</span>
+          ) : (
+            <span className="text-[10px] text-foreground/30">
+              {isSaving ? 'Saving...' : lastSaved ? 'Saved' : ''}
+            </span>
+          )}
         </div>
         <textarea
           value={text}

@@ -4,6 +4,9 @@
 // what was written. Deleting moves a copy to Recently deleted for 30 days, and
 // restoring puts it back exactly where it came from.
 
+import { restoreLight, type LightMoment } from '@/lib/constellation/light';
+import { takeBackLight } from '@/lib/constellation/notice';
+
 const META_KEY = 'wl-journal-meta';
 const FOLDERS_KEY = 'wl-journal-folders';
 const TRASH_KEY = 'wl-journal-trash';
@@ -112,6 +115,19 @@ export interface TrashItem {
   /** The stored record, exactly as it was */
   record: unknown;
   meta?: ItemMeta;
+  /** Its light in the constellation, taken out while it's deleted (put back on restore) */
+  light?: LightMoment[];
+}
+
+/** The constellation light that belongs to a journal item */
+export function lightRefIds(key: string): string[] {
+  const [kind, ...rest] = key.split(':');
+  const id = rest.join(':');
+  if (kind === 'note') return [`journal:${id}`];
+  if (kind === 'portrait') return [`portrait:${id}`];
+  if (kind === 'insight') return [`insight:${id}`];
+  if (kind === 'teaching') return [`teaching:${id}`, `teaching-writing:${id}`];
+  return [];
 }
 
 export function getTrash(now = Date.now()): TrashItem[] {
@@ -140,7 +156,9 @@ export function trashItem(key: string, title: string): boolean {
     write(SESSIONS_KEY, all);
   } else return false;
   const meta = getMeta()[key];
-  write(TRASH_KEY, [{ key, title, deletedAt: new Date().toISOString(), record, ...(meta ? { meta } : {}) }, ...getTrash()]);
+  // Its light leaves the sky with it
+  const light = takeBackLight(lightRefIds(key));
+  write(TRASH_KEY, [{ key, title, deletedAt: new Date().toISOString(), record, ...(meta ? { meta } : {}), ...(light.length ? { light } : {}) }, ...getTrash()]);
   return true;
 }
 
@@ -157,6 +175,7 @@ export function restoreItem(key: string) {
   } else if (kind === 'teaching') {
     write(SESSIONS_KEY, { ...read<Record<string, unknown>>(SESSIONS_KEY, {}), [id]: t.record });
   }
+  if (t.light?.length) restoreLight(t.light);
   if (t.meta) {
     const folderStillThere = !t.meta.folder || getFolders().some(f => f.id === t.meta!.folder);
     setMeta(key, { pinned: t.meta.pinned, folder: folderStillThere ? t.meta.folder : undefined });

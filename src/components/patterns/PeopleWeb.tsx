@@ -246,11 +246,13 @@ function LinkCard({
 
   // Sophia's explanation: asked for once you've rested on someone for a moment (and kept after that)
   const [link, setLink] = useState<PeopleLink | null | undefined>(() => savedLink(centerId, otherId));
+  /** Sophia couldn't be reached (or took too long): what we know is shown, and hovering again tries again */
+  const [linkFailed, setLinkFailed] = useState(false);
   useEffect(() => {
     if (link || loading || !events) return;
     const t = window.setTimeout(() => {
       const who = (id: string) => ({ id, name: people.get(id)?.name ?? id, title: people.get(id)?.title || undefined, bio: details[id]?.bio });
-      explainLink({ a: who(centerId), b: who(otherId), tie: connection.tie, verses: connection.shared.map(s => s.ref), events: shared.map(e => ({ title: e.title, refs: e.label ? [e.label] : [] })) }).then(l => setLink(l));
+      explainLink({ a: who(centerId), b: who(otherId), tie: connection.tie, verses: connection.shared.map(s => s.ref), events: shared.map(e => ({ title: e.title, refs: e.label ? [e.label] : [] })) }).then(l => setLink(l), () => (setLinkFailed(true), setLink(null)));
     }, 350);
     return () => window.clearTimeout(t);
   }, [loading, events]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -288,7 +290,10 @@ function LinkCard({
           {link.refs.length > 0 && refs(link.refs.map(r => r.label))}
         </>
       ) : link === null ? (
-        connection.tie && <p className="mt-2 font-serif text-[16px] leading-snug text-foreground/90">{connection.tie}</p>
+        <>
+          {connection.tie && <p className="mt-2 font-serif text-[16px] leading-snug text-foreground/90">{connection.tie}</p>}
+          {linkFailed && <p className="mt-2 text-xs text-foreground/50">Sophia couldn’t explain this connection just now. Come back to {otherName} to try again.</p>}
+        </>
       ) : (
         <div className="mt-2">
           <p className="flex items-center gap-1.5 text-xs text-foreground/50">

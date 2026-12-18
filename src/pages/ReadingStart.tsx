@@ -286,7 +286,7 @@ export default function ReadingStart() {
                 <div className="w-full max-w-[460px]">
                   <Panel>
                     <SophiaLine>When will you read?</SophiaLine>
-                    <p className={`${TYPE.body} mt-3 text-white/80`}>Pick a time that’s usually quiet. It becomes Read Scripture’s time in your daily rhythm.</p>
+                    <p className={`${TYPE.body} mt-3 text-white/80`}>Pick a time that’s usually quiet. It becomes Read Scripture’s time in your daily practices.</p>
                     <div className="mt-4 flex flex-wrap gap-2">
                       {QUICK_TIMES.map(q => (
                         <button key={q.label} type="button" onClick={() => setTime(q.m)} aria-pressed={time === q.m} className={`rounded-full border px-3 py-1 transition-colors ${TYPE.small} ${time === q.m ? 'border-white bg-white text-[#111]' : 'border-white/25 text-white/80 hover:border-white/50'}`}>
@@ -300,6 +300,7 @@ export default function ReadingStart() {
                       </button>
                       <span className={`${TYPE.body} text-white/85`}>Remind me at this time</span>
                     </label>
+                    <p className={`${TYPE.small} mt-2 pl-14 text-white/60`}>Reminders appear while wholelicity is open.</p>
                     <div className="mt-5 flex items-center justify-between gap-3">
                       <button type="button" onClick={() => setPhase(planId === 'story' ? 'plan' : 'pace')} className={`flex items-center gap-1.5 text-white/70 hover:text-white ${TYPE.body}`}>
                         <ArrowLeft className="size-4" /> Back

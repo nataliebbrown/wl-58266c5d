@@ -26,6 +26,8 @@ export interface OnboardingState {
   quizProgress?: {
     currentQuestionIndex: number;
     answers: Record<number, string>; // questionIndex -> answer value
+    /** 2 once "What should I call you?" became question 0; older progress counts from the first profile question */
+    version?: number;
   };
 }
 
@@ -117,16 +119,28 @@ export function markQuizStarted(): OnboardingState {
   return setOnboardingState({ phase: 'quiz-started' });
 }
 
+const QUIZ_PROGRESS_VERSION = 2;
+
 export function saveQuizProgress(currentQuestionIndex: number, answers: Record<number, string>): void {
   setOnboardingState({
     phase: 'quiz-started',
-    quizProgress: { currentQuestionIndex, answers },
+    quizProgress: { currentQuestionIndex, answers, version: QUIZ_PROGRESS_VERSION },
   });
 }
 
 export function getQuizProgress(): { currentQuestionIndex: number; answers: Record<number, string> } | null {
-  const state = getOnboardingState();
-  return state.quizProgress ?? null;
+  const progress = getOnboardingState().quizProgress;
+  if (!progress) return null;
+  if (progress.version === QUIZ_PROGRESS_VERSION) return { currentQuestionIndex: progress.currentQuestionIndex, answers: progress.answers };
+  // Saved before the name question was added: everything moves down one (the name counts as skipped)
+  const answers: Record<number, string> = {};
+  for (const [i, v] of Object.entries(progress.answers)) answers[Number(i) + 1] = v;
+  return { currentQuestionIndex: progress.currentQuestionIndex + 1, answers };
+}
+
+/** The name they'd like to be called (onboarding or Settings); empty means no name */
+export function setQuizName(name: string | null): void {
+  setQuizData({ ...getQuizData(), name: name?.trim() || null });
 }
 
 export function markQuizCompleted(quizData: QuizData): OnboardingState {

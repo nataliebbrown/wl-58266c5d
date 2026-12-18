@@ -6,6 +6,7 @@
 // classic commentary, or a place whose location is uncertain (checked on the server).
 
 import { getChapterPlaces } from '@/lib/bibleGeo';
+import { AiRequestError, postJson, serverMessage } from '@/lib/aiRequest';
 
 const FUNCTION_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/sophia-scholars`;
 const LOCAL_KEY = 'wl-scholar-notes';
@@ -59,13 +60,12 @@ export function getScholarNotes(book: string, chapter: number): Promise<ScholarN
   if (!p) {
     p = (async () => {
       const places = await getChapterPlaces(book, chapter).catch(() => []);
-      const res = await fetch(FUNCTION_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}` },
-        body: JSON.stringify({ book, chapter, places: places.map(pl => ({ name: pl.name, verses: pl.verses, confidence: pl.confidence })) }),
+      const { ok, body } = await postJson<{ notes?: ScholarNotes; error?: string }>(FUNCTION_URL, {
+        book,
+        chapter,
+        places: places.map(pl => ({ name: pl.name, verses: pl.verses, confidence: pl.confidence })),
       });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok || !body.notes) throw new Error(body.error ?? 'Something went wrong. Please try again.');
+      if (!ok || !body.notes) throw new AiRequestError(serverMessage(body, 'Sophia couldn’t read the notes on this chapter just now. Please try again.'));
       const notes: ScholarNotes = { book: body.notes.book, chapter: body.notes.chapter, questions: body.notes.questions ?? [] };
       try {
         localStorage.setItem(LOCAL_KEY, JSON.stringify({ ...readLocal(), [k]: notes }));

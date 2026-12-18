@@ -14,7 +14,7 @@ Object.defineProperty(globalThis, 'localStorage', {
     },
   },
 });
-vi.mock('@/lib/constellation/notice', () => ({ noticeWriting: vi.fn() }));
+vi.mock('@/lib/constellation/notice', () => ({ noticeWriting: vi.fn(), takeBackLight: vi.fn(() => []) }));
 vi.mock('@/lib/originalLanguage', () => ({ getChapterWords: vi.fn() }));
 vi.mock('@/lib/studyResources', () => ({ fetchCrossRefs: vi.fn() }));
 

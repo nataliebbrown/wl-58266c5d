@@ -119,6 +119,57 @@ function AnswerRow({ icon: Icon, label, value, options, onChange }: { icon: type
   );
 }
 
+/** What Sophia and Home call them: tap to change it, leave it empty for no name */
+function NameRow({ name, onSave }: { name: string | null; onSave: (name: string | null) => void }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(name ?? '');
+  const save = () => {
+    onSave(draft.trim() || null);
+    setEditing(false);
+  };
+  if (!editing)
+    return (
+      <SettingsRow
+        icon={User}
+        label={name || 'No name set'}
+        value={name ? 'Your name. Tap to change it.' : 'Tap to add the name you’d like to be called'}
+        onClick={() => {
+          setDraft(name ?? '');
+          setEditing(true);
+        }}
+      />
+    );
+  return (
+    <form
+      onSubmit={e => {
+        e.preventDefault();
+        save();
+      }}
+      className="flex items-center gap-3 px-4 py-3"
+    >
+      <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-wl-olive/10 dark:bg-wl-olive-300/10">
+        <User className="h-4 w-4 text-wl-olive/60 dark:text-wl-olive-300/60" />
+      </div>
+      <input
+        autoFocus
+        value={draft}
+        maxLength={40}
+        onChange={e => setDraft(e.target.value)}
+        onKeyDown={e => e.key === 'Escape' && setEditing(false)}
+        placeholder="What should we call you?"
+        aria-label="Your name"
+        className="min-w-0 flex-1 rounded-lg border border-foreground/12 bg-transparent px-3 py-1.5 text-sm text-foreground/80 outline-none placeholder:text-foreground/35"
+      />
+      <button type="submit" className="rounded-lg bg-foreground/85 px-3 py-1.5 text-[13px] font-medium text-background hover:bg-foreground">
+        Save
+      </button>
+      <button type="button" onClick={() => setEditing(false)} className="px-1 text-[13px] text-foreground/50 hover:text-foreground/75">
+        Cancel
+      </button>
+    </form>
+  );
+}
+
 function SettingsRow({
   icon: Icon,
   label,
@@ -204,7 +255,7 @@ export default function Settings() {
           {/* Profile */}
           <SectionHeader label="Profile" />
           <div className="rounded-2xl border border-foreground/[0.06] dark:border-wl-olive-300/10 mb-8 overflow-hidden">
-            <SettingsRow icon={User} label={quiz.name || 'No name set'} value="Your name" />
+            <NameRow name={quiz.name} onSave={name => answer({ name })} />
             {/* Your answers: change one and the app adapts (src/lib/experience.ts) */}
             <AnswerRow icon={User} label="Background" value={quiz.spiritualBackground} options={BACKGROUND_LABELS} onChange={v => answer({ spiritualBackground: v })} />
             <AnswerRow icon={GraduationCap} label="How you learn" value={quiz.learningStyle} options={LEARNING_LABELS} onChange={v => answer({ learningStyle: v })} />
@@ -344,14 +395,14 @@ export default function Settings() {
   );
 }
 
-/** Whether Sophia may see what they're doing in the app (today's reading, lessons, studies, intention, rhythm) */
+/** Whether Sophia may see what they're doing in the app (asked once in her chats; off until they say yes) */
 function AppAwareRow() {
   const [on, setOn] = useState(() => appAwareOn());
   return (
     <div className="flex items-center gap-3 px-4 py-3.5">
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-foreground">Let Sophia see what you’re doing</p>
-        <p className="text-xs text-muted-foreground">Today’s reading, what you’ve read, your lesson and studies, your intention and your practices, so she can help without asking. Your writing is only shared if you let her notice what you write.</p>
+        <p className="text-xs text-muted-foreground">Today’s reading, what you’ve read, your lesson and studies, your intention, your practices, your check-ins (and the note you add), your church and small group and the verses you’re memorizing, so she can help without asking. Your journal is only shared if you let her notice what you write. Off until you say yes.</p>
       </div>
       <div role="radiogroup" aria-label="Let Sophia see what you’re doing" className="inline-flex shrink-0 rounded-full border border-foreground/10 p-0.5">
         {([true, false] as const).map(v => (
@@ -556,7 +607,7 @@ function CheckInRow() {
   return (
     <div className="px-4 py-3.5">
       <p className="text-sm font-medium text-foreground">How is your heart today?</p>
-      <p className="text-xs text-muted-foreground">Each day you can tell Sophia how your heart is, and how you’re feeling about God. It shapes how she and the app show up for you. Your check-ins stay on this device.</p>
+      <p className="text-xs text-muted-foreground">Each day you can tell Sophia how your heart is, and how you’re feeling about God. It shapes how she and the app show up for you. Your check-ins are kept on this device, and Sophia only sees them if you let her see what you’re doing.</p>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button type="button" onClick={() => setMonth(true)} className="rounded-full border border-foreground/15 px-3.5 py-1.5 text-[13px] text-foreground/80 hover:bg-foreground/[0.04]">
           Your month

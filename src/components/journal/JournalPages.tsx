@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BookOpen, Check, Lightbulb, Trash2, X } from 'lucide-react';
-import { deleteGeneralJournalEntry, getGeneralJournalEntry, saveGeneralJournalEntry } from '@/lib/journalStorage';
+import { deleteGeneralJournalEntry, getGeneralJournalEntry, saveGeneralJournalEntry, SAVE_FAILED_MESSAGE } from '@/lib/journalStorage';
 import { getInsight } from '@/lib/insights';
 import { GOD_ATTRIBUTES, addPortraitEntry, getAttribute, getPortraitEntries, updatePortraitEntry } from '@/lib/portraits';
 import { KIND_LABEL, type JournalItem } from '@/lib/journal/items';
@@ -44,7 +44,7 @@ export function NoteEditor({ id, defaultTitle, onChanged, onDeleted, autoFocus }
   // Written in this editor before: markdown; older entries are plain text (their line breaks kept)
   const [initial] = useState(() => (existing?.format === 'md' ? existing.text : fromPlainText(existing?.text ?? '')));
   const [text, setText] = useState(initial);
-  const [status, setStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
   const created = useRef(existing?.createdAt ?? new Date().toISOString());
   const first = useRef(true);
 
@@ -56,12 +56,13 @@ export function NoteEditor({ id, defaultTitle, onChanged, onDeleted, autoFocus }
     setStatus('saving');
     const t = window.setTimeout(() => {
       const prev = getGeneralJournalEntry(id);
+      let ok = true;
       if (!text.trim() && !title.trim()) {
-        if (prev) deleteGeneralJournalEntry(id);
+        if (prev) ok = deleteGeneralJournalEntry(id);
       } else {
-        saveGeneralJournalEntry({ id, title: title.trim(), text, format: 'md', createdAt: prev?.createdAt ?? created.current, updatedAt: new Date().toISOString() });
+        ok = saveGeneralJournalEntry({ id, title: title.trim(), text, format: 'md', createdAt: prev?.createdAt ?? created.current, updatedAt: new Date().toISOString() });
       }
-      setStatus('saved');
+      setStatus(ok ? 'saved' : 'failed');
       onChanged();
     }, 500);
     return () => window.clearTimeout(t);
@@ -91,7 +92,11 @@ export function NoteEditor({ id, defaultTitle, onChanged, onDeleted, autoFocus }
       {/* Saved status and Delete: quiet, in the page's bottom-left corner, once there's something written */}
       {(saved || status !== 'idle') && (
       <CornerBar>
-        <span className="text-[12px] text-foreground/40">{status === 'saving' ? 'Saving…' : status === 'saved' ? 'Saved' : saved ? 'Saved' : ''}</span>
+        {status === 'failed' ? (
+          <span role="alert" className="text-[12px] text-destructive">{SAVE_FAILED_MESSAGE}</span>
+        ) : (
+          <span className="text-[12px] text-foreground/40">{status === 'saving' ? 'Saving…' : status === 'saved' ? 'Saved' : saved ? 'Saved' : ''}</span>
+        )}
         {saved && (
           <DeleteButton
             onDelete={() => {

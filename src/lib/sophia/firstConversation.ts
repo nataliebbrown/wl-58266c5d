@@ -30,25 +30,27 @@ export function openingFor(background: string | null | undefined, season: string
 // ---- Her voice ----
 
 const VOICE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/sophia-voice`;
-const spoken = new Map<string, Promise<string>>();
+const spoken = new Map<string, { p: Promise<string>; at: number }>();
+/** A reply's recording is private: its signed link stops working after an hour, so a fresh one is asked for before then */
+const REPLY_LINK_MS = 50 * 60 * 1000;
 
 /** A recording of her opening line, or of one of her signed replies */
 export function sophiaVoice(what: { opening: string } | { reply: string; sig: string }): Promise<string> {
+  const isReply = !('opening' in what);
   const key = 'opening' in what ? `o:${what.opening}` : `r:${what.sig}`;
-  let p = spoken.get(key);
-  if (!p) {
-    p = fetch(VOICE_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}` },
-      body: JSON.stringify(what),
-    }).then(async res => {
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok || !body.url) throw new Error(body.error ?? 'Sophia’s voice isn’t available right now.');
-      return body.url as string;
-    });
-    p.catch(() => spoken.delete(key));
-    spoken.set(key, p);
-  }
+  const hit = spoken.get(key);
+  if (hit && (!isReply || Date.now() - hit.at < REPLY_LINK_MS)) return hit.p;
+  const p = fetch(VOICE_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}` },
+    body: JSON.stringify(what),
+  }).then(async res => {
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok || !body.url) throw new Error(body.error ?? 'Sophia’s voice isn’t available right now.');
+    return body.url as string;
+  });
+  p.catch(() => spoken.delete(key));
+  spoken.set(key, { p, at: Date.now() });
   return p;
 }
 

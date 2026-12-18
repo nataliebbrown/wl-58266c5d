@@ -14,6 +14,8 @@ import { SaveInsightModal } from '@/components/chat/SaveInsightModal';
 import { usePageTour } from '@/components/onboarding-tour/PageTour';
 import { constellationContext } from '@/lib/constellation/light';
 import { useSophiaChat } from '@/hooks/useSophiaChat';
+import { AppAwareAsk } from '@/components/sophia/AppAwareAsk';
+import { ReplyFailed, StopWaiting } from '@/components/sophia/ReplyFailed';
 import { useConversations } from '@/hooks/useConversations';
 import { useUserProfile } from '@/hooks/useUserProfile';
 import { Message, SuggestedTopic, UserPersona } from '@/types/chat';
@@ -144,7 +146,8 @@ export default function Chat() {
     createConversation,
     updateConversationTitle,
     deleteConversation,
-    selectConversation
+    selectConversation,
+    refreshConversations
   } = useConversations();
 
   // Get user persona from onboarding
@@ -159,11 +162,16 @@ export default function Chat() {
   const {
     messages,
     isTyping,
+    failure,
     sendMessage,
+    retry,
+    cancelRequest,
     clearMessages,
     loadMessages
   } = useSophiaChat({
     userPersona,
+    // A reply that doesn't come shows right under their message, with Try again
+    inlineErrors: true,
     conversationId: currentConversation?.id,
     // What their constellation suggests, so Sophia can lean in (gently)
     systemContext: constellationContext() || undefined,
@@ -223,7 +231,8 @@ export default function Chat() {
         const prompt = pendingPrompt.current;
         if (prompt) {
           pendingPrompt.current = null;
-          sendMessage(prompt);
+          // The sidebar's count follows (their message is saved even if Sophia can't reply)
+          sendMessage(prompt).finally(refreshConversations);
         }
       });
     } else {
@@ -243,18 +252,22 @@ export default function Chat() {
       setIsFirstVisit(false);
     }
 
-    // Create conversation if needed
+    // A new conversation: create it, then send once it has loaded, so their message is saved in it
+    // (and stays, with Try again, if Sophia can't reply)
     if (!currentConversation) {
+      pendingPrompt.current = content;
       const conv = await createConversation(
         content.slice(0, 50) + (content.length > 50 ? '...' : ''),
         undefined,
         userPersona?.spiritualBackground
       );
-      if (!conv) return;
+      if (!conv) pendingPrompt.current = null;
+      return;
     }
 
     await sendMessage(content);
-  }, [currentConversation, createConversation, sendMessage, userPersona, isFirstVisit]);
+    refreshConversations();
+  }, [currentConversation, createConversation, sendMessage, refreshConversations, userPersona, isFirstVisit]);
 
   // Sent here with something to talk about (e.g. a thread from Pattern Explorer): start a fresh conversation with it, once
   const carriedPrompt = (location.state as { prompt?: string } | null)?.prompt;
@@ -334,7 +347,8 @@ export default function Chat() {
       {pageTour}
       {/* Sidebar */}
       <ChatSidebar
-        conversations={conversations}
+        // Never an empty conversation in the list (one whose first message never went through)
+        conversations={conversations.filter(c => c.messageCount > 0 || c.id === currentConversation?.id)}
         currentConversation={currentConversation}
         suggestedTopics={suggestedTopics}
         isLoading={conversationsLoading}
@@ -395,7 +409,8 @@ export default function Chat() {
                   />
                 ) : (
                   <>
-                    {messages.map((message, index) => (
+                    {/* Never an empty bubble (her reply shows as it arrives) */}
+                    {messages.filter(m => m.role === 'user' || m.content.trim()).map((message, index) => (
                       <ChatMessage
                         key={message.id}
                         message={message}
@@ -406,8 +421,17 @@ export default function Chat() {
                       />
                     ))}
 
+                    {failure && !isTyping && messages[messages.length - 1]?.id === failure.messageId && (
+                      <ReplyFailed failure={failure} onRetry={() => retry().finally(refreshConversations)} className="justify-end" />
+                    )}
+
                     <AnimatePresence>
-                      {isTyping && <TypingIndicator />}
+                      {isTyping && (
+                        <div className="flex items-center gap-2">
+                          <TypingIndicator />
+                          <StopWaiting onCancel={cancelRequest} className="mb-4" />
+                        </div>
+                      )}
                     </AnimatePresence>
                   </>
                 )}
@@ -417,6 +441,10 @@ export default function Chat() {
 
             {/* Input area */}
             <div data-tour-id="chat-input">
+            {/* Asked once: may Sophia see what they're doing in the app? */}
+            <div className="mx-auto w-full max-w-[860px] px-4 md:px-8">
+              <AppAwareAsk className="mb-1" />
+            </div>
             <ChatInput
               onSend={handleSendMessage}
               isLoading={isTyping}

@@ -13,6 +13,8 @@ import { PhotoCredit } from '@/components/timewalk/PhotoViewer';
 import { NightSky } from './NightSky';
 import { VoiceCard } from '@/components/timewalk/VoiceCard';
 import type { OutsideVoice } from '@/lib/timewalk/voices';
+import { friendlyError } from '@/lib/aiRequest';
+import { TryAgainNote } from '@/components/ui/try-again-note';
 
 const placeName = (n: string) => n.replace(/\s*\([^)]*\)\s*$/, '');
 
@@ -121,16 +123,17 @@ export function SceneView({
   }, [lines]);
 
   // Sophia's picture of the setting (written once per scene, then shared)
+  const [sceneAttempt, setSceneAttempt] = useState(0);
   useEffect(() => {
     if (scene) return;
     let live = true;
     getScene({ place, title, ref: verseRef, era: { name: era.name, dates: era.scholarly }, time, season: feel.season })
       .then(s => live && setScene(s))
-      .catch(e => live && (setScene(null), setSceneError((e as Error).message)));
+      .catch(e => live && (setScene(null), setSceneError(friendlyError(e, 'Sophia couldn’t set this scene just now. Please try again.'))));
     return () => {
       live = false;
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sceneAttempt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The soundscape, drifting left and right with the camera
   useEffect(() => {
@@ -280,7 +283,16 @@ export function SceneView({
                   )}
                 </>
               ) : scene === null ? (
-                <p className="mt-3 text-sm text-[#f3e7d3]/60">{sceneError}</p>
+                <TryAgainNote
+                  tone="dark"
+                  className="mt-1"
+                  message={sceneError ?? 'Sophia couldn’t set this scene just now. Please try again.'}
+                  onRetry={() => {
+                    setSceneError(null);
+                    setScene(undefined);
+                    setSceneAttempt(a => a + 1);
+                  }}
+                />
               ) : (
                 <div className="mt-3 space-y-2">
                   <div className="h-3.5 w-full animate-pulse rounded bg-white/10" />

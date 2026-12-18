@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Sparkles, Waypoints } from 'lucide-react';
 import { getReach, type Reach } from '@/lib/patterns/reach';
+import { TryAgainNote } from '@/components/ui/try-again-note';
 import type { BibleReference } from '@/lib/bibleApi';
 import { THEMES } from '@/lib/patterns/themes';
 import { PROMISES } from '@/lib/patterns/promises';
@@ -92,6 +93,7 @@ export function ThreadsPanel({ book, chapter, focusVerse, onGoToReference }: Pro
   const [reach, setReach] = useState<Reach | null>(null);
   const [reachState, setReachState] = useState<'idle' | 'loading' | 'error'>('idle');
   const [hovered, setHovered] = useState<number | null>(null);
+  const [reachAttempt, setReachAttempt] = useState(0);
   useEffect(() => {
     setReach(null);
     setHovered(null);
@@ -104,7 +106,7 @@ export function ThreadsPanel({ book, chapter, focusVerse, onGoToReference }: Pro
     return () => {
       live = false;
     };
-  }, [strongest]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [strongest, reachAttempt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const threads = useMemo(() => {
     const ok = <T extends { reviewed: boolean }>(x: T) => preview || x.reviewed;
@@ -199,7 +201,7 @@ export function ThreadsPanel({ book, chapter, focusVerse, onGoToReference }: Pro
                     <div className="h-3 w-2/3 animate-pulse rounded bg-foreground/[0.06]" />
                   </div>
                 )}
-                {reachState === 'error' && <p className="mt-3 text-xs text-foreground/45">Sophia couldn’t explain these links just now.</p>}
+                {reachState === 'error' && <TryAgainNote message="Sophia couldn’t explain these links just now." onRetry={() => setReachAttempt(a => a + 1)} className="mt-1" />}
               </>
             )}
 

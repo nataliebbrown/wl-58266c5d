@@ -90,6 +90,16 @@ describe('the practices', () => {
     expect(plan.placeOf(wind)).toBeNull();
   });
 
+  it('a practice added on the clock is every day only, not weekly too', () => {
+    plan.setPlace(PRACTICES.find(p => p.id === 'rest')!, 'weekly');
+    plan.setPlace(PRACTICES.find(p => p.id === 'gratitude-body')!, 'this-week');
+    plan.setDaily(['pray', 'rest', 'gratitude-body']);
+    expect(getRhythm()).toEqual(['pray', 'rest', 'gratitude-body']);
+    expect(getWeekly()).toEqual([]);
+    expect(plan.getThisWeek()).toEqual([]);
+    expect(plan.placeOf(PRACTICES.find(p => p.id === 'rest')!)).toBe('daily');
+  });
+
   it('"when needed" practices can only be added for this week', () => {
     expect(plan.placesFor(PRACTICES.find(p => p.id === 'lament')!)).toEqual(['this-week']);
   });
@@ -109,6 +119,22 @@ describe('the practices', () => {
     plan.acceptSuggestion([s.items[0].id], wed);
     expect(plan.getThisWeek(wed)).toEqual([s.items[0].id]);
     expect(plan.weekSuggestion(wed)!.status).toBe('accepted');
+  });
+
+  it('changing the check-in day keeps this week’s list, check-in and suggestion', () => {
+    setWholenessProfile({ day: 0 }, wed); // week of Sunday 13 December
+    plan.setPlace(PRACTICES.find(p => p.id === 'lament')!, 'this-week');
+    // (set during the real week: move it to the test's week)
+    localStorage.setItem('wl-this-week', JSON.stringify({ week: weekOf(wed), ids: ['lament'] }));
+    saveCheck({ areas: {}, focus: 'heart' }, wed);
+    const s = plan.weekSuggestion(wed)!;
+    plan.dismissSuggestion(wed);
+    setWholenessProfile({ day: 3 }, wed); // now Wednesday: the week starts 16 December
+    expect(weekOf(wed)).toBe('2026-12-16');
+    expect(plan.getThisWeek(wed)).toEqual(['lament']);
+    expect(checkThisWeek(wed)?.focus).toBe('heart');
+    expect(plan.weekSuggestion(wed)).toMatchObject({ items: s.items, status: 'dismissed' });
+    expect(checkInDue(wed)).toBe(false);
   });
 
   it('just this week starts fresh the next week', () => {
@@ -142,7 +168,7 @@ describe('the practices', () => {
 });
 
 describe('Phases 2 to 4', async () => {
-  const { JOURNEYS, allDays, dayPractice, nextDay, pendingSafety, answerSafety, completeDay, startJourney, progressOf } = await import('./journeys');
+  const { JOURNEYS, allDays, dayPractice, nextDay, pendingSafety, answerSafety, completeDay, startJourney, progressOf, journeyState, journeysUnderway } = await import('./journeys');
   const { MEMORY_VERSES } = await import('./content/memoryVerses');
   const { THOUGHTS } = await import('./content/thoughts');
   const { WALKS } = await import('./content/walks');
@@ -168,6 +194,22 @@ describe('Phases 2 to 4', async () => {
     answerSafety('fast-day', 'journey', 'redirected');
     expect(nextDay(fast)).toBeNull();
     expect(fast.safety!.redirect.alternative).toBe('fast-thing');
+    // Not finished, not under way, and nothing in This week: another way was suggested
+    expect(journeyState(fast)).toBe('redirected');
+    expect(plan.journeyStatus(fast)).toMatchObject({ text: 'Another way suggested', finished: false, active: false });
+    plan.addJourneyThisWeek('fast-day');
+    expect(plan.weekItems().some(i => i.kind === 'journey' && i.journey.id === 'fast-day')).toBe(false);
+  });
+
+  it('answering the safety questions alone doesn’t put a journey under way', () => {
+    const fast = JOURNEYS.find(j => j.id === 'fast-day')!;
+    answerSafety('fast-day', 'journey', 'ok');
+    expect(journeyState(fast)).toBe('new');
+    expect(journeysUnderway().map(j => j.id)).not.toContain('fast-day');
+    expect(plan.weekItems()).toEqual([]);
+    startJourney('fast-day');
+    expect(journeyState(fast)).toBe('underway');
+    expect(plan.journeyStatus(fast).text).toBe('Day 1 of 1');
   });
 
   it('reconciling asks about safety before it begins', () => {
@@ -175,9 +217,14 @@ describe('Phases 2 to 4', async () => {
     startJourney('forgiveness');
     for (const d of allDays(f).filter(d => d.part.id === 'forgiving')) completeDay(f, d.part, d.index);
     expect(pendingSafety(f)?.part).toBe('reconciling');
+    expect(journeyState(f)).toBe('underway');
     answerSafety('forgiveness', 'reconciling', 'redirected');
     expect(nextDay(f)).toBeNull();
-    expect(progressOf('forgiveness')?.finishedAt).toBeFalsy();
+    // Part 1 walked, reconciling set aside for safety: complete, with its days kept
+    expect(progressOf('forgiveness')?.finishedAt).toBeTruthy();
+    expect(progressOf('forgiveness')?.done).toHaveLength(allDays(f).filter(d => d.part.id === 'forgiving').length);
+    expect(plan.journeyStatus(f)).toMatchObject({ text: 'Finished', finished: true });
+    expect(journeysUnderway().map(j => j.id)).not.toContain('forgiveness');
   });
 
   it('the money journey has no amounts', () => {

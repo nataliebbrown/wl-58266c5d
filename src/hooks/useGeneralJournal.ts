@@ -13,6 +13,8 @@ export function useGeneralJournal(entryId: string | null) {
     return getGeneralJournalEntry(entryId);
   });
   const [isSaving, setIsSaving] = useState(false);
+  /** The browser couldn't keep the last save (the words stay on screen) */
+  const [saveFailed, setSaveFailed] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Reset when entryId changes
@@ -23,6 +25,7 @@ export function useGeneralJournal(entryId: string | null) {
       setEntry(getGeneralJournalEntry(entryId));
     }
     setIsSaving(false);
+    setSaveFailed(false);
     if (timerRef.current) clearTimeout(timerRef.current);
   }, [entryId]);
 
@@ -31,7 +34,7 @@ export function useGeneralJournal(entryId: string | null) {
       setIsSaving(true);
       if (timerRef.current) clearTimeout(timerRef.current);
       timerRef.current = setTimeout(() => {
-        saveGeneralJournalEntry(updated);
+        setSaveFailed(!saveGeneralJournalEntry(updated));
         setIsSaving(false);
       }, DEBOUNCE_MS);
     },
@@ -69,5 +72,5 @@ export function useGeneralJournal(entryId: string | null) {
     };
   }, []);
 
-  return { entry, setTitle, setText, isSaving };
+  return { entry, setTitle, setText, isSaving, saveFailed };
 }

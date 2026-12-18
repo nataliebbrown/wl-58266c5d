@@ -4,6 +4,8 @@ import { GOD_CENTERED_LENS } from '@/lib/sophiaHermeneutics';
 import { constellationContext } from '@/lib/constellation/light';
 import { useNavigate } from 'react-router-dom';
 import { useSophiaChat } from '@/hooks/useSophiaChat';
+import { AppAwareAsk, useAppAwareUnanswered } from '@/components/sophia/AppAwareAsk';
+import { appAwareOn } from '@/lib/sophia/awareness';
 import { useConversations } from '@/hooks/useConversations';
 import { useVoiceInput } from '@/hooks/useVoiceInput';
 import { getQuizData } from '@/lib/onboardingState';
@@ -70,10 +72,12 @@ export function HomeSophia({
   const { period } = useTimePeriod();
   const evening = period === 'evening' || period === 'night';
   // Sophia knows their day: the time, today's passage, and whether they've read it
+  const aware = !useAppAwareUnanswered() && appAwareOn();
   const systemContext = [
     `The user is on their Home page. It's ${period === 'dawn' || period === 'morning' ? 'morning' : period === 'midday' ? 'the afternoon' : 'evening'} for them.`,
-    day?.place ? `Today's reading: ${day.place}${day.title ? ` ("${day.title}")` : ''}.` : '',
-    day?.readToday ? 'They have already read Scripture today.' : day?.place ? "They haven't read today's passage yet." : '',
+    // What they're doing in the app, only once they've let Sophia see it
+    aware && day?.place ? `Today's reading: ${day.place}${day.title ? ` ("${day.title}")` : ''}.` : '',
+    aware ? (day?.readToday ? 'They have already read Scripture today.' : day?.place ? "They haven't read today's passage yet." : '') : '',
     constellationContext(),
     GOD_CENTERED_LENS,
   ]
@@ -323,6 +327,9 @@ export function HomeSophia({
           </div>
         </div>
       )}
+
+      {/* Asked once, when they first talk with her here: may Sophia see what they're doing in the app? */}
+      {messages.length > 0 && <AppAwareAsk onDark compact className="mb-3 shrink-0" />}
 
       {/* Composer */}
       <div className="flex shrink-0 flex-col gap-4 rounded-[18px] border px-4 pb-3 pt-4" style={{ background: sp.composerBg, borderColor: sp.border }} onClick={() => inputRef.current?.focus()}>

@@ -23,7 +23,7 @@ export default function Terms() {
           >
             Terms of Service
           </h2>
-          <p className="text-xs text-foreground/40 mb-8">Last updated: February 1, 2026</p>
+          <p className="text-xs text-foreground/40 mb-8">Last updated: December 18, 2026</p>
 
           <div className="space-y-6 text-sm text-foreground/70 leading-relaxed">
             <section>
@@ -37,20 +37,22 @@ export default function Terms() {
             <section>
               <h3 className="text-base font-medium text-foreground/90 mb-2">2. Description of Service</h3>
               <p>
-                wholelicity is a Scripture study platform that provides AI-guided Bible exploration,
-                reading tools, and personalized spiritual growth features. The Service includes
-                conversation with Sophia (an AI guide), Bible reading and cross-referencing tools,
-                insight saving, and personalized recommendations.
+                wholelicity is a Christian app for spiritual formation: to know God, know yourself,
+                and live whole. It includes Bible reading and reading plans, guided study and lessons,
+                a journal, daily and weekly check-ins, prayer and practices for each area of life, your
+                constellation, and conversations with Sophia, an AI guide who helps you understand
+                Scripture and grow in your walk with God.
               </p>
             </section>
 
             <section>
-              <h3 className="text-base font-medium text-foreground/90 mb-2">3. User Accounts</h3>
+              <h3 className="text-base font-medium text-foreground/90 mb-2">3. No Accounts Yet</h3>
               <p>
-                To access certain features, you may need to create an account. You are responsible
-                for maintaining the confidentiality of your account credentials and for all activities
-                that occur under your account. You agree to provide accurate and complete information
-                when creating your account.
+                There are no accounts in wholelicity yet. Everything you do is kept in your browser on
+                this device, and you can clear it at any time with “Erase everything on this device” in
+                Settings. Because it lives only on this device, we can't restore it if it's erased or
+                your browser's data is cleared. If accounts are added later, we'll update these Terms
+                and our Privacy Policy first.
               </p>
             </section>
 
@@ -81,16 +83,17 @@ export default function Terms() {
               <p>
                 All content, design, and technology comprising the Service are the property of
                 wholelicity and its licensors. Scripture texts are used under their respective
-                licenses. Your saved insights and personal data remain yours.
+                licenses. Everything you write and save in the app remains yours.
               </p>
             </section>
 
             <section>
               <h3 className="text-base font-medium text-foreground/90 mb-2">7. Privacy</h3>
               <p>
-                Your use of the Service is also governed by our Privacy Policy. We collect and use
-                your information as described therein. Conversation data with Sophia may be used to
-                improve the Service but will not be shared with third parties for marketing purposes.
+                Your use of the Service is also governed by our Privacy Policy, which explains exactly
+                what is sent where. What you share with Sophia is used only to answer you: it isn't
+                used to train AI models, isn't used for anything else, and is never sold or shared for
+                marketing.
               </p>
             </section>
 

@@ -13,6 +13,7 @@ import { ArrowRight, ArrowUp, BookOpen, Bookmark, Home, Mic, MicOff, Star, Volum
 import { DarkModeContext } from '@/components/layout/DarkModeContext';
 import { TYPE } from '@/components/home/homeTheme';
 import { useSophiaChat, persistMessage } from '@/hooks/useSophiaChat';
+import { AppAwareAsk } from '@/components/sophia/AppAwareAsk';
 import { useConversations } from '@/hooks/useConversations';
 import { useVoiceInput } from '@/hooks/useVoiceInput';
 import { getQuizData } from '@/lib/onboardingState';
@@ -280,6 +281,8 @@ export default function FirstConversation() {
                 ))}
               </div>
             )}
+            {/* Asked once: may Sophia see what they're doing in the app? */}
+            <AppAwareAsk onDark className="mb-3" />
             <form
               onSubmit={e => {
                 e.preventDefault();

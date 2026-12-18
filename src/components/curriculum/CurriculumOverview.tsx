@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
+import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { MODULE_CARD_STYLE } from '@/lib/moduleAmbient';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight, GraduationCap, PlayCircle } from 'lucide-react';
@@ -10,8 +10,8 @@ import { deeperWalkContentLoaded, loadDeeperWalkContent } from '@/lib/curriculum
 import {
   getProgressPercentage,
   getCurrentOrFirstLessonId,
-  findLessonPosition,
 } from '@/lib/curriculum/curriculumProgress';
+import { learnSearch, lessonPlace, parentPlace, readLearnPlace, type LearnPlace } from '@/lib/curriculum/learnUrl';
 import { useSophiaOrbIntercept } from '@/components/sophia/SophiaOrbInterceptContext';
 import { CurriculumProgressBar } from './CurriculumProgressBar';
 import { PhaseSection } from './PhaseSection';
@@ -24,9 +24,6 @@ const ContextualSophiaPane = lazy(() =>
 );
 
 export function CurriculumOverview() {
-  const [activePhaseId, setActivePhaseId] = useState<string | null>(null);
-  const [activeModuleId, setActiveModuleId] = useState<string | null>(null);
-  const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
   const [isSophiaOpen, setIsSophiaOpen] = useState(false);
   const [sophiaPrompt, setSophiaPrompt] = useState<string | undefined>();
 
@@ -45,13 +42,44 @@ export function CurriculumOverview() {
   const curriculum = useMemo(() => getCurriculumForUser(quizData), [quizData, contentVersion]);
   const percentage = getProgressPercentage(curriculum);
   const currentLessonId = getCurrentOrFirstLessonId(curriculum);
-  // Home's "Start your curriculum" / "Continue" opens the lesson right away
+  // Where they are (phase, module, lesson) lives in the address, so Back steps up and a refresh keeps their place
   const location = useLocation();
-  const continueOnOpen = (location.state as { continueLesson?: boolean } | null)?.continueLesson;
+  const navigate = useNavigate();
+  const place = readLearnPlace(location.search, curriculum);
+  const activePhaseId = place.phase;
+  const activeModuleId = place.module;
+  const activeLessonId = place.lesson;
+  const navState = location.state as { continueLesson?: boolean; openLesson?: string; parent?: string } | null;
+
+  /** Go one step deeper (a new history entry that remembers where it came from) */
+  const goDeeper = (next: LearnPlace) =>
+    navigate({ pathname: '/learn', search: learnSearch(next) }, { state: { parent: location.search } });
+
+  /** Step up: back through history when that's where they came from, otherwise in place */
+  const goUp = (to: LearnPlace) => {
+    const target = learnSearch(to);
+    if (navState?.parent !== undefined && navState.parent === target) navigate(-1);
+    else navigate({ pathname: '/learn', search: target }, { replace: true });
+  };
+
+  /** Open a lesson with the overview and its module behind it, so Back steps lesson → module → overview */
+  const openLessonFresh = (lessonId: string) => {
+    const lp = lessonPlace(curriculum, lessonId);
+    const moduleSearch = learnSearch({ phase: lp.phase, module: lp.module });
+    navigate({ pathname: '/learn', search: '' }, { replace: true });
+    if (moduleSearch) navigate({ pathname: '/learn', search: moduleSearch }, { state: { parent: '' } });
+    navigate({ pathname: '/learn', search: learnSearch(lp) }, { state: { parent: moduleSearch } });
+  };
+
+  // From elsewhere: Home's "Start"/"Continue" (continueLesson), or a specific lesson (openLesson: lessonId)
+  const openFromState = navState?.openLesson ?? (navState?.continueLesson ? currentLessonId : null);
+  const handledKey = useRef<string | null>(null);
   useEffect(() => {
-    if (continueOnOpen) handleContinue();
+    if (!openFromState || handledKey.current === location.key) return;
+    handledKey.current = location.key;
+    openLessonFresh(openFromState);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [continueOnOpen]);
+  }, [openFromState, location.key]);
 
   // Register orb intercept when on overview (not in a lesson)
   const { register, unregister, setHideOrb } = useSophiaOrbIntercept();
@@ -79,50 +107,46 @@ export function CurriculumOverview() {
   }, [activeLessonId, activePhaseId, register, unregister, setHideOrb]);
 
   const handlePhaseClick = (phaseId: string) => {
-    setActivePhaseId(phaseId);
+    goDeeper({ phase: phaseId });
   };
 
   const handleModuleClick = (moduleId: string) => {
-    setActiveModuleId(moduleId);
+    goDeeper({ phase: activePhaseId, module: moduleId });
   };
 
   const handleLessonClick = (lessonId: string) => {
-    // Ensure phase and module are set for proper back-navigation
-    if (!activePhaseId || !activeModuleId) {
-      const pos = findLessonPosition(curriculum, lessonId);
-      if (pos) {
-        if (!activePhaseId) setActivePhaseId(curriculum.phases[pos.phaseIndex].id);
-        if (!activeModuleId) setActiveModuleId(curriculum.phases[pos.phaseIndex].modules[pos.moduleIndex].id);
+    // From a phase page (no module open yet), the lesson's module goes behind it
+    if (!activeModuleId) {
+      const lp = lessonPlace(curriculum, lessonId);
+      if (lp.module) {
+        const moduleSearch = learnSearch({ phase: lp.phase, module: lp.module });
+        navigate({ pathname: '/learn', search: moduleSearch }, { state: { parent: location.search } });
+        navigate({ pathname: '/learn', search: learnSearch(lp) }, { state: { parent: moduleSearch } });
+        return;
       }
     }
-    setActiveLessonId(lessonId);
+    goDeeper(lessonPlace(curriculum, lessonId));
   };
 
-  const handleBackFromLesson = () => {
-    // Return to module overview (activePhaseId and activeModuleId stay set)
-    setActiveLessonId(null);
+  /** Next/previous lesson: the same step, so Back still goes to the module */
+  const handleLessonNavigate = (lessonId: string) => {
+    const lp = lessonPlace(curriculum, lessonId);
+    const moduleSearch = learnSearch({ phase: lp.phase, module: lp.module });
+    navigate({ pathname: '/learn', search: learnSearch(lp) }, { replace: true, state: { parent: moduleSearch } });
   };
 
-  const handleBackFromModule = () => {
-    // Return to phase overview (activePhaseId stays set)
-    setActiveModuleId(null);
-  };
+  const handleBackFromLesson = () => goUp(parentPlace(place));
 
-  const handleBackFromPhase = () => {
-    setActivePhaseId(null);
-    setActiveModuleId(null);
-  };
+  const handleBackFromModule = () => goUp({ phase: activePhaseId });
+
+  const handleBackFromPhase = () => goUp({});
 
   const handleContinue = () => {
-    if (currentLessonId) {
-      // Find the phase and module for proper back-navigation
-      const pos = findLessonPosition(curriculum, currentLessonId);
-      if (pos) {
-        setActivePhaseId(curriculum.phases[pos.phaseIndex].id);
-        setActiveModuleId(curriculum.phases[pos.phaseIndex].modules[pos.moduleIndex].id);
-      }
-      setActiveLessonId(currentLessonId);
-    }
+    if (!currentLessonId) return;
+    const lp = lessonPlace(curriculum, currentLessonId);
+    const moduleSearch = learnSearch({ phase: lp.phase, module: lp.module });
+    if (moduleSearch) navigate({ pathname: '/learn', search: moduleSearch }, { state: { parent: location.search } });
+    navigate({ pathname: '/learn', search: learnSearch(lp) }, { state: { parent: moduleSearch || location.search } });
   };
 
   const handleDismissSophia = () => {
@@ -138,9 +162,9 @@ export function CurriculumOverview() {
         curriculum={curriculum}
         lessonId={activeLessonId}
         onBack={handleBackFromLesson}
-        onBackToOverview={() => { setActiveLessonId(null); setActiveModuleId(null); setActivePhaseId(null); }}
-        onBackToPhase={() => { setActiveLessonId(null); setActiveModuleId(null); }}
-        onNavigate={setActiveLessonId}
+        onBackToOverview={() => navigate({ pathname: '/learn', search: '' })}
+        onBackToPhase={() => navigate({ pathname: '/learn', search: learnSearch({ phase: activePhaseId }) })}
+        onNavigate={handleLessonNavigate}
       />
     );
   }

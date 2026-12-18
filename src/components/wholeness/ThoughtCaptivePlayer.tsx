@@ -15,6 +15,7 @@ import { logActivity } from '@/lib/activityLog';
 import { addMemoryVerse } from '@/lib/wholeness/memory';
 import { saveGeneralJournalEntry } from '@/lib/journalStorage';
 import { useDarkMode } from '@/components/layout/DarkModeContext';
+import { useLeaveGuard } from '@/components/today/useLeaveGuard';
 
 const CATEGORY: Record<ThoughtCategory, string> = { worth: 'Worth', fear: 'Fear', control: 'Control', shame: 'Shame', future: 'The future', people: 'People', body: 'Body', money: 'Money', faith: 'Faith' };
 const HONEST = ['It’s true', 'Partly true', 'More a fear than a fact'];
@@ -69,6 +70,11 @@ export function ThoughtCaptivePlayer({ onClose }: { onClose: (done: boolean) => 
     setSaved(true);
   };
 
+  // Escape closes too; part way through, with anything written or chosen, it asks first
+  // (and while the crisis help is open, Escape is its)
+  const dirty = step < 5 && (!!thought.trim() || !!honest || !!category || !!truth || !!hold.trim() || learn || !!god.trim());
+  const guard = useLeaveGuard(dirty, () => onClose(step === 5), { escape: !crisis, dark: isDarkMode });
+
   const btn = 'inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-medium';
   const titles = ['Name it', 'Look at it honestly', 'Set God’s truth beside it', 'Hold onto it', 'Back to God'];
   const content = (
@@ -76,7 +82,7 @@ export function ThoughtCaptivePlayer({ onClose }: { onClose: (done: boolean) => 
       <div className={`relative flex max-h-[88vh] w-full max-w-[760px] flex-col overflow-y-auto rounded-[28px] border border-border/40 bg-background px-6 pb-8 pt-5 text-foreground font-sans shadow-2xl${isDarkMode ? ' dark' : ''}`}>
         <div className="flex items-center justify-between">
           <span className="text-xs uppercase tracking-[0.2em] text-foreground/40">Take a thought captive</span>
-          <button type="button" onClick={() => onClose(step === 5)} aria-label="Close" className="flex size-9 items-center justify-center rounded-full text-foreground/50 hover:bg-foreground/[0.05] hover:text-foreground">
+          <button type="button" onClick={() => guard.request()} aria-label="Close" className="flex size-9 items-center justify-center rounded-full text-foreground/50 hover:bg-foreground/[0.05] hover:text-foreground">
             <X className="size-5" />
           </button>
         </div>
@@ -215,6 +221,7 @@ export function ThoughtCaptivePlayer({ onClose }: { onClose: (done: boolean) => 
         </div>
       </div>
       <CrisisModal open={!!crisis} onOpenChange={o => !o && setCrisis(null)} level={crisis?.level === 'high' ? 'high' : 'medium'} abuse={crisis?.abuse} />
+      {guard.confirm}
     </div>
   );
   return createPortal(content, document.body);

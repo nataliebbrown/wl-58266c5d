@@ -199,7 +199,7 @@ Adapt your responses to match their background and learning preferences. For exa
     if (facts.length)
       systemPrompt += `\n\nWHAT'S HAPPENING FOR THEM IN WHOLELICITY (they've allowed you to see this):\n${facts.map(n => `- ${n}`).join("\n")}\nUse this naturally, as a friend who knows what they're reading and learning would. When they mention "today's reading", "my lesson" or "my intention", you already know what it is: never ask them for it or say you can't see it. Don't recite this list back to them.`;
 
-    // Sophia's model (Gemini today; see ../_shared/sophiaModel.ts)
+    // Sophia's model (Claude only; see ../_shared/sophiaModel.ts)
     let response: Response;
     try {
       response = await streamChat([{ role: "system", content: systemPrompt }, ...messages]);
@@ -212,7 +212,7 @@ Adapt your responses to match their background and learning preferences. For exa
         );
       }
       return new Response(
-        JSON.stringify({ error: "I'm having trouble connecting right now. Please try again." }),
+        JSON.stringify({ error: "I'm having trouble connecting right now. Please try again in a moment." }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }

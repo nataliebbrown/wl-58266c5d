@@ -6,6 +6,7 @@ import { X } from 'lucide-react';
 import { logActivity } from '@/lib/activityLog';
 import { dueVerses, firstLetters, recall, reviewVerse, withGaps, LEARNED_STAGE, type Learning } from '@/lib/wholeness/memory';
 import { useDarkMode } from '@/components/layout/DarkModeContext';
+import { useLeaveGuard } from '@/components/today/useLeaveGuard';
 
 export function MemoryPlayer({ onClose }: { onClose: (done: boolean) => void }) {
   const isDarkMode = useDarkMode();
@@ -28,13 +29,16 @@ export function MemoryPlayer({ onClose }: { onClose: (done: boolean) => void }) 
     setI(i + 1);
   };
 
+  // Escape closes too; with a verse typed and not yet checked, it asks first
+  const guard = useLeaveGuard(!done && !!typed.trim(), () => onClose(done && queue.length > 0), { dark: isDarkMode });
+
   const btn = 'rounded-full px-5 py-2 text-sm font-medium';
   const content = (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-8" style={{ background: 'rgba(8,8,9,0.55)', backdropFilter: 'blur(10px)' }} role="dialog" aria-modal="true" aria-label="Memory verses">
       <div className={`relative flex max-h-[86vh] w-full max-w-[720px] flex-col overflow-y-auto rounded-[28px] border border-border/40 bg-background px-6 pb-8 pt-5 text-foreground font-sans shadow-2xl${isDarkMode ? ' dark' : ''}`}>
         <div className="flex items-center justify-between">
           <span className="text-xs uppercase tracking-[0.2em] text-foreground/40">Memory verses{!done && queue.length > 1 ? ` · ${i + 1} of ${queue.length}` : ''}</span>
-          <button type="button" onClick={() => onClose(done && queue.length > 0)} aria-label="Close" className="flex size-9 items-center justify-center rounded-full text-foreground/50 hover:bg-foreground/[0.05] hover:text-foreground">
+          <button type="button" onClick={() => guard.request()} aria-label="Close" className="flex size-9 items-center justify-center rounded-full text-foreground/50 hover:bg-foreground/[0.05] hover:text-foreground">
             <X className="size-5" />
           </button>
         </div>
@@ -137,6 +141,7 @@ export function MemoryPlayer({ onClose }: { onClose: (done: boolean) => void }) 
           )}
         </div>
       </div>
+      {guard.confirm}
     </div>
   );
   return createPortal(content, document.body);

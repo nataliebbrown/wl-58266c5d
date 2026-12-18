@@ -266,7 +266,7 @@ export function StudyStepCard({
 
 // ============ Pieces ============
 
-/** Split long text into speakable chunks (ElevenLabs has per-request limits). */
+/** Split long text into speakable chunks (the device voice reads shorter pieces more reliably). */
 function chunkText(text: string, max = 2500): string[] {
   const sentences = text.match(/[^.!?]+[.!?”’"]*\s*/g) ?? [text];
   const chunks: string[] = [];

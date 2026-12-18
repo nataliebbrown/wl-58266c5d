@@ -141,7 +141,7 @@ const COMMUNITY_LABELS: Record<string, string> = {
 // ============ Persona Intro Generation ============
 
 function buildPersonaIntro(quizData: QuizData, baseCurriculum: Curriculum): string {
-  const name = quizData.name || 'friend';
+  const name = quizData.name?.trim();
   const communityLabel = COMMUNITY_LABELS[quizData.communityPreference || 'individual'] || 'personal study';
 
   const seasonIntros: Record<string, string> = {
@@ -155,7 +155,7 @@ function buildPersonaIntro(quizData: QuizData, baseCurriculum: Curriculum): stri
 
   const seasonNote = seasonIntros[quizData.currentSeason || ''] || '';
 
-  return `Welcome, ${name}. ${baseCurriculum.personaIntro} This curriculum is tailored for ${communityLabel}. ${seasonNote}`.trim();
+  return `Welcome${name ? `, ${name}` : ''}. ${baseCurriculum.personaIntro} This curriculum is tailored for ${communityLabel}. ${seasonNote}`.trim();
 }
 
 // ============ Main Composition Function ============

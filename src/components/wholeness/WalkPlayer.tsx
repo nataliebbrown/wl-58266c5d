@@ -12,6 +12,7 @@ import type { WalkScript } from '@/lib/wholeness/types';
 import { logActivity } from '@/lib/activityLog';
 import { saveGeneralJournalEntry } from '@/lib/journalStorage';
 import { CrisisCard } from '@/components/safety/CrisisCard';
+import { useLeaveGuard } from '@/components/today/useLeaveGuard';
 
 const LENGTHS = [10, 20, 30];
 
@@ -46,12 +47,15 @@ export function WalkPlayer({ onClose }: { onClose: (done: boolean) => void }) {
     if (started && elapsed >= total && !finished) end();
   }, [elapsed]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Escape closes too; with what they noticed written and not saved, it asks first
+  const guard = useLeaveGuard(!!noticed.trim() && !saved, () => onClose(finished), { dark: true });
+
   const btn = 'rounded-full px-5 py-2 text-sm font-medium';
   const content = (
     <div className="dark fixed inset-0 z-[100] flex flex-col bg-[#07070a] text-white" role="dialog" aria-modal="true" aria-label="Prayer walk">
       <div className="flex items-center justify-between px-5 pt-5">
         <span className="text-xs uppercase tracking-[0.2em] text-white/40">{walk ? walk.name : 'Prayer walk'}</span>
-        <button type="button" onClick={() => onClose(finished)} aria-label="Close" className="flex size-10 items-center justify-center rounded-full text-white/50 hover:bg-white/10 hover:text-white">
+        <button type="button" onClick={() => guard.request()} aria-label="Close" className="flex size-10 items-center justify-center rounded-full text-white/50 hover:bg-white/10 hover:text-white">
           <X className="size-5" />
         </button>
       </div>
@@ -151,6 +155,7 @@ export function WalkPlayer({ onClose }: { onClose: (done: boolean) => void }) {
           </>
         )}
       </div>
+      {guard.confirm}
     </div>
   );
   return createPortal(content, document.body);

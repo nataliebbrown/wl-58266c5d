@@ -15,8 +15,8 @@ import { Panel, PrimaryButton, SophiaLine, TasteFor } from '@/components/rhythm/
 import { usePracticeRunner } from '@/components/rhythm/usePracticeRunner';
 import { useTimePeriod } from '@/lib/timeAwareness';
 import { getExperience } from '@/lib/experience';
-import { PRACTICES, getPractice, getRhythm, isPracticeDone, saveRhythm } from '@/lib/today/practices';
-import { placeOf, setPlace } from '@/lib/wholeness/plan';
+import { PRACTICES, getPractice, getRhythm, isPracticeDone } from '@/lib/today/practices';
+import { setDaily } from '@/lib/wholeness/plan';
 import { DAY_PRACTICES, TASTES, queueRhythmTour, suggestFirst } from '@/lib/today/rhythmStart';
 import { DAY_COLOURS, at } from '@/lib/today/dayDial';
 import { DEFAULT_TIME, formatTime, getTimes, remindersOn, saveTimes, setRemindersOn, snap, timeOf } from '@/lib/today/rhythmTimes';
@@ -97,12 +97,8 @@ export default function RhythmClock() {
 
   const save = () => {
     const ordered = [...ids].sort((a, b) => times[a] - times[b]);
-    saveRhythm(ordered);
-    // Added here from the weekly lists: it's every day now
-    for (const id of ordered) {
-      const p = getPractice(id);
-      if (p && placeOf(p) !== 'daily') setPlace(p, 'daily');
-    }
+    // Every day now (added here from the weekly lists, it comes out of them)
+    setDaily(ordered);
     saveTimes(Object.fromEntries(ordered.map(id => [id, times[id]])));
     setRemindersOn(remind);
     if (remind && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => undefined);
@@ -110,7 +106,8 @@ export default function RhythmClock() {
 
   // ---- Doing one ----
   const pick = useMemo(() => {
-    if (phase !== 'do') return null;
+    // Nothing on the day yet: nothing to suggest
+    if (phase !== 'do' || !ids.length) return null;
     const now = minutesNow();
     const exp = getExperience();
     // A hard season: something gentle, whatever the time
@@ -214,9 +211,9 @@ export default function RhythmClock() {
                   </motion.div>
                 ) : inPlan ? (
                   <Panel key="plan">
-                    <SophiaLine>{adjust ? 'Move anything you like.' : 'Here’s a day I’d suggest.'}</SophiaLine>
+                    <SophiaLine>{!ids.length ? 'Let’s build your day.' : adjust ? 'Move anything you like.' : 'Here’s a day I’d suggest.'}</SophiaLine>
                     <p className={`${TYPE.body} mt-3 text-white/80`}>
-                      {adjust ? 'Drag a practice to a new time, add one, or take one off your day.' : 'Drag each one to when you’d really do it. Tap one to see it, or add another below.'}
+                      {!ids.length ? 'Add a practice below, then drag it to when you’d really do it.' : adjust ? 'Drag a practice to a new time, add one, or take one off your day.' : 'Drag each one to when you’d really do it. Tap one to see it, or add another below.'}
                     </p>
                     {/* More practices */}
                     {addable.length > 0 && (
@@ -240,8 +237,11 @@ export default function RhythmClock() {
                       </button>
                       <span className={`${TYPE.body} text-white/85`}>Remind me at these times</span>
                     </label>
+                    <p className={`${TYPE.small} mt-2 pl-14 text-white/60`}>Reminders appear while wholelicity is open.</p>
                     <div className="mt-5">
                       <PrimaryButton
+                        // Nothing on the day yet: add one first (adjusting can still save an empty day)
+                        disabled={!adjust && !ids.length}
                         onClick={() => {
                           save();
                           if (adjust) return navigate(back);
@@ -265,11 +265,20 @@ export default function RhythmClock() {
                       </button>
                     </div>
                     <p className={`${TYPE.bodyL} mt-2 text-white/85`}>{TASTES[panelPractice.id]?.line}</p>
-                    <TasteFor practice={panelPractice} onBegin={() => begin(panelPractice)} onDone={() => finish(panelPractice.id)} />
+                    <TasteFor
+                      practice={panelPractice}
+                      onBegin={() => {
+                        // A study happens beside the Bible: Home's practices tour waits for them there
+                        if (panelPractice.id === 'study') queueRhythmTour(null);
+                        begin(panelPractice);
+                      }}
+                      onDone={() => finish(panelPractice.id)}
+                    />
                   </Panel>
                 ) : (
                   <Panel key="ask">
-                    <SophiaLine>Which would you like to do first?</SophiaLine>
+                    <SophiaLine>{pick ? 'Which would you like to do first?' : 'Your day is empty for now.'}</SophiaLine>
+                    {!pick && <p className={`${TYPE.bodyL} mt-3 text-white/85`}>Add a practice to your day, and we can make a start.</p>}
                     {pick && (
                       <p className={`${TYPE.bodyL} mt-3 text-white/85`}>
                         I’d start with <span className="font-medium text-white">{getPractice(pick.id)?.name}</span>. {pick.why}
@@ -281,10 +290,10 @@ export default function RhythmClock() {
                           Start with {getPractice(pick.id)?.name} <ArrowRight className="size-4" />
                         </PrimaryButton>
                       )}
-                      <span className={`${TYPE.small} text-white/60`}>or tap any on the clock</span>
+                      {pick && <span className={`${TYPE.small} text-white/60`}>or tap any on the clock</span>}
                     </div>
                     <button type="button" onClick={() => setPhase('plan')} className={`mt-4 flex items-center gap-1.5 text-white/60 hover:text-white ${TYPE.small}`}>
-                      <ArrowLeft className="size-3.5" /> Change the times
+                      <ArrowLeft className="size-3.5" /> {pick ? 'Change the times' : 'Add a practice'}
                     </button>
                   </Panel>
                 )}
@@ -378,9 +387,9 @@ export default function RhythmClock() {
                     <motion.div key="day" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-col items-center px-6">
                       <p className={`${TYPE.label} text-white/60`}>Your day</p>
                       <p className="mt-1 font-playfair leading-tight" style={{ fontSize: Math.round(D * 0.06) }}>
-                        {ids.length} {ids.length === 1 ? 'practice' : 'practices'}
+                        {ids.length ? `${ids.length} ${ids.length === 1 ? 'practice' : 'practices'}` : 'Nothing yet'}
                       </p>
-                      <p className={`${TYPE.small} mt-2 text-white/60`}>{inPlan ? 'Drag them around the clock' : `First at ${formatTime(Math.min(...ids.map(id => times[id])))}`}</p>
+                      <p className={`${TYPE.small} mt-2 text-white/60`}>{!ids.length ? 'Add a practice to your day' : inPlan ? 'Drag them around the clock' : `First at ${formatTime(Math.min(...ids.map(id => times[id])))}`}</p>
                     </motion.div>
                   )}
                 </AnimatePresence>

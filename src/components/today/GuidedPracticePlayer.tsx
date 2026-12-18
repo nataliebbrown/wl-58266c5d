@@ -8,6 +8,7 @@ import { GOD_ATTRIBUTES, addPortraitEntry, getPortraitEntries } from '@/lib/port
 import { saveGeneralJournalEntry } from '@/lib/journalStorage';
 import { useDarkMode } from '@/components/layout/DarkModeContext';
 import { CrisisCard } from '@/components/safety/CrisisCard';
+import { useLeaveGuard } from './useLeaveGuard';
 
 interface GuidedPracticePlayerProps {
   practice: GuidedPractice;
@@ -36,12 +37,6 @@ export function GuidedPracticePlayer({ practice, onClose }: GuidedPracticePlayer
 
   const step = stepIndex >= 0 ? practice.steps[stepIndex] : undefined;
   const isLast = stepIndex === practice.steps.length - 1;
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose(done);
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, done]);
 
   const finish = () => {
     const finalAnswers = { ...answers };
@@ -73,6 +68,8 @@ export function GuidedPracticePlayer({ practice, onClose }: GuidedPracticePlayer
   };
 
   const hasWriting = Object.values(answers).some(a => a?.trim()) || gifts.some(g => g.trim());
+  // Closing part way through, with something written or chosen, asks first (Escape too)
+  const guard = useLeaveGuard(!done && (hasWriting || attributeIds.length > 0), () => onClose(done), { dark: isDarkMode });
 
   const content = (
     <motion.div
@@ -103,7 +100,7 @@ export function GuidedPracticePlayer({ practice, onClose }: GuidedPracticePlayer
         <span className="text-xs uppercase tracking-[0.2em] text-foreground/40">{practice.name}</span>
         <button
           type="button"
-          onClick={() => onClose(done)}
+          onClick={() => guard.request()}
           className="h-9 w-9 rounded-full flex items-center justify-center text-foreground/50 hover:text-foreground hover:bg-foreground/[0.05]"
           aria-label="Close"
         >
@@ -207,7 +204,7 @@ export function GuidedPracticePlayer({ practice, onClose }: GuidedPracticePlayer
               {step.kind === 'reveals-god' && (
                 <div className="mt-4">
                   <p className="text-xs text-foreground/50 mb-2">
-                    Add to your <span className="text-foreground/75">Portraits of God</span> — up to {MAX_ATTRIBUTES} (optional):
+                    Add to your <span className="text-foreground/75">Portraits of God</span>, up to {MAX_ATTRIBUTES} (optional):
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {GOD_ATTRIBUTES.map(a => {
@@ -286,6 +283,7 @@ export function GuidedPracticePlayer({ practice, onClose }: GuidedPracticePlayer
         </div>
       </div>
       </motion.div>
+      {guard.confirm}
     </motion.div>
   );
 

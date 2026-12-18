@@ -11,7 +11,8 @@ Object.defineProperty(globalThis, 'localStorage', {
     clear: () => store.clear(),
   },
 });
-const { appContextNotes, chatStarters, setAppAware, todaysReading } = await import('./appContext');
+const { appAwareAnswer, appContextNotes, chatStarters, setAppAware, todaysReading, toneNotes } = await import('./appContext');
+const { saveCheckIn, HEART_WORDS, GOD_WORDS } = await import('@/lib/checkin/checkin');
 const { choosePlan } = await import('@/lib/readingPlan');
 const { saveIntention } = await import('@/lib/today/practices');
 
@@ -19,6 +20,7 @@ beforeEach(() => {
   localStorage.clear();
   localStorage.setItem('wholelicity-quiz-data', JSON.stringify({ spiritualBackground: 'believer_going_deeper', learningStyle: 'reading_reflection', communityPreference: 'small_group', currentSeason: 'spiritual_growth' }));
   localStorage.setItem('wl-home-graduated', '1');
+  setAppAware(true);
 });
 
 describe('what Sophia knows of the app', () => {
@@ -32,6 +34,21 @@ describe('what Sophia knows of the app', () => {
   it('knows their intention', () => {
     saveIntention({ text: 'To rest in God and stop striving', focus: 'rest', setAt: new Date().toISOString() });
     expect(appContextNotes().join('\n')).toMatch(/To rest in God and stop striving/);
+  });
+  it('knows nothing until they’ve been asked and said yes', () => {
+    choosePlan('canonical');
+    localStorage.removeItem('wl-sophia-app-aware');
+    expect(appAwareAnswer()).toBeNull();
+    expect(appContextNotes()).toEqual([]);
+    expect(chatStarters().some(t => t.id === 'reading')).toBe(false);
+  });
+  it('sends no check-in words or note in the tone when it’s off', () => {
+    saveCheckIn({ heart: { id: HEART_WORDS[0].id, x: 0, y: 0 }, god: { id: GOD_WORDS[0].id, x: 0, y: 0 }, note: 'my private note' });
+    expect(toneNotes().join('\n')).toMatch(/my private note/);
+    setAppAware(false);
+    const off = toneNotes().join('\n');
+    expect(off).not.toMatch(/my private note/);
+    expect(off).not.toMatch(/Today their heart feels/);
   });
   it('knows nothing when they turn it off', () => {
     choosePlan('canonical');

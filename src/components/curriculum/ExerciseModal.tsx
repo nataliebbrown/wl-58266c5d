@@ -4,6 +4,7 @@
 // checklist, a passage with its Hebrew or Greek, a choice), Sophia's feedback on any step, and the
 // whole thing kept in the Journal when it's done. Saved on this device as you go.
 
+import { CONNECTION_MESSAGE, friendlyError } from '@/lib/aiRequest';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Lightbulb, Loader2, NotebookPen, Plus, Sparkles } from 'lucide-react';
@@ -289,7 +290,7 @@ export function ExerciseModal({
         setPlan(pl);
         setP(cur => ({ ...cur, step: Math.min(cur.step, pl.steps.length - 1) }));
       })
-      .catch(e => setError((e as Error).message));
+      .catch(e => setError(friendlyError(e, CONNECTION_MESSAGE)));
   }, [open, lessonId, index, attempt]);
 
   // Saved as you go
@@ -339,7 +340,7 @@ export function ExerciseModal({
       const fb = await getStepFeedback(lessonId, index, at, answerText(step, p.answers[at]));
       setP(cur => ({ ...cur, feedback: { ...cur.feedback, [at]: fb } }));
     } catch (e) {
-      setAskError((e as Error).message);
+      setAskError(friendlyError(e, CONNECTION_MESSAGE));
     } finally {
       setAsking(false);
     }

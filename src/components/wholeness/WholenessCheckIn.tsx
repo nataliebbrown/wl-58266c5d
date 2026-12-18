@@ -4,7 +4,7 @@
 // of life (Flourishing, Okay, Needs care, any can be skipped), then one area for His help this
 // week. It ends with a prayer for that area and Sophia's suggestion for the week. No scores.
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AREAS, ALL_AREAS, LIVE_WHOLE, STATES, type AreaId, type AreaState } from '@/lib/wholeness/areas';
@@ -15,6 +15,7 @@ import { weekSuggestion } from '@/lib/wholeness/plan';
 import { TYPE } from '@/components/home/homeTheme';
 import { WholenessFlower } from './WholenessFlower';
 import { CrisisCard } from '@/components/safety/CrisisCard';
+import { useLeaveGuard } from '@/components/today/useLeaveGuard';
 
 type Step = 'intro' | 'god' | 'areas' | 'focus' | 'done';
 
@@ -34,11 +35,9 @@ export function WholenessCheckIn({ onClose }: { onClose: () => void }) {
   // Sophia's suggestion is waiting for an answer (read once the check-in is saved)
   const pending = saved ? weekSuggestion()?.status === 'pending' : false;
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  // Closing before it's saved, with anything chosen or written, asks first (Escape, a click outside, Not this week)
+  const dirty = !saved && (!!god || Object.keys(areas).length > 0 || !!focus || !!note.trim());
+  const guard = useLeaveGuard(dirty, onClose, { dark: true });
 
   const preview = useMemo(() => ({ god, areas, focus: focus ?? 'god' }), [god, areas, focus]);
 
@@ -68,7 +67,7 @@ export function WholenessCheckIn({ onClose }: { onClose: () => void }) {
   );
 
   const content = (
-    <div className="dark fixed inset-0 z-[70] flex items-center justify-center bg-black/55 p-4 text-white backdrop-blur-[3px]" onClick={e => e.target === e.currentTarget && onClose()}>
+    <div className="dark fixed inset-0 z-[70] flex items-center justify-center bg-black/55 p-4 text-white backdrop-blur-[3px]" onClick={e => e.target === e.currentTarget && guard.request()}>
       <div
         role="dialog"
         aria-modal="true"
@@ -82,10 +81,12 @@ export function WholenessCheckIn({ onClose }: { onClose: () => void }) {
           {step !== 'done' && (
             <button
               type="button"
-              onClick={() => {
-                skipThisWeek();
-                onClose();
-              }}
+              onClick={() =>
+                guard.request(() => {
+                  skipThisWeek();
+                  onClose();
+                })
+              }
               className={`rounded-full bg-white/10 px-3.5 py-1.5 text-white/80 hover:bg-white/15 ${TYPE.small}`}
             >
               Not this week
@@ -226,6 +227,7 @@ export function WholenessCheckIn({ onClose }: { onClose: () => void }) {
           )}
         </AnimatePresence>
       </div>
+      {guard.confirm}
     </div>
   );
   return createPortal(content, document.body);

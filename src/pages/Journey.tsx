@@ -6,7 +6,7 @@ import { ArrowLeft, Check, ShieldCheck } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
 import { GuidedPracticePlayer } from '@/components/today/GuidedPracticePlayer';
 import { AREAS } from '@/lib/wholeness/areas';
-import { JOURNEYS_EVENT, allDays, answerSafety, completeDay, dayKey, dayPractice, getJourney, nextDay, pendingSafety, progressOf, startJourney, stopJourney } from '@/lib/wholeness/journeys';
+import { JOURNEYS_EVENT, allDays, answerSafety, completeDay, dayKey, dayPractice, getJourney, journeyState, nextDay, pendingSafety, progressOf, startJourney, stopJourney } from '@/lib/wholeness/journeys';
 import type { GuidedPractice } from '@/lib/today/guided';
 
 export default function Journey() {
@@ -38,10 +38,13 @@ export default function Journey() {
   const redirected = progress && Object.entries(progress.safety).find(([, v]) => v === 'redirected');
   const redirectScreen = redirected ? (redirected[0] === 'journey' ? journey.safety : journey.parts.find(p => p.id === redirected[0])?.safety) : undefined;
   const alternative = redirectScreen?.redirect.alternative ? getJourney(redirectScreen.redirect.alternative) : undefined;
-  const finished = !!progress?.finishedAt;
+  // Finished: every day they could walk (a part set aside for safety counts as complete)
+  const state = journeyState(journey, progress);
+  const finished = state === 'finished';
 
   const begin = () => {
-    if (!progress) startJourney(journey.id);
+    // Marks day 1 begun (answering the safety questions alone isn't beginning)
+    startJourney(journey.id);
     const d = nextDay(journey, progressOf(journey.id) ?? { startedAt: '', done: [], safety: {} });
     if (d) setRunning({ practice: dayPractice(journey, d.part, d.index), part: d.part.id, index: d.index });
   };
@@ -170,17 +173,17 @@ export default function Journey() {
             <div className="border-t border-foreground/10 pt-5 text-sm">
               {confirmStop ? (
                 <span className="flex flex-wrap items-center gap-3 text-foreground/65">
-                  Stop this journey? You can begin again any time.
+                  {state === 'underway' ? 'Stop this journey? You can begin again any time.' : finished ? 'Start again? The days you’ve done will be cleared.' : 'Start again? Your answers will be cleared.'}
                   <button type="button" onClick={() => (stopJourney(journey.id), setConfirmStop(false))} className="rounded-full border border-foreground/20 px-3 py-1 text-foreground/80 hover:bg-foreground/[0.05]">
-                    Stop
+                    {state === 'underway' ? 'Stop' : 'Start again'}
                   </button>
                   <button type="button" onClick={() => setConfirmStop(false)} className="text-foreground/50 hover:text-foreground">
-                    Keep going
+                    {state === 'underway' ? 'Keep going' : 'Keep'}
                   </button>
                 </span>
               ) : (
                 <button type="button" onClick={() => setConfirmStop(true)} className="text-foreground/50 hover:text-foreground">
-                  {finished ? 'Start again' : 'Stop this journey'}
+                  {state === 'underway' ? 'Stop this journey' : 'Start again'}
                 </button>
               )}
             </div>

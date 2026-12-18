@@ -12,6 +12,7 @@ import { ResourcesTabContent } from './ResourcesTabContent';
 import { JournalTabContent } from './JournalTabContent';
 import { FlashCardDeck } from './FlashCardDeck';
 import { useReflectionAnswers } from '@/hooks/useReflectionAnswers';
+import { SAVE_FAILED_MESSAGE } from '@/lib/journalStorage';
 
 /* ------------------------------------------------------------------ */
 /*  Content segment parser – interleave markers within teaching text  */
@@ -56,7 +57,7 @@ export function LessonContentTabs({ lesson, lessonId, onScriptureClick, onAskSop
   const hasReflection = !!lesson.reflectionQuestions && lesson.reflectionQuestions.length > 0;
   const hasExercises = !!lesson.exercises && lesson.exercises.length > 0;
   const hasResources = !!lesson.resources && lesson.resources.length > 0;
-  const { answers, setAnswer, savingIndex } = useReflectionAnswers(
+  const { answers, setAnswer, savingIndex, failed } = useReflectionAnswers(
     lessonId,
     lesson.reflectionQuestions ?? []
   );
@@ -276,9 +277,11 @@ export function LessonContentTabs({ lesson, lessonId, onScriptureClick, onAskSop
                     rows={3}
                     className="w-full p-3 rounded-lg border border-border/20 bg-white/50 dark:bg-wl-olive-300/5 text-sm text-foreground leading-relaxed placeholder:text-foreground/25 resize-y focus:outline-none focus:ring-1 focus:ring-hl-green/30 focus:border-hl-green/30 transition-colors"
                   />
-                  {savingIndex === i && (
+                  {savingIndex === i ? (
                     <span className="text-[10px] text-foreground/30 mt-0.5 block">Saving...</span>
-                  )}
+                  ) : failed[i] ? (
+                    <span role="alert" className="text-[11px] text-destructive mt-0.5 block">{SAVE_FAILED_MESSAGE}</span>
+                  ) : null}
                 </div>
               </div>
             ))}

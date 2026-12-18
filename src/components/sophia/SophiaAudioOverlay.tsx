@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SophiaAvatar } from '@/components/sophia/SophiaAvatar';
 import { useSophiaChat } from '@/hooks/useSophiaChat';
+import { AppAwareAsk } from '@/components/sophia/AppAwareAsk';
 import { useConversations } from '@/hooks/useConversations';
 import { useVoiceInput } from '@/hooks/useVoiceInput';
 import { useVoiceOutput } from '@/hooks/useVoiceOutput';
@@ -292,6 +293,8 @@ export function SophiaAudioOverlay({ isOpen, onClose, userName, initialPrompt }:
             className="absolute bottom-0 left-0 right-0 p-6 pb-8"
           >
             <div className="max-w-xl mx-auto">
+              {/* Asked once: may Sophia see what they're doing in the app? */}
+              <AppAwareAsk compact className="mb-3" />
               <div
                 className="flex items-center gap-3 px-5 py-3 rounded-full border border-border/50 bg-muted/30 dark:bg-white/5 backdrop-blur-sm"
                 style={{

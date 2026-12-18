@@ -8,6 +8,7 @@ import {
   getQuizData,
   saveQuizProgress,
   getQuizProgress,
+  setQuizName,
 } from '@/lib/onboardingState';
 import {
   SpiritualBackground,
@@ -29,6 +30,8 @@ interface QuizQuestion {
   id: number;
   question: string;
   subtext?: string;
+  /** A short typed answer instead of choices (their name) */
+  kind?: 'name';
   options: Array<{
     value: string;
     icon: LucideIcon;
@@ -39,6 +42,13 @@ interface QuizQuestion {
 const AREA_ICONS: Record<AreaId, LucideIcon> = { god: Heart, mind: Brain, heart: HeartHandshake, body: Leaf, money: Coins, relationships: Users };
 
 const quizQuestions: QuizQuestion[] = [
+  // Optional: with no name, Home and Sophia simply don't use one
+  {
+    id: 0,
+    kind: 'name',
+    question: 'What should I call you?',
+    options: [],
+  },
   {
     id: 1,
     question: "Where are you in your spiritual journey?",
@@ -102,22 +112,23 @@ const quizQuestions: QuizQuestion[] = [
 
 // ============ Sophia Acknowledgments ============
 
+// Keyed by question index (the name question, 0, is answered in handleSelectOption)
 const acknowledgments: Record<number, Record<string, string>> = {
-  0: {
+  1: {
     new_to_faith: "What a beautiful beginning! Every great journey starts with curiosity, and I'm so glad you're here.",
     believer_going_deeper: "I love that hunger for more! There's always deeper to go, and I can't wait to explore that with you.",
     pastor_leader: "What a noble calling! I'm here to support your ministry and walk alongside you.",
     seminary_student: "The pursuit of deeper understanding is a wonderful gift \u2014 let's dig into it together!",
     exploring_faith: "Your honesty is refreshing. Questions are the doorway to wisdom, and this is a safe place to ask them.",
   },
-  1: {
+  2: {
     reading_reflection: "A contemplative heart \u2014 there's so much beauty in quiet reflection. I'll make sure we lean into that.",
     visual_learner: "Seeing truth unfold visually can be so powerful! I'll keep that in mind as we journey together.",
     conversation_discussion: "There's something sacred about learning through dialogue \u2014 and that's exactly what we'll do here!",
     hands_on_interactive: "Engaging with truth through experience makes it come alive \u2014 I love that about you!",
     connections_patterns: "Discovering the threads that connect everything \u2014 that's a real gift. Let's put it to good use!",
   },
-  2: {
+  3: {
     individual_study: "Personal time with God is so foundational. I'll be right here whenever you're ready to go deeper.",
     small_group: "Community sharpens and strengthens our faith \u2014 there's nothing quite like growing together!",
     group_leader: "Leading others in discovery is a beautiful calling. I'd love to help equip you for that!",
@@ -134,11 +145,20 @@ function saveWholenessAnswer(index: number, value: string) {
   if (index === DAY_QUESTION) setWholenessProfile({ day: Number(value), asked: true });
 }
 
+const NAME_QUESTION = 0;
+/** The four profile questions come right after the name */
 const FIELD_KEYS = ['spiritualBackground', 'learningStyle', 'communityPreference', 'currentSeason'] as const;
+const FIRST_FIELD = 1;
 /** The two Living whole questions come after the four profile questions */
-const FOCUS_QUESTION = 4;
-const DAY_QUESTION = 5;
+const FOCUS_QUESTION = 5;
+const DAY_QUESTION = 6;
 
+const fieldKey = (index: number) => {
+  const i = index - FIRST_FIELD;
+  return i >= 0 && i < FIELD_KEYS.length ? FIELD_KEYS[i] : undefined;
+};
+
+/** Name questions answer with whatever they typed */
 function findOptionTitle(questionIndex: number, value: string): string {
   const option = quizQuestions[questionIndex]?.options.find(o => o.value === value);
   return option?.title ?? value;
@@ -183,8 +203,17 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
   const [isTyping, setIsTyping] = useState(false);
   const [showContinueButton, setShowContinueButton] = useState(false);
   const [answers, setAnswers] = useState<Record<number, { value: string; title: string } | 'skipped'>>({});
+  const [nameDraft, setNameDraft] = useState(() => getQuizData().name ?? '');
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const hasStartedRef = useRef(false);
+
+  /** Store one answer where it belongs: their name, the profile, or the wholeness profile */
+  const applyAnswer = (index: number, value: string) => {
+    if (index === NAME_QUESTION) return setQuizName(value);
+    const key = fieldKey(index);
+    if (key) updateData(key, value as SpiritualBackground & LearningStyle & CommunityPreference & CurrentSeason);
+    else saveWholenessAnswer(index, value);
+  };
 
   // Auto-scroll to bottom when messages change
   useEffect(() => {
@@ -208,9 +237,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
       // Resume: restore hook data from saved answers
       for (const [indexStr, value] of Object.entries(progress.answers)) {
         const idx = parseInt(indexStr);
-        if (idx < FIELD_KEYS.length) {
-          updateData(FIELD_KEYS[idx], value as SpiritualBackground & LearningStyle & CommunityPreference & CurrentSeason);
-        } else saveWholenessAnswer(idx, value);
+        if (idx !== NAME_QUESTION) applyAnswer(idx, value);
       }
 
       // Rebuild answers state
@@ -307,9 +334,8 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
       }];
     });
 
-    // Update the onboarding hook data (or, for the Living whole questions, their wholeness profile)
-    if (questionIndex < FIELD_KEYS.length) updateData(FIELD_KEYS[questionIndex], value as SpiritualBackground & LearningStyle & CommunityPreference & CurrentSeason);
-    else saveWholenessAnswer(questionIndex, value);
+    // Update their name, the onboarding hook data, or (for the Living whole questions) their wholeness profile
+    applyAnswer(questionIndex, value);
 
     // Save progress
     const rawAnswers: Record<number, string> = {};
@@ -324,7 +350,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
       saveQuizProgress(nextIndex, rawAnswers);
 
       // Show acknowledgment, then next question
-      const ack = acknowledgments[questionIndex]?.[value];
+      const ack = questionIndex === NAME_QUESTION ? `It’s lovely to meet you, ${title}.` : acknowledgments[questionIndex]?.[value];
 
       if (ack) {
         // Typing → acknowledgment → typing → next question
@@ -379,6 +405,9 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
   // ============ Skip Question ============
 
   const handleSkipQuestion = (questionIndex: number) => {
+    // No name is fine: Home and Sophia simply won't use one
+    if (questionIndex === NAME_QUESTION) setQuizName(null);
+
     // Record skip
     const newAnswers = { ...answers, [questionIndex]: 'skipped' as const };
     setAnswers(newAnswers);
@@ -408,7 +437,9 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
           setMessages(prev => [...prev, {
             id: `sophia-skip-${questionIndex}`,
             type: 'sophia',
-            content: "No worries! We can explore that later...",
+            content: questionIndex === NAME_QUESTION
+              ? "That's perfectly fine. You can add a name any time in Settings."
+              : "No worries! We can explore that later...",
           }]);
 
           setTimeout(() => {
@@ -488,10 +519,12 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
       return next;
     });
 
-    // Clear the data in the onboarding hook
-    if (prevAnswer && prevAnswer !== 'skipped') {
-      updateData(FIELD_KEYS[prevIndex], null as unknown as SpiritualBackground & LearningStyle & CommunityPreference & CurrentSeason);
+    // Clear the data in the onboarding hook (their name stays in the box to edit)
+    const prevKey = fieldKey(prevIndex);
+    if (prevAnswer && prevAnswer !== 'skipped' && prevKey) {
+      updateData(prevKey, null as unknown as SpiritualBackground & LearningStyle & CommunityPreference & CurrentSeason);
     }
+    if (prevIndex === NAME_QUESTION) setNameDraft(getQuizData().name ?? '');
 
     setCurrentQuestionIndex(prevIndex);
 
@@ -675,6 +708,34 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
                       transition={{ delay: 0.2 }}
                       className="w-full space-y-2 mt-1"
                     >
+                      {quizQuestions[message.questionId].kind === 'name' && (
+                        <form
+                          onSubmit={e => {
+                            e.preventDefault();
+                            const name = nameDraft.trim();
+                            if (name) handleSelectOption(message.questionId!, name, name);
+                          }}
+                          className="flex w-full items-center gap-2"
+                        >
+                          <input
+                            autoFocus
+                            value={nameDraft}
+                            maxLength={40}
+                            onChange={e => setNameDraft(e.target.value)}
+                            placeholder="Your first name or a nickname"
+                            aria-label="What should I call you?"
+                            autoComplete="given-name"
+                            className="min-w-0 flex-1 rounded-xl border border-white/50 bg-white/60 px-4 py-3 text-sm text-charcoal shadow-sm outline-none placeholder:text-charcoal/45 focus:bg-white/90"
+                          />
+                          <button
+                            type="submit"
+                            disabled={!nameDraft.trim()}
+                            className="rounded-xl bg-charcoal px-4 py-3 text-sm font-medium text-white shadow-sm transition-opacity disabled:opacity-40"
+                          >
+                            Continue
+                          </button>
+                        </form>
+                      )}
                       {quizQuestions[message.questionId].options.map((option, index) => {
                         const Icon = option.icon;
                         return (
@@ -704,7 +765,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
                         onClick={() => handleSkipQuestion(message.questionId!)}
                         className="w-full text-center text-white/40 hover:text-white/70 text-xs py-2 transition-colors"
                       >
-                        Skip this question
+                        {quizQuestions[message.questionId].kind === 'name' ? 'Skip' : 'Skip this question'}
                       </motion.button>
                     </motion.div>
                   )}

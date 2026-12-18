@@ -9,7 +9,6 @@ import type { MeditationTarget } from '@/lib/meditation/storage';
 import { getGuidedPractice, type GuidedPractice } from '@/lib/today/guided';
 import { checkIn, getPractice, isPracticeDone, type Practice } from '@/lib/today/practices';
 import { breathTarget } from '@/lib/today/practiceContent';
-import { queueRhythmTour } from '@/lib/today/rhythmStart';
 import { MemoryPlayer } from '@/components/wholeness/MemoryPlayer';
 import { ThoughtCaptivePlayer } from '@/components/wholeness/ThoughtCaptivePlayer';
 import { WalkPlayer } from '@/components/wholeness/WalkPlayer';
@@ -31,11 +30,8 @@ export function usePracticeRunner(onDone: (id: string) => void) {
     if (p.id === 'memory') return dueVerses().length ? setCustom('memory') : navigate('/practices/memory');
     if (p.id === 'thought-captive' || p.id === 'prayer-walk') return setCustom(p.id);
     if (p.id === 'meditate') return setBreath(breathTarget());
-    if (p.id === 'study') {
-      // A study happens beside the Bible; Home's tour waits for them
-      queueRhythmTour(null);
-      return navigate('/bible', { state: { guided: {} } });
-    }
+    // A study happens beside the Bible (the clock queues Home's tour itself, when it's the first time)
+    if (p.id === 'study') return navigate('/bible', { state: { guided: {} } });
     if (p.kind === 'check') {
       checkIn(p);
       return onDone(p.id);

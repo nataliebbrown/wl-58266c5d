@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Mic, MicOff, X, SquarePen, BookOpen, Compass, Heart, Sparkles, HelpCircle, BookMarked, GraduationCap, Link2, MessageCircleQuestion } from 'lucide-react';
 import { useSophiaChat } from '@/hooks/useSophiaChat';
+import { AppAwareAsk } from '@/components/sophia/AppAwareAsk';
 import { useConversations } from '@/hooks/useConversations';
 import { useUserProfile } from '@/hooks/useUserProfile';
 import { useDarkMode } from '@/components/layout/DarkModeContext';
@@ -572,6 +573,8 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
 
       {/* Input (no "View full chat history" link) */}
       <div className="p-4 pt-2">
+        {/* Asked once: may Sophia see what they're doing in the app? */}
+        <AppAwareAsk compact onDark={isDarkMode} className="mb-2" />
         <PillChatInput
           top={passageChip}
           onSend={handleSend}

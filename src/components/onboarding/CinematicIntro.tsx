@@ -152,13 +152,13 @@ export function CinematicIntro({ onComplete, onSkip }: CinematicIntroProps) {
     >
       {/* Abstract background - always visible */}
       <div 
-        className="absolute inset-0 bg-cover bg-center"
+        className="absolute inset-0 bg-cover bg-center pointer-events-none"
         style={{ backgroundImage: `url(${introBackground})` }}
       />
 
       {/* Large wholelicity logo on initial background - fades out from 100ms to 800ms */}
       <motion.div
-        className="absolute inset-0 flex items-center justify-center z-10"
+        className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none"
         initial={{ opacity: 1, scale: 1 }}
         animate={{ 
           opacity: showInitialLogo ? 1 : 0,
@@ -176,7 +176,7 @@ export function CinematicIntro({ onComplete, onSkip }: CinematicIntroProps) {
 
       {/* Background overlay - starts at 800ms (0%), fades in smoothly to 100% */}
       <motion.div 
-        className="absolute inset-0"
+        className="absolute inset-0 pointer-events-none"
         style={{
           // Fades toward the colour at the very bottom of the clouds image (#040405);
           // the sky stays nearly clear, and the fade starts about a third of the way down
@@ -211,7 +211,7 @@ export function CinematicIntro({ onComplete, onSkip }: CinematicIntroProps) {
 
       {/* Tagline: "Where ancient wisdom meets modern discovery" - starts at 800ms (0%), reaches 100% by 3000ms */}
       <motion.div
-        className="absolute inset-0 flex items-center justify-center"
+        className="absolute inset-0 flex items-center justify-center pointer-events-none"
         initial={{ opacity: 0, y: 10 }}
         animate={{
           opacity: phase === 'overlay-fade' ? 1 : 0,
@@ -226,7 +226,7 @@ export function CinematicIntro({ onComplete, onSkip }: CinematicIntroProps) {
 
       {/* Small wholelicity logo at top - appears when button mode starts */}
       <motion.div
-        className="absolute top-12 left-0 right-0 flex justify-center z-30"
+        className="absolute top-12 left-0 right-0 flex justify-center z-30 pointer-events-none"
         initial={{ opacity: 0, y: -20 }}
         animate={{
           opacity: showButton ? 1 : 0,
@@ -422,7 +422,7 @@ export function CinematicIntro({ onComplete, onSkip }: CinematicIntroProps) {
       {/* Skip button */}
       {onSkip && phase !== 'complete' && (
         <motion.button
-          className="absolute bottom-8 right-8 text-cream/60 hover:text-cream/90 text-sm tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream/50 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent rounded-sm px-2 py-1"
+          className="absolute bottom-8 right-8 z-40 text-cream/60 hover:text-cream/90 text-sm tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream/50 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent rounded-sm px-2 py-1"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0 }}

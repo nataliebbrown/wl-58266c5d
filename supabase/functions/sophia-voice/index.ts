@@ -13,6 +13,8 @@
 // so this can only ever read Sophia's own checked teachings. Each step is recorded
 // once in Sophia's voice (Sage, through OpenAI's Realtime API; see _shared/voice.ts), saved to the public
 // "narration" storage bucket, and served from there to everyone after that.
+// Chat replies are personal, so they're saved in the PRIVATE "narration_private" bucket instead and
+// handed back as a signed link that stops working after an hour (asked again, a fresh link is made).
 // The OpenAI key stays on the server (OPENAI_API_KEY secret).
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
@@ -76,6 +78,25 @@ function stepText(t, step: string): string | null {
   return stop ? [stop.title, ...stop.paragraphs].join("\n\n") : null;
 }
 
+/** Chat-reply recordings: a private bucket, read only through signed links */
+const PRIVATE_BUCKET = "narration_private";
+/** How long a signed link to a chat-reply recording works (seconds) */
+const SIGNED_SECONDS = 3600;
+
+/** A one-hour signed link to a private recording, or null if it isn't saved (or can't be signed) */
+async function signedUrl(path: string): Promise<string | null> {
+  const res = await fetch(`${base()}/storage/v1/object/sign/${PRIVATE_BUCKET}/${path}`, {
+    method: "POST",
+    headers: { ...admin(), "Content-Type": "application/json" },
+    body: JSON.stringify({ expiresIn: SIGNED_SECONDS }),
+  });
+  if (!res.ok) return null;
+  const out = await res.json().catch(() => null);
+  const rel = out?.signedURL ?? out?.signedUrl;
+  if (!rel) return null;
+  return /^https?:/.test(rel) ? rel : `${base()}/storage/v1${rel.startsWith("/") ? "" : "/"}${rel}`;
+}
+
 async function sha(text: string) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].slice(0, 8).map(b => b.toString(16).padStart(2, "0")).join("");
@@ -90,6 +111,8 @@ serve(async req => {
     const body = await req.json();
     let text: string | null;
     let path: string;
+    /** A chat reply: kept private, served only through a short-lived signed link */
+    let isPrivate = false;
     if (body.lesson !== undefined) {
       // A Learn lesson's podcast: the stored lesson's own words, one part at a time, recorded only when someone plays it
       const id = String(body.lesson);
@@ -110,6 +133,7 @@ serve(async req => {
       if (!raw || raw.length > 4000 || !(await replyIsSophias(raw, String(body.sig ?? "")))) return json({ error: "That reply can’t be read aloud." }, 403);
       text = spoken(raw);
       path = `${VOICE_VERSION}/replies/${await sha(raw)}.wav`;
+      isPrivate = true;
     } else if (body.scene) {
       // A TimeWalk scene: the words are the scene's saved setting, never the request's
       const sceneKey = String(body.scene);
@@ -135,9 +159,15 @@ serve(async req => {
     }
 
     // Already recorded (same words, same voice): serve the saved recording
+    const bucket = isPrivate ? PRIVATE_BUCKET : "narration";
     const publicUrl = `${base()}/storage/v1/object/public/narration/${path}`;
-    const head = await fetch(publicUrl, { method: "HEAD" });
-    if (head.ok) return json({ url: publicUrl, text, cached: true });
+    if (isPrivate) {
+      const signed = await signedUrl(path);
+      if (signed) return json({ url: signed, text, cached: true });
+    } else {
+      const head = await fetch(publicUrl, { method: "HEAD" });
+      if (head.ok) return json({ url: publicUrl, text, cached: true });
+    }
     // Just checking (the app preparing the player): never record, so it costs nothing
     if (body.peek) return json({ error: "Not recorded yet." }, 404);
 
@@ -156,12 +186,17 @@ serve(async req => {
     }
     const audio = wav(clips.flatMap((c, i) => [c, silence(flat[i].pause)]));
 
-    const up = await fetch(`${base()}/storage/v1/object/narration/${path}`, {
+    const up = await fetch(`${base()}/storage/v1/object/${bucket}/${path}`, {
       method: "POST",
-      headers: { ...admin(), "Content-Type": "audio/wav", "x-upsert": "true", "Cache-Control": "max-age=31536000" },
+      headers: { ...admin(), "Content-Type": "audio/wav", "x-upsert": "true", "Cache-Control": isPrivate ? "private, max-age=3600" : "max-age=31536000" },
       body: audio,
     });
     if (!up.ok) console.error("Couldn't save narration:", up.status, (await up.text()).slice(0, 300));
+    if (isPrivate) {
+      const signed = up.ok ? await signedUrl(path) : null;
+      if (!signed) return json({ error: "Couldn’t play this reply just now. Please try again in a moment." }, 502);
+      return json({ url: signed, text, cached: false });
+    }
     return json({ url: publicUrl, text, cached: false });
   } catch (error) {
     console.error("Voice error:", error);

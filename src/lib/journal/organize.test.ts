@@ -14,10 +14,12 @@ Object.defineProperty(globalThis, 'localStorage', {
     },
   },
 });
-vi.mock('@/lib/constellation/notice', () => ({ noticeWriting: vi.fn() }));
+vi.mock('@/lib/constellation/notice', async importOriginal => ({ ...(await importOriginal<typeof import('@/lib/constellation/notice')>()), noticeWriting: vi.fn() }));
 
 const { saveGeneralJournalEntry, getGeneralJournalEntry } = await import('@/lib/journalStorage');
 const o = await import('./organize');
+const { addLight, getMoments, getRemovedIds } = await import('@/lib/constellation/light');
+const { addPortraitEntry, deletePortraitEntry, updatePortraitEntry } = await import('@/lib/portraits');
 
 const note = (id: string) => saveGeneralJournalEntry({ id, title: id, text: 'x', createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z' });
 
@@ -50,5 +52,32 @@ describe('organizing the journal', () => {
     expect(o.getMeta()['note:b']).toEqual({ pinned: true });
     o.trashItem('note:b', 'b');
     expect(o.getTrash(Date.now() + 31 * 86_400_000)).toEqual([]);
+  });
+
+  it('takes a deleted entry’s light out of the constellation, and puts it back on restore', () => {
+    note('c');
+    addLight({ stars: ['shepherd'], source: 'journal', label: 'Journal · c', refId: 'journal:c' });
+    addLight({ stars: ['shepherd'], source: 'journal', label: 'Journal · other', refId: 'journal:other' });
+    const before = getMoments().find(m => m.refId === 'journal:c')!;
+    expect(before).toBeTruthy();
+    o.trashItem('note:c', 'c');
+    expect(getMoments().map(m => m.refId)).toEqual(['journal:other']);
+    // Remembered, so syncing never brings it back
+    expect(getRemovedIds().has(before.id)).toBe(true);
+    o.restoreItem('note:c');
+    const back = getMoments().find(m => m.refId === 'journal:c');
+    expect(back?.stars).toEqual(['shepherd']);
+    expect(back?.at).toBe(before.at);
+  });
+
+  it('a portrait’s light follows it: edited attributes relight it, deleting removes it', () => {
+    const p = addPortraitEntry({ attributeIds: ['faithful'], text: 'He kept His word.', source: 'journal' })!;
+    const lit = () => getMoments().filter(m => m.refId === `portrait:${p.id}`);
+    expect(lit()).toHaveLength(1);
+    updatePortraitEntry(p.id, { attributeIds: ['faithful', 'merciful'], reference: 'Psalm 103' });
+    expect(lit()).toHaveLength(1);
+    expect(lit()[0].label).toBe('Portraits of God · Psalm 103');
+    deletePortraitEntry(p.id);
+    expect(lit()).toHaveLength(0);
   });
 });

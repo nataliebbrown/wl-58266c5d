@@ -3,23 +3,26 @@
 import { useEffect, useState } from 'react';
 import { ChevronDown, Loader2, Scale } from 'lucide-react';
 import { KIND_LABEL, getScholarNotes, questionsFor, type ScholarNotes, type ScholarQuestion } from '@/lib/scholars';
+import { friendlyError } from '@/lib/aiRequest';
+import { TryAgainNote } from '@/components/ui/try-again-note';
 
 const one = (book: string) => (book === 'Psalms' ? 'Psalm' : book);
 const verseLabel = (q: ScholarQuestion) => (q.verses[0] === q.verses[1] ? `v. ${q.verses[0]}` : `vv. ${q.verses[0]}–${q.verses[1]}`);
 
 export function useScholarNotes(book: string, chapter: number) {
   const [state, setState] = useState<{ notes: ScholarNotes | null; loading: boolean; error: string | null }>({ notes: null, loading: true, error: null });
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
     setState({ notes: null, loading: true, error: null });
     getScholarNotes(book, chapter)
       .then(notes => live && setState({ notes, loading: false, error: null }))
-      .catch(e => live && setState({ notes: null, loading: false, error: (e as Error).message }));
+      .catch(e => live && setState({ notes: null, loading: false, error: friendlyError(e, 'Sophia couldn’t read the notes on this chapter just now. Please try again.') }));
     return () => {
       live = false;
     };
-  }, [book, chapter]);
-  return state;
+  }, [book, chapter, attempt]);
+  return { ...state, retry: () => setAttempt(a => a + 1) };
 }
 
 /** One open question: what's agreed, the views (fairly), what's unknown, and what it shows of God */
@@ -76,14 +79,14 @@ export function QuestionCard({ q, defaultOpen = false }: { q: ScholarQuestion; d
 
 /** The study tool: the chapter's open questions (the tapped verse's first) */
 export function ScholarsPanel({ book, chapter, focusVerse }: { book: string; chapter: number; focusVerse: number | null }) {
-  const { notes, loading, error } = useScholarNotes(book, chapter);
+  const { notes, loading, error, retry } = useScholarNotes(book, chapter);
   if (loading)
     return (
       <div className="flex items-center gap-2 py-6 text-sm text-foreground/50">
         <Loader2 className="size-4 animate-spin" /> Reading the notes and commentaries on {one(book)} {chapter}…
       </div>
     );
-  if (error) return <p className="py-4 text-sm text-foreground/50">{error}</p>;
+  if (error) return <TryAgainNote message={error} onRetry={retry} className="py-4" />;
   const all = notes?.questions ?? [];
   const here = focusVerse ? questionsFor(notes, focusVerse, focusVerse) : [];
   const rest = focusVerse ? all.filter(q => !here.includes(q)) : all;

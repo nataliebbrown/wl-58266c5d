@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { NotebookPen } from 'lucide-react';
 import { useLessonJournal } from '@/hooks/useLessonJournal';
-import { getGeneralJournalEntry, saveGeneralJournalEntry } from '@/lib/journalStorage';
+import { getGeneralJournalEntry, saveGeneralJournalEntry, SAVE_FAILED_MESSAGE } from '@/lib/journalStorage';
 import { FloatingWindow } from './FloatingWindow';
 import { CrisisCard } from '@/components/safety/CrisisCard';
 
@@ -49,7 +49,7 @@ const area =
 /** A lesson's notes, floating */
 export function FloatingLessonJournal({ lessonId, lessonTitle, onClose }: { lessonId: string; lessonTitle?: string; onClose: () => void }) {
   const navigate = useNavigate();
-  const { text, setText, isSaving, lastSaved } = useLessonJournal(lessonId);
+  const { text, setText, isSaving, lastSaved, saveFailed } = useLessonJournal(lessonId);
   return (
     <FloatingWindow
       storageKey="wl-floating-journal-box-learn"
@@ -59,7 +59,7 @@ export function FloatingLessonJournal({ lessonId, lessonTitle, onClose }: { less
       onClose={onClose}
       footer={
         <div className="flex items-center justify-between text-[11px] text-foreground/40">
-          <span>{isSaving ? 'Saving…' : lastSaved ? 'Saved' : 'Saved as you type'}</span>
+          {!isSaving && saveFailed ? <span role="alert" className="text-destructive">{SAVE_FAILED_MESSAGE}</span> : <span>{isSaving ? 'Saving…' : lastSaved ? 'Saved' : 'Saved as you type'}</span>}
           <button type="button" onClick={() => navigate('/journal')} className="hover:text-foreground/70">
             All entries →
           </button>
@@ -78,7 +78,7 @@ export function FloatingPassageJournal({ book, chapter, onClose }: { book: strin
   const id = `notes-${book.replace(/\s+/g, '_')}-${chapter}`;
   const title = `Notes on ${book === 'Psalms' ? 'Psalm' : book} ${chapter}`;
   const [text, setText] = useState(() => getGeneralJournalEntry(id)?.text ?? '');
-  const [state, setState] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
   const timer = useRef<ReturnType<typeof setTimeout>>();
 
   // Another chapter: its own notes
@@ -97,8 +97,8 @@ export function FloatingPassageJournal({ book, chapter, onClose }: { book: strin
       const now = new Date().toISOString();
       // Nothing written yet: no empty entry in the journal
       if (!had && !next.trim()) return setState('idle');
-      saveGeneralJournalEntry({ id, title, text: next, createdAt: had?.createdAt ?? now, updatedAt: now, format: 'md' });
-      setState('saved');
+      const ok = saveGeneralJournalEntry({ id, title, text: next, createdAt: had?.createdAt ?? now, updatedAt: now, format: 'md' });
+      setState(ok ? 'saved' : 'failed');
     }, 500);
   };
 
@@ -111,7 +111,7 @@ export function FloatingPassageJournal({ book, chapter, onClose }: { book: strin
       onClose={onClose}
       footer={
         <div className="flex items-center justify-between text-[11px] text-foreground/40">
-          <span>{state === 'saving' ? 'Saving…' : state === 'saved' ? 'Saved' : 'Saved as you type'}</span>
+          {state === 'failed' ? <span role="alert" className="text-destructive">{SAVE_FAILED_MESSAGE}</span> : <span>{state === 'saving' ? 'Saving…' : state === 'saved' ? 'Saved' : 'Saved as you type'}</span>}
           <button type="button" onClick={() => navigate('/journal')} className="hover:text-foreground/70">
             All entries →
           </button>

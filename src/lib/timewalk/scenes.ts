@@ -5,11 +5,11 @@
 
 import type { BibleReference } from '@/lib/bibleApi';
 import type { Season, StagePlace, TimeOfDay } from './stage';
+import { AiRequestError, postJson, serverMessage } from '@/lib/aiRequest';
 
 const SCENE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/sophia-scene`;
 const VOICE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/sophia-voice`;
 const KEY = 'wl-timewalk-scenes';
-const auth = () => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}` });
 
 export interface SceneText {
   key: string;
@@ -41,22 +41,17 @@ export async function getScene(input: {
   const k = localKey(input.place.id, input.ref, input.time, input.season);
   const kept = readAll()[k];
   if (kept) return kept;
-  const res = await fetch(SCENE_URL, {
-    method: 'POST',
-    headers: auth(),
-    body: JSON.stringify({
-      placeId: input.place.id,
-      place: { name: input.place.name, lng: input.place.lng, lat: input.place.lat, type: input.place.type },
-      title: input.title,
-      ref: { book: input.ref.book, chapter: input.ref.chapter, verse: input.ref.verse, endVerse: input.ref.endVerse, label: input.ref.label },
-      era: input.era,
-      time: input.time,
-      season: input.season,
-    }),
+  const { ok, body } = await postJson<{ scene?: SceneText; error?: string }>(SCENE_URL, {
+    placeId: input.place.id,
+    place: { name: input.place.name, lng: input.place.lng, lat: input.place.lat, type: input.place.type },
+    title: input.title,
+    ref: { book: input.ref.book, chapter: input.ref.chapter, verse: input.ref.verse, endVerse: input.ref.endVerse, label: input.ref.label },
+    era: input.era,
+    time: input.time,
+    season: input.season,
   });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok || !body.scene?.setting) throw new Error(body.error ?? 'Sophia couldn’t set this scene just now.');
-  const scene = body.scene as SceneText;
+  if (!ok || !body.scene?.setting) throw new AiRequestError(serverMessage(body, 'Sophia couldn’t set this scene just now. Please try again.'));
+  const scene = body.scene;
   try {
     localStorage.setItem(KEY, JSON.stringify({ ...readAll(), [k]: scene }));
   } catch {
@@ -67,8 +62,7 @@ export async function getScene(input: {
 
 /** Sophia reading the scene's setting: recorded the first time anyone presses play, then shared */
 export async function sceneVoice(sceneKey: string): Promise<string> {
-  const res = await fetch(VOICE_URL, { method: 'POST', headers: auth(), body: JSON.stringify({ scene: sceneKey }) });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok || !body.url) throw new Error(body.error ?? 'Couldn’t play Sophia’s voice just now.');
-  return body.url as string;
+  const { ok, body } = await postJson<{ url?: string; error?: string }>(VOICE_URL, { scene: sceneKey });
+  if (!ok || !body.url) throw new AiRequestError(serverMessage(body, 'Couldn’t play Sophia’s voice just now.'));
+  return body.url;
 }

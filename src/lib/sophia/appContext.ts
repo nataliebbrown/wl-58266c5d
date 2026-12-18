@@ -2,8 +2,8 @@
 //
 // A few short, factual lines about what's happening for them across Wholelicity (today's reading,
 // what they've read, their lesson, a study in progress, their intention, today's rhythm), sent with
-// every conversation so Sophia never has to ask what she could already know. They can turn this off
-// in Settings ("Let Sophia see what you're doing"). Their own writing is only included when they've
+// every conversation so Sophia never has to ask what she could already know, once they've said yes
+// (asked once, the first time they talk with her; changeable in Settings, "Let Sophia see what you're doing"). Their own writing is only included when they've
 // also let her notice what they write.
 //
 // The same facts give Chat its starting points (chatStarters), so those always fit what they're doing.
@@ -16,7 +16,7 @@ import { weekItems, type WeekItem } from '@/lib/wholeness/plan';
 import { chaptersReadToday, getIntention, getPractice, getRhythm, isPracticeDone, INTENTION_FOCUSES, type Intention } from '@/lib/today/practices';
 import { comfortForToday, questionsForToday } from '@/lib/home/comfort';
 import { beginnerPlanFor, isBeginner } from '@/lib/home/beginner';
-import { experienceFor } from '@/lib/experience';
+import { experienceFor, getExperience } from '@/lib/experience';
 import { getQuizData } from '@/lib/onboardingState';
 import { getCurriculumForUser } from '@/lib/curriculum/composeCurriculum';
 import { findLessonPosition, getCurrentOrFirstLessonId, getCurriculumProgress } from '@/lib/curriculum/curriculumProgress';
@@ -24,7 +24,8 @@ import { getSessions, passageLabel } from '@/lib/studyMethods/sessions';
 import { STUDY_METHODS } from '@/lib/studyMethods/methods';
 import { getGeneralJournalEntry } from '@/lib/journalStorage';
 import { readingConsent } from '@/lib/constellation/notice';
-import { shapeOf, todaysCheckIn } from '@/lib/checkin/checkin';
+import { checkInNotes, shapeOf, todaysCheckIn } from '@/lib/checkin/checkin';
+import { noticeNotes } from '@/lib/checkin/overTime';
 import { AREAS, LIVE_WHOLE, stateName } from '@/lib/wholeness/areas';
 import { checkThisWeek, currentFocus } from '@/lib/wholeness/weekly';
 import { PRACTICES, isDoneThisWeek } from '@/lib/today/practices';
@@ -34,24 +35,12 @@ import { LEARNED_STAGE, getLearning } from '@/lib/wholeness/memory';
 import { getWholenessProfile } from '@/lib/wholeness/weekly';
 
 // ---- Their permission ----
+//
+// Asked once: the first time they talk with Sophia, a short card asks whether she may see what they're
+// doing (AppAwareAsk). Until they answer, nothing from the app is sent. They can change it in Settings.
 
-const AWARE_KEY = 'wl-sophia-app-aware';
-
-/** Whether Sophia may see what they're doing in the app (on unless they turn it off) */
-export const appAwareOn = (): boolean => {
-  try {
-    return localStorage.getItem(AWARE_KEY) !== 'off';
-  } catch {
-    return true;
-  }
-};
-export function setAppAware(on: boolean) {
-  try {
-    localStorage.setItem(AWARE_KEY, on ? 'on' : 'off');
-  } catch {
-    /* ignore */
-  }
-}
+import { appAwareOn } from './awareness';
+export { APP_AWARE_EVENT, appAwareAnswer, appAwareOn, setAppAware } from './awareness';
 
 // ---- The facts ----
 
@@ -132,7 +121,7 @@ const KIND_NOTE: Record<TodaysReading['kind'], string> = {
   first: ' (their first reading in the app)',
 };
 
-/** Short lines about what's happening for them in the app (empty if they've turned this off) */
+/** Short lines about what's happening for them in the app (empty unless they've said yes) */
 export function appContextNotes(now = new Date()): string[] {
   if (!appAwareOn()) return [];
   const notes: string[] = [];
@@ -212,6 +201,16 @@ export function appContextNotes(now = new Date()): string[] {
     if (page) notes.push(`They wrote on today's journal page: "${page.slice(0, 300)}${page.length > 300 ? '…' : ''}"`);
   }
   return notes;
+}
+
+/**
+ * How Sophia should speak with them (the chat's "tone" lines). Their onboarding answers always shape it;
+ * today's check-in (their heart and God words, and their note) and patterns across check-ins are
+ * personal, so they're only sent once they've let Sophia see what they're doing.
+ */
+export function toneNotes(): string[] {
+  const base = getExperience().sophiaNotes;
+  return appAwareOn() ? [...base, ...checkInNotes(), ...noticeNotes()] : base;
 }
 
 // ---- Chat's starting points ----

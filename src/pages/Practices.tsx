@@ -5,12 +5,12 @@
 // cards, and every practice one part of life at a time, each with a + to add it just this week,
 // every week or every day. "Times" opens the clock: your day with God.
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, ChevronRight, Clock, Wind, X } from 'lucide-react';
 import { breathTarget } from '@/lib/today/practiceContent';
-import { getActivities } from '@/lib/activityLog';
-import { PRACTICES, getPractice, getRhythm, isDoneThisWeek, isPracticeDone, orderForTime, type Practice } from '@/lib/today/practices';
+import { dateKey, getActivities, removeActivity } from '@/lib/activityLog';
+import { PRACTICES, checkIn, getPractice, getRhythm, isDoneThisWeek, isPracticeDone, orderForTime, type Practice } from '@/lib/today/practices';
 import { useTimePeriod } from '@/lib/timeAwareness';
 import { getTimes, rhythmByTime } from '@/lib/today/rhythmTimes';
 import { askAgain, journeyStatus, removeJourneyThisWeek, setPlace, weekItems, weekSuggestion, type WeekItem } from '@/lib/wholeness/plan';
@@ -19,9 +19,12 @@ import { WeekSuggestionBox } from '@/components/practices/WeekSuggestionBox';
 import { AREAS, LIVE_WHOLE, type AreaId } from '@/lib/wholeness/areas';
 import { WHOLENESS_EVENT, currentFocus } from '@/lib/wholeness/weekly';
 import { usePracticeRunner } from '@/components/rhythm/usePracticeRunner';
-import { JOURNEYS, JOURNEYS_EVENT, progressOf, stopJourney } from '@/lib/wholeness/journeys';
+import { JOURNEYS, JOURNEYS_EVENT, journeyState, stopJourney } from '@/lib/wholeness/journeys';
 import type { Journey } from '@/lib/wholeness/types';
 
+
+// Before a fast is marked: a brief word for those who shouldn't go without food
+const FAST_NOTE = 'If you’re pregnant, diabetic, have had an eating disorder, or take medication with food, fast from something other than food.';
 
 // The line under the area chips
 const areaLine = (area: AreaId) => (area === 'god' ? 'Where everything begins.' : AREAS[area].example + '.');
@@ -45,7 +48,32 @@ export default function Practices() {
   const focus = useMemo(() => currentFocus(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
   const today = useMemo(() => breathTarget(), []);
 
-  const start = (p: Practice) => (p.id === 'scripture' ? navigate('/reading') : begin(p));
+  // Fast, Rest, Share: tapping marks them done, and tapping again undoes it (as on Home). A fast
+  // shows a brief health note first.
+  const [fastNote, setFastNote] = useState<string | null>(null);
+  const doneToday = (p: Practice) => isPracticeDone(p, undefined, events);
+  const toggleCheck = (p: Practice, where: string) => {
+    if (doneToday(p)) removeActivity(`checkin:${p.id}:${dateKey(new Date())}`);
+    else if (p.id === 'fast' && fastNote !== where) return setFastNote(where);
+    else checkIn(p);
+    setFastNote(null);
+    refresh();
+    window.dispatchEvent(new Event('home:progress'));
+  };
+  const markLabel = (p: Practice) => (doneToday(p) ? 'Done ✓ Undo' : 'Mark done');
+  const note = (where: string) =>
+    fastNote === where && (
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pb-3 pl-12 text-[13px] leading-relaxed text-foreground/60" data-testid="fast-note">
+        <span className="min-w-0 flex-1 basis-60">{FAST_NOTE}</span>
+        <button type="button" onClick={() => toggleCheck(getPractice('fast')!, where)} className="shrink-0 rounded-full bg-foreground px-3 py-1 font-medium text-background hover:opacity-90">
+          Mark done
+        </button>
+        <button type="button" onClick={() => setFastNote(null)} className="shrink-0 text-foreground/50 hover:text-foreground">
+          Not now
+        </button>
+      </div>
+    );
+  const start = (p: Practice, where = p.id) => (p.id === 'scripture' ? navigate('/reading') : p.kind === 'check' ? toggleCheck(p, where) : begin(p));
   const of = (area: AreaId) => PRACTICES.filter(p => p.area === area);
   const { period } = useTimePeriod();
 
@@ -65,10 +93,7 @@ export default function Practices() {
 
   // Journeys: those under way first
   const journeys = useMemo(() => {
-    const rank = (j: Journey) => {
-      const p = progressOf(j.id);
-      return p && !p.finishedAt ? 0 : p ? 2 : 1;
-    };
+    const rank = (j: Journey) => ({ underway: 0, new: 1, redirected: 2, finished: 2 })[journeyState(j)];
     return [...JOURNEYS].sort((a, b) => rank(a) - rank(b));
   }, [version]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -90,9 +115,17 @@ export default function Practices() {
         {expanded && (
           <div className="px-4 pb-3.5 -mt-0.5">
             <p className="text-[13px] leading-relaxed text-foreground/60">{p.description}</p>
-            <button type="button" onClick={() => start(p)} className="mt-2.5 inline-flex items-center gap-1 rounded-full bg-foreground px-4 py-1.5 text-[13px] font-medium text-background hover:opacity-90">
-              Begin <ChevronRight className="size-3.5" />
-            </button>
+            {p.id === 'fast' && !doneToday(p) && <p className="mt-1.5 text-[13px] leading-relaxed text-foreground/60">{FAST_NOTE}</p>}
+            {p.kind === 'check' ? (
+              // The note is already showing here: one tap marks it
+              <button type="button" onClick={() => (p.id === 'fast' && !doneToday(p) ? (checkIn(p), refresh(), window.dispatchEvent(new Event('home:progress'))) : toggleCheck(p, `all:${p.id}`))} className={`mt-2.5 inline-flex items-center gap-1 rounded-full px-4 py-1.5 text-[13px] font-medium ${doneToday(p) ? 'border border-foreground/20 text-foreground/80 hover:bg-foreground/[0.05]' : 'bg-foreground text-background hover:opacity-90'}`}>
+                {markLabel(p)}
+              </button>
+            ) : (
+              <button type="button" onClick={() => start(p)} className="mt-2.5 inline-flex items-center gap-1 rounded-full bg-foreground px-4 py-1.5 text-[13px] font-medium text-background hover:opacity-90">
+                Begin <ChevronRight className="size-3.5" />
+              </button>
+            )}
           </div>
         )}
       </li>
@@ -121,7 +154,7 @@ export default function Practices() {
   // Editing Your practices: each row gets Remove (a journey under way asks first: it stops it)
   const [editingMine, setEditingMine] = useState(false);
   const [confirming, setConfirming] = useState<string | null>(null);
-  const mine = (key: string, name: string, sub: string, done: boolean, go: () => void, remove: () => void, confirmText?: string) => (
+  const mine = (key: string, name: string, sub: string, done: boolean, go: () => void, remove: () => void, confirmText?: string, trail?: ReactNode) => (
     <li key={key}>
       {editingMine ? (
         <div className="flex w-full items-center gap-3 rounded-2xl px-4 py-2.5">
@@ -152,16 +185,19 @@ export default function Practices() {
           <span className={`flex size-5 shrink-0 items-center justify-center rounded-md border ${done ? 'border-hl-green/40 bg-hl-green/15 text-hl-green' : 'border-foreground/20'}`}>{done && <Check className="size-3.5" />}</span>
           <span className={`min-w-0 truncate text-[15px] font-medium ${done ? 'text-foreground/55' : 'text-foreground/90'}`}>{name}</span>
           <span className="ml-auto shrink-0 pl-2 text-[12px] text-foreground/45">{sub}</span>
-          <ChevronRight className="size-4 shrink-0 text-foreground/35 group-hover:text-foreground" />
+          {trail ?? <ChevronRight className="size-4 shrink-0 text-foreground/35 group-hover:text-foreground" />}
         </button>
       )}
+      {!editingMine && note(key)}
     </li>
   );
+  // Fast, Rest, Share: Mark done, or Undo
+  const checkTrail = (p: Practice) => p.kind === 'check' && <span className="shrink-0 text-[12.5px] text-foreground/55 group-hover:text-foreground">{markLabel(p)}</span>;
   const weekRow = (item: WeekItem) => {
     if (item.kind === 'practice')
-      return mine(item.practice.id, item.practice.name, item.done ? 'Done this week' : item.place === 'weekly' ? 'Every week' : 'Just this week', item.done, () => start(item.practice), () => setPlace(item.practice, null));
+      return mine(item.practice.id, item.practice.name, item.done ? 'Done this week' : item.place === 'weekly' ? 'Every week' : 'Just this week', item.done, () => start(item.practice, item.practice.id), () => setPlace(item.practice, null), undefined, checkTrail(item.practice) || undefined);
     const j = item.journey;
-    const underway = !!progressOf(j.id) && !progressOf(j.id)!.finishedAt;
+    const underway = journeyState(j) === 'underway';
     return mine(
       `journey:${j.id}`,
       j.name,
@@ -170,7 +206,8 @@ export default function Practices() {
       () => navigate(`/practices/journey/${j.id}`),
       () => {
         removeJourneyThisWeek(j.id);
-        if (progressOf(j.id)) stopJourney(j.id);
+        // Only a journey under way is stopped (they've said yes to that); a finished one keeps its history
+        if (underway) stopJourney(j.id);
       },
       underway ? 'Stop this journey?' : undefined
     );
@@ -217,7 +254,7 @@ export default function Practices() {
             </div>
             <p className="px-4 pt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/45">Every day</p>
             {daily.length ? (
-              <ul className="mt-1">{daily.map(p => mine(p.id, p.name, [p.minutes ? `${p.minutes} min` : null].filter(Boolean).join(''), isPracticeDone(p, undefined, events), () => start(p), () => setPlace(p, null)))}</ul>
+              <ul className="mt-1">{daily.map(p => mine(p.id, p.name, [p.minutes ? `${p.minutes} min` : null].filter(Boolean).join(''), isPracticeDone(p, undefined, events), () => start(p, p.id), () => setPlace(p, null), undefined, checkTrail(p) || undefined))}</ul>
             ) : (
               <p className="px-4 py-2 text-[13px] text-foreground/50">Nothing yet. Tap + on any practice below.</p>
             )}

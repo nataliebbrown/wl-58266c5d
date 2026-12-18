@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { NotebookPen } from 'lucide-react';
 import { useLessonJournal } from '@/hooks/useLessonJournal';
-import { getReflectionAnswers } from '@/lib/journalStorage';
+import { getReflectionAnswers, SAVE_FAILED_MESSAGE } from '@/lib/journalStorage';
 import { CrisisCard } from '@/components/safety/CrisisCard';
 
 interface JournalTabContentProps {
@@ -11,7 +11,7 @@ interface JournalTabContentProps {
 
 export function JournalTabContent({ lessonId, reflectionQuestions }: JournalTabContentProps) {
   const navigate = useNavigate();
-  const { text, setText, isSaving, lastSaved } = useLessonJournal(lessonId);
+  const { text, setText, isSaving, lastSaved, saveFailed } = useLessonJournal(lessonId);
   const reflectionAnswers = getReflectionAnswers(lessonId);
   const answeredQuestions = reflectionQuestions
     ? reflectionQuestions
@@ -44,9 +44,13 @@ export function JournalTabContent({ lessonId, reflectionQuestions }: JournalTabC
           <p className="text-xs text-foreground/40">
             Your personal notes for this lesson. Auto-saved as you type.
           </p>
-          <span className="text-[10px] text-foreground/30">
-            {isSaving ? 'Saving...' : lastSaved ? 'Saved' : ''}
-          </span>
+          {!isSaving && saveFailed ? (
+            <span role="alert" className="text-[11px] text-destructive">{SAVE_FAILED_MESSAGE}</span>
+          ) : (
+            <span className="text-[10px] text-foreground/30">
+              {isSaving ? 'Saving...' : lastSaved ? 'Saved' : ''}
+            </span>
+          )}
         </div>
         <textarea
           value={text}

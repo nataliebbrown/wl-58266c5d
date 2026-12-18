@@ -14,7 +14,7 @@ Object.defineProperty(globalThis, 'localStorage', {
     },
   },
 });
-vi.mock('@/lib/constellation/notice', () => ({ noticeWriting: vi.fn() }));
+vi.mock('@/lib/constellation/notice', () => ({ noticeWriting: vi.fn(), takeBackLight: vi.fn(() => []) }));
 
 const { saveGeneralJournalEntry, saveJournalEntry, saveReflectionAnswer } = await import('@/lib/journalStorage');
 const { addPortraitEntry } = await import('@/lib/portraits');

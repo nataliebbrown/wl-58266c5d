@@ -83,6 +83,8 @@ export function searchCurriculum(query: string): SearchResult[] {
       subtitle: lesson.description,
       id: lesson.id,
       navigateTo: '/learn',
+      // Learn opens this lesson once it reads `openLesson` from the navigation state
+      navigateState: { openLesson: lesson.id },
     }));
 }
 

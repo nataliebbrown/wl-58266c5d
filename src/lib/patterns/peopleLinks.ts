@@ -3,6 +3,7 @@
 // From the sophia-people function (written once per pair and shared); kept on this device too.
 
 import type { BibleReference } from '@/lib/bibleApi';
+import { AiRequestError, postJson, serverMessage } from '@/lib/aiRequest';
 
 const FUNCTION_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/sophia-people`;
 const KEY = 'wl-people-links';
@@ -40,14 +41,12 @@ export function explainLink(input: {
   if (kept) return Promise.resolve(kept);
   let p = inFlight.get(k);
   if (!p) {
-    p = fetch(FUNCTION_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}` },
-      body: JSON.stringify({ ...input, verses: input.verses.slice(0, 6).map(v => ({ book: v.book, chapter: v.chapter, verse: v.verse })) }),
-    })
-      .then(r => r.json().catch(() => ({})))
-      .then(body => {
-        const link = body?.link as PeopleLink | undefined;
+    p = postJson<{ link?: PeopleLink; error?: string }>(FUNCTION_URL, { ...input, verses: input.verses.slice(0, 6).map(v => ({ book: v.book, chapter: v.chapter, verse: v.verse })) })
+      .then(({ ok, body }) => {
+        // The server couldn't write it (busy, or a problem): an error, so the page can offer Try again
+        if (!ok) throw new AiRequestError(serverMessage(body, 'Sophia couldn’t explain this connection just now.'));
+        const link = body?.link;
+        // Nothing to say about this pair: not an error
         if (!link?.summary) return null;
         try {
           localStorage.setItem(KEY, JSON.stringify({ ...readAll(), [k]: link }));
@@ -56,7 +55,6 @@ export function explainLink(input: {
         }
         return link;
       })
-      .catch(() => null)
       .finally(() => inFlight.delete(k));
     inFlight.set(k, p);
   }

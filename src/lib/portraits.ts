@@ -5,6 +5,7 @@
 
 import { logActivity } from './activityLog';
 import { addLight } from './constellation/light';
+import { takeBackLight } from './constellation/notice';
 
 export interface GodAttribute {
   id: string;
@@ -79,17 +80,31 @@ export function addPortraitEntry(entry: Omit<PortraitEntry, 'id' | 'createdAt'>)
   const names = full.attributeIds.map(id => GOD_ATTRIBUTES.find(a => a.id === id)?.name).filter(Boolean).join(', ');
   logActivity({ type: 'portrait', label: `Saw God as ${names.toLowerCase()}${full.reference ? ` · ${full.reference}` : ''}`, refId: `portrait:${full.id}` });
   // What they saw of God, in their own words: the brightest light of all
-  addLight({ stars: full.attributeIds, source: 'portrait', label: full.reference ? `Portraits of God · ${full.reference}` : 'Portraits of God', refId: `portrait:${full.id}` });
+  lightPortrait(full);
   return full;
 }
 
-/** Edit a portrait's words, reference or attributes (the journal page edits them in place) */
-export function updatePortraitEntry(id: string, change: Partial<Pick<PortraitEntry, 'text' | 'reference' | 'attributeIds'>>) {
-  saveAll(getPortraitEntries().map(e => (e.id === id ? { ...e, ...change } : e)));
+/** A portrait's light in the constellation: its attributes, on the day it was written */
+export function lightPortrait(p: PortraitEntry, opts: { replace?: boolean } = {}) {
+  return addLight({ stars: p.attributeIds, source: 'portrait', label: p.reference ? `Portraits of God · ${p.reference}` : 'Portraits of God', refId: `portrait:${p.id}`, at: p.createdAt, replace: opts.replace });
 }
 
+/** Edit a portrait's words, reference or attributes (the journal page edits them in place); its light follows */
+export function updatePortraitEntry(id: string, change: Partial<Pick<PortraitEntry, 'text' | 'reference' | 'attributeIds'>>) {
+  const before = getPortraitEntries().find(e => e.id === id);
+  saveAll(getPortraitEntries().map(e => (e.id === id ? { ...e, ...change } : e)));
+  const after = getPortraitEntries().find(e => e.id === id);
+  if (!before || !after) return;
+  const same = before.reference === after.reference && before.attributeIds.join('|') === after.attributeIds.join('|');
+  if (same) return;
+  if (after.attributeIds.length) lightPortrait(after, { replace: true });
+  else takeBackLight([`portrait:${id}`]);
+}
+
+/** Delete a portrait; its light leaves the constellation */
 export function deletePortraitEntry(id: string) {
   saveAll(getPortraitEntries().filter(e => e.id !== id));
+  takeBackLight([`portrait:${id}`]);
 }
 
 export function getAttribute(id: string): GodAttribute | undefined {

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Send, Mic, MicOff, Lightbulb, Heart, BookOpen, HelpCircle } from 'lucide-react';
 import { useSophiaChat } from '@/hooks/useSophiaChat';
+import { AppAwareAsk } from '@/components/sophia/AppAwareAsk';
 import { useConversations } from '@/hooks/useConversations';
 import { useDarkMode } from '@/components/layout/DarkModeContext';
 import { getQuizData } from '@/lib/onboardingState';
@@ -338,6 +339,8 @@ export function CurriculumSophiaPanel({ lesson, onDismiss, initialPrompt }: Curr
 
         {/* Input */}
         <div className="p-4 pt-2">
+          {/* Asked once: may Sophia see what they're doing in the app? */}
+          <AppAwareAsk compact onDark={isDarkMode} className="mb-2" />
           <PillChatInput
             onSend={handleSend}
             isLoading={isTyping}

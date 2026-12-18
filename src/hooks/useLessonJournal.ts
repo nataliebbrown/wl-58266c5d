@@ -7,37 +7,48 @@ export function useLessonJournal(lessonId: string) {
   const [text, setTextState] = useState(() => getJournalEntry(lessonId));
   const [lastSaved, setLastSaved] = useState<string | null>(() => getJournalUpdatedAt(lessonId));
   const [isSaving, setIsSaving] = useState(false);
+  /** The browser couldn't keep the last save (the words stay on screen) */
+  const [saveFailed, setSaveFailed] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingRef = useRef<{ lessonId: string; text: string } | null>(null);
 
-  // Reset when lessonId changes
+  const flush = useCallback(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = null;
+    if (pendingRef.current) saveJournalEntry(pendingRef.current.lessonId, pendingRef.current.text);
+    pendingRef.current = null;
+  }, []);
+
+  // Another lesson: save what was waiting, then load its notes
   useEffect(() => {
+    flush();
     setTextState(getJournalEntry(lessonId));
     setLastSaved(getJournalUpdatedAt(lessonId));
     setIsSaving(false);
-    if (timerRef.current) clearTimeout(timerRef.current);
-  }, [lessonId]);
+    setSaveFailed(false);
+  }, [lessonId, flush]);
 
   const setText = useCallback(
     (newText: string) => {
       setTextState(newText);
       setIsSaving(true);
+      pendingRef.current = { lessonId, text: newText };
 
       if (timerRef.current) clearTimeout(timerRef.current);
       timerRef.current = setTimeout(() => {
-        saveJournalEntry(lessonId, newText);
-        setLastSaved(new Date().toISOString());
+        timerRef.current = null;
+        pendingRef.current = null;
+        const ok = saveJournalEntry(lessonId, newText);
+        if (ok) setLastSaved(new Date().toISOString());
+        setSaveFailed(!ok);
         setIsSaving(false);
       }, DEBOUNCE_MS);
     },
     [lessonId],
   );
 
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, []);
+  // Leaving: nothing typed is lost to the wait
+  useEffect(() => flush, [flush]);
 
-  return { text, setText, lastSaved, isSaving };
+  return { text, setText, lastSaved, isSaving, saveFailed };
 }

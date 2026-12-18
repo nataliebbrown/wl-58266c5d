@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { dateKey } from '@/lib/activityLog';
-import { deleteGeneralJournalEntry, getGeneralJournalEntries, getGeneralJournalEntry, saveGeneralJournalEntry, type GeneralJournalEntry } from '@/lib/journalStorage';
+import { deleteGeneralJournalEntry, getGeneralJournalEntries, getGeneralJournalEntry, saveGeneralJournalEntry, SAVE_FAILED_MESSAGE, type GeneralJournalEntry } from '@/lib/journalStorage';
 import { RefreshCw } from 'lucide-react';
 import { dailyPrompt } from '@/lib/journal/prompts';
 import { getIntention } from '@/lib/today/practices';
@@ -20,7 +20,7 @@ export function HomeJournal({ theme, readingPlace }: { theme: HomeTheme; /** Tod
   const navigate = useNavigate();
   const id = todayId();
   const [text, setText] = useState(() => getGeneralJournalEntry(id)?.text ?? '');
-  const [status, setStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
   // Today's prompt (the same all day); "Another prompt" steps through others
   const [promptOffset, setPromptOffset] = useState(0);
   const prompt = dailyPrompt(readingPlace, promptOffset, new Date(), getIntention()?.text);
@@ -42,13 +42,13 @@ export function HomeJournal({ theme, readingPlace }: { theme: HomeTheme; /** Tod
     const t = window.setTimeout(() => {
       const existing = getGeneralJournalEntry(id);
       if (!text.trim()) {
-        if (existing) deleteGeneralJournalEntry(id);
-        setStatus('idle');
+        const ok = existing ? deleteGeneralJournalEntry(id) : true;
+        setStatus(ok ? 'idle' : 'failed');
         return;
       }
       const stamp = new Date().toISOString();
-      saveGeneralJournalEntry({ ...existing, id, title: existing?.title || longDate(), text, createdAt: existing?.createdAt ?? stamp, updatedAt: stamp });
-      setStatus('saved');
+      const ok = saveGeneralJournalEntry({ ...existing, id, title: existing?.title || longDate(), text, createdAt: existing?.createdAt ?? stamp, updatedAt: stamp });
+      setStatus(ok ? 'saved' : 'failed');
     }, 500);
     return () => window.clearTimeout(t);
   }, [text, id]);
@@ -88,7 +88,7 @@ export function HomeJournal({ theme, readingPlace }: { theme: HomeTheme; /** Tod
             {longDate(now)}
           </p>
           <span className={`shrink-0 ${TYPE.small}`} style={{ color: soft, opacity: 0.7 }} aria-live="polite">
-            {status === 'saving' ? 'Saving…' : status === 'saved' ? 'Saved' : ''}
+            {status === 'saving' ? 'Saving…' : status === 'saved' ? 'Saved' : status === 'failed' ? SAVE_FAILED_MESSAGE : ''}
           </span>
         </div>
         {/* Today's prompt */}
