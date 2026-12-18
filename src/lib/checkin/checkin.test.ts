@@ -55,10 +55,9 @@ describe('the daily check-in', () => {
     expect(checkInNotes(null)).toEqual([]);
   });
 
-  it('keeps the prayers as drafts until reviewed', () => {
-    const s = shapeOf({ date: '', at: '', heart: { id: 'sad', x: 0, y: 0 }, god: { id: 'dry', x: 0, y: 0 } })!;
-    expect(prayerFor(s)).toBeNull();
-    store.set('wl-preview-drafts', '1');
-    expect(prayerFor(s)).toMatch(/faithful/);
+  it('offers a prayer for where they are: about God unless close and settled, then for their heart', () => {
+    const s = (heart: string, god: string) => shapeOf({ date: '', at: '', heart: { id: heart, x: 0, y: 0 }, god: { id: god, x: 0, y: 0 } })!;
+    expect(prayerFor(s('sad', 'dry'))).toMatch(/faithful/);
+    expect(prayerFor(s('sad', 'loved'))).toMatch(/heavy/);
   });
 });

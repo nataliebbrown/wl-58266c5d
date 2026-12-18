@@ -242,9 +242,9 @@ export function sophiaReply(s: DayShape): string {
   return `${heart} ${god}`;
 }
 
-// ---- A short prayer for where they are (drafts until reviewed: docs/checkin-review.md) ----
+// ---- A short prayer for where they are (approved 2026-12-17: docs/checkin-review.md) ----
 
-export const PRAYERS_REVIEWED = false;
+export const PRAYERS_REVIEWED = true;
 
 const HEART_PRAYER: Record<HeartArea, string> = {
   storm: 'God, my heart is racing. Quiet me with Your presence. I give You what I can’t control. Be my peace today. Amen.',
