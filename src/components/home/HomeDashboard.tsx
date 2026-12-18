@@ -49,7 +49,6 @@ import { DiscoveryHero, DiscoveryJourney, DiscoveryTeach, DiscoveryThread } from
 import { DISCOVERIES, discoveryById, getFirstPassage, journeyDay, pickedFirstPassageToday, setFirstPassage, wantsTeaching } from '@/lib/home/discoveries';
 import { HomeNextSteps } from './HomeNextSteps';
 import { DEEP_DIVE_PLAN } from '@/lib/home/deepDivePlan';
-import { HomeWelcome } from './HomeWelcome';
 import { StartChooser } from './StartChooser';
 import { TourBanner, readTourOffer, writeTourOffer } from './TourBanner';
 import { answersFrom, type StartId } from '@/lib/home/startingPoints';
@@ -242,8 +241,9 @@ function useHomeData(night: boolean, beginner: boolean, previewPersona: string |
   const resume = () => navigate('/bible', { state: { initialReference: last ? { book: last.book, chapter: last.chapter } : { book: 'John', chapter: 1 } } });
 
   // Sophia's reflection follows today's reading
-  // Home follows the passage they picked in the welcome (Romans 8 if they skipped it)
-  const discovery = beginner && !plan && starter.discovery ? (discoveryById(getFirstPassage()) ?? starter.discovery) : undefined;
+  // Every persona gets the same Home (today's reading on top). The discovery-led Home that went with the
+  // old going-deeper welcome letter is retired; their discoveries open from "Go deeper in a familiar passage".
+  const discovery = undefined as ReturnType<typeof discoveryById>;
   const firstReading = beginner && !plan ? (discovery ? { book: discovery.walkthrough.book, chapter: discovery.walkthrough.chapter } : starter.firstReading) : undefined;
   const reflectionBook = firstChapter?.book ?? firstReading?.book ?? last?.book ?? 'John';
   const reflectionFocus = getBookFocus(reflectionBook);
@@ -379,12 +379,9 @@ export function HomeDashboard() {
   }, [isDesktop]);
   const [tourActive, setTourActive] = useState(() => shouldShowWelcomeDashboard());
 
-  // Going-deeper readers: Sophia's welcome letter and three passages replace her intro.
-  // Picking one opens it, annotated, on the Bible; back on Home the tour starts at its first card.
-  // Preview the welcome with ?welcome=1
+  // Going-deeper readers get the same intro as everyone (Sophia's tour, in their own wording)
   const veteran = personaFor(data.quiz.spiritualBackground) === 'believer_going_deeper';
   const [firstPassage, setFirstPassageState] = useState(() => getFirstPassage());
-  const showWelcome = params.get('welcome') === '1' || (tourActive && veteran && !firstPassage);
 
   // ---- Where they'd like to begin (the end of the welcome) ----
   const answers = answersFrom(data.quiz);
@@ -427,7 +424,7 @@ export function HomeDashboard() {
   // Back from "Read through the Bible": the tour starts on today's reading and ends with Sophia asking what's next
   const [readingTour, setReadingTour] = useState(() => (peekRhythmTour() ? null : peekReadingTour()));
   // The daily check-in: once a day, a full moment before Home (skippable), unless a tour is waiting to play
-  const [checkInOpen, setCheckInOpen] = useState(() => !tourActive && !showWelcome && !todaysCheckIn() && !skippedToday() && !peekRhythmTour() && !peekReadingTour() && !peekTalkTour());
+  const [checkInOpen, setCheckInOpen] = useState(() => !tourActive && !todaysCheckIn() && !skippedToday() && !peekRhythmTour() && !peekReadingTour() && !peekTalkTour());
   const [checkInVersion, setCheckInVersion] = useState(0);
   useEffect(() => {
     const on = () => setCheckInVersion(v => v + 1);
@@ -510,7 +507,6 @@ export function HomeDashboard() {
       setFirstPassageState('skipped');
     }
     if (tourOffer !== 'done') setTourOffer('pending');
-    if (params.get('welcome') === '1') navigate('/dashboard', { replace: true });
   };
   // Tours that play right here on Home ("start wherever", your persona, your rhythm)
   const [homeTour, setHomeTour] = useState<'home' | 'rhythm' | null>(null);
@@ -604,7 +600,7 @@ export function HomeDashboard() {
           return up.length ? `Suggested for you. Moved up because you use them: ${up.join(', ')}.` : 'Suggested for you. It adapts as you use Wholelicity.';
         })();
   const editButton = (align: 'right' | 'left') => (
-    <EditHomeButton theme={theme} onEdit={() => setEditing(true)} hint={editHint && !editing && !tourActive && !showWelcome && !checkInOpen && !rhythmTour && !readingTour && !talkTour} onHintDone={endEditHint} align={align} />
+    <EditHomeButton theme={theme} onEdit={() => setEditing(true)} hint={editHint && !editing && !tourActive && !checkInOpen && !rhythmTour && !readingTour && !talkTour} onHintDone={endEditHint} align={align} />
   );
 
   // The left column: today's check-in, then their rhythm (in their order)
@@ -853,12 +849,8 @@ export function HomeDashboard() {
         />
       )}
 
-      {showWelcome && (
-        <HomeWelcome theme={theme} name={name} answers={answers} onPick={beginAt} onEnter={() => beginAt('persona')} onSkip={() => finishWelcome()} />
-      )}
-
-      {/* Everyone else: Sophia's welcome, ending with where they'd like to begin */}
-      {tourActive && !showWelcome && (
+      {/* Sophia's welcome (every persona, in their own wording), ending with where they'd like to begin */}
+      {tourActive && (
         <DashboardTour
           userName={data.quiz.name || ''}
           spiritualBackground={data.quiz.spiritualBackground || ''}
@@ -870,7 +862,7 @@ export function HomeDashboard() {
       )}
 
       {/* The tour, offered on Home (not pushed): a banner under the header */}
-      {tourOffer === 'pending' && !tourActive && !showWelcome && !tourRunning && (
+      {tourOffer === 'pending' && !tourActive && !tourRunning && (
         <TourBanner
           top={desktop ? (16 + 80 + 14) * zoom : 92}
           onAccept={() => {
@@ -881,7 +873,7 @@ export function HomeDashboard() {
         />
       )}
       {homeTour && <PageTour steps={TOURS[homeTour]} onDone={() => setHomeTour(null)} />}
-      {rhythmTour && rhythmTourParts && !tourActive && !showWelcome && (
+      {rhythmTour && rhythmTourParts && !tourActive && (
         <DashboardTour
           skipIntro
           userName={data.quiz.name || ''}
@@ -903,7 +895,7 @@ export function HomeDashboard() {
         />
       )}
       {checkInOpen && <DailyCheckIn onDone={() => setCheckInOpen(false)} />}
-      {talkTour && !rhythmTour && !readingTour && !tourActive && !showWelcome && (
+      {talkTour && !rhythmTour && !readingTour && !tourActive && (
         <DashboardTour
           skipIntro
           userName={data.quiz.name || ''}
@@ -930,7 +922,7 @@ export function HomeDashboard() {
           onSkip={() => setTalkTour(null)}
         />
       )}
-      {readingTour && readingTourParts && !rhythmTour && !tourActive && !showWelcome && (
+      {readingTour && readingTourParts && !rhythmTour && !tourActive && (
         <DashboardTour
           skipIntro
           userName={data.quiz.name || ''}

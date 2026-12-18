@@ -107,9 +107,8 @@ export function HomeHeartToday({
     borderColor: theme.card.border,
   };
 
-  // Skipped today: a quiet way back in
+  // Not checked in yet today (or skipped): a quiet way in
   if (!shape) {
-    if (!skippedToday()) return null;
     return (
       <section data-testid="home-heart-today" className={card} style={style}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
