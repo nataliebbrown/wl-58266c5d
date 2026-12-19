@@ -112,6 +112,8 @@ function applyCardClasses(activeSelector: string | null) {
   document.querySelectorAll('.tour-active, .tour-dimmed').forEach((el) => {
     if (!el.hasAttribute('data-tour')) el.classList.remove('tour-active', 'tour-dimmed');
   });
+  document.querySelectorAll('.tour-lift').forEach((el) => el.classList.remove('tour-lift'));
+  const active = activeSelector ? document.querySelector(`[data-tour="${activeSelector}"]`) : null;
   document.querySelectorAll('[data-tour]').forEach((el) => {
     const id = el.getAttribute('data-tour');
     if (activeSelector === null) {
@@ -119,16 +121,25 @@ function applyCardClasses(activeSelector: string | null) {
       el.classList.remove('tour-active', 'tour-dimmed');
     } else {
       el.classList.toggle('tour-active', id === activeSelector);
-      el.classList.toggle('tour-dimmed', id !== activeSelector);
+      // A card that holds the active one (the center column holds the learning path) isn't dimmed,
+      // or the active card would fade and blur with it
+      el.classList.toggle('tour-dimmed', id !== activeSelector && !(active && el.contains(active)));
     }
   });
+  // A card inside a layer of its own (Sophia's column sits at z-index 2) can't rise above the
+  // blur by itself: lift each such layer it sits in
+  for (let a = active?.parentElement; a && a !== document.body; a = a.parentElement) {
+    const s = getComputedStyle(a);
+    const ownLayer = (s.position !== 'static' && s.zIndex !== 'auto') || s.transform !== 'none' || s.filter !== 'none' || s.isolation === 'isolate' || Number(s.opacity) < 1;
+    if (ownLayer) a.classList.add('tour-lift');
+  }
 }
 
 function clearCardClasses() {
   // Clear from anything carrying a tour class, not just current targets, so no
   // highlight is ever left behind on an element that's no longer a tour step
-  document.querySelectorAll('[data-tour], .tour-active, .tour-dimmed').forEach((el) => {
-    el.classList.remove('tour-active', 'tour-dimmed');
+  document.querySelectorAll('[data-tour], .tour-active, .tour-dimmed, .tour-lift').forEach((el) => {
+    el.classList.remove('tour-active', 'tour-dimmed', 'tour-lift');
   });
 }
 

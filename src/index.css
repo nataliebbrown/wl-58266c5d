@@ -274,6 +274,11 @@
     position: relative;
   }
 
+  /* A layer the active card sits in, raised with it above the blur */
+  .tour-lift {
+    z-index: 46 !important;
+  }
+
   .dark .tour-active {
     box-shadow: 0 0 30px rgba(121, 164, 216, 0.15), 0 0 60px rgba(121, 164, 216, 0.08);
   }
