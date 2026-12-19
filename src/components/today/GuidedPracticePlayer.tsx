@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Check, NotebookPen, X } from 'lucide-react';
@@ -13,13 +14,20 @@ import { useLeaveGuard } from './useLeaveGuard';
 interface GuidedPracticePlayerProps {
   practice: GuidedPractice;
   onClose: (completed: boolean) => void;
+  /** Kept as they write (a journey day): what they wrote before, and where each change goes. No Save button then. */
+  initialAnswers?: Record<string, string>;
+  onAnswers?: (answers: Record<string, string>) => void;
 }
 
 const MAX_ATTRIBUTES = 3;
 
-export function GuidedPracticePlayer({ practice, onClose }: GuidedPracticePlayerProps) {
+export function GuidedPracticePlayer({ practice, onClose, initialAnswers, onAnswers }: GuidedPracticePlayerProps) {
   const [stepIndex, setStepIndex] = useState(-1); // -1 = intro
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [answers, setAnswers] = useState<Record<string, string>>(() => initialAnswers ?? {});
+  const autoSaved = !!onAnswers;
+  useEffect(() => {
+    onAnswers?.(answers);
+  }, [answers]); // eslint-disable-line react-hooks/exhaustive-deps
   const [gifts, setGifts] = useState(['', '', '']);
   const [attributeIds, setAttributeIds] = useState<string[]>([]);
   const [done, setDone] = useState(false);
@@ -69,7 +77,11 @@ export function GuidedPracticePlayer({ practice, onClose }: GuidedPracticePlayer
 
   const hasWriting = Object.values(answers).some(a => a?.trim()) || gifts.some(g => g.trim());
   // Closing part way through, with something written or chosen, asks first (Escape too)
-  const guard = useLeaveGuard(!done && (hasWriting || attributeIds.length > 0), () => onClose(done), { dark: isDarkMode });
+  const guard = useLeaveGuard(!done && ((hasWriting && !autoSaved) || attributeIds.length > 0), () => onClose(done), { dark: isDarkMode });
+
+  // Keyboard focus stays inside while it's open, and goes back to what opened it after
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef);
 
   const content = (
     <motion.div
@@ -80,6 +92,7 @@ export function GuidedPracticePlayer({ practice, onClose }: GuidedPracticePlayer
       // A large dialog over Home (Home stays visible, dimmed, behind it)
       className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-8"
       style={{ background: 'rgba(8,8,9,0.55)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }}
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label={practice.name}
@@ -260,6 +273,7 @@ export function GuidedPracticePlayer({ practice, onClose }: GuidedPracticePlayer
               <p className="font-serif text-2xl leading-snug text-foreground/85 mb-8 max-w-md mx-auto">{practice.closing}</p>
               <div className="flex flex-wrap justify-center gap-2">
                 {hasWriting &&
+                  !autoSaved &&
                   (savedToJournal ? (
                     <span className="inline-flex items-center gap-1.5 px-4 py-2 text-sm text-foreground/60">
                       <Check className="w-4 h-4 text-hl-green" /> Saved to journal
@@ -277,7 +291,7 @@ export function GuidedPracticePlayer({ practice, onClose }: GuidedPracticePlayer
                   Done
                 </button>
               </div>
-              {hasWriting && !savedToJournal && <p className="mt-4 text-xs text-foreground/40">Your words stay private unless you save them.</p>}
+              {hasWriting && (autoSaved ? <p className="mt-4 text-xs text-foreground/40">Your words are kept in your journal.</p> : !savedToJournal && <p className="mt-4 text-xs text-foreground/40">Your words stay private unless you save them.</p>)}
             </div>
           )}
         </div>

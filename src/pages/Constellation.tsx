@@ -183,85 +183,44 @@ export default function Constellation() {
   const seasonSet = new Set(s.season);
   const empty = s.moments.length === 0;
 
+  // Keyboard: the stars are one Tab stop; arrow keys move to the nearest star that way, Enter opens it
+  const [starStop, setStarStop] = useState<string | null>(null);
+  const firstStar = s.stars.find(st => lit(st.id) > 0.02) ?? s.stars[0];
+  const stopId = starStop && s.stars.some(st => st.id === starStop) ? starStop : firstStar?.id;
+  const starKey = (e: React.KeyboardEvent<SVGGElement>, star: Star) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setSelected(star);
+      return;
+    }
+    const dir = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key];
+    let next: Star | undefined;
+    if (dir) {
+      // The closest star in that direction (straight ahead counts for more than off to the side)
+      let best = Infinity;
+      for (const st of s.stars) {
+        const dx = st.x - star.x;
+        const dy = st.y - star.y;
+        const ahead = dx * dir[0] + dy * dir[1];
+        if (st.id === star.id || ahead <= 0) continue;
+        const side = Math.abs(dx * dir[1] - dy * dir[0]);
+        const score = ahead + side * 2.5;
+        if (score < best) {
+          best = score;
+          next = st;
+        }
+      }
+    } else if (e.key === 'Home') next = s.stars[0];
+    else if (e.key === 'End') next = s.stars[s.stars.length - 1];
+    else return;
+    e.preventDefault();
+    if (!next) return;
+    setStarStop(next.id);
+    (svgRef.current?.querySelector(`[data-star="${next.id}"]`) as SVGGElement | null)?.focus();
+  };
+
   return (
     <div className="relative h-full overflow-hidden font-sans text-white">
-      {/* The sky fills the whole screen, behind the header too */}
-      <div className="fixed inset-0" style={{ background: '#0b0816' }}>
-      {/* Nebula: soft violet clouds drifting behind the stars */}
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-[10%] top-[5%] h-[55%] w-[55%] rounded-full opacity-60 blur-[90px]" style={{ background: 'radial-gradient(closest-side, #3a1d6e, transparent)' }} />
-        <div className="absolute right-[-5%] top-[30%] h-[60%] w-[50%] rounded-full opacity-50 blur-[100px]" style={{ background: 'radial-gradient(closest-side, #4b2580, transparent)' }} />
-        <div className="absolute bottom-[-10%] left-[25%] h-[50%] w-[60%] rounded-full opacity-45 blur-[110px]" style={{ background: 'radial-gradient(closest-side, #2b1a5c, transparent)' }} />
-        <div className="absolute left-[40%] top-[10%] h-[30%] w-[30%] rounded-full opacity-30 blur-[80px]" style={{ background: 'radial-gradient(closest-side, #6a3a8f, transparent)' }} />
-      </div>
-
-      {/* The sky */}
-      <svg
-        ref={svgRef}
-        viewBox={`${view.x} ${view.y} ${view.w} ${view.w * 0.6}`}
-        preserveAspectRatio="xMidYMid slice"
-        className={`absolute inset-0 h-full w-full touch-none ${view.w !== 1000 ? 'cursor-grab active:cursor-grabbing' : ''}`}
-        role="img"
-        aria-label="Your constellation: the ways God has been meeting you"
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerLeave={onPointerUp}
-      >
-        <defs>
-          <filter id="star-glow" x="-200%" y="-200%" width="500%" height="500%">
-            <feGaussianBlur stdDeviation={3.2 * k ** 0.55} />
-          </filter>
-        </defs>
-        {dust.map((d, i) => (
-          <circle key={i} cx={d.x} cy={d.y} r={d.r * k ** 0.7} fill="#fff" opacity={d.o} className={d.t ? 'constellation-twinkle' : undefined} style={d.t ? { animationDelay: `${(i % 9) * 0.7}s` } : undefined} />
-        ))}
-        {/* Lines between stars that lit up together */}
-        {tab === 'sky' &&
-          s.connections.map(c => {
-            const a = getStar(c.a);
-            const b = getStar(c.b);
-            if (!a || !b) return null;
-            const active = selected && (selected.id === c.a || selected.id === c.b);
-            return <line key={`${c.a}-${c.b}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#fff" strokeWidth={(0.5 + c.strength * 0.9) * k ** 0.6} opacity={focused ? 0.06 : active ? 0.85 : 0.18 + c.strength * 0.45} />;
-          })}
-        {tab === 'sky' &&
-          focused?.edges.map(([x, y]) => {
-            const a = getStar(x);
-            const b = getStar(y);
-            return a && b ? <line key={`f-${x}-${y}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#e9dcff" strokeWidth={1.4 * k ** 0.6} opacity={0.9} /> : null;
-          })}
-        {/* The stars */}
-        {s.stars.map(star => {
-          const g = lit(star.id);
-          const on = g > 0.02;
-          // Zoomed in, stars grow a little (not as much as the sky), so the space between them opens up
-          const inFocus = focusSet.has(star.id);
-          const r = (inFocus ? Math.max(3.6, 1.8 + g * 3.4) : on ? 1.8 + g * 3.4 : 1.55) * k ** 0.55;
-          const dim = focused && !inFocus ? 0.35 : 1;
-          return (
-            <g
-              key={star.id}
-              opacity={dim}
-              className="cursor-pointer"
-              onMouseEnter={e => showTip(star.id, e.currentTarget)}
-              onMouseLeave={() => setHoverTip(t => (t?.id === star.id ? null : t))}
-              onFocus={e => showTip(star.id, e.currentTarget)}
-              onBlur={() => setHoverTip(null)}
-              tabIndex={0}
-              onClick={() => tapStar(star)}
-              role="button"
-              aria-label={`${star.name}${on ? '' : ' (not yet met)'}`}
-            >
-              <circle cx={star.x} cy={star.y} r={14 * k ** 0.7} fill="transparent" />
-              {(on || inFocus) && <circle cx={star.x} cy={star.y} r={r * 2.6} fill="#e9dcff" opacity={0.25 + g * 0.45} filter="url(#star-glow)" className={seasonSet.has(star.id) ? 'constellation-pulse' : undefined} />}
-              <circle cx={star.x} cy={star.y} r={r} fill={on ? '#ffffff' : '#c9c2e6'} opacity={on ? 0.75 + g * 0.25 : hover === star.id ? 0.95 : 0.55} />
-            </g>
-          );
-        })}
-      </svg>
-      </div>
-
       {/* Hover a star: its name and what it means (no labels on the sky itself) */}
       {hoverTip && (() => {
         const st = getStar(hoverTip.id);
@@ -287,7 +246,7 @@ export default function Constellation() {
       })()}
 
       {/* A soft dark fade behind the words, so stars don't run into them */}
-      <div aria-hidden className="pointer-events-none fixed inset-y-0 left-0 w-[min(640px,90%)]" style={{ background: 'linear-gradient(90deg, rgba(11,8,22,0.92) 0%, rgba(11,8,22,0.75) 55%, rgba(11,8,22,0) 100%)' }} />
+      <div aria-hidden className="pointer-events-none fixed inset-y-0 left-0 z-[1] w-[min(640px,90%)]" style={{ background: 'linear-gradient(90deg, rgba(11,8,22,0.92) 0%, rgba(11,8,22,0.75) 55%, rgba(11,8,22,0) 100%)' }} />
 
       {/* Over the sky: title, Sophia's noticings, and views */}
       <div className="pointer-events-none relative z-10 flex h-full flex-col p-6 sm:p-10">
@@ -481,6 +440,87 @@ export default function Constellation() {
         </div>
       </div>
 
+      {/* The sky fills the whole screen, behind the header too (it comes after the words and tabs, so Tab reaches them first) */}
+      <div className="fixed inset-0 z-0" style={{ background: '#0b0816' }}>
+      {/* Nebula: soft violet clouds drifting behind the stars */}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="absolute -left-[10%] top-[5%] h-[55%] w-[55%] rounded-full opacity-60 blur-[90px]" style={{ background: 'radial-gradient(closest-side, #3a1d6e, transparent)' }} />
+        <div className="absolute right-[-5%] top-[30%] h-[60%] w-[50%] rounded-full opacity-50 blur-[100px]" style={{ background: 'radial-gradient(closest-side, #4b2580, transparent)' }} />
+        <div className="absolute bottom-[-10%] left-[25%] h-[50%] w-[60%] rounded-full opacity-45 blur-[110px]" style={{ background: 'radial-gradient(closest-side, #2b1a5c, transparent)' }} />
+        <div className="absolute left-[40%] top-[10%] h-[30%] w-[30%] rounded-full opacity-30 blur-[80px]" style={{ background: 'radial-gradient(closest-side, #6a3a8f, transparent)' }} />
+      </div>
+
+      {/* The sky */}
+      <svg
+        ref={svgRef}
+        viewBox={`${view.x} ${view.y} ${view.w} ${view.w * 0.6}`}
+        preserveAspectRatio="xMidYMid slice"
+        className={`absolute inset-0 h-full w-full touch-none ${view.w !== 1000 ? 'cursor-grab active:cursor-grabbing' : ''}`}
+        role="group"
+        aria-label="Your constellation: the ways God has been meeting you. Use the arrow keys to move between stars."
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerLeave={onPointerUp}
+      >
+        <defs>
+          <filter id="star-glow" x="-200%" y="-200%" width="500%" height="500%">
+            <feGaussianBlur stdDeviation={3.2 * k ** 0.55} />
+          </filter>
+        </defs>
+        {dust.map((d, i) => (
+          <circle key={i} cx={d.x} cy={d.y} r={d.r * k ** 0.7} fill="#fff" opacity={d.o} className={d.t ? 'constellation-twinkle' : undefined} style={d.t ? { animationDelay: `${(i % 9) * 0.7}s` } : undefined} />
+        ))}
+        {/* Lines between stars that lit up together */}
+        {tab === 'sky' &&
+          s.connections.map(c => {
+            const a = getStar(c.a);
+            const b = getStar(c.b);
+            if (!a || !b) return null;
+            const active = selected && (selected.id === c.a || selected.id === c.b);
+            return <line key={`${c.a}-${c.b}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#fff" strokeWidth={(0.5 + c.strength * 0.9) * k ** 0.6} opacity={focused ? 0.06 : active ? 0.85 : 0.18 + c.strength * 0.45} />;
+          })}
+        {tab === 'sky' &&
+          focused?.edges.map(([x, y]) => {
+            const a = getStar(x);
+            const b = getStar(y);
+            return a && b ? <line key={`f-${x}-${y}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#e9dcff" strokeWidth={1.4 * k ** 0.6} opacity={0.9} /> : null;
+          })}
+        {/* The stars */}
+        {s.stars.map(star => {
+          const g = lit(star.id);
+          const on = g > 0.02;
+          // Zoomed in, stars grow a little (not as much as the sky), so the space between them opens up
+          const inFocus = focusSet.has(star.id);
+          const r = (inFocus ? Math.max(3.6, 1.8 + g * 3.4) : on ? 1.8 + g * 3.4 : 1.55) * k ** 0.55;
+          const dim = focused && !inFocus ? 0.35 : 1;
+          return (
+            <g
+              key={star.id}
+              opacity={dim}
+              className="constellation-star cursor-pointer outline-none"
+              onMouseEnter={e => showTip(star.id, e.currentTarget)}
+              onMouseLeave={() => setHoverTip(t => (t?.id === star.id ? null : t))}
+              onFocus={e => (setStarStop(star.id), showTip(star.id, e.currentTarget))}
+              onBlur={() => setHoverTip(null)}
+              tabIndex={star.id === stopId ? 0 : -1}
+              data-star={star.id}
+              onClick={() => tapStar(star)}
+              onKeyDown={e => starKey(e, star)}
+              role="button"
+              aria-label={`${star.name}${on ? '' : ' (not yet met)'}`}
+            >
+              <circle cx={star.x} cy={star.y} r={14 * k ** 0.7} fill="transparent" />
+              {/* Keyboard focus ring */}
+              <circle cx={star.x} cy={star.y} r={9 * k ** 0.7} fill="none" stroke="#e9dcff" strokeWidth={1.4 * k ** 0.6} className="constellation-focus" />
+              {(on || inFocus) && <circle cx={star.x} cy={star.y} r={r * 2.6} fill="#e9dcff" opacity={0.25 + g * 0.45} filter="url(#star-glow)" className={seasonSet.has(star.id) ? 'constellation-pulse' : undefined} />}
+              <circle cx={star.x} cy={star.y} r={r} fill={on ? '#ffffff' : '#c9c2e6'} opacity={on ? 0.75 + g * 0.25 : hover === star.id ? 0.95 : 0.55} />
+            </g>
+          );
+        })}
+      </svg>
+      </div>
+
       {/* Zoom controls */}
       <div className="fixed bottom-28 right-6 z-30 flex flex-col overflow-hidden rounded-full border border-white/15 bg-[#140f24]/80 backdrop-blur-md">
         <button type="button" onClick={() => zoomBy(1 / 1.6)} aria-label="Zoom in" className="flex size-10 items-center justify-center text-white/80 hover:bg-white/10 hover:text-white">
@@ -501,6 +541,8 @@ export default function Constellation() {
 
       <style>{`
         @keyframes constellation-twinkle { 0%, 100% { opacity: .15 } 50% { opacity: .9 } }
+        .constellation-focus { opacity: 0 }
+        .constellation-star:focus-visible .constellation-focus { opacity: .95 }
         .constellation-twinkle { animation: constellation-twinkle 4.5s ease-in-out infinite; }
         @keyframes constellation-pulse { 0%, 100% { opacity: .45 } 50% { opacity: .95 } }
         .constellation-pulse { animation: constellation-pulse 3.2s ease-in-out infinite; }

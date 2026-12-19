@@ -302,3 +302,82 @@ describe('Phases 2 to 4', async () => {
     expect(JSON.stringify(g)).toContain('Sam');
   });
 });
+
+describe('journey days', async () => {
+  const { JOURNEYS, allDays, completeDay, startJourney, nextDay, nextOpensTomorrow, saveDayWriting, dayAnswers, dayJournalId, progressOf, stopJourney } = await import('./journeys');
+  const { getGeneralJournalEntries } = await import('@/lib/journalStorage');
+  const boundaries = JOURNEYS.find(j => j.id === 'boundaries')!;
+  const [d1, d2, d3] = allDays(boundaries);
+
+  it('one new day per calendar day: the next opens tomorrow (local date)', () => {
+    startJourney('boundaries');
+    expect(nextOpensTomorrow(boundaries, progressOf('boundaries'), wed)).toBe(false);
+    completeDay(boundaries, d1.part, d1.index, wed);
+    expect(nextDay(boundaries)?.number).toBe(2);
+    // Later the same day: still waiting
+    expect(nextOpensTomorrow(boundaries, progressOf('boundaries'), new Date(2026, 11, 16, 23, 59))).toBe(true);
+    expect(plan.journeyStatus(boundaries, new Date(2026, 11, 16, 22)).text).toBe('Day 2 opens tomorrow');
+    // Just after midnight: open
+    const thu = new Date(2026, 11, 17, 0, 5);
+    expect(nextOpensTomorrow(boundaries, progressOf('boundaries'), thu)).toBe(false);
+    expect(plan.journeyStatus(boundaries, thu).text).toBe('Day 2 of 4');
+    completeDay(boundaries, d2.part, d2.index, thu);
+    expect(nextOpensTomorrow(boundaries, progressOf('boundaries'), thu)).toBe(true);
+  });
+
+  it('walking an earlier day again doesn’t hold back the next one', () => {
+    startJourney('boundaries');
+    completeDay(boundaries, d1.part, d1.index, wed);
+    const thu = new Date(2026, 11, 17, 9);
+    completeDay(boundaries, d1.part, d1.index, thu);
+    expect(nextOpensTomorrow(boundaries, progressOf('boundaries'), thu)).toBe(false);
+  });
+
+  it('days done before dates were kept never wait', () => {
+    store.set('wl-journeys', JSON.stringify({ boundaries: { startedAt: wed.toISOString(), done: ['learn:0', 'learn:1'], safety: {}, begun: true } }));
+    expect(nextOpensTomorrow(boundaries, progressOf('boundaries'), wed)).toBe(false);
+    expect(nextDay(boundaries)?.number).toBe(3);
+  });
+
+  it('a single-day journey just finishes', () => {
+    const meal = JOURNEYS.find(j => j.id === 'fast-meal')!;
+    startJourney('fast-meal');
+    const [only] = allDays(meal);
+    completeDay(meal, only.part, only.index, wed);
+    expect(nextOpensTomorrow(meal, progressOf('fast-meal'), wed)).toBe(false);
+    expect(plan.journeyStatus(meal, wed).text).toBe('Finished');
+  });
+
+  it('what they write is kept in the journal as they write: one entry per day, updated', () => {
+    startJourney('boundaries');
+    saveDayWriting(boundaries, d2.part, d2.index, { pattern: 'Saying no' }, wed);
+    saveDayWriting(boundaries, d2.part, d2.index, { pattern: 'Saying no kindly', asking: 'Rest' }, new Date(2026, 11, 16, 11));
+    const entries = getGeneralJournalEntries();
+    expect(entries).toHaveLength(1);
+    expect(entries[0].title).toBe('Boundaries that love · Day 2');
+    expect(entries[0].text).toContain('Saying no kindly');
+    expect(entries[0].text).toContain('Rest');
+    expect(entries[0].createdAt).toBe(wed.toISOString());
+    // Reopening the day shows what they wrote
+    expect(dayAnswers(boundaries, d2.part, d2.index)).toEqual({ pattern: 'Saying no kindly', asking: 'Rest' });
+    // Opening a day with nothing written makes no entry
+    saveDayWriting(boundaries, d3.part, d3.index, {}, wed);
+    expect(getGeneralJournalEntries()).toHaveLength(1);
+    // Everything rubbed out: the entry goes
+    saveDayWriting(boundaries, d2.part, d2.index, { pattern: ' ' }, wed);
+    expect(getGeneralJournalEntries()).toHaveLength(0);
+  });
+
+  it('beginning again keeps the finished days in the journal, and writes new ones beside them', () => {
+    startJourney('boundaries');
+    const first = dayJournalId(boundaries, progressOf('boundaries'), d1.part, d1.index);
+    saveDayWriting(boundaries, d1.part, d1.index, { depleted: 'Work' }, wed);
+    stopJourney('boundaries');
+    store.set('wl-journeys', JSON.stringify({ boundaries: { startedAt: new Date(2026, 11, 18).toISOString(), done: [], safety: {}, begun: true } }));
+    expect(dayJournalId(boundaries, progressOf('boundaries'), d1.part, d1.index)).not.toBe(first);
+    expect(dayAnswers(boundaries, d1.part, d1.index)).toEqual({});
+    saveDayWriting(boundaries, d1.part, d1.index, { depleted: 'Home' }, wed);
+    expect(getGeneralJournalEntries().map(e => e.text)).toEqual(expect.arrayContaining([expect.stringContaining('Work'), expect.stringContaining('Home')]));
+  });
+});
+

@@ -352,7 +352,7 @@ function ShortPaths() {
             <button
               key={j.id}
               type="button"
-              onClick={() => navigate(`/practices/journey/${j.id}`)}
+              onClick={() => navigate(`/practices/journey/${j.id}`, { state: { from: '/learn' } })}
               className="flex items-center gap-3 text-left rounded-2xl border border-border/30 bg-foreground/[0.02] px-4 py-4 hover:bg-foreground/[0.045] hover:border-border/50 transition-colors"
             >
               <span className="flex min-w-0 flex-1 flex-col">

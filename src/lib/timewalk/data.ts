@@ -142,12 +142,23 @@ export function eraOfEvent(e: TimelineEvent) {
   return r ? eraForChapter(r.book, r.chapter) : undefined;
 }
 
+/** Names that keep their capital letter when an era's name runs into a sentence */
+const PROPER = new Set(['God', 'Jesus', 'Christ', 'David', 'Moses', 'Abraham', 'Solomon', 'Israel', 'Judah', 'Babylon', 'Egypt', 'Persia', 'Rome', 'Jerusalem', 'Assyria', 'Canaan', 'Sinai']);
+
+/** An era's name inside a sentence: "The Life of Jesus" → "the life of Jesus", "Exile in Babylon" → "exile in Babylon" */
+export function eraPhrase(name: string): string {
+  return name
+    .split(/(\s+)/)
+    .map(w => (PROPER.has(w.replace(/[^A-Za-z]/g, '')) ? w : w.toLowerCase()))
+    .join('');
+}
+
 /** Date label for an event in the chosen system, plus the other system's label. */
 export function eventDates(e: TimelineEvent, system: DateSystem): { primary: string; secondary: string; caveat?: string } {
   const traditional = e.year !== null ? formatYear(e.year) : '';
   const known = EVENT_SCHOLARLY_DATES[e.title];
   const era = eraOfEvent(e);
-  const scholarly = known?.label ?? (era ? (era.scholarly === 'Not dated' ? 'Not dated' : `During ${era.name.toLowerCase()} (${era.scholarly})`) : '');
+  const scholarly = known?.label ?? (era ? (era.scholarly === 'Not dated' ? 'Not dated' : `During ${eraPhrase(era.name)} (${era.scholarly})`) : '');
   const caveat = known?.caveat ?? era?.caveats[0];
   return system === 'scholarly'
     ? { primary: scholarly, secondary: traditional ? `Traditional: ${traditional}` : '', caveat }

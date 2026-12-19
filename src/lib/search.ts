@@ -1,4 +1,5 @@
 import { BIBLE_BOOKS } from '@/lib/bibleApi';
+import { findBook } from '@/lib/bookNames';
 import { getAllInsights } from '@/lib/insights';
 import { getCurriculumForUser } from '@/lib/curriculum/composeCurriculum';
 import { getQuizData } from '@/lib/onboardingState';
@@ -46,13 +47,16 @@ export function searchScripture(query: string): SearchResult[] {
   const q = query.toLowerCase().trim();
   if (!q) return [];
 
+  // A short form ("jn", "1 cor", "ps") names its book first
+  const named = findBook(q);
   return BIBLE_BOOKS
     .filter(
       (book) =>
+        book === named ||
         book.name.toLowerCase().includes(q) ||
         book.abbreviation.toLowerCase().includes(q),
     )
-    .sort((a, b) => matchScore(b.name, q) - matchScore(a.name, q))
+    .sort((a, b) => Number(b === named) - Number(a === named) || matchScore(b.name, q) - matchScore(a.name, q))
     .map((book) => ({
       type: 'scripture' as const,
       title: book.name,

@@ -217,7 +217,18 @@ export const StageMap = forwardRef<StageMapHandle, Props>(function StageMap({ ce
         el.dataset.lng = String(p.lng);
         el.dataset.lat = String(p.lat);
         el.innerHTML = `<span class="tw-pin-dot"></span><span class="tw-pin-label"></span>${p.photo ? `<img class="tw-pin-photo" alt="" loading="lazy" />` : ''}`;
+        // Named by its place (MapLibre would otherwise call every pin "Map marker"),
+        // reachable with Tab and opened with Enter or Space like any button
+        el.setAttribute('role', 'button');
+        el.setAttribute('aria-label', p.label);
+        el.tabIndex = 0;
         el.addEventListener('click', e => {
+          e.stopPropagation();
+          onPinRef.current?.(p.id);
+        });
+        el.addEventListener('keydown', e => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
           e.stopPropagation();
           onPinRef.current?.(p.id);
         });
@@ -227,6 +238,8 @@ export const StageMap = forwardRef<StageMapHandle, Props>(function StageMap({ ce
       }
       const { el } = entry;
       (el.querySelector('.tw-pin-label') as HTMLElement).textContent = p.label;
+      el.setAttribute('aria-label', p.label);
+      el.setAttribute('aria-pressed', p.active ? 'true' : 'false');
       const img = el.querySelector('.tw-pin-photo') as HTMLImageElement | null;
       if (img && p.photo && img.dataset.src !== p.photo) img.dataset.src = p.photo;
       el.dataset.lit = p.lit ? '1' : '0';

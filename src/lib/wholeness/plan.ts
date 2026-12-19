@@ -15,7 +15,7 @@ import { dateKey, getActivities } from '@/lib/activityLog';
 import { PRACTICES, getPractice, getRhythm, getWeekly, isDoneThisWeek, saveRhythm, saveWeekly, timesDoneSince, type Practice } from '@/lib/today/practices';
 import type { AreaId } from './areas';
 import { checkThisWeek, currentFocus, getChecks, getWholenessProfile, weekOf } from './weekly';
-import { JOURNEYS, allDays, getJourney, journeyState, journeysUnderway, nextDay, progressOf } from './journeys';
+import { JOURNEYS, allDays, getJourney, journeyState, journeysUnderway, nextDay, nextOpensTomorrow, progressOf } from './journeys';
 import type { Journey } from './types';
 
 export type Place = 'daily' | 'weekly' | 'this-week';
@@ -106,13 +106,15 @@ export type WeekItem =
   | { kind: 'practice'; practice: Practice; place: 'weekly' | 'this-week'; done: boolean }
   | { kind: 'journey'; journey: Journey; status: string; done: boolean };
 
-export function journeyStatus(j: Journey): { text: string; active: boolean; finished: boolean; redirected: boolean } {
+export function journeyStatus(j: Journey, now = new Date()): { text: string; active: boolean; finished: boolean; redirected: boolean } {
   const p = progressOf(j.id);
   const n = allDays(j).length;
   const state = journeyState(j, p);
   if (state === 'finished') return { text: 'Finished', active: false, finished: true, redirected: false };
   if (state === 'redirected') return { text: 'Another way suggested', active: false, finished: false, redirected: true };
   const next = p ? nextDay(j, p) : null;
+  // One new day per calendar day: a day done today, the next waits for tomorrow
+  if (state === 'underway' && next && nextOpensTomorrow(j, p, now)) return { text: `Day ${next.number} opens tomorrow`, active: true, finished: false, redirected: false };
   if (state === 'underway' && next) return { text: `Day ${next.number} of ${n}`, active: true, finished: false, redirected: false };
   return { text: `${n} ${n === 1 ? 'day' : 'days'} · ${j.minutesPerDay} min a day`, active: false, finished: false, redirected: false };
 }

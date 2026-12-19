@@ -24,13 +24,14 @@ import { findLessonPosition, getCurrentOrFirstLessonId, getCurriculumProgress } 
 import { getSessions, passageLabel } from '@/lib/studyMethods/sessions';
 import { STUDY_METHODS } from '@/lib/studyMethods/methods';
 import { getGeneralJournalEntry } from '@/lib/journalStorage';
+import { plainText } from '@/components/journal/editor/refs';
 import { readingConsent } from '@/lib/constellation/notice';
 import { checkInNotes, shapeOf, todaysCheckIn } from '@/lib/checkin/checkin';
 import { noticeNotes } from '@/lib/checkin/overTime';
 import { AREAS, LIVE_WHOLE, stateName } from '@/lib/wholeness/areas';
 import { checkThisWeek, currentFocus } from '@/lib/wholeness/weekly';
 import { PRACTICES, isDoneThisWeek } from '@/lib/today/practices';
-import { allDays, journeysUnderway, nextDay } from '@/lib/wholeness/journeys';
+import { allDays, journeysUnderway, nextDay, nextOpensTomorrow, progressOf } from '@/lib/wholeness/journeys';
 import { getPeople } from '@/lib/wholeness/people';
 import { LEARNED_STAGE, getLearning } from '@/lib/wholeness/memory';
 import { getWholenessProfile } from '@/lib/wholeness/weekly';
@@ -185,7 +186,10 @@ export function appContextNotes(now = new Date()): string[] {
   if (practiced.length) notes.push(`Practices they've done this week: ${practiced.join(', ')}.`);
   for (const j of journeysUnderway()) {
     const next = nextDay(j);
-    if (next) notes.push(`They're on a journey in Practices: "${j.name}", day ${next.number} of ${allDays(j).length} next ("${next.day.title}").`);
+    if (next)
+      notes.push(
+        `They're on a journey in Practices: "${j.name}", day ${next.number} of ${allDays(j).length} next ("${next.day.title}")${nextOpensTomorrow(j, progressOf(j.id)) ? ', which opens tomorrow (one new day each day; they finished today’s)' : ''}.`,
+      );
   }
   const people = getPeople().length;
   if (people) notes.push(`They keep a private list of ${people} ${people === 1 ? 'person' : 'people'} they pray for (in Journal, People). You don't know who; don't ask for names unless they bring someone up.`);
@@ -198,7 +202,8 @@ export function appContextNotes(now = new Date()): string[] {
 
   // Their own words, only when they've let Sophia notice what they write
   if (readingConsent() === 'on') {
-    const page = getGeneralJournalEntry(`home-${key}`)?.text.trim();
+    // As words: a prayer or verse block's markup isn't sent
+    const page = plainText(getGeneralJournalEntry(`home-${key}`)?.text ?? '').replace(/\s+/g, ' ').trim();
     if (page) notes.push(`They wrote on today's journal page: "${page.slice(0, 300)}${page.length > 300 ? '…' : ''}"`);
   }
   return notes;

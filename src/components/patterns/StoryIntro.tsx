@@ -159,9 +159,18 @@ export function StoryIntro({ onDone }: { onDone: () => void }) {
       </div>
 
       {/* Where the story is up to */}
-      <div className="mt-4 flex justify-center gap-1.5" aria-hidden>
+      <div className="mt-3 flex justify-center" role="group" aria-label="Story parts">
         {STEPS.map((_, i) => (
-          <button key={i} type="button" tabIndex={-1} onClick={() => setStep(i)} className={`h-1.5 rounded-full transition-all ${i === step ? 'w-6 bg-foreground/70' : 'w-1.5 bg-foreground/25'}`} />
+          <button
+            key={i}
+            type="button"
+            onClick={() => setStep(i)}
+            aria-label={`Show part ${i + 1} of ${STEPS.length}`}
+            aria-current={i === step ? 'step' : undefined}
+            className="flex h-6 items-center rounded-full px-[3px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span className={`block h-1.5 rounded-full transition-all ${i === step ? 'w-6 bg-foreground/70' : 'w-1.5 bg-foreground/25'}`} />
+          </button>
         ))}
       </div>
     </section>

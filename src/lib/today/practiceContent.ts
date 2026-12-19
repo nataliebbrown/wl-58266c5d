@@ -39,6 +39,21 @@ export function todaysReading(): Reading {
   return { refs: [{ book: f.book, chapter: f.chapter }], label: chapterLabel(f.book, f.chapter), title: f.title };
 }
 
+/**
+ * Practices with a page of their own: where they open, the same from Home, Practices and the
+ * clock. Scripture meditation opens the Meditate page; a study opens the Bible on today's plan
+ * reading (when there is a plan) with the study pane open. Null for practices that run in place.
+ */
+export function practiceRoute(id: string): { path: string; state?: Record<string, unknown> } | null {
+  if (id === 'meditate') return { path: '/meditate' };
+  if (id === 'study') {
+    const plan = getActivePlan();
+    const first = plan ? getPlanDay(plan.planId, getTodayPlanDay(plan).day)?.chapters[0] : undefined;
+    return { path: '/bible', state: { ...(first ? { initialReference: { book: first.book, chapter: first.chapter } } : {}), guided: {} } };
+  }
+  return null;
+}
+
 export function breathTarget(): MeditationTarget | null {
   const id = breathForToday();
   for (const c of MEDITATION_CATALOG) {

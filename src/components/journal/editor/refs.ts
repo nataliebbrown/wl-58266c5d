@@ -42,16 +42,67 @@ export function tagsIn(text: string): string[] {
 export function prayersIn(text: string): { answered: number; praying: number } {
   let answered = 0;
   let praying = 0;
-  for (const m of text.matchAll(/^:::prayer(.*)$/gm)) {
-    if (/answered="[^"]+"/.test(m[1])) answered++;
+  for (const p of splitPrayers(text).prayers) {
+    if (p.answered) answered++;
     else praying++;
   }
   return { answered, praying };
 }
 
+/** A prayer written in an entry: its own words, and the day it was answered (if it has been) */
+export interface PrayerText {
+  text: string;
+  answered?: string;
+}
+
+const PRAYER_OPEN = /^:::prayer\b(.*)$/;
+const BLOCK_CLOSE = /^:::\s*$/;
+const answeredIn = (attrs: string) => attrs.match(/answered="([^"]+)"/)?.[1];
+
+/**
+ * Splits an entry into its prayers (as plain words) and the rest of its markdown. Also reads a
+ * prayer squashed onto one line (":::prayer Babe's healing :::").
+ */
+export function splitPrayers(md: string): { prayers: PrayerText[]; rest: string } {
+  const prayers: PrayerText[] = [];
+  const rest: string[] = [];
+  const lines = md.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    const open = line.match(PRAYER_OPEN);
+    if (!open) {
+      rest.push(lines[i]);
+      continue;
+    }
+    // One line: ":::prayer {answered="…"} words :::"
+    const inline = open[1].match(/^\s*(\{[^}]*\})?\s*(.*?)\s*:::\s*$/);
+    if (inline && inline[2]) {
+      prayers.push({ text: oneLine(inline[2]), answered: answeredIn(inline[1] ?? '') });
+      continue;
+    }
+    const attrs = open[1].match(/^\s*(\{[^}]*\})?\s*(.*)$/);
+    const body: string[] = attrs?.[2] ? [attrs[2]] : [];
+    let j = i + 1;
+    while (j < lines.length && !BLOCK_CLOSE.test(lines[j].trim())) body.push(lines[j++]);
+    i = j;
+    const text = oneLine(plainText(body.join('\n')));
+    if (text) prayers.push({ text, answered: answeredIn(attrs?.[1] ?? '') });
+  }
+  return { prayers, rest: rest.join('\n') };
+}
+
+const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
+
+/** An entry as short plain text for a preview: no markup, prayers left out (show them with `splitPrayers`) */
+export function previewText(md: string): string {
+  return oneLine(plainText(splitPrayers(md).rest));
+}
+
 /** Markdown as plain reading text (for list previews and search) */
 export function plainText(md: string): string {
   return md
+    // A block squashed onto one line keeps its words
+    .replace(/^:::(?:prayer|verse)\b\s*(?:\{[^}]*\})?\s*(.+?)\s*:::\s*$/gm, '$1')
     .replace(/^:::(prayer|verse)\b.*$/gm, '')
     .replace(/^:::\s*$/gm, '')
     // Tables: drop the divider rows, keep the cells' words

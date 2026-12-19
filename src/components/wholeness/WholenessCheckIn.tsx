@@ -4,7 +4,8 @@
 // of life (Flourishing, Okay, Needs care, any can be skipped), then one area for His help this
 // week. It ends with a prayer for that area and Sophia's suggestion for the week. No scores.
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useRef } from 'react';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AREAS, ALL_AREAS, LIVE_WHOLE, STATES, type AreaId, type AreaState } from '@/lib/wholeness/areas';
@@ -66,9 +67,14 @@ export function WholenessCheckIn({ onClose }: { onClose: () => void }) {
     </div>
   );
 
+  // Keyboard focus stays inside while it's open, and goes back to what opened it after
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef);
+
   const content = (
     <div className="dark fixed inset-0 z-[70] flex items-center justify-center bg-black/55 p-4 text-white backdrop-blur-[3px]" onClick={e => e.target === e.currentTarget && guard.request()}>
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Your week with God"

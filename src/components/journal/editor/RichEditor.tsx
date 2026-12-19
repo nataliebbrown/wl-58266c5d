@@ -59,6 +59,7 @@ export function RichEditor({
   placeholder = 'Start writing… (type “/” for more)',
   autoFocus,
   title,
+  onEditor,
 }: {
   value: string;
   onChange: (markdown: string) => void;
@@ -66,6 +67,8 @@ export function RichEditor({
   autoFocus?: boolean;
   /** The entry's title, for sharing */
   title?: string;
+  /** The editor, once it's ready (to move the cursor into it, or add words) */
+  onEditor?: (editor: Editor | null) => void;
 }) {
   const navigate = useNavigate();
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -127,6 +130,13 @@ export function RichEditor({
     },
     onBlur: () => window.setTimeout(() => setBubble(null), 150),
   });
+
+  const onEditorRef = useRef(onEditor);
+  onEditorRef.current = onEditor;
+  useEffect(() => {
+    onEditorRef.current?.(editor ?? null);
+    return () => onEditorRef.current?.(null);
+  }, [editor]);
 
   const items = slash ? SLASH.filter(i => !slash.query || i.label.toLowerCase().includes(slash.query) || i.id.includes(slash.query)) : [];
 

@@ -16,6 +16,7 @@ import { renderSophiaMarkdown } from '@/lib/sophiaMarkdown';
 import { parseReference } from '@/lib/bibleApi';
 import { GOD_CENTERED_LENS } from '@/lib/sophiaHermeneutics';
 import { constellationContext } from '@/lib/constellation/light';
+import { passageInView, type PassageInView } from '@/lib/sophia/passageInView';
 
 const NoiseOrb = lazy(() => import('@/components/NoiseOrb'));
 
@@ -97,12 +98,14 @@ const GENERIC_BIBLE_STARTERS: StarterCard[] = [
   { icon: Link2, label: 'Walk me through a book', description: 'Get an overview of a book and why it matters.', prompt: 'Can you give me an overview of a book of the Bible and why it matters?' },
 ];
 
-function getPassageStarters(ref: BibleReference): StarterCard[] {
-  const passage = `${ref.book} ${ref.chapter}`;
+/** Starters for the passage in view (they follow the reader as it scrolls on to the next chapter) */
+function getPassageStarters(view: PassageInView): StarterCard[] {
+  const passage = view.label;
+  const unit = view.isChapter ? 'chapter' : 'passage';
   return [
-    { icon: BookOpen, label: `What is ${passage} about?`, description: 'Understand the key themes and message of this chapter.', prompt: `What is ${passage} about? Help me understand the key themes and message of this chapter.` },
+    { icon: BookOpen, label: view.isChapter ? `What is ${passage} about?` : `What does ${passage} mean?`, description: `Understand the key themes and message of this ${unit}.`, prompt: `What is ${passage} about? Help me understand the key themes and message of this ${unit}.` },
     { icon: BookMarked, label: 'Historical context', description: `Who wrote it, when, and what was happening at the time.`, prompt: `What is the historical and cultural context behind ${passage}? Who wrote it, when, and what was happening at the time?` },
-    { icon: Sparkles, label: 'What it reveals about God', description: 'See His character and what He is doing here.', prompt: `What does ${passage} reveal about God? Help me see His character and what He is doing in this chapter.` },
+    { icon: Sparkles, label: 'What it reveals about God', description: 'See His character and what He is doing here.', prompt: `What does ${passage} reveal about God? Help me see His character and what He is doing in this ${unit}.` },
     { icon: Heart, label: 'How should I respond?', description: `How ${passage} calls us to respond to God.`, prompt: `In light of what ${passage} shows about God, how should I respond to Him — in trust, worship, or obedience?` },
   ];
 }
@@ -286,10 +289,13 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
   const quizData = getQuizData();
   const { createConversation } = useConversations();
 
+  // The chapter in view (the reader scrolls on past the one it opened at), and the verse in focus
+  const inView = context === 'bible' ? passageInView(bibleReference, focusLabel) : null;
+
   // Build system context so Sophia knows what the user is currently viewing
   const baseContext = (() => {
-    if (context === 'bible' && bibleReference) {
-      const passage = `${bibleReference.book} ${bibleReference.chapter}`;
+    if (context === 'bible' && inView) {
+      const passage = inView.chapterLabel;
       return `The user is currently reading ${passage} in the Bible reader. When they ask about "this passage", "this chapter", or reference what they're reading, they are referring to ${passage}. Always reference ${passage} specifically in your responses. You can see they have this chapter open right now.\n\n${GOD_CENTERED_LENS}`;
     }
     if (context === 'bible') {
@@ -320,7 +326,7 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
     // Create conversation on first message
     if (!convIdRef.current) {
       const topic = context === 'bible' ? 'bible' : context === 'learn' ? 'learn' : 'general';
-      const passage = bibleReference ? `${bibleReference.book} ${bibleReference.chapter}` : null;
+      const passage = inView?.chapterLabel ?? null;
       const title = passage ? `Bible: ${passage}` : trimmed.length > 60 ? trimmed.slice(0, 60) + '…' : trimmed;
       const conv = await createConversation(title, topic, quizData.spiritualBackground || undefined);
       if (conv) {
@@ -399,7 +405,8 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
   // Determine which starters to use based on context
   const starters = (() => {
     if (context === 'bible') {
-      return bibleReference ? getPassageStarters(bibleReference) : GENERIC_BIBLE_STARTERS;
+      // Asking without the passage (its chip taken off): starters about Scripture in general
+      return inView && (grounded || !focusLabel) ? getPassageStarters(inView) : GENERIC_BIBLE_STARTERS;
     }
     if (context === 'learn') return LEARN_STARTERS;
     // No context: fall back to persona-aware starters
@@ -480,8 +487,8 @@ export function ContextualSophiaPane({ onDismiss, initialPrompt, context, bibleR
                 Chat with Sophia
               </p>
               <h2 className="text-2xl leading-snug text-foreground">
-                {context === 'bible' && bibleReference
-                  ? <>Let's explore <span className="italic">{bibleReference.book} {bibleReference.chapter}</span></>
+                {context === 'bible' && inView
+                  ? <>Let's explore <span className="italic">{inView.chapterLabel}</span></>
                   : context === 'bible'
                   ? <>Let's explore <span className="italic">Scripture together</span></>
                   : context === 'learn'

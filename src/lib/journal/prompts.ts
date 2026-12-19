@@ -59,3 +59,53 @@ export function dailyPrompt(place?: string, offset = 0, now = new Date(), intent
   if (place && ((n % 3) + 3) % 3 === 0) return READING[((Math.floor(n / 3) % READING.length) + READING.length) % READING.length].replace('{place}', place);
   return GENERAL[((n % GENERAL.length) + GENERAL.length) % GENERAL.length];
 }
+
+// ---- Today's choice, shared by Home's journal card and the Journal ----
+//
+// Home knows today's reading, so it notes the passage; "Another prompt" on either moves both on.
+
+const CHOICE_KEY = 'wl-journal-prompt';
+const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+interface PromptChoice {
+  day: string;
+  place?: string;
+  offset: number;
+}
+
+function readChoice(now: Date): PromptChoice {
+  const day = localDay(now);
+  try {
+    const saved = JSON.parse(localStorage.getItem(CHOICE_KEY) ?? 'null') as PromptChoice | null;
+    if (saved && saved.day === day) return { day, place: saved.place, offset: Number(saved.offset) || 0 };
+  } catch {
+    /* storage unavailable or unreadable */
+  }
+  return { day, offset: 0 };
+}
+
+function writeChoice(c: PromptChoice) {
+  try {
+    localStorage.setItem(CHOICE_KEY, JSON.stringify(c));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+/** Home: today's reading, so the Journal shows the same prompt */
+export function notePromptPlace(place: string | undefined, now = new Date()) {
+  const c = readChoice(now);
+  if (c.place !== place) writeChoice({ ...c, place });
+}
+
+/** Today's prompt, as chosen (the same on Home and in the Journal) */
+export function todaysPrompt(intention?: string, now = new Date(), place?: string): string {
+  const c = readChoice(now);
+  return dailyPrompt(place ?? c.place, c.offset, now, intention);
+}
+
+/** "Another prompt" */
+export function nextPrompt(now = new Date()) {
+  const c = readChoice(now);
+  writeChoice({ ...c, offset: c.offset + 1 });
+}

@@ -1,17 +1,22 @@
 // ============ A journey: a few days or weeks with God ============
 
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, ShieldCheck } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
 import { GuidedPracticePlayer } from '@/components/today/GuidedPracticePlayer';
 import { AREAS } from '@/lib/wholeness/areas';
-import { JOURNEYS_EVENT, allDays, answerSafety, completeDay, dayKey, dayPractice, getJourney, journeyState, nextDay, pendingSafety, progressOf, startJourney, stopJourney } from '@/lib/wholeness/journeys';
+import { JOURNEYS_EVENT, allDays, answerSafety, completeDay, dayAnswers, dayKey, dayPractice, getJourney, journeyState, nextDay, nextOpensTomorrow, pendingSafety, progressOf, saveDayWriting, startJourney, stopJourney } from '@/lib/wholeness/journeys';
 import type { GuidedPractice } from '@/lib/today/guided';
+
+/** Where Back goes: where they came from (Learn's short paths, Home), else Practices */
+const BACK_TO: Record<string, string> = { '/learn': 'Learn', '/dashboard': 'Home', '/practices': 'Practices' };
 
 export default function Journey() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
+  const from = (useLocation().state as { from?: string } | null)?.from;
+  const back = from && BACK_TO[from] ? from : '/practices';
   const journey = getJourney(id);
   const [, setV] = useState(0);
   useEffect(() => {
@@ -26,7 +31,7 @@ export default function Journey() {
   if (!journey)
     return (
       <div className="flex h-full items-center justify-center text-foreground/60">
-        <button type="button" onClick={() => navigate('/practices')}>This journey isn’t here. Back to Practices</button>
+        <button type="button" onClick={() => navigate(back)}>This journey isn’t here. Back to {BACK_TO[back]}</button>
       </div>
     );
 
@@ -41,12 +46,19 @@ export default function Journey() {
   // Finished: every day they could walk (a part set aside for safety counts as complete)
   const state = journeyState(journey, progress);
   const finished = state === 'finished';
+  // One new day per calendar day: a day done today, the next opens tomorrow
+  const waiting = !finished && !!next && nextOpensTomorrow(journey, progress);
+
+  const openDay = (part: (typeof journey.parts)[number], index: number) => {
+    // A day being walked (not a finished journey's day reopened) means the journey has begun
+    if (!finished) startJourney(journey.id);
+    setRunning({ practice: dayPractice(journey, part, index), part: part.id, index });
+  };
 
   const begin = () => {
     // Marks day 1 begun (answering the safety questions alone isn't beginning)
-    startJourney(journey.id);
     const d = nextDay(journey, progressOf(journey.id) ?? { startedAt: '', done: [], safety: {} });
-    if (d) setRunning({ practice: dayPractice(journey, d.part, d.index), part: d.part.id, index: d.index });
+    if (d) openDay(d.part, d.index);
   };
 
   const submitSafety = () => {
@@ -60,8 +72,8 @@ export default function Journey() {
     <div className="h-full flex flex-col">
       <div className="flex-1 overflow-auto">
         <div className="max-w-2xl mx-auto px-4 sm:px-8 py-8 sm:py-12" data-testid="journey-page">
-          <button type="button" onClick={() => navigate('/practices')} className="inline-flex items-center gap-1.5 text-sm text-foreground/50 hover:text-foreground mb-5">
-            <ArrowLeft className="w-4 h-4" /> Practices
+          <button type="button" onClick={() => navigate(back)} className="inline-flex items-center gap-1.5 text-sm text-foreground/50 hover:text-foreground mb-5">
+            <ArrowLeft className="w-4 h-4" /> {BACK_TO[back]}
           </button>
           <p className="text-xs uppercase tracking-[0.18em] text-foreground/45 mb-2">
             {AREAS[journey.area].name === 'Your walk with God' ? 'Know God' : AREAS[journey.area].name} · {days.length} {days.length === 1 ? 'day' : 'days'} · about {journey.minutesPerDay} min a day
@@ -120,14 +132,19 @@ export default function Journey() {
                 </ul>
               )}
               {alternative && (
-                <button type="button" onClick={() => navigate(`/practices/journey/${alternative.id}`)} className="mt-5 rounded-full bg-foreground px-5 py-2 text-sm font-medium text-background hover:opacity-90">
+                <button type="button" onClick={() => navigate(`/practices/journey/${alternative.id}`, { state: { from: back } })} className="mt-5 rounded-full bg-foreground px-5 py-2 text-sm font-medium text-background hover:opacity-90">
                   Try “{alternative.name}” instead
                 </button>
               )}
             </section>
           )}
 
-          {!safety && !finished && next && (
+          {!safety && !finished && next && waiting && (
+            <p className="mb-10 text-sm text-foreground/60" data-testid="journey-waiting">
+              Day {next.number} opens tomorrow. Let today’s sink in.
+            </p>
+          )}
+          {!safety && !finished && next && !waiting && (
             <button type="button" onClick={begin} className="mb-10 rounded-full bg-foreground px-6 py-2.5 text-sm font-medium text-background hover:opacity-90" data-testid="journey-begin">
               {progress && progress.done.length ? `Continue: day ${next.number}` : 'Begin day 1'}
             </button>
@@ -147,14 +164,14 @@ export default function Journey() {
                 {part.days.map((day, i) => {
                   const done = progress?.done.includes(dayKey(part, i));
                   // Safety questions come first: no day can be opened around them (or after a redirect)
-                  const isNext = next?.part.id === part.id && next.index === i && !safety && !redirected;
+                  const isNext = next?.part.id === part.id && next.index === i && !safety && !redirected && !waiting;
                   const number = days.find(d => d.part.id === part.id && d.index === i)!.number;
                   return (
                     <li key={i}>
                       <button
                         type="button"
                         disabled={!done && !isNext}
-                        onClick={() => setRunning({ practice: dayPractice(journey, part, i), part: part.id, index: i })}
+                        onClick={() => openDay(part, i)}
                         className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${isNext ? 'bg-foreground/[0.06]' : 'hover:bg-foreground/[0.03]'} disabled:cursor-default disabled:hover:bg-transparent`}
                       >
                         <span className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs ${done ? 'bg-hl-green/20 text-hl-green' : 'border border-foreground/15 text-foreground/50'}`}>
@@ -173,12 +190,12 @@ export default function Journey() {
             <div className="border-t border-foreground/10 pt-5 text-sm">
               {confirmStop ? (
                 <span className="flex flex-wrap items-center gap-3 text-foreground/65">
-                  {state === 'underway' ? 'Stop this journey? You can begin again any time.' : finished ? 'Start again? The days you’ve done will be cleared.' : 'Start again? Your answers will be cleared.'}
+                  {state === 'underway' ? 'Stop this journey? You can begin again any time.' : finished ? 'Start this journey again? Your finished days stay in your journal.' : 'Start again? Your answers will be cleared.'}
                   <button type="button" onClick={() => (stopJourney(journey.id), setConfirmStop(false))} className="rounded-full border border-foreground/20 px-3 py-1 text-foreground/80 hover:bg-foreground/[0.05]">
                     {state === 'underway' ? 'Stop' : 'Start again'}
                   </button>
                   <button type="button" onClick={() => setConfirmStop(false)} className="text-foreground/50 hover:text-foreground">
-                    {state === 'underway' ? 'Keep going' : 'Keep'}
+                    {state === 'underway' ? 'Keep going' : finished ? 'Cancel' : 'Keep'}
                   </button>
                 </span>
               ) : (
@@ -195,6 +212,9 @@ export default function Journey() {
           <GuidedPracticePlayer
             key={running.practice.name}
             practice={running.practice}
+            // What they write is kept as they write: one journal entry for the day
+            initialAnswers={dayAnswers(journey, journey.parts.find(p => p.id === running.part)!, running.index)}
+            onAnswers={answers => saveDayWriting(journey, journey.parts.find(p => p.id === running.part)!, running.index, answers)}
             onClose={done => {
               const part = journey.parts.find(p => p.id === running.part)!;
               if (done) completeDay(journey, part, running.index);

@@ -5,6 +5,7 @@
 // light). Then Sophia says a word back, they can add a sentence, and the day is shaped by it.
 
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
@@ -55,6 +56,10 @@ export function DailyCheckIn({ onDone }: { onDone: () => void }) {
   const dirty = step !== 'heart' || heart.x !== 0 || heart.y !== 0 || !!note.trim();
   const guard = useLeaveGuard(dirty, skip, { escape: !crisis, dark: true });
 
+  // Keyboard focus stays inside while it's open, and goes back to what opened it after
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef);
+
   return createPortal(
     // A dialog over a dimmed Home: Escape or a click outside skips for today
     <div
@@ -65,6 +70,7 @@ export function DailyCheckIn({ onDone }: { onDone: () => void }) {
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Daily check-in"

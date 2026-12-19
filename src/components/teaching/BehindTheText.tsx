@@ -72,6 +72,7 @@ import { biblePosition } from '@/lib/patterns/views';
 import { useNavigate } from 'react-router-dom';
 import { QuestionCard, useScholarNotes } from '@/components/scholars/ScholarQuestions';
 import { questionsFor } from '@/lib/scholars';
+import { teachingDuration } from '@/lib/teaching/estimate';
 
 export type StudyToolId = 'crossrefs' | 'original' | 'notes' | 'footnotes' | 'setting' | 'places' | 'scholars';
 
@@ -601,7 +602,7 @@ function Teacher({
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="shrink-0 px-5 pt-4 pb-3">
         <Header
-          label={`${t.label} · about ${Math.round(2 + t.stops.length * 3.5 + (t.thread ? 3 : 0) + 2.5)} minutes`}
+          label={`${t.label} · ${teachingDuration(t)}`}
           onClose={onClose}
           progress={{ at: Math.min(at, steps.length - 1), of: steps.length }}
           notes={onToggleNotes && t.stops.some(x => x.marks?.length) ? { open: !!notesOpen, onToggle: onToggleNotes } : undefined}

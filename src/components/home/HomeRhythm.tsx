@@ -123,13 +123,8 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
       return refresh();
     }
     if (p.id === 'scripture') return openReading();
-    if (p.id === 'meditate') return navigate('/meditate');
-    if (p.id === 'study') {
-      const first = todayDay?.chapters[0];
-      // Guided study opens in the Bible's study pane, on today's reading
-      return navigate('/bible', { state: { ...(first ? { initialReference: { book: first.book, chapter: first.chapter } } : {}), guided: {} } });
-    }
-    // Memory verses, a thought taken captive, a prayer walk: their own players
+    // Scripture meditation (the Meditate page), a study (beside today's reading), memory verses,
+    // a thought taken captive, a prayer walk: the same as from Practices
     runner.begin(p);
   };
   // A reminder's "Begin" (src/components/rhythm/useRhythmReminders.ts): start that practice here
@@ -144,7 +139,7 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
     const p = getPractice(startFromReminder);
     if (p) startRef.current(p);
   }, [startFromReminder]); // eslint-disable-line react-hooks/exhaustive-deps
-  const startWeekItem = (item: WeekItem) => (item.kind === 'journey' ? navigate(`/practices/journey/${item.journey.id}`) : startPractice(item.practice));
+  const startWeekItem = (item: WeekItem) => (item.kind === 'journey' ? navigate(`/practices/journey/${item.journey.id}`, { state: { from: '/dashboard' } }) : startPractice(item.practice));
 
   const detail = (p: Practice) => {
     const at = timed ? `${formatTime(timeOf(p.id, times))} · ` : '';

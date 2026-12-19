@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseTskEntry } from './studyResources';
+import { parseTskEntry, verseRefList } from './studyResources';
 
 describe('parseTskEntry', () => {
   it('parses Psalm 23:1 into keyword groups with resolved books', () => {
@@ -30,6 +30,28 @@ describe('parseTskEntry', () => {
     ]);
     expect(groups[0].refs[2]).toMatchObject({ book: 'John', chapter: 1, verse: 13 });
     expect(groups[0].refs[3]).toMatchObject({ book: 'Galatians', chapter: 6, verse: 15 });
+  });
+
+  it("drops the chapter outline in verse 1's entry, keeping the refs after it", () => {
+    const text =
+      '1 Christ teaches Nicodemus the necessity of regeneration,\n14 of faith in his death,\n16 the great love of God towards the world,\n23 The baptism, witness, and doctrine of John concerning Christ.\n10; 7:47-49';
+    const groups = parseTskEntry(text, 'John', 3);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].keyword).toBeUndefined();
+    expect(groups[0].refs).toMatchObject([
+      { book: 'John', chapter: 3, verse: 10 },
+      { book: 'John', chapter: 7, verse: 47, endVerse: 49 },
+    ]);
+  });
+
+  it('lists a verse\'s references once each, without the KJV keywords', () => {
+    const groups = parseTskEntry('that whosoever.\n18; 1:12\nhe that believeth not.\n18; Mr 16:16', 'John', 3);
+    const list = verseRefList({ verse: 16, groups });
+    expect(list.map(r => [r.book, r.chapter, r.verse])).toEqual([
+      ['John', 3, 18],
+      ['John', 1, 12],
+      ['Mark', 16, 16],
+    ]);
   });
 
   it('distinguishes Judges (Jud) from Jude', () => {

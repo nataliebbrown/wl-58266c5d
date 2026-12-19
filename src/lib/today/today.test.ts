@@ -92,3 +92,19 @@ describe('daily suggestion', () => {
     expect(parseAnchor('Lamentations 3:22–23')).toEqual({ book: 'Lamentations', chapter: 3, verse: 22 });
   });
 });
+
+describe('practices with their own page open the same way everywhere', async () => {
+  const { practiceRoute } = await import('./practiceContent');
+  it('Scripture meditation opens the Meditate page', () => {
+    expect(practiceRoute('meditate')).toEqual({ path: '/meditate' });
+  });
+  it('a study opens the Bible with the study pane, on today’s reading when there’s a plan', () => {
+    expect(practiceRoute('study')).toEqual({ path: '/bible', state: { guided: {} } });
+    choosePlan('canonical');
+    expect(practiceRoute('study')).toEqual({ path: '/bible', state: { initialReference: { book: 'Genesis', chapter: 1 }, guided: {} } });
+  });
+  it('the rest run in place', () => {
+    expect(practiceRoute('memory')).toBeNull();
+    expect(practiceRoute('scripture')).toBeNull();
+  });
+});

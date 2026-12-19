@@ -220,6 +220,9 @@ export function parseTskRefLine(
   return refs;
 }
 
+/** A chapter-outline line: a verse number, then words ("14 of faith in his death,") */
+const SUMMARY_LINE = /^\d+\s+[A-Za-z]/;
+
 /** Parse one verse's TSK entry into keyword groups. */
 export function parseTskEntry(text: string, book: string, chapter: number): CrossRefGroup[] {
   const groups: CrossRefGroup[] = [];
@@ -237,8 +240,14 @@ export function parseTskEntry(text: string, book: string, chapter: number): Cros
         groups.push(current);
       }
       current.refs.push(...refs);
+    } else if (SUMMARY_LINE.test(line)) {
+      // The chapter's outline ("23 The baptism, witness, and doctrine of John…") sits in verse 1's
+      // entry; it isn't a cross-reference, so it's dropped and any refs after it stand on their own
+      state.book = book;
+      state.chapter = chapter;
+      current = null;
     } else {
-      // Keyword (or chapter summary) line: start a new group; refs default to this book/chapter
+      // Keyword line (the KJV phrase the refs explain): start a new group; refs default to this book/chapter
       state.book = book;
       state.chapter = chapter;
       current = { keyword: line, refs: [] };
@@ -255,6 +264,21 @@ export async function fetchCrossRefs(book: string, chapter: number): Promise<Ver
     .filter(item => item.type === 'verse' && typeof item.number === 'number')
     .map(item => ({ verse: item.number!, groups: parseTskEntry(textOf(item.content), book, chapter) }))
     .filter(v => v.groups.length > 0);
+}
+
+/**
+ * Every reference for one verse, in order, once each (the TSK's King James keyword
+ * phrases aren't shown, since the reader isn't in the KJV)
+ */
+export function verseRefList(v: VerseCrossRefs): CrossRef[] {
+  const seen = new Set<string>();
+  const out: CrossRef[] = [];
+  for (const r of v.groups.flatMap(g => g.refs)) {
+    if (seen.has(r.label)) continue;
+    seen.add(r.label);
+    out.push(r);
+  }
+  return out;
 }
 
 export function crossRefToReference(ref: CrossRef): BibleReference {

@@ -103,7 +103,8 @@ export function getJournalItems(
   for (const e of getGeneralJournalEntries()) {
     if (!e.text.trim() && !e.title.trim()) continue;
     const kind: JournalKind = e.id.startsWith('home-') ? 'daily' : e.id.startsWith('study-') ? 'study' : 'note';
-    const body = (e.format === 'md' ? plainText(e.text) : e.text).trim();
+    // Markdown (or a plain page holding a prayer or verse block) is read as plain words
+    const body = (e.format === 'md' || /^:::(prayer|verse)\b/m.test(e.text) ? plainText(e.text) : e.text).trim();
     const title = e.title.trim() || firstLine(body) || 'Untitled';
     items.push({
       key: `note:${e.id}`,
@@ -115,7 +116,8 @@ export function getJournalItems(
       updatedAt: e.updatedAt,
       createdAt: e.createdAt,
       passage: passageIn(`${e.title} ${body}`),
-      tags: tagsIn(body),
+      // #tags count in the title too
+      tags: tagsIn(`${e.title}\n${body}`),
       prayers: prayersIn(e.text),
     });
   }

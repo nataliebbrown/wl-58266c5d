@@ -4,7 +4,8 @@
 // choose what to hold onto. A Scripture-shaped form of a well-proven therapy technique (reframing
 // a thought), and not a replacement for care. Thoughts of harming oneself go to crisis support.
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useRef } from 'react';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react';
 import { THOUGHTS } from '@/lib/wholeness/content/thoughts';
@@ -77,8 +78,12 @@ export function ThoughtCaptivePlayer({ onClose }: { onClose: (done: boolean) => 
 
   const btn = 'inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-medium';
   const titles = ['Name it', 'Look at it honestly', 'Set God’s truth beside it', 'Hold onto it', 'Back to God'];
+  // Keyboard focus stays inside while it's open, and goes back to what opened it after
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef);
+
   const content = (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-8" style={{ background: 'rgba(8,8,9,0.55)', backdropFilter: 'blur(10px)' }} role="dialog" aria-modal="true" aria-label="Take a thought captive">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-8" style={{ background: 'rgba(8,8,9,0.55)', backdropFilter: 'blur(10px)' }} ref={dialogRef} role="dialog" aria-modal="true" aria-label="Take a thought captive">
       <div className={`relative flex max-h-[88vh] w-full max-w-[760px] flex-col overflow-y-auto rounded-[28px] border border-border/40 bg-background px-6 pb-8 pt-5 text-foreground font-sans shadow-2xl${isDarkMode ? ' dark' : ''}`}>
         <div className="flex items-center justify-between">
           <span className="text-xs uppercase tracking-[0.2em] text-foreground/40">Take a thought captive</span>

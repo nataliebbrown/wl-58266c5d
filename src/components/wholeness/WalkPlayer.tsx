@@ -4,7 +4,8 @@
 // stays dark and simple, a new prompt every few minutes (or when they tap). It ends by asking
 // what they noticed of God.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { createPortal } from 'react-dom';
 import { Check, X } from 'lucide-react';
 import { WALKS } from '@/lib/wholeness/content/walks';
@@ -51,8 +52,12 @@ export function WalkPlayer({ onClose }: { onClose: (done: boolean) => void }) {
   const guard = useLeaveGuard(!!noticed.trim() && !saved, () => onClose(finished), { dark: true });
 
   const btn = 'rounded-full px-5 py-2 text-sm font-medium';
+  // Keyboard focus stays inside while it's open, and goes back to what opened it after
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef);
+
   const content = (
-    <div className="dark fixed inset-0 z-[100] flex flex-col bg-[#07070a] text-white" role="dialog" aria-modal="true" aria-label="Prayer walk">
+    <div className="dark fixed inset-0 z-[100] flex flex-col bg-[#07070a] text-white" ref={dialogRef} role="dialog" aria-modal="true" aria-label="Prayer walk">
       <div className="flex items-center justify-between px-5 pt-5">
         <span className="text-xs uppercase tracking-[0.2em] text-white/40">{walk ? walk.name : 'Prayer walk'}</span>
         <button type="button" onClick={() => guard.request()} aria-label="Close" className="flex size-10 items-center justify-center rounded-full text-white/50 hover:bg-white/10 hover:text-white">

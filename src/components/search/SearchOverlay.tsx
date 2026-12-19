@@ -29,6 +29,7 @@ import {
   type BibleSearchResult,
 } from '@/lib/bibleApi';
 import { useConversations } from '@/hooks/useConversations';
+import { parseLooseReference } from '@/lib/bookNames';
 
 // ============ Debounce Hook ============
 
@@ -54,7 +55,8 @@ function extractReferenceAndKeywords(query: string): {
   const words = trimmed.split(/\s+/);
   for (let i = words.length; i >= 2; i--) {
     const prefix = words.slice(0, i).join(' ');
-    const ref = parseReference(prefix);
+    // "John 3:16", and the short ways people type it: "jn 3 16", "1co 13:4-7", "rom 8.28"
+    const ref = parseReference(prefix) ?? parseLooseReference(prefix);
     if (ref) {
       return { ref, keywords: words.slice(i).join(' ').trim() };
     }
@@ -656,7 +658,7 @@ function VerseSearchResults({
   const visibleVerses = expanded ? verses : verses.slice(0, 3);
 
   const handleVerseClick = (reference: string) => {
-    const ref = parseReference(reference);
+    const ref = parseReference(reference) ?? parseLooseReference(reference);
     if (ref) {
       onNavigate({ book: ref.book, chapter: ref.chapter });
     }
@@ -710,11 +712,18 @@ function VerseSearchResults({
               Show all {verses.length} results
             </button>
           )}
+          {/* The search brings back its first page only */}
+          {verses.length >= ESV_SEARCH_PAGE && expanded && (
+            <p className="text-[11px] text-foreground/35 mt-1 px-3 py-1">Showing the first {ESV_SEARCH_PAGE} matches. Add a word or two to narrow it down.</p>
+          )}
         </>
       )}
     </div>
   );
 }
+
+/** Word search returns one page of this many (supabase/functions/esv) */
+const ESV_SEARCH_PAGE = 10;
 
 // ============ Empty State ============
 

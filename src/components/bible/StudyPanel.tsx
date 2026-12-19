@@ -19,7 +19,9 @@ import {
   fetchChapterNotes,
   fetchCrossRefs,
   fetchFootnotes,
+  verseRefList,
 } from '@/lib/studyResources';
+import { keptTeachingFor, teachingDuration } from '@/lib/teaching/estimate';
 
 /** 'tools' is the list of study tools; the others are one tool open, or Sophia */
 export type StudyTab = 'tools' | 'guided' | 'teaching' | 'scholars' | 'threads' | 'notes' | 'crossrefs' | 'footnotes' | 'original' | 'places' | 'setting' | 'sophia';
@@ -283,7 +285,7 @@ function ToolList({
   const refCount = (() => {
     if (!refs.data) return null;
     const verses = v ? refs.data.filter(r => r.verse === v) : refs.data;
-    return verses.reduce((n, r) => n + r.groups.reduce((m, g) => m + g.refs.length, 0), 0);
+    return verses.reduce((n, r) => n + verseRefList(r).length, 0);
   })();
   const footCount = notes.data ? (v ? notes.data.filter(f => f.verse === v) : notes.data).length : null;
   const scope = v ? `v. ${v}` : `${one(book)} ${chapter}`;
@@ -326,7 +328,7 @@ function ToolList({
                       <span className="font-semibold uppercase tracking-[0.1em] text-[#3977C4] dark:text-[#79A4D8]">In progress</span> · {walkthroughLabel}. Tap to continue.
                     </span>
                   ) : (
-                    <span className="block text-xs leading-relaxed text-foreground/55">Sophia teaches you through the passage: the setting, the original words, the cross-references and the notes, then what it shows of God. Read or listen, about 8 minutes.</span>
+                    <span className="block text-xs leading-relaxed text-foreground/55">Sophia teaches you through the passage: the setting, the original words, the cross-references and the notes, then what it shows of God. Read or listen, {teachingDuration(keptTeachingFor(book, chapter, v ?? 1))}.</span>
                   )}
                 </span>
                 {!walkthroughLabel && <ArrowRight className="mt-2.5 w-4 h-4 shrink-0 text-foreground/40 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground/70" />}
@@ -536,7 +538,7 @@ function CrossRefsTab({
 
   return (
     <div ref={containerRef}>
-      {!focusVerse && <p className="text-xs text-foreground/45 mb-4">Tap a verse in the text to jump to its cross-references.</p>}
+      <p className="text-xs text-foreground/45 mb-4">{focusVerse ? 'Tap a reference to read it here.' : 'Tap a verse in the text to jump to its cross-references, then a reference to read it here.'}</p>
       {refs.loading && <Loading />}
       {refs.error && <ErrorNote />}
       {refs.data && refs.data.length === 0 && <Empty>No cross-references for this chapter.</Empty>}
@@ -549,14 +551,7 @@ function CrossRefsTab({
               className={`rounded-xl px-3 py-2.5 -mx-3 transition-colors scroll-mt-2 ${focusVerse === v.verse ? 'bg-hl-green/10' : ''}`}
             >
               <p className="text-xs font-medium text-foreground/45 mb-1.5">v. {v.verse}</p>
-              <div className="space-y-2">
-                {v.groups.map((g, i) => (
-                  <div key={i}>
-                    {g.keyword && <p className="text-xs italic text-foreground/55 mb-1">{g.keyword}</p>}
-                    <CrossRefChips refs={g.refs} onGoToReference={onGoToReference} />
-                  </div>
-                ))}
-              </div>
+              <CrossRefChips refs={verseRefList(v)} onGoToReference={onGoToReference} />
             </div>
           ))}
         </div>

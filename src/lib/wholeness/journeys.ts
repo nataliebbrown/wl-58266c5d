@@ -5,7 +5,8 @@
 // Safety questions come before a journey (or a part of one) begins. They can stop at any time,
 // without guilt. Progress is kept on this device.
 
-import type { GuidedPractice, GuidedStep } from '@/lib/today/guided';
+import { type GuidedPractice, type GuidedStep, formatGuidedForJournal } from '@/lib/today/guided';
+import { deleteGeneralJournalEntry, getGeneralJournalEntry, saveGeneralJournalEntry } from '@/lib/journalStorage';
 import type { Journey, JourneyDay, JourneyPart, SafetyScreen } from './types';
 import { STEWARDSHIP } from './content/stewardship';
 import { FASTING } from './content/fasting';
@@ -24,6 +25,10 @@ export interface JourneyProgress {
   /** They began day 1 (answering the safety questions alone isn't beginning) */
   begun?: boolean;
   finishedAt?: string;
+  /** When each day was first done (ISO), by "partId:dayIndex": the next day opens the following calendar day */
+  doneAt?: Record<string, string>;
+  /** What they wrote on each day, by "partId:dayIndex" then step id (also kept in their journal) */
+  answers?: Record<string, Record<string, string>>;
 }
 
 const KEY = 'wl-journeys';
@@ -96,15 +101,79 @@ export function pendingSafety(j: Journey, p = progressOf(j.id)): { part: string;
   return null;
 }
 
-export function completeDay(j: Journey, part: JourneyPart, index: number) {
+export function completeDay(j: Journey, part: JourneyPart, index: number, now = new Date()) {
   const all = readAll();
-  const p = all[j.id] ?? { startedAt: new Date().toISOString(), done: [], safety: {} };
+  const p = all[j.id] ?? { startedAt: now.toISOString(), done: [], safety: {} };
   const k = dayKey(part, index);
-  if (!p.done.includes(k)) p.done = [...p.done, k];
+  if (!p.done.includes(k)) {
+    p.done = [...p.done, k];
+    // The first time only: walking an earlier day again doesn't hold back the next one
+    p.doneAt = { ...p.doneAt, [k]: now.toISOString() };
+  }
   all[j.id] = p;
   if (!nextDay(j, p)) p.finishedAt = new Date().toISOString();
   // (The guided player logs the day as a practice, `journey:<id>`)
   writeAll(all);
+}
+
+// ---- One new day per calendar day ----
+
+/** A local calendar day, "YYYY-MM-DD" */
+const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/**
+ * The next day is there to walk, but opens tomorrow: a day was done today (local date). Days done
+ * before this was kept (no dates) never hold anything back. Past days can always be reopened.
+ */
+export function nextOpensTomorrow(j: Journey, p = progressOf(j.id), now = new Date()): boolean {
+  if (!p || !nextDay(j, p)) return false;
+  const today = localDay(now);
+  return Object.values(p.doneAt ?? {}).some(at => localDay(new Date(at)) >= today);
+}
+
+// ---- What they write on a day: kept as they write, in their journal ----
+
+/** One journal entry per journey day (a fresh one each time the journey is begun again) */
+export function dayJournalId(j: Journey, p: JourneyProgress | null, part: JourneyPart, index: number) {
+  const run = p?.startedAt ? new Date(p.startedAt).getTime().toString(36) : 'first';
+  return `journey-${j.id}-${run}-${part.id}-${index}`;
+}
+
+/** Their answers on a day so far (empty when nothing's written) */
+export const dayAnswers = (j: Journey, part: JourneyPart, index: number): Record<string, string> => progressOf(j.id)?.answers?.[dayKey(part, index)] ?? {};
+
+/**
+ * Keep what they wrote on a day: with the journey's progress (so reopening the day shows it) and
+ * as one journal entry, "Boundaries that love · Day 2", updated rather than duplicated.
+ */
+export function saveDayWriting(j: Journey, part: JourneyPart, index: number, answers: Record<string, string>, now = new Date()) {
+  const all = readAll();
+  const p = all[j.id] ?? { startedAt: now.toISOString(), done: [], safety: {} };
+  const k = dayKey(part, index);
+  const written = Object.fromEntries(Object.entries(answers).filter(([, v]) => v?.trim()));
+  const before = p.answers?.[k] ?? {};
+  if (JSON.stringify(before) !== JSON.stringify(written) || !all[j.id]) {
+    p.answers = { ...p.answers, [k]: written };
+    all[j.id] = p;
+    // (No event: the page doesn't need to redraw while they write)
+    try {
+      localStorage.setItem(KEY, JSON.stringify(all));
+    } catch {
+      /* storage unavailable */
+    }
+  }
+  const practice = dayPractice(j, part, index);
+  const id = dayJournalId(j, p, part, index);
+  const text = formatGuidedForJournal(practice, written);
+  const existing = getGeneralJournalEntry(id);
+  if (!text) {
+    // Everything rubbed out: the entry goes too
+    if (existing) deleteGeneralJournalEntry(id);
+    return;
+  }
+  if (existing?.text === text) return;
+  const stamp = now.toISOString();
+  saveGeneralJournalEntry({ id, title: practice.name, text, createdAt: existing?.createdAt ?? stamp, updatedAt: stamp });
 }
 
 /**

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseRef, plainText, prayersIn, tagsIn } from './refs';
+import { parseRef, plainText, prayersIn, previewText, splitPrayers, tagsIn } from './refs';
 import { fromPlainText } from './RichEditor';
 
 describe('journal text', () => {
@@ -20,5 +20,17 @@ describe('journal text', () => {
     expect(plainText('## Heading\n\n**bold** and *it*\n\n:::verse {ref="John 3:16"}\n\nFor God so loved\n\n:::').replace(/\s+/g, ' ').trim()).toBe('Heading bold and it For God so loved');
     expect(plainText('every **==season==**')).toBe('every season');
     expect(fromPlainText('one\ntwo\n- three')).toBe('one\n\ntwo\n\n\\- three');
+  });
+
+  it('reads a prayer’s own words, never its markup', () => {
+    const md = 'Long day.\n\n:::prayer\n\nBabe’s healing\n\n:::\n\n:::prayer {answered="2026-12-16"}\nA job for **Sam**\n:::\n\nThankful.';
+    expect(splitPrayers(md).prayers).toEqual([{ text: 'Babe’s healing', answered: undefined }, { text: 'A job for Sam', answered: '2026-12-16' }]);
+    expect(previewText(md)).toBe('Long day. Thankful.');
+    // Squashed onto one line
+    expect(splitPrayers(':::prayer Babe’s healing :::').prayers).toEqual([{ text: 'Babe’s healing', answered: undefined }]);
+    expect(plainText(':::prayer Babe’s healing :::')).toBe('Babe’s healing');
+    expect(previewText(':::prayer\nBabe’s healing\n:::')).toBe('');
+    // An empty prayer isn't counted
+    expect(prayersIn(':::prayer\n\n:::')).toEqual({ answered: 0, praying: 0 });
   });
 });

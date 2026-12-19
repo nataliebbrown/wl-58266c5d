@@ -170,6 +170,15 @@ function ChapterBlock({
 
   const hasBlocks = passage.blocks && passage.blocks.length > 0;
 
+  // Keyboard: one Tab stop per chapter (the verse last focused, else the chosen one, else the first); arrow keys move between verses
+  const [focusVerse, setFocusVerse] = useState<number | null>(null);
+  const chosen = selectedVerse?.chapter === chapter.chapter ? selectedVerse.verseNumber : null;
+  const firstVerse = hasBlocks
+    ? passage.blocks!.flatMap(b => (b.type === 'paragraph' ? b.verses : []))[0]?.number
+    : passage.verses[0]?.number;
+  const stopVerse = focusVerse ?? chosen ?? firstVerse;
+  const keyProps = (n: number) => ({ tabStop: n === stopVerse, onFocusVerse: setFocusVerse });
+
   return (
     <div data-chapter={chapter.chapter}>
       {/* Book title for chapter 1 */}
@@ -228,6 +237,7 @@ function ChapterBlock({
                     onMarkToggle={annot?.onToggle}
                     dimmed={dimAll || (!!annot && !inFocus) || pendingOut}
                     {...(annot || dimAll ? {} : linkProps(verse.number))}
+                    {...keyProps(verse.number)}
                   />
                 );
               })}
@@ -245,6 +255,7 @@ function ChapterBlock({
             onSelect={() => onVerseSelect(chapter.chapter, verse.number)}
             dimmed={dimAll}
             {...(dimAll ? {} : linkProps(verse.number))}
+            {...keyProps(verse.number)}
           />
         ))
       )}
@@ -1236,6 +1247,7 @@ export function ReadingView({
                   book={reference.book}
                   chapter={selectedVerse.chapter}
                   selectedVerse={selectedVerseData}
+                  translation={selectedChapterData?.passage.copyright.replace(/[()]/g, '').trim() || undefined}
                   onClose={() => setSelectedVerse(null)}
                   onAskSophia={(verse) => onAskSophia(verse, { book: reference.book, chapter: selectedVerse.chapter })}
                   onMeditate={(verse) => handleMeditate(verse, selectedVerse.chapter)}

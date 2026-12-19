@@ -86,8 +86,8 @@ export default function RhythmClock() {
     setTimes(t => ({ ...t, [id]: t[id] ?? DEFAULT_TIME[id] ?? 720 }));
     setSelected(id);
   };
+  // Even the last one can come off: an empty day says so ("Nothing yet"), like Practices' Edit
   const remove = (id: string) => {
-    if (ids.length <= 1) return;
     setIds(x => x.filter(y => y !== id));
     setSelected(null);
   };
@@ -268,8 +268,8 @@ export default function RhythmClock() {
                     <TasteFor
                       practice={panelPractice}
                       onBegin={() => {
-                        // A study happens beside the Bible: Home's practices tour waits for them there
-                        if (panelPractice.id === 'study') queueRhythmTour(null);
+                        // A study (beside the Bible) and meditation (the Meditate page) have their own pages: Home's practices tour waits for them there
+                        if (panelPractice.id === 'study' || panelPractice.id === 'meditate') queueRhythmTour(null);
                         begin(panelPractice);
                       }}
                       onDone={() => finish(panelPractice.id)}

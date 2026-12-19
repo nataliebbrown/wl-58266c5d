@@ -41,6 +41,7 @@ import { MODULE_CARD_STYLE } from '@/lib/moduleAmbient';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { COLLECTIONS, KIND_LABEL, allTags, getJournalItems, groupByDate, inCollection, keyFromLink, search, todayPageId, type CollectionId, type JournalItem, type JournalKind } from '@/lib/journal/items';
 import { JournalPage, NewPortrait, NoteEditor } from '@/components/journal/JournalPages';
+import { JournalPrompt } from '@/components/journal/JournalPrompt';
 import { BookPicker, CalendarStrip, FoldersSection, PageToolbar, TrashList } from '@/components/journal/JournalOrganize';
 import { CheckInDetail, CheckInsList } from '@/components/wholeness/JournalCheckIns';
 import { PeopleList, PersonDetail } from '@/components/wholeness/JournalPeople';
@@ -94,7 +95,7 @@ const listTime = (iso: string) => {
 };
 
 /** What's open on the right: an entry, today's page, a new note, or a new portrait */
-type Open = { type: 'item'; key: string } | { type: 'today' } | { type: 'new-note'; id: string } | { type: 'new-portrait' } | null;
+type Open = { type: 'item'; key: string } | { type: 'today'; prompt?: string } | { type: 'new-note'; id: string } | { type: 'new-portrait' } | null;
 
 export default function Journal() {
   const location = useLocation();
@@ -520,6 +521,7 @@ export default function Journal() {
           </button>
         )}
         {special ? null : shown.length === 0 ? (
+          <>
           <p className="px-3 py-6 text-center text-[13px] leading-relaxed text-foreground/50">
             {query
               ? 'Nothing matches your search.'
@@ -531,8 +533,21 @@ export default function Journal() {
                 ? 'When a passage shows you something about who God is, write it here.'
                 : collection === 'prayers'
                   ? 'Type “/” in any entry and choose Prayer. Mark it answered when God answers, and it gathers here.'
-                  : 'Nothing here yet.'}
+                  : open?.type === 'today'
+                    ? 'Nothing else written today yet.'
+                    : 'Nothing here yet. Today’s prompt is a good place to start.'}
           </p>
+          {/* Somewhere to begin: today's prompt (unless today's page, which has it, is already open) */}
+          {!query && !day && !filter && collection !== 'portraits' && collection !== 'prayers' && open?.type !== 'today' && (
+            <JournalPrompt
+              className="mx-2"
+              onWrite={prompt => {
+                setOpen({ type: 'today', prompt });
+                setPane('page');
+              }}
+            />
+          )}
+          </>
         ) : (
           groups.map(g => (
             <div key={g.label} className="mb-2">
@@ -578,7 +593,16 @@ export default function Journal() {
         ) : filter?.kind === 'checkins' ? (
           <CheckInDetail id={checkWeek} />
         ) : open?.type === 'today' ? (
-          <NoteEditor key={todayPageId()} id={todayPageId()} defaultTitle={new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} onChanged={refresh} onDeleted={afterDelete} autoFocus />
+          <NoteEditor
+            key={`${todayPageId()}${open.prompt ? `:${open.prompt}` : ''}`}
+            id={todayPageId()}
+            defaultTitle={new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+            onChanged={refresh}
+            onDeleted={afterDelete}
+            autoFocus
+            showPrompt
+            startPrompt={open.prompt}
+          />
         ) : open?.type === 'new-note' ? (
           <NoteEditor key={open.id} id={open.id} onChanged={refresh} onDeleted={afterDelete} autoFocus />
         ) : open?.type === 'new-portrait' ? (

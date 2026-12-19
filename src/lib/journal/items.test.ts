@@ -44,6 +44,18 @@ describe('the journal', () => {
     expect(inCollection(items, 'today', NOW).some(i => i.kind === 'daily')).toBe(true);
   });
 
+  it('reads prayers as words, and finds #tags in the title too', () => {
+    saveGeneralJournalEntry({ id: 'p1', title: 'Prayers #family', text: ':::prayer\n\nBabe’s healing\n\n:::', createdAt: at(0), updatedAt: at(0), format: 'md' });
+    // A plain page holding a prayer block is read as words too
+    saveGeneralJournalEntry({ id: 'p2', title: 'Old', text: 'Hello\n:::prayer\nRest for Mom\n:::', createdAt: at(1), updatedAt: at(1) });
+    const items = getJournalItems();
+    const p1 = items.find(i => i.id === 'p1')!;
+    expect(p1.preview).toBe('Babe’s healing');
+    expect(p1.tags).toEqual(['family']);
+    expect(p1.prayers).toEqual({ answered: 0, praying: 1 });
+    expect(items.find(i => i.id === 'p2')!.preview).not.toContain(':::');
+  });
+
   it('searches every word, and groups by when', () => {
     saveGeneralJournalEntry({ id: 'a', title: 'Grace', text: 'Ephesians 2 and grace', createdAt: at(0), updatedAt: at(0) });
     saveGeneralJournalEntry({ id: 'b', title: 'Waiting', text: 'Psalm 27 on waiting', createdAt: at(1), updatedAt: at(1) });

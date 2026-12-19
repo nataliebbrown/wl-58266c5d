@@ -1,6 +1,7 @@
 // ============ Practising memory verses ============
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { logActivity } from '@/lib/activityLog';
@@ -33,8 +34,12 @@ export function MemoryPlayer({ onClose }: { onClose: (done: boolean) => void }) 
   const guard = useLeaveGuard(!done && !!typed.trim(), () => onClose(done && queue.length > 0), { dark: isDarkMode });
 
   const btn = 'rounded-full px-5 py-2 text-sm font-medium';
+  // Keyboard focus stays inside while it's open, and goes back to what opened it after
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef);
+
   const content = (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-8" style={{ background: 'rgba(8,8,9,0.55)', backdropFilter: 'blur(10px)' }} role="dialog" aria-modal="true" aria-label="Memory verses">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-8" style={{ background: 'rgba(8,8,9,0.55)', backdropFilter: 'blur(10px)' }} ref={dialogRef} role="dialog" aria-modal="true" aria-label="Memory verses">
       <div className={`relative flex max-h-[86vh] w-full max-w-[720px] flex-col overflow-y-auto rounded-[28px] border border-border/40 bg-background px-6 pb-8 pt-5 text-foreground font-sans shadow-2xl${isDarkMode ? ' dark' : ''}`}>
         <div className="flex items-center justify-between">
           <span className="text-xs uppercase tracking-[0.2em] text-foreground/40">Memory verses{!done && queue.length > 1 ? ` · ${i + 1} of ${queue.length}` : ''}</span>

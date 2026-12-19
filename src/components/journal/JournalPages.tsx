@@ -1,6 +1,8 @@
 // ============ The journal's page column: one editor per kind of entry ============
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { Editor } from '@tiptap/react';
+import { Selection } from '@tiptap/pm/state';
 import { useNavigate } from 'react-router-dom';
 import { BookOpen, Check, Lightbulb, Trash2, X } from 'lucide-react';
 import { deleteGeneralJournalEntry, getGeneralJournalEntry, saveGeneralJournalEntry, SAVE_FAILED_MESSAGE } from '@/lib/journalStorage';
@@ -12,6 +14,7 @@ import { JournalEntryEditor } from './JournalEntryEditor';
 import { RichEditor, fromPlainText } from './editor/RichEditor';
 import { TeachingJournalPage } from './TeachingJournalPage';
 import { CrisisCard } from '@/components/safety/CrisisCard';
+import { JournalPrompt } from './JournalPrompt';
 
 const ACCENT = 'text-[#3977C4] dark:text-[#79A4D8]';
 const longDate = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : '');
@@ -37,8 +40,39 @@ function DeleteButton({ onDelete, label = 'Delete' }: { onDelete: () => void; la
   );
 }
 
-/** A note or daily page: title and body, saved as you type */
-export function NoteEditor({ id, defaultTitle, onChanged, onDeleted, autoFocus }: { id: string; defaultTitle?: string; onChanged: () => void; onDeleted: () => void; autoFocus?: boolean }) {
+/** Adds today's prompt to the end of the page (once), with the cursor ready beneath it */
+function writePrompt(ed: Editor, prompt: string) {
+  if (ed.getText().includes(prompt)) {
+    ed.commands.focus('end');
+    return;
+  }
+  const nodes = [{ type: 'paragraph', content: [{ type: 'text', text: prompt }] }, { type: 'paragraph' }];
+  const end = ed.state.doc.content.size;
+  if (ed.isEmpty) ed.chain().focus().insertContentAt({ from: 0, to: end }, nodes).focus('end').run();
+  else ed.chain().insertContentAt(end, nodes).focus('end').run();
+}
+
+/**
+ * A note or daily page: title and body, saved as you type. `showPrompt`: today's prompt above an
+ * empty page; `startPrompt`: a prompt to begin the page with.
+ */
+export function NoteEditor({
+  id,
+  defaultTitle,
+  onChanged,
+  onDeleted,
+  autoFocus,
+  showPrompt,
+  startPrompt,
+}: {
+  id: string;
+  defaultTitle?: string;
+  onChanged: () => void;
+  onDeleted: () => void;
+  autoFocus?: boolean;
+  showPrompt?: boolean;
+  startPrompt?: string;
+}) {
   const existing = getGeneralJournalEntry(id);
   const [title, setTitle] = useState(existing?.title ?? defaultTitle ?? '');
   // Written in this editor before: markdown; older entries are plain text (their line breaks kept)
@@ -47,6 +81,33 @@ export function NoteEditor({ id, defaultTitle, onChanged, onDeleted, autoFocus }
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
   const created = useRef(existing?.createdAt ?? new Date().toISOString());
   const first = useRef(true);
+  // Today's prompt: on a page not yet started (it stays while they write, so nothing jumps)
+  const [promptShown] = useState(() => !!showPrompt && !existing?.text.trim());
+  const editorRef = useRef<Editor | null>(null);
+  const started = useRef(false);
+  const onEditor = useCallback(
+    (ed: Editor | null) => {
+      editorRef.current = ed;
+      if (ed && startPrompt && !started.current) {
+        started.current = true;
+        writePrompt(ed, startPrompt);
+      }
+    },
+    [startPrompt],
+  );
+  // The title is one line that wraps (no sideways scrolling on a phone), growing to fit
+  const titleRef = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const fit = () => {
+      const el = titleRef.current;
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = `${el.scrollHeight}px`;
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [title]);
 
   useEffect(() => {
     if (first.current) {
@@ -76,16 +137,32 @@ export function NoteEditor({ id, defaultTitle, onChanged, onDeleted, autoFocus }
       <p className="text-center text-[12px] text-foreground/45">
         {longDate(saved?.updatedAt ?? created.current)} at {timeOf(saved?.updatedAt ?? created.current)}
       </p>
-      <input
+      {promptShown && <JournalPrompt className="mt-5" onWrite={p => editorRef.current && writePrompt(editorRef.current, p)} />}
+      <textarea
+        ref={titleRef}
         value={title}
-        onChange={e => setTitle(e.target.value)}
+        rows={1}
+        // One line: a line break (typed or pasted) becomes a space
+        onChange={e => setTitle(e.target.value.replace(/\s*[\r\n]+\s*/g, ' '))}
+        onKeyDown={e => {
+          // Enter moves on to the page itself
+          if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+            e.preventDefault();
+            const ed = editorRef.current;
+            if (!ed) return;
+            // Right away (the editor's own focus waits a frame, and the next keys would land in the title)
+            ed.view.dispatch(ed.state.tr.setSelection(Selection.atStart(ed.state.doc)));
+            ed.view.focus();
+          }
+        }}
         placeholder="Title"
         aria-label="Title"
-        autoFocus={autoFocus && !title}
-        className="mt-5 w-full bg-transparent font-playfair text-[30px] leading-tight text-foreground outline-none placeholder:text-foreground/25"
+        enterKeyHint="next"
+        autoFocus={autoFocus && !title && !startPrompt}
+        className="mt-5 w-full resize-none overflow-hidden whitespace-pre-wrap break-words bg-transparent font-playfair text-[30px] leading-tight text-foreground outline-none placeholder:text-foreground/25"
       />
       <div className="mt-4">
-        <RichEditor value={initial} title={title} onChange={md => setText(md.replace(/&nbsp;/g, ' ').trimEnd() === '' ? '' : md)} autoFocus={autoFocus && !!title} />
+        <RichEditor value={initial} title={title} onChange={md => setText(md.replace(/&nbsp;/g, ' ').trimEnd() === '' ? '' : md)} autoFocus={autoFocus && !!title && !startPrompt} onEditor={onEditor} />
         <CrisisCard text={text} />
       </div>
     </div>

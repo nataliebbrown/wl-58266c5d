@@ -6,6 +6,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 
 /** A Radix dialog (the crisis help) is open: Escape is for it, not for the player beneath */
 const dialogAbove = () => !!document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]');
@@ -19,6 +20,10 @@ export function useLeaveGuard(dirty: boolean, leave: () => void, { escape = true
   const [asking, setAsking] = useState<null | (() => void)>(null);
   const latest = useRef({ dirty, leave, asking, escape });
   latest.current = { dirty, leave, asking, escape };
+
+  // The question holds keyboard focus while it's open, then hands it back
+  const box = useRef<HTMLDivElement>(null);
+  useFocusTrap(box, !!asking);
 
   const request = (how: () => void = leave) => (dirty ? setAsking(() => how) : how());
 
@@ -39,7 +44,7 @@ export function useLeaveGuard(dirty: boolean, leave: () => void, { escape = true
   const confirm = asking
     ? createPortal(
         <div className={`fixed inset-0 z-[200] flex items-center justify-center bg-black/35 p-4${dark ? ' dark' : ''}`} onClick={e => e.target === e.currentTarget && setAsking(null)}>
-          <div role="alertdialog" aria-modal="true" aria-label="Leave?" className="w-full max-w-[340px] rounded-3xl border border-border/50 bg-background px-6 py-5 text-foreground font-sans shadow-2xl" data-testid="leave-confirm">
+          <div ref={box} role="alertdialog" aria-modal="true" aria-label="Leave?" className="w-full max-w-[340px] rounded-3xl border border-border/50 bg-background px-6 py-5 text-foreground font-sans shadow-2xl" data-testid="leave-confirm">
             <p className="text-[15px] font-semibold">Leave?</p>
             <p className="mt-1 text-sm leading-relaxed text-foreground/65">What you’ve written won’t be kept.</p>
             <div className="mt-5 flex justify-end gap-2">

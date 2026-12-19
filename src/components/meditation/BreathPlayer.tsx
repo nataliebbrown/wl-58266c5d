@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from 'react';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Pause, Play, RotateCcw, Check, SlidersHorizontal } from 'lucide-react';
@@ -207,6 +208,10 @@ export function BreathPlayer({ target, onClose, onStart, editSplitInitially }: B
   const mm = Math.floor(remainingSec / 60);
   const ss = String(remainingSec % 60).padStart(2, '0');
 
+  // Keyboard focus stays inside while it's open, and goes back to what opened it after
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef);
+
   const content = (
     <motion.div
       initial={{ opacity: 0 }}
@@ -214,6 +219,7 @@ export function BreathPlayer({ target, onClose, onStart, editSplitInitially }: B
       exit={{ opacity: 0 }}
       transition={{ duration: 0.5 }}
       className={`fixed inset-0 z-[100] flex flex-col bg-background text-foreground${isDarkMode ? ' dark' : ''}`}
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label={`Meditate on ${reference}`}
