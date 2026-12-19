@@ -134,25 +134,25 @@ function askedQuestion(index: number, answers: Answers): Pick<QuizQuestion, 'que
 // Keyed by question index (the name question, 0, is answered in handleSelectOption)
 const acknowledgments: Record<number, Record<string, string>> = {
   1: {
-    new_to_faith: "What a beautiful beginning! Every great journey starts with curiosity, and I'm so glad you're here.",
-    believer_going_deeper: "I love that hunger for more! There's always deeper to go, and I can't wait to explore that with you.",
-    pastor_leader: "What a noble calling! I'm here to support your ministry and walk alongside you.",
-    seminary_student: "The pursuit of deeper understanding is a wonderful gift. Let's dig into it together!",
+    new_to_faith: "What a beautiful beginning. Every great journey starts with curiosity, and I'm so glad you're here.",
+    believer_going_deeper: "I love that hunger for more. There's always deeper to go, and I can't wait to explore that with you.",
+    pastor_leader: "What a noble calling. I'm here to support your ministry and walk alongside you.",
+    seminary_student: "The pursuit of deeper understanding is a wonderful gift. Let's dig into it together.",
     exploring_faith: "Your honesty is refreshing. Questions are the doorway to wisdom, and this is a safe place to ask them.",
   },
   2: {
-    reading_reflection: "A contemplative heart! There's so much beauty in quiet reflection. I'll make sure we lean into that.",
-    visual_learner: "Seeing truth unfold visually can be so powerful! I'll keep that in mind as we journey together.",
-    conversation_discussion: "There's something sacred about learning through dialogue, and that's exactly what we'll do here!",
-    hands_on_interactive: "Engaging with truth through experience makes it come alive. I love that about you!",
-    connections_patterns: "Discovering the threads that connect everything is a real gift. Let's put it to good use!",
+    reading_reflection: "A contemplative heart. There's so much beauty in quiet reflection. I'll make sure we lean into that.",
+    visual_learner: "Seeing truth unfold visually can be so powerful. I'll keep that in mind as we journey together.",
+    conversation_discussion: "There's something sacred about learning through dialogue, and that's exactly what we'll do here.",
+    hands_on_interactive: "Engaging with truth through experience makes it come alive. I love that about you.",
+    connections_patterns: "Discovering the threads that connect everything is a real gift. Let's put it to good use.",
   },
   3: {
     individual_study: "Personal time with God is so foundational. I'll be right here whenever you're ready to go deeper.",
-    small_group: "Community sharpens and strengthens our faith. There's nothing quite like growing together!",
-    group_leader: "Leading others in discovery is a beautiful calling. I'd love to help equip you for that!",
+    small_group: "Community sharpens and strengthens our faith. There's nothing quite like growing together.",
+    group_leader: "Leading others in discovery is a beautiful calling. I'd love to help equip you for that.",
     seeking_community: "You're not meant to walk this path alone, and you won't have to.",
-    both_personal_group: "The balance of solitude and community is so healthy. We'll nurture both!",
+    both_personal_group: "The balance of solitude and community is so healthy. We'll nurture both.",
   },
 };
 
@@ -277,7 +277,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
         setMessages([{
           id: 'sophia-welcome',
           type: 'sophia',
-          content: "Welcome back! Let's continue where we left off.",
+          content: "Welcome back. Let's continue where we left off.",
         }]);
 
         setTimeout(() => {
@@ -307,7 +307,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
       setMessages([{
         id: 'sophia-welcome',
         type: 'sophia',
-        content: `Welcome! I'm Sophia. I'd like to get to know you a little first. There are ${['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][quizQuestions.length] ?? quizQuestions.length} quick questions, and you can skip any of them.`,
+        content: `Welcome, I'm Sophia. I'd like to get to know you a little first. There are ${['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][quizQuestions.length] ?? quizQuestions.length} quick questions, and you can skip any of them.`,
       }]);
 
       const typingTimer = setTimeout(() => {
@@ -458,7 +458,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
             type: 'sophia',
             content: questionIndex === NAME_QUESTION
               ? "That's perfectly fine. You can add a name any time in Settings."
-              : "No worries! We can explore that later.",
+              : "No worries, we can explore that later.",
           }]);
 
           setTimeout(() => {
@@ -569,7 +569,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
         setMessages(prev => [...prev, {
           id: 'sophia-analyzing',
           type: 'sophia',
-          content: "Thank you for sharing! Let me put this together.",
+          content: "Thank you for sharing. Let me put this together.",
         }]);
 
         setTimeout(() => {
@@ -711,7 +711,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
                           {message.personaTitle}
                         </p>
                         <p>{message.content}</p>
-                        <p className="mt-3">I’m excited to journey with you!</p>
+                        <p className="mt-3">I’m excited to journey with you.</p>
                       </div>
                     ) : (
                       <p className="text-[15px] leading-relaxed">{message.content}</p>
@@ -852,7 +852,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
             className="w-full py-3 px-6 rounded-full text-white font-medium text-base shadow-lg hover:shadow-xl transition-all"
             style={{ backgroundColor: '#171717', outline: '7px solid rgba(23, 23, 23, 0.25)', outlineOffset: '0px' }}
           >
-            Let’s go!
+            Let’s go
           </motion.button>
         </motion.div>
       )}
