@@ -55,7 +55,7 @@ const quizQuestions: QuizQuestion[] = [
     options: [
       { value: 'new_to_faith', icon: Sprout, title: "I'm new to faith and the Bible" },
       { value: 'believer_going_deeper', icon: Heart, title: "I've been a believer for years but want to go deeper" },
-      { value: 'pastor_leader', icon: Users, title: "I'm a pastor/ministry leader looking for better tools" },
+      { value: 'pastor_leader', icon: Users, title: "I'm a pastor or ministry leader" },
       { value: 'seminary_student', icon: GraduationCap, title: "I'm studying theology or in seminary" },
       { value: 'exploring_faith', icon: HelpCircle, title: "I'm exploring faith and have questions" },
     ],
@@ -64,29 +64,28 @@ const quizQuestions: QuizQuestion[] = [
     id: 2,
     question: "How do you learn best?",
     options: [
-      { value: 'reading_reflection', icon: BookOpen, title: "I learn best by reading and reflection" },
-      { value: 'visual_learner', icon: Eye, title: "I'm a visual learner who loves maps, images, and diagrams" },
-      { value: 'conversation_discussion', icon: MessageCircle, title: "I learn through conversation and discussion" },
-      { value: 'hands_on_interactive', icon: Hand, title: "I prefer hands-on, interactive experiences" },
-      { value: 'connections_patterns', icon: GitBranch, title: "I like discovering connections and patterns" },
+      { value: 'reading_reflection', icon: BookOpen, title: "Reading and reflection" },
+      { value: 'visual_learner', icon: Eye, title: "Maps, images and diagrams" },
+      { value: 'conversation_discussion', icon: MessageCircle, title: "Conversation and discussion" },
+      { value: 'hands_on_interactive', icon: Hand, title: "Hands-on, interactive experiences" },
+      { value: 'connections_patterns', icon: GitBranch, title: "Discovering connections and patterns" },
     ],
   },
   {
     id: 3,
-    question: "How do you prefer to grow spiritually?",
+    question: "How do you usually grow in your faith?",
     options: [
-      { value: 'individual_study', icon: User, title: "I prefer individual, personal study" },
-      { value: 'small_group', icon: Users, title: "I'm part of a small group or Bible study" },
-      { value: 'group_leader', icon: Crown, title: "I lead groups and need facilitation help" },
-      { value: 'seeking_community', icon: Search, title: "I'm looking for spiritual community" },
-      { value: 'both_personal_group', icon: Blend, title: "I like both personal and group experiences" },
+      { value: 'individual_study', icon: User, title: "Mostly on my own" },
+      { value: 'small_group', icon: Users, title: "In a small group or Bible study" },
+      { value: 'group_leader', icon: Crown, title: "I lead a group or study" },
+      { value: 'seeking_community', icon: Search, title: "I'm looking for a community" },
+      { value: 'both_personal_group', icon: Blend, title: "A mix of both" },
     ],
   },
   {
     id: 4,
     // For growing believers; someone new to faith or exploring sees SEASON_FOR_NEWCOMERS instead
     question: "What draws you to go deeper with God right now?",
-    subtext: "This helps us personalize your experience",
     options: [
       { value: 'deeper_relationship', icon: Heart, title: "Seeking a deeper relationship with God" },
       { value: 'questions_doubts', icon: HelpCircle, title: "Working through questions or doubts" },
@@ -135,25 +134,25 @@ function askedQuestion(index: number, answers: Answers): Pick<QuizQuestion, 'que
 // Keyed by question index (the name question, 0, is answered in handleSelectOption)
 const acknowledgments: Record<number, Record<string, string>> = {
   1: {
-    new_to_faith: "What a beautiful beginning! Every great journey starts with curiosity, and I'm so glad you're here.",
-    believer_going_deeper: "I love that hunger for more! There's always deeper to go, and I can't wait to explore that with you.",
-    pastor_leader: "What a noble calling! I'm here to support your ministry and walk alongside you.",
-    seminary_student: "The pursuit of deeper understanding is a wonderful gift \u2014 let's dig into it together!",
-    exploring_faith: "Your honesty is refreshing. Questions are the doorway to wisdom, and this is a safe place to ask them.",
+    new_to_faith: "I'm glad you're here. You don't need to know anything yet. We'll start at the beginning, together.",
+    believer_going_deeper: "There's always more of God to know. Let's go deeper together.",
+    pastor_leader: "Thank you for caring for His people. I'm here for your own walk with Him, too, not only your ministry.",
+    seminary_student: "Then let's keep your study and your worship together.",
+    exploring_faith: "Honest questions are welcome here. Take all the time you need.",
   },
   2: {
-    reading_reflection: "A contemplative heart \u2014 there's so much beauty in quiet reflection. I'll make sure we lean into that.",
-    visual_learner: "Seeing truth unfold visually can be so powerful! I'll keep that in mind as we journey together.",
-    conversation_discussion: "There's something sacred about learning through dialogue \u2014 and that's exactly what we'll do here!",
-    hands_on_interactive: "Engaging with truth through experience makes it come alive \u2014 I love that about you!",
-    connections_patterns: "Discovering the threads that connect everything \u2014 that's a real gift. Let's put it to good use!",
+    reading_reflection: "Then we'll make room to read slowly and reflect.",
+    visual_learner: "Then I'll show you maps, timelines and pictures along the way.",
+    conversation_discussion: "Then let's talk things through as we go.",
+    hands_on_interactive: "Then we'll learn by doing, with practices and things to try.",
+    connections_patterns: "Scripture is full of threads that connect. We'll trace them together.",
   },
   3: {
-    individual_study: "Personal time with God is so foundational. I'll be right here whenever you're ready to go deeper.",
-    small_group: "Community sharpens and strengthens our faith \u2014 there's nothing quite like growing together!",
-    group_leader: "Leading others in discovery is a beautiful calling. I'd love to help equip you for that!",
-    seeking_community: "You're not meant to walk this path alone \u2014 and you won't have to.",
-    both_personal_group: "The balance of solitude and community is so healthy. We'll nurture both!",
+    individual_study: "Time alone with God is a good place to grow. I'll help you make the most of it.",
+    small_group: "Growing alongside others is a gift. What you learn here can go with you to your group.",
+    group_leader: "I can help you prepare to lead, and help you stay fed yourself.",
+    seeking_community: "You're not meant to walk this alone. I hope you find people to walk with, and I'll be here in the meantime.",
+    both_personal_group: "Both matter. We'll make room for time alone with God and time with others.",
   },
 };
 
@@ -278,7 +277,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
         setMessages([{
           id: 'sophia-welcome',
           type: 'sophia',
-          content: "Welcome back! Let's continue where we left off...",
+          content: "Welcome back. Let's pick up where we left off.",
         }]);
 
         setTimeout(() => {
@@ -308,7 +307,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
       setMessages([{
         id: 'sophia-welcome',
         type: 'sophia',
-        content: "Welcome! I'm Sophia, your guide on this journey. Let me ask you a few questions to personalize your experience.",
+        content: `Welcome! I'm Sophia. I'd like to get to know you a little first. There are ${['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][quizQuestions.length] ?? quizQuestions.length} quick questions, and you can skip any of them.`,
       }]);
 
       const typingTimer = setTimeout(() => {
@@ -459,7 +458,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
             type: 'sophia',
             content: questionIndex === NAME_QUESTION
               ? "That's perfectly fine. You can add a name any time in Settings."
-              : "No worries! We can explore that later...",
+              : "That’s fine. We can come back to it later.",
           }]);
 
           setTimeout(() => {
@@ -570,7 +569,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
         setMessages(prev => [...prev, {
           id: 'sophia-analyzing',
           type: 'sophia',
-          content: "Thank you for sharing! Let me put this together...",
+          content: "Thank you. Let me put that together.",
         }]);
 
         setTimeout(() => {
@@ -587,11 +586,11 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
           );
 
           const personaDescriptions: Record<SpiritualBackground, string> = {
-            new_to_faith: "You're beginning an exciting journey of faith discovery. I'll be your patient guide, introducing you to the richness of Scripture in accessible, meaningful ways.",
-            believer_going_deeper: "You've walked with God for years and hunger for more. I'll help you uncover fresh insights and deeper connections in familiar passages.",
-            pastor_leader: "As a shepherd of God's people, you need robust tools. I'll enhance your sermon preparation, counseling, and teaching with scholarly resources.",
-            seminary_student: "Your academic pursuit of theology is noble. I'll support your studies with original language tools, historical context, and theological connections.",
-            exploring_faith: "Your questions are welcome here. I'll create a safe space to explore, investigate, and discover truth at your own pace.",
+            new_to_faith: "You're at the start of something good. We'll take it one step at a time as you get to know God through His word.",
+            believer_going_deeper: "You've walked with God for years and want more of Him. I'll help you see Him afresh, even in passages you know well.",
+            pastor_leader: "You care for God's people. I'll help you study and prepare, and help you keep your own soul close to Him.",
+            seminary_student: "You're studying God's word closely. I'll bring the original languages and history alongside you, and keep your study pointed toward worship.",
+            exploring_faith: "Your questions are welcome here. We'll explore at your pace, with no pressure.",
           };
 
           const description = personaDescriptions[selectedSpiritual];
@@ -640,61 +639,60 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
 
   return (
     <div className="h-full flex flex-col relative">
-      {/* Skip quiz link — top right */}
+      {/* Top: back and how far along (below the logo on phones), and "I'll personalize later" */}
+      <div className="absolute left-0 top-0 z-20 flex items-center gap-3 px-6 pt-4 max-sm:px-4 max-sm:pt-16">
+        <button
+          type="button"
+          onClick={handleGoBack}
+          aria-label="Go back"
+          className={`flex size-8 shrink-0 items-center justify-center rounded-full bg-white/15 transition-colors hover:bg-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${currentQuestionIndex > 0 && !showContinueButton ? '' : 'invisible'}`}
+        >
+          <ChevronLeft className="size-4 text-white" aria-hidden="true" />
+        </button>
+        {!showContinueButton && (
+          <div className="flex min-w-0 items-center gap-3" role="status" aria-live="polite">
+            <span className="shrink-0 text-[13px] text-white/80 [text-shadow:0_0_10px_rgba(0,0,0,0.35)]">
+              {currentQuestionIndex + 1} of {quizQuestions.length}
+            </span>
+            <span className="h-1 w-24 overflow-hidden rounded-full bg-white/20 max-sm:w-14" aria-hidden="true">
+              <span className="block h-full rounded-full bg-white transition-all duration-500" style={{ width: `${((currentQuestionIndex + 1) / quizQuestions.length) * 100}%` }} />
+            </span>
+          </div>
+        )}
+      </div>
       {!showContinueButton && (
         <button
           onClick={handleSkipQuiz}
-          className="absolute top-4 right-6 text-white/80 [text-shadow:0_0_10px_rgba(0,0,0,0.35)] hover:text-white text-sm z-20 transition-colors"
+          className="absolute right-6 top-[22px] z-20 rounded-full px-1 text-sm text-white/80 transition-colors [text-shadow:0_0_10px_rgba(0,0,0,0.35)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white max-sm:right-4"
         >
           I'll personalize later
         </button>
       )}
 
-      {/* Back button + progress dots — left side */}
-      <div className="absolute top-1/2 -translate-y-1/2 left-4 flex flex-col items-center gap-3 z-20">
-        {/* Back button */}
-        {currentQuestionIndex > 0 && !showContinueButton && (
-          <button
-            onClick={handleGoBack}
-            className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/30 flex items-center justify-center transition-colors mb-1"
-            aria-label="Go back"
-          >
-            <ChevronLeft className="w-4 h-4 text-white/80" />
-          </button>
-        )}
-
-        {/* Progress dots */}
-        {quizQuestions.map((_, i) => i + 1).map((step) => (
-          <div
-            key={step}
-            className={`w-3 h-3 rounded-full transition-all duration-300 ${
-              currentQuestionIndex >= step - 1
-                ? 'bg-white shadow-[0_0_10px_rgba(255,255,255,0.8)]'
-                : 'bg-white/30'
-            }`}
-          />
-        ))}
-      </div>
-
       {/* Chat container */}
       <div
         ref={chatContainerRef}
-        className="flex-1 overflow-y-auto pt-12 pb-28 px-16"
+        className="flex-1 overflow-y-auto px-10 pb-28 pt-16 [mask-image:linear-gradient(to_bottom,transparent_40px,black_80px)] max-sm:px-4 max-sm:pt-28 max-sm:[mask-image:linear-gradient(to_bottom,transparent_96px,black_128px)]"
       >
-        <div className="w-full space-y-6">
+        {/* Centered while the conversation is short; it grows down from there and scrolls */}
+        <div className="mx-auto flex min-h-full w-full max-w-[640px] flex-col justify-center space-y-3">
           <AnimatePresence mode="popLayout">
-            {messages.map((message) => (
+            {messages.map((message, i) => {
+              // One orb per turn: on Sophia's last bubble before the person answers
+              const next = messages[i + 1];
+              const showAvatar = message.type === 'sophia' && (next ? next.type !== 'sophia' : !isTyping);
+              return (
               <motion.div
                 key={message.id}
                 initial={{ opacity: 0, y: 20, scale: 0.95 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.3, ease: 'easeOut' }}
-                className={`flex gap-3 ${message.type === 'user' ? 'justify-end' : 'justify-start'}`}
+                className={`flex items-start gap-3 ${message.type === 'user' ? 'justify-end pt-3' : 'justify-start'} ${message.type === 'sophia' && messages[i - 1]?.type === 'user' ? 'pt-3' : ''}`}
               >
-                {message.type === 'sophia' && <SophiaAvatar />}
+                {message.type === 'sophia' && (showAvatar ? <SophiaAvatar /> : <div className="w-10 shrink-0" aria-hidden="true" />)}
 
-                <div className={`flex flex-col gap-3 ${message.type === 'user' ? 'items-end' : 'items-start'} max-w-[85%]`}>
+                <div className={`flex min-w-0 flex-col gap-3 ${message.type === 'user' ? 'items-end' : 'items-start'} max-w-[min(85%,560px)]`}>
                   {/* Message bubble */}
                   <div
                     className={`px-4 py-3 rounded-2xl ${
@@ -713,7 +711,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
                           {message.personaTitle}
                         </p>
                         <p>{message.content}</p>
-                        <p className="mt-3">I'm excited to journey with you!</p>
+                        <p className="mt-3">I’m glad to walk with you.</p>
                       </div>
                     ) : (
                       <p className="text-[15px] leading-relaxed">{message.content}</p>
@@ -775,12 +773,12 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ delay: 0.1 * index }}
                             onClick={() => handleSelectOption(message.questionId!, option.value, option.title)}
-                            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-white/60 hover:bg-white/90 border border-white/50 hover:border-charcoal/20 transition-all duration-200 text-left group shadow-sm"
+                            className="group flex w-full items-center gap-3 rounded-2xl border border-white/20 bg-black/30 px-4 py-3 text-left backdrop-blur-md transition-colors duration-200 hover:border-white/40 hover:bg-black/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                           >
-                            <div className="w-8 h-8 rounded-lg bg-charcoal/10 flex items-center justify-center flex-shrink-0 group-hover:bg-charcoal/15 transition-colors">
-                              <Icon className="w-4 h-4 text-charcoal/70" />
+                            <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/12 transition-colors group-hover:bg-white/20">
+                              <Icon className="size-4 text-white" aria-hidden="true" />
                             </div>
-                            <span className="text-charcoal/80 text-sm group-hover:text-charcoal transition-colors">
+                            <span className="text-[15px] text-white">
                               {option.title}
                             </span>
                           </motion.button>
@@ -802,7 +800,8 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
                 </div>
 
               </motion.div>
-            ))}
+              );
+            })}
 
             {/* Typing indicator */}
             {isTyping && (
@@ -810,7 +809,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                className="flex gap-3 justify-start"
+                className="flex items-start gap-3 justify-start"
               >
                 <SophiaAvatar />
                 <div className="bg-white/80 px-4 py-3 rounded-2xl rounded-tl-sm shadow-sm">
@@ -853,7 +852,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
             className="w-full py-3 px-6 rounded-full text-white font-medium text-base shadow-lg hover:shadow-xl transition-all"
             style={{ backgroundColor: '#171717', outline: '7px solid rgba(23, 23, 23, 0.25)', outlineOffset: '0px' }}
           >
-            Let's go!
+            Let’s begin
           </motion.button>
         </motion.div>
       )}
