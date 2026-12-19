@@ -1,8 +1,8 @@
 // ============ Living whole on Home ============
 //
 // HomeWholenessInvite: on their check-in day (and the couple of days after), a quiet invitation
-// to bring the week before God. For people who were here before this existed, it first asks once
-// which part of life they'd like God's help with, and which day suits them.
+// to bring the week before God. Before that, it asks once which day suits them (onboarding doesn't),
+// and, for people who were here before onboarding asked, which part of life first.
 //
 // HomeWholeness: the optional card (off unless chosen in Edit Home): this week's focus, the
 // flower from their last check-in, and one practice for the week.
@@ -36,13 +36,14 @@ const chip = (on: boolean) => `rounded-full border px-3.5 py-1.5 transition-colo
 export function HomeWholenessInvite({ theme }: { theme: HomeTheme }) {
   useWholenessVersion();
   const [open, setOpen] = useState(false);
-  const [focus, setFocus] = useState<AreaId | null>(null);
   const profile = getWholenessProfile();
+  // Chosen in onboarding: straight to the day
+  const [focus, setFocus] = useState<AreaId | null>(profile.focus ?? null);
   const c = theme.constellation;
   const card = 'flex w-full flex-col gap-4 overflow-hidden rounded-[28px] border px-[30px] pb-7 pt-7 max-sm:px-5';
   const style = { background: c.bg, borderColor: theme.card.border };
 
-  // Asked once (they were here before onboarding asked): which part of life, and which day
+  // Asked once: which day (and which part of life, if onboarding didn't ask)
   if (profile.day === undefined && !profile.asked) {
     return (
       <section data-testid="home-wholeness-setup" className={card} style={style}>

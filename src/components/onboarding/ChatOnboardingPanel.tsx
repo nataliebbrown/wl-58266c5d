@@ -18,11 +18,11 @@ import {
   DEFAULT_ONBOARDING_DATA,
 } from '@/types/onboarding';
 import { getPersonaName } from '@/lib/personaNames';
-import { Sprout, Heart, Users, GraduationCap, HelpCircle, BookOpen, Eye, MessageCircle, Hand, GitBranch, User, Crown, Search, Blend, CloudRain, Compass, TrendingUp, ChevronLeft, LucideIcon } from 'lucide-react';
+import { Sprout, Heart, Users, GraduationCap, HelpCircle, BookOpen, Eye, MessageCircle, Hand, GitBranch, User, Crown, Search, Blend, CloudRain, Compass, TrendingUp, ChevronLeft, ArrowRight, LucideIcon } from 'lucide-react';
 import sophiaOrb from "@/assets/sophia-orb-brown.svg";
-import { Brain, CalendarDays, Coins, HeartHandshake, Leaf } from 'lucide-react';
+import { Brain, Coins, HeartHandshake, Leaf } from 'lucide-react';
 import { ALL_AREAS, AREAS, type AreaId } from '@/lib/wholeness/areas';
-import { DAY_NAMES, setWholenessProfile } from '@/lib/wholeness/weekly';
+import { setWholenessProfile } from '@/lib/wholeness/weekly';
 
 // ============ Quiz Data ============
 
@@ -103,12 +103,6 @@ const quizQuestions: QuizQuestion[] = [
     subtext: '“Jesus grew in wisdom and stature, and in favor with God and man.” Luke 2:52',
     options: ALL_AREAS.map(id => ({ value: id, icon: AREA_ICONS[id], title: AREAS[id].choice })),
   },
-  {
-    id: 6,
-    question: 'Once a week, I’ll invite you to bring every part of your life before God. Which day suits you best?',
-    subtext: 'It takes about two minutes. You can change it any time in Settings.',
-    options: DAY_NAMES.map((name, i) => ({ value: String(i), icon: CalendarDays, title: name })),
-  },
 ];
 
 /** "Why now?" for someone new to faith or exploring: no assumption that they're already walking deep */
@@ -165,19 +159,18 @@ const acknowledgments: Record<number, Record<string, string>> = {
 
 // ============ Helpers ============
 
-/** The focus area and weekly check-in day go to their wholeness profile (src/lib/wholeness/weekly.ts) */
+/** The focus area goes to their wholeness profile (src/lib/wholeness/weekly.ts). The weekly
+ *  check-in day is asked later, on Home, so onboarding stays short */
 function saveWholenessAnswer(index: number, value: string) {
-  if (index === FOCUS_QUESTION && (ALL_AREAS as string[]).includes(value)) setWholenessProfile({ focus: value as AreaId, asked: true });
-  if (index === DAY_QUESTION) setWholenessProfile({ day: Number(value), asked: true });
+  if (index === FOCUS_QUESTION && (ALL_AREAS as string[]).includes(value)) setWholenessProfile({ focus: value as AreaId });
 }
 
 const NAME_QUESTION = 0;
 /** The four profile questions come right after the name */
 const FIELD_KEYS = ['spiritualBackground', 'learningStyle', 'communityPreference', 'currentSeason'] as const;
 const FIRST_FIELD = 1;
-/** The two Living whole questions come after the four profile questions */
+/** The Living whole question comes after the four profile questions */
 const FOCUS_QUESTION = 5;
-const DAY_QUESTION = 6;
 
 const fieldKey = (index: number) => {
   const i = index - FIRST_FIELD;
@@ -274,7 +267,8 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
       }
       setAnswers(restored);
 
-      const savedIndex = progress.currentQuestionIndex;
+      // Saved partway through an older, longer quiz: pick up at its last question
+      const savedIndex = Math.min(progress.currentQuestionIndex, quizQuestions.length - 1);
       setCurrentQuestionIndex(savedIndex);
 
       // Show "welcome back" then current question
@@ -650,7 +644,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
       {!showContinueButton && (
         <button
           onClick={handleSkipQuiz}
-          className="absolute top-4 right-6 text-white/50 hover:text-white/80 text-sm z-20 transition-colors"
+          className="absolute top-4 right-6 text-white/80 [text-shadow:0_0_10px_rgba(0,0,0,0.35)] hover:text-white text-sm z-20 transition-colors"
         >
           I'll personalize later
         </button>
@@ -735,32 +729,42 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
                       className="w-full space-y-2 mt-1"
                     >
                       {quizQuestions[message.questionId].kind === 'name' && (
-                        <form
-                          onSubmit={e => {
-                            e.preventDefault();
-                            const name = nameDraft.trim();
-                            if (name) handleSelectOption(message.questionId!, name, name);
-                          }}
-                          className="flex w-full items-center gap-2"
-                        >
-                          <input
-                            autoFocus
-                            value={nameDraft}
-                            maxLength={40}
-                            onChange={e => setNameDraft(e.target.value)}
-                            placeholder="Your first name or a nickname"
-                            aria-label="What should I call you?"
-                            autoComplete="given-name"
-                            className="min-w-0 flex-1 rounded-xl border border-white/50 bg-white/60 px-4 py-3 text-sm text-charcoal shadow-sm outline-none placeholder:text-charcoal/45 focus:bg-white/90"
-                          />
-                          <button
-                            type="submit"
-                            disabled={!nameDraft.trim()}
-                            className="rounded-xl bg-charcoal px-4 py-3 text-sm font-medium text-white shadow-sm transition-opacity disabled:opacity-40"
+                        <div className="flex w-[min(440px,calc(100vw-160px))] flex-wrap items-center gap-x-3 gap-y-1">
+                          <form
+                            onSubmit={e => {
+                              e.preventDefault();
+                              const name = nameDraft.trim();
+                              if (name) handleSelectOption(message.questionId!, name, name);
+                            }}
+                            className="flex min-w-0 flex-[1_1_200px] items-center gap-2 rounded-full border border-white/20 bg-black/30 py-1.5 pl-5 pr-1.5 backdrop-blur-md transition-colors focus-within:border-white/45"
                           >
-                            Continue
+                            <input
+                              autoFocus
+                              value={nameDraft}
+                              maxLength={40}
+                              onChange={e => setNameDraft(e.target.value)}
+                              placeholder="Your first name or a nickname"
+                              aria-label="What should I call you?"
+                              autoComplete="given-name"
+                              className="min-w-0 flex-1 bg-transparent py-1.5 text-[15px] text-white outline-none placeholder:text-white/75"
+                            />
+                            <button
+                              type="submit"
+                              disabled={!nameDraft.trim()}
+                              aria-label="Continue"
+                              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-charcoal transition-all hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/40 disabled:scale-100 disabled:bg-white/25 disabled:text-white"
+                            >
+                              <ArrowRight className="size-4" strokeWidth={2} aria-hidden="true" />
+                            </button>
+                          </form>
+                          <button
+                            type="button"
+                            onClick={() => handleSkipQuestion(message.questionId!)}
+                            className="shrink-0 rounded-full px-2 py-2 text-[13px] text-white/80 [text-shadow:0_0_10px_rgba(0,0,0,0.35)] underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                          >
+                            Skip for now
                           </button>
-                        </form>
+                        </div>
                       )}
                       {askedQuestion(message.questionId, answers).options.map((option, index) => {
                         const Icon = option.icon;
@@ -783,16 +787,16 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
                         );
                       })}
 
-                      {/* Skip this question link */}
-                      <motion.button
+                      {/* Skip this question link (the name step has its own, beside the field) */}
+                      {quizQuestions[message.questionId].kind !== 'name' && <motion.button
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         transition={{ delay: 0.5 }}
                         onClick={() => handleSkipQuestion(message.questionId!)}
-                        className="w-full text-center text-white/40 hover:text-white/70 text-xs py-2 transition-colors"
+                        className="w-full text-center text-white/80 hover:text-white text-[13px] py-2 transition-colors"
                       >
-                        {quizQuestions[message.questionId].kind === 'name' ? 'Skip' : 'Skip this question'}
-                      </motion.button>
+                        Skip this question
+                      </motion.button>}
                     </motion.div>
                   )}
                 </div>
