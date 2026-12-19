@@ -134,25 +134,25 @@ function askedQuestion(index: number, answers: Answers): Pick<QuizQuestion, 'que
 // Keyed by question index (the name question, 0, is answered in handleSelectOption)
 const acknowledgments: Record<number, Record<string, string>> = {
   1: {
-    new_to_faith: "I'm glad you're here. You don't need to know anything yet. We'll start at the beginning, together.",
-    believer_going_deeper: "There's always more of God to know. Let's go deeper together.",
-    pastor_leader: "Thank you for caring for His people. I'm here for your own walk with Him, too, not only your ministry.",
-    seminary_student: "Then let's keep your study and your worship together.",
-    exploring_faith: "Honest questions are welcome here. Take all the time you need.",
+    new_to_faith: "What a beautiful beginning! Every great journey starts with curiosity, and I'm so glad you're here.",
+    believer_going_deeper: "I love that hunger for more! There's always deeper to go, and I can't wait to explore that with you.",
+    pastor_leader: "What a noble calling! I'm here to support your ministry and walk alongside you.",
+    seminary_student: "The pursuit of deeper understanding is a wonderful gift. Let's dig into it together!",
+    exploring_faith: "Your honesty is refreshing. Questions are the doorway to wisdom, and this is a safe place to ask them.",
   },
   2: {
-    reading_reflection: "Then we'll make room to read slowly and reflect.",
-    visual_learner: "Then I'll show you maps, timelines and pictures along the way.",
-    conversation_discussion: "Then let's talk things through as we go.",
-    hands_on_interactive: "Then we'll learn by doing, with practices and things to try.",
-    connections_patterns: "Scripture is full of threads that connect. We'll trace them together.",
+    reading_reflection: "A contemplative heart! There's so much beauty in quiet reflection. I'll make sure we lean into that.",
+    visual_learner: "Seeing truth unfold visually can be so powerful! I'll keep that in mind as we journey together.",
+    conversation_discussion: "There's something sacred about learning through dialogue, and that's exactly what we'll do here!",
+    hands_on_interactive: "Engaging with truth through experience makes it come alive. I love that about you!",
+    connections_patterns: "Discovering the threads that connect everything is a real gift. Let's put it to good use!",
   },
   3: {
-    individual_study: "Time alone with God is a good place to grow. I'll help you make the most of it.",
-    small_group: "Growing alongside others is a gift. What you learn here can go with you to your group.",
-    group_leader: "I can help you prepare to lead, and help you stay fed yourself.",
-    seeking_community: "You're not meant to walk this alone. I hope you find people to walk with, and I'll be here in the meantime.",
-    both_personal_group: "Both matter. We'll make room for time alone with God and time with others.",
+    individual_study: "Personal time with God is so foundational. I'll be right here whenever you're ready to go deeper.",
+    small_group: "Community sharpens and strengthens our faith. There's nothing quite like growing together!",
+    group_leader: "Leading others in discovery is a beautiful calling. I'd love to help equip you for that!",
+    seeking_community: "You're not meant to walk this path alone, and you won't have to.",
+    both_personal_group: "The balance of solitude and community is so healthy. We'll nurture both!",
   },
 };
 
@@ -277,7 +277,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
         setMessages([{
           id: 'sophia-welcome',
           type: 'sophia',
-          content: "Welcome back. Let's pick up where we left off.",
+          content: "Welcome back! Let's continue where we left off.",
         }]);
 
         setTimeout(() => {
@@ -458,7 +458,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
             type: 'sophia',
             content: questionIndex === NAME_QUESTION
               ? "That's perfectly fine. You can add a name any time in Settings."
-              : "That’s fine. We can come back to it later.",
+              : "No worries! We can explore that later.",
           }]);
 
           setTimeout(() => {
@@ -569,7 +569,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
         setMessages(prev => [...prev, {
           id: 'sophia-analyzing',
           type: 'sophia',
-          content: "Thank you. Let me put that together.",
+          content: "Thank you for sharing! Let me put this together.",
         }]);
 
         setTimeout(() => {
@@ -586,11 +586,11 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
           );
 
           const personaDescriptions: Record<SpiritualBackground, string> = {
-            new_to_faith: "You're at the start of something good. We'll take it one step at a time as you get to know God through His word.",
-            believer_going_deeper: "You've walked with God for years and want more of Him. I'll help you see Him afresh, even in passages you know well.",
-            pastor_leader: "You care for God's people. I'll help you study and prepare, and help you keep your own soul close to Him.",
-            seminary_student: "You're studying God's word closely. I'll bring the original languages and history alongside you, and keep your study pointed toward worship.",
-            exploring_faith: "Your questions are welcome here. We'll explore at your pace, with no pressure.",
+            new_to_faith: "You're beginning an exciting journey of faith discovery. I'll be your patient guide, introducing you to the richness of Scripture in accessible, meaningful ways.",
+            believer_going_deeper: "You've walked with God for years and hunger for more. I'll help you uncover fresh insights and deeper connections in familiar passages.",
+            pastor_leader: "As a shepherd of God's people, you need robust tools. I'll enhance your sermon preparation, counseling, and teaching with scholarly resources.",
+            seminary_student: "Your academic pursuit of theology is noble. I'll support your studies with original language tools, historical context, and theological connections.",
+            exploring_faith: "Your questions are welcome here. I'll create a safe space to explore, investigate, and discover truth at your own pace.",
           };
 
           const description = personaDescriptions[selectedSpiritual];
@@ -711,7 +711,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
                           {message.personaTitle}
                         </p>
                         <p>{message.content}</p>
-                        <p className="mt-3">I’m glad to walk with you.</p>
+                        <p className="mt-3">I’m excited to journey with you!</p>
                       </div>
                     ) : (
                       <p className="text-[15px] leading-relaxed">{message.content}</p>
@@ -852,7 +852,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
             className="w-full py-3 px-6 rounded-full text-white font-medium text-base shadow-lg hover:shadow-xl transition-all"
             style={{ backgroundColor: '#171717', outline: '7px solid rgba(23, 23, 23, 0.25)', outlineOffset: '0px' }}
           >
-            Let’s begin
+            Let’s go!
           </motion.button>
         </motion.div>
       )}
