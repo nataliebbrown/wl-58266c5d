@@ -1,7 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { getTimeConfig } from '@/lib/timeAwareness';
 import sophiaOrb from '@/assets/sophia-orb-brown.svg';
+import galilee from '@/assets/landscape imagery/TimeWalk-Galilee-2560.jpg';
+
+// Start loading the picture as soon as this file loads, so it's there when the screen shows
+if (typeof Image !== 'undefined') new Image().src = galilee;
 
 // ============ Phrases ============
 
@@ -35,7 +38,6 @@ interface SacredTransitionProps {
 
 export function SacredTransition({ onComplete, duration = 2500 }: SacredTransitionProps) {
   const [visible, setVisible] = useState(true);
-  const config = getTimeConfig();
   const phrase = getPhrase();
 
   const dismiss = useCallback(() => {
@@ -60,8 +62,10 @@ export function SacredTransition({ onComplete, duration = 2500 }: SacredTransiti
           transition={{ duration: 0.5, ease: 'easeInOut' }}
           onClick={dismiss}
           className="fixed inset-0 z-[100] flex flex-col items-center justify-center cursor-pointer"
-          style={{ background: config.gradient }}
+          style={{ background: `#1a1512 url(${galilee}) center / cover no-repeat` }}
         >
+          {/* A soft shade so the words read clearly over the water and hills */}
+          <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.12) 60%, transparent 100%)' }} />
           {/* Breathing Sophia Orb */}
           <motion.div
             animate={{
@@ -72,17 +76,13 @@ export function SacredTransition({ onComplete, duration = 2500 }: SacredTransiti
               scale: { duration: 4, ease: 'easeInOut', repeat: Infinity },
               y: { duration: 5, ease: 'easeInOut', repeat: Infinity },
             }}
-            className="relative"
+            className="relative z-10"
           >
             {/* Radial glow behind orb */}
             <div
               className="absolute inset-[-50%] rounded-full"
               style={{
-                background: `radial-gradient(circle, ${
-                  config.textColor === '#5A4C3A'
-                    ? 'rgba(138, 115, 86, 0.2)'
-                    : 'rgba(197, 180, 155, 0.3)'
-                } 0%, transparent 70%)`,
+                background: 'radial-gradient(circle, rgba(255, 226, 200, 0.28) 0%, transparent 70%)',
               }}
             />
             <img
@@ -97,9 +97,10 @@ export function SacredTransition({ onComplete, duration = 2500 }: SacredTransiti
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4, duration: 0.6 }}
-            className="mt-8 text-xl md:text-2xl font-light tracking-wide"
+            className="relative z-10 mt-8 text-xl md:text-2xl font-light tracking-wide"
             style={{
-              color: config.textColor,
+              color: '#fff',
+              textShadow: '0 1px 12px rgba(0,0,0,0.45)',
               fontFamily: '"Playfair Display", Georgia, serif',
             }}
           >
@@ -112,7 +113,7 @@ export function SacredTransition({ onComplete, duration = 2500 }: SacredTransiti
             animate={{ opacity: 0.4 }}
             transition={{ delay: 1.5, duration: 0.5 }}
             className="absolute bottom-10 text-xs"
-            style={{ color: config.textColor }}
+            style={{ color: '#fff' }}
           >
             Tap anywhere to continue
           </motion.p>
