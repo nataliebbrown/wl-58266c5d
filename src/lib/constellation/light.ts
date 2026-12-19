@@ -359,7 +359,7 @@ export function noticings(moments = getMoments(), now = Date.now()): Noticing[] 
   return out;
 }
 
-/** For Sophia: where the reader is, so she can lean in gently (never presume, always invite) */
+/** For Sophia: where the reader is, so it can lean in gently (never presume, always invite) */
 export function constellationContext(moments = getMoments(), now = Date.now()): string {
   // Only once they've let Sophia see what they're doing in the app
   if (!appAwareOn() || !moments.length) return '';

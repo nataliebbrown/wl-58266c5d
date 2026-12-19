@@ -130,19 +130,10 @@ const LEARNING_STYLE_PRACTICES: Record<string, string[]> = {
 
 // ============ Community Preference Adaptations ============
 
-const COMMUNITY_LABELS: Record<string, string> = {
-  individual: 'individual study',
-  small_group: 'small group discussion',
-  facilitator: 'group facilitation',
-  seeking_community: 'community connection',
-  mixed: 'flexible study',
-};
-
 // ============ Persona Intro Generation ============
 
 function buildPersonaIntro(quizData: QuizData, baseCurriculum: Curriculum): string {
   const name = quizData.name?.trim();
-  const communityLabel = COMMUNITY_LABELS[quizData.communityPreference || 'individual'] || 'personal study';
 
   const seasonIntros: Record<string, string> = {
     deeper_relationship: `We've prioritized content that will deepen your relationship with God.`,
@@ -155,7 +146,16 @@ function buildPersonaIntro(quizData: QuizData, baseCurriculum: Curriculum): stri
 
   const seasonNote = seasonIntros[quizData.currentSeason || ''] || '';
 
-  return `Welcome${name ? `, ${name}` : ''}. ${baseCurriculum.personaIntro} This curriculum is tailored for ${communityLabel}. ${seasonNote}`.trim();
+  // Every path's intro opens with its own welcome, so their name joins that one rather than adding a
+  // second. (Nothing here is group-specific yet, so the intro doesn't claim it is.)
+  const base = baseCurriculum.personaIntro.trim();
+  const greeting = !name
+    ? base
+    : /^Welcome\b/.test(base)
+      ? `${name}, w${base.slice(1)}`
+      : `Welcome, ${name}. ${base}`;
+
+  return `${greeting} ${seasonNote}`.trim();
 }
 
 // ============ Main Composition Function ============

@@ -1,8 +1,12 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Trash2 } from 'lucide-react';
 import { useLessonJournal } from '@/hooks/useLessonJournal';
 import { useGeneralJournal } from '@/hooks/useGeneralJournal';
 import { getReflectionAnswers, SAVE_FAILED_MESSAGE } from '@/lib/journalStorage';
 import { CrisisCard } from '@/components/safety/CrisisCard';
+import { ANNOTATIONS_EVENT, COLOURS, annotationsFor } from '@/lib/curriculum/annotations';
+import { joinReflectionBlock, reflectionRows, splitReflectionBlock } from '@/lib/journal/reflections';
 
 // ============ General Entry Editor ============
 
@@ -57,67 +61,92 @@ function GeneralEditor({
 
 // ============ Lesson Entry Editor ============
 
+/** A lesson in the Journal: reflection answers (read here, answered in the lesson), notes, and notes in the text */
 function LessonEditor({
   lessonId,
-  lessonTitle,
   reflectionQuestions,
 }: {
   lessonId: string;
-  lessonTitle: string;
   reflectionQuestions?: string[];
 }) {
+  const navigate = useNavigate();
   const { text, setText, isSaving, lastSaved, saveFailed } = useLessonJournal(lessonId);
-  const reflectionAnswers = getReflectionAnswers(lessonId);
-  const answeredQuestions = reflectionQuestions
-    ? reflectionQuestions
-        .map((q, i) => ({ question: q, answer: reflectionAnswers[i] }))
-        .filter(item => item.answer && item.answer.trim())
-    : [];
+  const answered = reflectionRows(getReflectionAnswers(lessonId), reflectionQuestions);
+  // Older notes may hold a copied block of answers: read as questions and answers, never raw
+  const { notes, earlier, block } = splitReflectionBlock(text);
+  const [, setMarksVersion] = useState(0);
+  useEffect(() => {
+    const on = () => setMarksVersion(v => v + 1);
+    window.addEventListener(ANNOTATIONS_EVENT, on);
+    return () => window.removeEventListener(ANNOTATIONS_EVENT, on);
+  }, []);
+  const marks = annotationsFor(lessonId).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const label = 'text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/45';
 
   return (
-    <div className="space-y-4">
-      <h4 className="text-xs font-medium text-foreground/40 uppercase tracking-wider">
-        {lessonTitle}
-      </h4>
-
-      {/* Reflection answers (read-only here — edit in the Reflection tab) */}
-      {answeredQuestions.length > 0 && (
-        <div className="space-y-2.5">
-          <span className="text-[10px] font-medium text-foreground/30 uppercase tracking-wider">
-            Reflection Answers
-          </span>
-          {answeredQuestions.map((item, i) => (
-            <div key={i} className="pl-3 border-l-2 border-hl-green/20">
-              <p className="text-xs text-foreground/40 leading-relaxed">{item.question}</p>
-              <p className="text-sm text-foreground/70 leading-relaxed mt-0.5">{item.answer}</p>
+    <div className="space-y-7">
+      {(answered.length > 0 || earlier.length > 0) && (
+        <section className="space-y-3" aria-label="Reflections">
+          <p className={label}>Reflections</p>
+          {[...answered, ...earlier].map((item, i) => (
+            <div key={i} className="border-l-2 border-hl-green/30 pl-3">
+              <p className="text-[13px] leading-relaxed text-foreground/55">{item.question}</p>
+              <p className="mt-1 whitespace-pre-line text-[15px] leading-relaxed text-foreground/85">{item.answer}</p>
             </div>
           ))}
-        </div>
+          <button type="button" onClick={() => navigate('/learn', { state: { openLesson: lessonId } })} className="text-[12px] font-medium text-foreground/60 underline-offset-2 hover:text-foreground hover:underline">
+            Answer or change these in the lesson
+          </button>
+        </section>
       )}
 
-      {/* Free-form journal */}
-      <div>
-        <div className="flex items-center justify-between mb-1.5">
-          <span className="text-[10px] font-medium text-foreground/30 uppercase tracking-wider">
-            Notes
-          </span>
+      {/* Free-form notes */}
+      <section>
+        <div className="mb-1.5 flex items-center justify-between">
+          <p className={label}>Notes</p>
           {!isSaving && saveFailed ? (
             <span role="alert" className="text-[11px] text-destructive">{SAVE_FAILED_MESSAGE}</span>
           ) : (
-            <span className="text-[10px] text-foreground/30">
-              {isSaving ? 'Saving...' : lastSaved ? 'Saved' : ''}
-            </span>
+            <span className="text-[11px] text-foreground/35">{isSaving ? 'Saving…' : lastSaved ? 'Saved' : ''}</span>
           )}
         </div>
         <textarea
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Write your notes..."
+          value={notes}
+          onChange={e => setText(joinReflectionBlock(e.target.value, block))}
+          placeholder="Write your notes…"
+          aria-label="Notes"
           rows={5}
-          className="w-full p-3 rounded-lg border border-border/20 bg-white/50 dark:bg-wl-olive-300/5 text-sm text-foreground leading-relaxed placeholder:text-foreground/25 resize-y focus:outline-none focus:ring-1 focus:ring-hl-green/30 focus:border-hl-green/30 transition-colors"
+          className="w-full resize-y rounded-lg border border-border/20 bg-white/50 p-3 text-sm leading-relaxed text-foreground transition-colors placeholder:text-foreground/25 focus:border-hl-green/30 focus:outline-none focus:ring-1 focus:ring-hl-green/30 dark:bg-wl-olive-300/5"
         />
-        <CrisisCard text={text} />
-      </div>
+        <CrisisCard text={notes} />
+      </section>
+
+      {/* Highlights, margin comments and sticky notes made in the lesson's text */}
+      {marks.length > 0 && (
+        <section className="space-y-3" aria-label="Notes in the text">
+          <p className={label}>Notes in the text</p>
+          <ul className="space-y-3">
+            {marks.map(m => (
+              <li key={m.id} className="space-y-1">
+                <p className="text-[14px] leading-relaxed text-foreground/80">
+                  <mark className="rounded-[3px] px-0.5 text-foreground" style={{ background: COLOURS[m.colour]?.mark ?? COLOURS.yellow.mark }}>
+                    {m.quote}
+                  </mark>
+                </p>
+                {m.text?.trim() && (
+                  <p className="whitespace-pre-line pl-3 text-[13.5px] leading-relaxed text-foreground/70">
+                    <span className="text-foreground/45">{m.kind === 'note' ? 'Sticky note: ' : 'Comment: '}</span>
+                    {m.text}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+          <button type="button" onClick={() => navigate('/learn', { state: { openLesson: lessonId } })} className="text-[12px] font-medium text-foreground/60 underline-offset-2 hover:text-foreground hover:underline">
+            Open the lesson
+          </button>
+        </section>
+      )}
     </div>
   );
 }
@@ -128,6 +157,7 @@ interface JournalEntryEditorProps {
   type: 'general' | 'lesson' | 'reflection';
   id: string;
   lessonId?: string;
+  /** Shown by the page above the editor */
   lessonTitle?: string;
   reflectionQuestions?: string[];
   onDelete?: () => void;
@@ -137,7 +167,6 @@ export function JournalEntryEditor({
   type,
   id,
   lessonId,
-  lessonTitle,
   reflectionQuestions,
   onDelete,
 }: JournalEntryEditorProps) {
@@ -149,7 +178,6 @@ export function JournalEntryEditor({
   return (
     <LessonEditor
       lessonId={lessonId ?? id}
-      lessonTitle={lessonTitle ?? 'Lesson'}
       reflectionQuestions={reflectionQuestions}
     />
   );

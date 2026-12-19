@@ -30,7 +30,6 @@ import { HomeSophia, type SophiaReflection } from './HomeSophia';
 import { HomeRhythm } from './HomeRhythm';
 import { HomeIntention } from './HomeIntention';
 import { HomeBackdrop } from './HomeBackdrop';
-import { HomeWeek } from './HomeWeek';
 import { HomeStartHere, homeEvent } from './HomeStartHere';
 import { HomeFirstWeek, HomeFirstWeekOffer } from './HomeFirstWeek';
 import { HomeInstallNote } from './HomeInstallNote';
@@ -428,7 +427,7 @@ export function HomeDashboard() {
   }, []);
   // A heavy heart today: a minute to breathe comes first
   const dayShape = useMemo(() => shapeOf(todaysCheckIn()), [checkInVersion]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Back from "Talk with Sophia": the tour starts on her panel (and the first star, if they kept one)
+  // Back from "Talk with Sophia": the tour starts on its panel (and the first star, if they kept one)
   const [talkTour, setTalkTour] = useState(() => (peekRhythmTour() || peekReadingTour() ? null : peekTalkTour()));
   // Edit Home: their own arrangement of the cards (or today's suggested order), and whether they're editing it
   const [editing, setEditing] = useState(() => params.get('edit') === '1');
@@ -481,7 +480,7 @@ export function HomeDashboard() {
           : plan
             ? 'Your reading plan lives here: each day, the next reading is waiting for you. There are no dates or deadlines. Miss a day and you simply pick up where you left off.'
             : 'Today’s reading lives here. Choose a reading plan whenever you like, and each day’s reading will wait for you here.',
-        'rhythm-card': `Read Scripture is part of your daily rhythm${at ? `, at ${at}` : ''}, and it checks itself off when you read. Tap Times to move it, or Edit to change your practices.`,
+        'rhythm-card': `Read Scripture is one of your daily practices${at ? `, at ${at}` : ''}, and it checks itself off when you read. Tap Times to move it, or Edit to change your practices.`,
       },
       ending: {
         text: done ? 'You’ve begun. What would you like to do next?' : 'That’s Home. What would you like to do first?',
@@ -537,7 +536,7 @@ export function HomeDashboard() {
         return window.setTimeout(() => setHomeTour('home'), 600);
       case 'rhythm':
         // Their day with God: set each practice's time on a clock, do one, then back here for the tour
-        return navigate('/rhythm');
+        return navigate('/practices/times');
     }
   };
 
@@ -574,7 +573,7 @@ export function HomeDashboard() {
   const base = useMemo(() => baseCenter(exp.home.order, exp.home), [baseKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const suggested = useMemo(() => suggestedCenter(base), [base, layout]); // eslint-disable-line react-hooks/exhaustive-deps
   const arranged = resolveLayout(layout, suggested, base);
-  const allIds = (): CardId[] => [...arranged.center, ...arranged.left, 'week'];
+  const allIds = (): CardId[] => [...arranged.center, ...arranged.left];
   /** Change the arrangement (it becomes their own) */
   const arrange = (next: Partial<Layout>) => saveLayout({ ...layout, preset: 'custom', ...next });
   const reorderCenter = (shown: CenterId[]) => arrange({ center: [...shown, ...arranged.center.filter(c => arranged.hidden.has(c))] });
@@ -734,18 +733,10 @@ export function HomeDashboard() {
     </>
   );
 
-  // This week, in the right column above Sophia's pane (for a new reader, once there's a week to show)
-  const weekCard = editing ? (
-    <div className="flex flex-col gap-2.5">
-      {!arranged.hidden.has('week') && <EditTiles theme={theme} label="right" ids={['week'] as CardId[]} hidden={arranged.hidden} fresh={arranged.fresh} idle={idle} onReorder={() => {}} onHide={hideCard} />}
-      <LockedTile theme={theme} name="Sophia" note="Always here, ready to talk" />
-    </div>
-  ) : arranged.hidden.has('week') || (beginner && !data.has.week) ? null : (
-    <div className="contents" onClickCapture={tapped('week')}>
-      <HomeWeek theme={theme} compact />
-    </div>
-  );
-  // While editing, Sophia's pane rests behind her locked tile
+  // The right column: just Sophia (the This week card is gone; there are no streaks to show). While
+  // editing, Sophia's locked tile stands in for the pane.
+  const weekCard = editing ? <LockedTile theme={theme} name="Sophia" note="Always here, ready to talk" /> : null;
+  // While editing, Sophia's pane rests behind its locked tile
   const sophiaRest = editing ? ' hidden' : '';
 
   return (

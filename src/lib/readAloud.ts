@@ -2,7 +2,7 @@
 //
 // Speaks text with the device's own built-in voice (no key, nothing sent anywhere). Used by the
 // meditation breaths and the study's slow readings. Sophia's own voice (Sage) is separate: it only
-// ever reads her signed replies and fixed scripts (supabase/functions/sophia-voice).
+// ever reads its signed replies and fixed scripts (supabase/functions/sophia-voice).
 
 export interface Playback {
   /** Resolves when playback finishes (or is stopped) */

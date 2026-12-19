@@ -27,7 +27,7 @@ export default function DeeperStart() {
   const [loved, setLoved] = useState('');
   const lovedRef = readLoved(loved);
 
-  /** Into the Bible, where the discovery opens (the hand-written ones straight away, Sophia's from her saved copy) */
+  /** Into the Bible, where the discovery opens (the hand-written ones straight away, Sophia's from its saved copy) */
   const open = (request: DiscoveryRequest, p?: FamiliarPassage) => {
     if (p?.handWritten) setFirstPassage(p.handWritten);
     queueTour('deep-dive');

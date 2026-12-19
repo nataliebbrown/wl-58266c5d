@@ -339,7 +339,7 @@ function ThemesTab({ preview, threadId, traceTopic, onThread, onOpen }: { previe
 
 const TRACE_IDEAS = ['water', 'the temple', 'the vine', 'fire', 'the city of God', 'the cup'];
 
-/** Ask Sophia to trace any image or idea (she says so when it isn't a real thread) */
+/** Ask Sophia to trace any image or idea (it says so when it isn't a real thread) */
 function TraceBox({ initialTopic, onTraced }: { initialTopic?: string | null; onTraced: (id: string) => void }) {
   const [topic, setTopic] = useState(initialTopic ?? '');
   const [busy, setBusy] = useState(false);
@@ -650,7 +650,7 @@ function LineTab({ preview, onOpen }: { preview: boolean } & Opener) {
         ) : (
           <Card>
             <p className="text-sm text-foreground/60 leading-relaxed">
-              “When the fullness of time had come, God sent forth His Son, born of woman.” <span className="text-foreground/45">— Galatians 4:4</span>
+              “When the time had fully come, God sent His Son, born of a woman.” <span className="text-foreground/45">— Galatians 4:4</span>
             </p>
           </Card>
         )}

@@ -310,7 +310,7 @@ export default function Constellation() {
               <div className="rounded-2xl border border-[#c9b8ff]/30 bg-[#1a1330]/80 px-5 py-4 backdrop-blur-md">
                 <p className="text-[11px] uppercase tracking-[0.16em] text-[#c9b8ff]">Let your sky reflect what you write?</p>
                 <p className="mt-1 text-[14px] leading-relaxed text-white/85">
-                  With your permission, Sophia reads what you write here (your journal, reflections and chats with her) for the ways of God it reaches toward, and those stars shine too. You can turn this off any time in Settings.
+                  With your permission, Sophia reads what you write here (your journal, reflections and chats with it) for the ways of God it reaches toward, and those stars shine too. You can turn this off any time in Settings.
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button type="button" onClick={() => { setReadingConsent('on'); setConsent('on'); }} className="rounded-full bg-white px-3.5 py-1.5 text-[13px] font-medium text-black">

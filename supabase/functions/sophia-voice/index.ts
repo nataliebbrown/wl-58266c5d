@@ -6,7 +6,7 @@
 //   -> { url, text }   (the saved recording, and the exact words it says)
 // POST { scene }   a TimeWalk scene's setting (saved by sophia-scene), read the same way
 // POST { opening }   Sophia's first words in "Talk with Sophia" (fixed lines in _shared/first-conversation.json)
-// POST { reply, sig }   one of her chat replies, signed by chat-sophia (so only her words are ever read)
+// POST { reply, sig }   one of its chat replies, signed by chat-sophia (so only its words are ever read)
 // POST { lesson, part }   one part of a Learn lesson's podcast (the words in _shared/lessons.json)
 //
 // The words come from the saved teaching on the server, never from the request,
@@ -128,7 +128,7 @@ serve(async req => {
       if (!text) return json({ error: "That line wasn't found." }, 404);
       path = `${VOICE_VERSION}/openings/${k}-${await sha(text)}.wav`;
     } else if (body.reply !== undefined) {
-      // One of Sophia's chat replies: only with chat-sophia's signature, so only her words
+      // One of Sophia's chat replies: only with chat-sophia's signature, so only its words
       const raw = String(body.reply ?? "").trim();
       if (!raw || raw.length > 4000 || !(await replyIsSophias(raw, String(body.sig ?? "")))) return json({ error: "That reply can’t be read aloud." }, 403);
       text = spoken(raw);

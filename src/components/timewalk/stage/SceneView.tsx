@@ -51,7 +51,7 @@ function phrases(text: string): string[] {
 /**
  * "Be there": one moment, full screen. The place as it is today (slowly panning, in the light of the
  * hour and the color of the season) or the real night sky over it; the verse appearing phrase by
- * phrase; Sophia's picture of the setting (and her voice); what has been found there, and how artists
+ * phrase; Sophia's picture of the setting (and its voice); what has been found there, and how artists
  * have imagined it. Imagined parts are labeled.
  */
 export function SceneView({
@@ -101,7 +101,7 @@ export function SceneView({
   // The verse
   useEffect(() => {
     let live = true;
-    fetchPassage({ book: verseRef.book, chapter: verseRef.chapter, verse: verseRef.verse, ...(verseRef.endVerse ? { endVerse: verseRef.endVerse } : {}) })
+    fetchPassage({ book: verseRef.book, chapter: verseRef.chapter, verse: verseRef.verse, ...(verseRef.endVerse ? { endVerse: verseRef.endVerse } : {}) }, { translation: 'BSB' })
       .then(p => {
         const last = verseRef.endVerse ?? verseRef.verse;
         const vs = p.verses.filter(v => !verseRef.verse || (v.number >= verseRef.verse && v.number <= (last ?? verseRef.verse)));

@@ -33,7 +33,14 @@ export interface PersonaAnswers {
   learning: LearningStyle;
   community: CommunityPreference;
   season: CurrentSeason;
+  /** Answers they skipped ("I'll personalize later"): filled with a default, but never claimed about them */
+  missing?: PersonaQuestion[];
 }
+
+export type PersonaQuestion = 'background' | 'learning' | 'community' | 'season';
+
+/** Did they answer all four welcome questions? (Only then is there a persona to describe) */
+export const answeredAll = (a: PersonaAnswers) => !a.missing?.length;
 
 type Points = Partial<Record<StartId, [points: number, reason: string]>>;
 
@@ -144,11 +151,22 @@ export interface Suggestion {
   reason: string;
 }
 
-/** The three starting points that suit this persona best, strongest first */
-export function suggestedStarts(answers: PersonaAnswers): Suggestion[] {
+/**
+ * The starting points that suit this persona best, strongest first (three by default). Only the
+ * answers they actually gave count, so a reason never claims something they didn't say; with none
+ * given, each suggestion is simply described.
+ */
+export function suggestedStarts(answers: PersonaAnswers, count = 3): Suggestion[] {
   const score: Record<StartId, number> = { 'deep-dive': 0, plan: 0, anywhere: 0, 'guided-study': 0, rhythm: 0, sophia: 0 };
   const best: Partial<Record<StartId, [number, string]>> = {};
-  for (const points of [BY_BACKGROUND[answers.background], BY_LEARNING[answers.learning], BY_COMMUNITY[answers.community], BY_SEASON[answers.season]]) {
+  const skipped = new Set(answers.missing ?? []);
+  const given: Points[] = [
+    skipped.has('background') ? {} : BY_BACKGROUND[answers.background],
+    skipped.has('learning') ? {} : BY_LEARNING[answers.learning],
+    skipped.has('community') ? {} : BY_COMMUNITY[answers.community],
+    skipped.has('season') ? {} : BY_SEASON[answers.season],
+  ];
+  for (const points of given) {
     for (const [id, [pts, reason]] of Object.entries(points) as [StartId, [number, string]][]) {
       score[id] += pts;
       if (!best[id] || pts > best[id]![0]) best[id] = [pts, reason];
@@ -156,7 +174,7 @@ export function suggestedStarts(answers: PersonaAnswers): Suggestion[] {
   }
   return [...TIE_ORDER]
     .sort((a, b) => score[b] - score[a] || TIE_ORDER.indexOf(a) - TIE_ORDER.indexOf(b))
-    .slice(0, 3)
+    .slice(0, count)
     .map(id => ({ id, reason: best[id]?.[1] ?? getStartingPoint(id).description }));
 }
 
@@ -199,8 +217,8 @@ const SEASON_TEXT: Record<CurrentSeason, string> = {
 const LEARNING_INSIGHT: Record<LearningStyle, string> = {
   reading_reflection: 'Passages come with room to pause: reflection questions, journaling, and a quiet reading view.',
   visual_learner: 'Maps, timelines and your constellation help you see where a passage sits and what it shows of God.',
-  conversation_discussion: 'Sophia is your study partner. Ask her anything, right in the middle of a passage, and think out loud.',
-  hands_on_interactive: 'Guided studies, practices and a daily rhythm give you something to do with what you read.',
+  conversation_discussion: 'Sophia is your study partner. Ask it anything, right in the middle of a passage, and think out loud.',
+  hands_on_interactive: 'Guided studies and daily practices give you something to do with what you read.',
   connections_patterns: 'Cross-references and themes trace how one passage echoes across the whole of Scripture.',
 };
 
@@ -218,7 +236,7 @@ const SEASON_INSIGHT: Record<CurrentSeason, string> = {
   difficult_situation: 'Psalms of lament, words of comfort and a gentler pace. Sophia leads with presence, not advice.',
   ministry_preparation: 'Deeper study tools, original languages and help preparing to teach.',
   understand_bible: 'Context, the big story and how each book fits, so the Bible starts to make sense as a whole.',
-  spiritual_growth: 'A steady rhythm and fresh passages, so growth keeps happening week by week.',
+  spiritual_growth: 'Steady daily practices and fresh passages, so growth keeps happening week by week.',
 };
 
 const BACKGROUND_INSIGHT: Record<SpiritualBackground, [strength: string, invitation: string, insight: string]> = {
@@ -336,9 +354,22 @@ export function describePersona(a: PersonaAnswers): PersonaProfile {
 const ONE = <T extends string>(value: string | null | undefined, options: readonly T[], fallback: T): T =>
   value && (options as readonly string[]).includes(value) ? (value as T) : fallback;
 
-/** Their answers from the quiz (missing ones fall back to the most common choice) */
+const isOneOf = (value: string | null | undefined, options: readonly string[]) => !!value && options.includes(value);
+
+/** Their answers from the quiz (missing ones fall back to the most common choice, and are listed as missing) */
 export function answersFrom(quiz: { spiritualBackground?: string | null; learningStyle?: string | null; communityPreference?: string | null; currentSeason?: string | null }): PersonaAnswers {
+  const missing = (
+    [
+      ['background', quiz.spiritualBackground, ['new_to_faith', 'exploring_faith', 'believer_going_deeper', 'pastor_leader', 'seminary_student']],
+      ['learning', quiz.learningStyle, ['reading_reflection', 'visual_learner', 'conversation_discussion', 'hands_on_interactive', 'connections_patterns']],
+      ['community', quiz.communityPreference, ['individual_study', 'small_group', 'group_leader', 'seeking_community', 'both_personal_group']],
+      ['season', quiz.currentSeason, ['deeper_relationship', 'questions_doubts', 'difficult_situation', 'ministry_preparation', 'understand_bible', 'spiritual_growth']],
+    ] as const
+  )
+    .filter(([, value, options]) => !isOneOf(value, options))
+    .map(([q]) => q as PersonaQuestion);
   return {
+    ...(missing.length ? { missing } : {}),
     background: ONE(quiz.spiritualBackground, ['new_to_faith', 'exploring_faith', 'believer_going_deeper', 'pastor_leader', 'seminary_student'] as const, 'new_to_faith'),
     learning: ONE(quiz.learningStyle, ['reading_reflection', 'visual_learner', 'conversation_discussion', 'hands_on_interactive', 'connections_patterns'] as const, 'reading_reflection'),
     community: ONE(quiz.communityPreference, ['individual_study', 'small_group', 'group_leader', 'seeking_community', 'both_personal_group'] as const, 'both_personal_group'),

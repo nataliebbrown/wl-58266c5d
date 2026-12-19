@@ -7,8 +7,8 @@
 // passage shows about God, then a short debrief you can skip. Everything you
 // write is saved to this teaching's own journal page.
 //
-// Audio: Sophia's recorded voice, played like a podcast (play, pause, speed, skip). The sentence she's
-// saying lights up as she says it (timed from the recording's own pauses), and the verses she names or
+// Audio: Sophia's recorded voice, played like a podcast (play, pause, speed, skip). The sentence it's
+// saying lights up as it says it (timed from the recording's own pauses), and the verses it names or
 // quotes light up in the reader.
 
 import { getExperience } from '@/lib/experience';
@@ -130,7 +130,7 @@ export function BehindTheText({
   onClose: () => void;
   /** Light up these verses in the reader, with their drawings */
   onFocus: (focus: ReaderFocus) => void;
-  /** While Sophia reads aloud: the verses the sentence she's saying is about (empty when general; null when quiet) */
+  /** While Sophia reads aloud: the verses the sentence it's saying is about (empty when general; null when quiet) */
   onSpeaking?: (verses: number[] | null, reading?: boolean) => void;
   onGoTo: (ref: BibleReference) => void;
   onOpenTool: (tool: StudyToolId, verse?: number) => void;
@@ -536,7 +536,7 @@ function Teacher({
   // The paragraph on screen it belongs to (a thread row is read as "Name. Note"; titles match none)
   const current = parts ? -1 : sentences ? (said ? narrated.findIndex(n => norm(n) === norm(saidPara) || norm(saidPara).endsWith(norm(n))) : -1) : estimated;
   const threadRow = parts ? (step.kind === 'thread' && part?.para && part.para >= 1 ? part.para - 1 : -1) : current > 0 ? current - 1 : -1;
-  /** What she's doing, in a word, for the player */
+  /** What it's doing, in a word, for the player */
   const doing = part ? (part.kind === 'read' ? `Reading ${part.from === part.to ? `verse ${part.from}` : `verses ${part.from}–${part.to}`}` : part.from ? `On ${part.from === part.to ? `verse ${part.from}` : `verses ${part.from}–${part.to}`}` : '') : '';
 
   /** Move to a moment in the recording */
@@ -572,7 +572,7 @@ function Teacher({
     }));
   }, [parts, question]);
 
-  // The verses she's reading or talking about, lit in the reader
+  // The verses it's reading or talking about, lit in the reader
   const saidKey = part ? `${stepMark.current}:p${part.start}` : said ? `${stepMark.current}:${said.para}:${said.sentence}` : '';
   useEffect(() => {
     if (!onSpeaking) return;
@@ -1123,7 +1123,7 @@ function AudioBar({
 
       <div className="flex items-center justify-between gap-2">
         <p className="min-w-0 truncate text-[11px] text-foreground/40">
-          {error ? error : loading ? 'Sophia is preparing this part of the teaching (the first time takes about half a minute)…' : doing ? <span className="text-foreground/60">{doing}</span> : 'Listen as Sophia teaches, verse by verse. What she’s on lights up.'}
+          {error ? error : loading ? 'Sophia is preparing this part of the teaching (the first time takes about half a minute)…' : doing ? <span className="text-foreground/60">{doing}</span> : 'Listen as Sophia teaches, verse by verse. What it’s on lights up.'}
         </p>
         {canSeek && parts.length > 1 && (
           <div className="flex shrink-0 items-center gap-0.5 text-[11px] text-foreground/55">

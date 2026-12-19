@@ -1,4 +1,4 @@
-// ============ Daily Bible reading ============
+// ============ Reading plans ============
 //
 // Read through the whole Bible at your own pace. There are no dates and no
 // totals — just "Day 37". Missing a day never puts anyone behind.

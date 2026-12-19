@@ -1,10 +1,10 @@
 // @ts-nocheck - Deno runtime file, not processed by VS Code TypeScript
 //
 // sophia-sermon: Sophia teaches a step of Behind the Text aloud the way a good Bible teacher does:
-// she reads a verse or two, then expounds on it, then reads the next and expounds on that. The
-// spoken teaching is written from the saved teaching (its explanations, the notes on the phrases she
+// it reads a verse or two, then expounds on it, then reads the next and expounds on that. The
+// spoken teaching is written from the saved teaching (its explanations, the notes on the phrases it
 // marked, the word studies, footnotes and cross-references), so it overlaps the card without
-// repeating it word for word. She reads the Berean Standard Bible (free to use, including in audio).
+// repeating it word for word. It reads the Berean Standard Bible (free to use, including in audio).
 //
 // POST { book, chapter, start, end, step, peek? }   step: "intro" | "s1".."s9" | "thread" | "god"
 //   -> { url, segments: [{ kind: "read" | "teach", from, to, text, para, mark, start, end }] }
@@ -138,7 +138,7 @@ function stepBrief(t, step: string, verses: { n: number; text: string }[]) {
   return {
     length: "3 to 4 minutes spoken in all, including the readings (450 to 600 words of teaching)",
     job: `Teach stop "${stop.title}", verses ${a} to ${b}. Read every verse from ${a} to ${b} in order (each exactly once), a verse or two at a time, and expound on each reading before moving on. Begin with a brief lead-in, then the first reading. Use the marked phrases' notes and the word studies at the verses they belong to (set "mark" to the exact phrase when a teach segment explains it).${stop.question ? ` End by posing this question for the listener to answer in their own words: "${stop.question}" (say it naturally as the last thing, then stop).` : ""}`,
-    material: `${outline}\n\nThis stop's card:\n${numbered}\n\nPhrases Sophia marked, with her notes:\n${marks || "(none)"}\n\nBehind this stop:\n${sources || "(none)"}\n\nThe passage (BSB), this stop is verses ${a}-${b}:\n${passage}`,
+    material: `${outline}\n\nThis stop's card:\n${numbered}\n\nPhrases Sophia marked, with its notes:\n${marks || "(none)"}\n\nBehind this stop:\n${sources || "(none)"}\n\nThe passage (BSB), this stop is verses ${a}-${b}:\n${passage}`,
     range: [a, b],
   };
 }
@@ -243,7 +243,7 @@ serve(async req => {
     const pieces: Uint8Array[] = [];
     let at = 0;
     const timed = segments.map((s, i) => {
-      // A beat after each reading before she teaches on it; a shorter one between teaching paragraphs
+      // A beat after each reading before it teaches on it; a shorter one between teaching paragraphs
       const pause = i === segments.length - 1 ? 0.3 : s.kind === "read" ? 0.8 : segments[i + 1].kind === "read" ? 0.6 : 0.45;
       const len = clips[i].length / 2 / RATE;
       pieces.push(clips[i], silence(pause));

@@ -192,7 +192,7 @@ export function CinematicIntro({ onComplete, onSkip }: CinematicIntroProps) {
         }}
       />
 
-      {/* Ambient glow at bottom - emanates from Sophia, fades as she shrinks */}
+      {/* Ambient glow at bottom - emanates from Sophia, fades as it shrinks */}
       <motion.div
         className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[300vw] h-[60vh] pointer-events-none"
         style={{
@@ -209,7 +209,7 @@ export function CinematicIntro({ onComplete, onSkip }: CinematicIntroProps) {
         }}
       />
 
-      {/* Tagline: "Where ancient wisdom meets modern discovery" - starts at 800ms (0%), reaches 100% by 3000ms */}
+      {/* Tagline: "Know God. Know yourself. Live whole." - starts at 800ms (0%), reaches 100% by 3000ms */}
       <motion.div
         className="absolute inset-0 flex items-center justify-center pointer-events-none"
         initial={{ opacity: 0, y: 10 }}
@@ -220,7 +220,7 @@ export function CinematicIntro({ onComplete, onSkip }: CinematicIntroProps) {
         transition={{ duration: 2.2, ease: 'easeOut' }}
       >
         <p className="text-cream/80 text-base md:text-lg lg:text-xl tracking-[0.3em] uppercase font-light text-center px-4">
-          Where ancient<br />wisdom meets<br />modern discovery
+          Know God.<br />Know yourself.<br />Live whole.
         </p>
       </motion.div>
 

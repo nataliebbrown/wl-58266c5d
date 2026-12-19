@@ -85,7 +85,7 @@ export const BEGINNER_PLANS: Record<PersonaId, BeginnerPlan> = {
     intro: 'No commitments. Just a few ways to look around.',
     steps: [
       { id: 'read', kind: 'read', label: 'Read Luke 15', detail: 'Three stories about a God who searches for the lost', book: 'Luke', chapter: 15 },
-      { id: 'sophia', kind: 'sophia', label: 'Bring Sophia an honest question', detail: 'Doubts welcome. She won’t push.' },
+      { id: 'sophia', kind: 'sophia', label: 'Bring Sophia an honest question', detail: 'Doubts welcome. It won’t push.' },
       { id: 'insight', kind: 'insight', label: 'Notice one thing about God', detail: 'Save what stood out to you' },
     ],
     firstReading: { book: 'Luke', chapter: 15, title: 'The God who searches for the lost', invite: 'Three short stories Jesus told about what God is like' },

@@ -51,9 +51,9 @@ export default function ReadingPlan() {
       <div className="h-full overflow-auto">
         {pageTour}
         <div className="max-w-3xl mx-auto px-4 sm:px-8 py-8 sm:py-12 font-sans">
-          <h2 className="text-2xl font-semibold text-foreground mb-2">Read through the Bible</h2>
+          <h2 className="text-2xl font-semibold text-foreground mb-2">Reading plans</h2>
           <p className="text-foreground/55 leading-relaxed max-w-xl mb-8">
-            At your own pace. There are no dates and no deadlines — each time you sit down, you simply pick up with the next day’s reading.
+            Read through the Bible at your own pace. There are no dates and no deadlines: each time you sit down, you simply pick up with the next day’s reading.
           </p>
           {/* The plan that suits them first (chronological for those wanting to understand the story) */}
           <div data-tour-id="plan-choices" className="grid gap-3 sm:grid-cols-2">
@@ -113,7 +113,7 @@ export default function ReadingPlan() {
       <div className="max-w-3xl mx-auto px-4 sm:px-8 py-8 sm:py-12 font-sans">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
           <div>
-            <h2 className="text-2xl font-semibold text-foreground">Daily Bible reading</h2>
+            <h2 className="text-2xl font-semibold text-foreground">Reading plans</h2>
             <p className="text-sm text-foreground/50 mt-1">
               {plan.name} · {paceOf(plan.id) === 1 ? 'a chapter a day' : `${paceOf(plan.id)} chapters a day`}, at your own pace
             </p>

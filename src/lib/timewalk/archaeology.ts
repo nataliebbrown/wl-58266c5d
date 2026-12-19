@@ -96,7 +96,7 @@ export const FINDS: Find[] = [
     location: 'Tunnel in Jerusalem; inscription in the Istanbul Archaeology Museums',
     what: 'A 533-meter (1,750-foot) tunnel cut through solid rock to bring water from the Gihon Spring into the city, with an inscription describing the moment the two digging teams met.',
     connection:
-      'The Bible says Hezekiah “made the pool and the tunnel and brought water into the city” to prepare for the Assyrian siege. Visitors can still walk through it today.',
+      'The Bible says Hezekiah “constructed the pool and the tunnel to bring water into the city” to prepare for the Assyrian siege. Visitors can still walk through it today.', // BSB: 2 Kings 20:20
     eraId: 'judah',
     refs: [ref('2 Kings 20:20', '2 Kings', 20, 20), ref('2 Chronicles 32:30', '2 Chronicles', 32, 30)],
     chapters: [{ book: '2 Kings', from: 18, to: 20 }, { book: '2 Chronicles', from: 32, to: 32 }],
@@ -156,7 +156,7 @@ export const FINDS: Find[] = [
     location: 'Israel Museum, Jerusalem',
     what: 'Two tiny rolled-up silver amulets, worn around the neck.',
     connection:
-      'They contain a form of the priestly blessing from Numbers 6:24–26 — “The LORD bless you and keep you…” — making them the oldest known texts of Scripture, about 400 years older than the Dead Sea Scrolls.',
+      'They contain a form of the priestly blessing from Numbers 6:24–26 — “May the LORD bless you and keep you…” — making them the oldest known texts of Scripture, about 400 years older than the Dead Sea Scrolls.', // BSB: Numbers 6:24
     eraId: 'judah',
     refs: [ref('Numbers 6:24–26', 'Numbers', 6, 24)],
     chapters: [{ book: 'Numbers', from: 6, to: 6 }],
@@ -214,7 +214,7 @@ export const FINDS: Find[] = [
     found: '1902–1914, Babylon',
     location: 'Reconstructed in the Pergamon Museum, Berlin',
     what: 'A glazed-brick city gate decorated with lions, bulls, and dragons, built by Nebuchadnezzar II.',
-    connection: 'It gives a sense of the city Daniel and the exiles lived in — and of the pride in Nebuchadnezzar’s words, “Is not this great Babylon, which I have built?”',
+    connection: 'It gives a sense of the city Daniel and the exiles lived in — and of the pride in Nebuchadnezzar’s words, “Is this not Babylon the Great, which I myself have built…?”', // BSB: Daniel 4:30
     eraId: 'exile',
     refs: [ref('Daniel 4:30', 'Daniel', 4, 30)],
     chapters: [{ book: 'Daniel', from: 1, to: 5 }],
@@ -244,7 +244,7 @@ export const FINDS: Find[] = [
     location: 'British Museum, London',
     what: 'A clay cylinder in which Cyrus the Great describes his capture of Babylon.',
     connection:
-      'Cyrus says he returned displaced peoples to their homelands and restored their temples. It does not mention the Jews, but it shows the policy behind his decree in Ezra 1 — and Isaiah names Cyrus as the one who would say of Jerusalem, “Let it be rebuilt.”',
+      'Cyrus says he returned displaced peoples to their homelands and restored their temples. It does not mention the Jews, but it shows the policy behind his decree in Ezra 1 — and Isaiah names Cyrus as the one who would say of Jerusalem, “She will be rebuilt.”', // BSB: Isaiah 44:28
     eraId: 'return',
     refs: [ref('Ezra 1:1–4', 'Ezra', 1, 1), ref('Isaiah 44:28', 'Isaiah', 44, 28)],
     chapters: [{ book: 'Ezra', from: 1, to: 1 }, { book: 'Isaiah', from: 44, to: 45 }, { book: '2 Chronicles', from: 36, to: 36 }],
@@ -274,7 +274,7 @@ export const FINDS: Find[] = [
     location: 'Jerusalem (visitable)',
     what: 'The remains of large pools with porches, north of the temple.',
     connection:
-      'John 5:2 describes a pool by the Sheep Gate “surrounded by five covered colonnades.” The excavations revealed twin pools with porticoes on four sides and one between them — five in all.',
+      'John 5:2 describes a pool near the Sheep Gate “with five covered colonnades.” The excavations revealed twin pools with porticoes on four sides and one between them — five in all.', // BSB: John 5:2
     eraId: 'jesus',
     refs: [ref('John 5:2', 'John', 5, 2)],
     chapters: [{ book: 'John', from: 5, to: 5 }],
@@ -288,7 +288,7 @@ export const FINDS: Find[] = [
     found: '2004, City of David, Jerusalem',
     location: 'Jerusalem (visitable)',
     what: 'Wide stone steps of a large first-century pool at the southern end of the City of David, fed by Hezekiah’s Tunnel.',
-    connection: 'Jesus sent a man born blind to “wash in the Pool of Siloam” (John 9:7). The pool was rediscovered by workers repairing a sewer line.',
+    connection: 'Jesus sent a man born blind to “wash in the Pool of Siloam” (John 9:7). The pool was rediscovered by workers repairing a sewer line.', // BSB: John 9:7
     eraId: 'jesus',
     refs: [ref('John 9:7', 'John', 9, 7)],
     chapters: [{ book: 'John', from: 9, to: 9 }],
@@ -359,7 +359,7 @@ export const FINDS: Find[] = [
     location: 'Istanbul Archaeology Museums; Israel Museum (fragment)',
     what: 'A stone sign in Greek from the barrier around Herod’s temple courts.',
     connection:
-      'It warns that any foreigner who goes beyond the barrier will have only himself to blame for his death. Paul was accused of bringing a Gentile past it (Acts 21:28), and he wrote that Christ “has broken down the dividing wall of hostility” (Ephesians 2:14).',
+      'It warns that any foreigner who goes beyond the barrier will have only himself to blame for his death. Paul was accused of bringing a Gentile past it (Acts 21:28), and he wrote that Christ “has torn down the dividing wall of hostility” (Ephesians 2:14).', // BSB: Ephesians 2:14
     eraId: 'church',
     refs: [ref('Acts 21:28–29', 'Acts', 21, 28), ref('Ephesians 2:14', 'Ephesians', 2, 14)],
     chapters: [{ book: 'Acts', from: 21, to: 21 }, { book: 'Ephesians', from: 2, to: 2 }],
@@ -403,7 +403,7 @@ export const FINDS: Find[] = [
     location: 'Rome',
     what: 'A triumphal arch celebrating the Roman victory over Judea in AD 70.',
     connection:
-      'A carved panel shows soldiers carrying the menorah and other treasures from the destroyed temple — the fulfillment of Jesus’ words that “not one stone will be left on another.”',
+      'A carved panel shows soldiers carrying the menorah and other treasures from the destroyed temple — the fulfillment of Jesus’ words that “not one stone will be left on another.”', // BSB: Luke 21:6
     eraId: 'church',
     refs: [ref('Luke 21:5–6', 'Luke', 21, 5), ref('Matthew 24:1–2', 'Matthew', 24, 1)],
     chapters: [{ book: 'Matthew', from: 24, to: 24 }, { book: 'Mark', from: 13, to: 13 }, { book: 'Luke', from: 21, to: 21 }],

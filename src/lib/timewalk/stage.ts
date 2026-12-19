@@ -112,7 +112,7 @@ export const ROUTES: Route[] = [
         ref: r('Genesis', 13, 18),
         extra: [
           {
-            title: '“Look toward heaven, and count the stars”',
+            title: '“Look to the heavens and count the stars”', // BSB: Genesis 15:5
             ref: r('Genesis', 15, 5),
             time: 'night',
             why: 'Genesis 15 doesn’t name the place; Abram had settled by the oaks of Mamre (13:18).',
@@ -121,11 +121,11 @@ export const ROUTES: Route[] = [
       },
       { placeId: 'a3f5814', label: 'Sojourning in Gerar', ref: r('Genesis', 20, 1) },
       { placeId: 'ad2f6c2', label: 'A well and a covenant at Beersheba', ref: r('Genesis', 21, 31, 33) },
-      { placeId: 'aac1fcf', label: '“God will provide”: the mountain in the land of Moriah', ref: r('Genesis', 22, 2, 14), scene: { time: 'dawn', why: 'Abraham set out “early in the morning” (22:3).' } },
+      { placeId: 'aac1fcf', label: '“The LORD Will Provide”: the mountain in the land of Moriah', ref: r('Genesis', 22, 2, 14), scene: { time: 'dawn', why: 'Abraham got up “early the next morning” (22:3).' } }, // BSB: Genesis 22:14; 22:3
       { placeId: 'ae00861', label: 'He buries Sarah in the cave of Machpelah', ref: r('Genesis', 23, 19) },
     ],
     caveat:
-      '“Ur of the Chaldeans” is usually identified with Tell el-Muqayyar in southern Iraq; some scholars propose a northern Ur nearer Haran. The land of Moriah is traditionally linked with Jerusalem’s temple mount (2 Chronicles 3:1).',
+      '“Ur of the Chaldeans” is usually identified with Tell el-Muqayyar in southern Iraq; some scholars propose a northern Ur nearer Haran. The land of Moriah is traditionally linked with Jerusalem’s temple mount (2 Chronicles 3:1).', // BSB: Genesis 11:31
     reviewed: true,
   },
   {
@@ -135,16 +135,16 @@ export const ROUTES: Route[] = [
     who: 'Jacob',
     stops: [
       { placeId: 'ad2f6c2', label: 'He leaves Beersheba, fleeing Esau', ref: r('Genesis', 28, 10) },
-      { placeId: 'a64f355', label: 'The ladder to heaven: “Surely the LORD is in this place”', ref: r('Genesis', 28, 11, 19), scene: { time: 'night', why: 'He stopped there “because the sun had set” (28:11).' } },
+      { placeId: 'a64f355', label: 'The ladder to heaven: “Surely the LORD is in this place”', ref: r('Genesis', 28, 11, 19), scene: { time: 'night', why: 'He stopped there “because the sun had set” (28:11).' } }, // BSB: Genesis 28:16; 28:11
       { placeId: 'a6d9af3', label: 'Twenty years with Laban in Haran', ref: r('Genesis', 29, 4) },
       { placeId: 'ae5bfe9', label: 'The angels of God meet him at Mahanaim', ref: r('Genesis', 32, 1, 2) },
-      { placeId: 'a8a9ff9', label: 'He wrestles with God at Peniel and is named Israel', ref: r('Genesis', 32, 24, 31), scene: { time: 'dawn', why: 'They wrestled “until daybreak”; the sun rose as he passed Peniel (32:24, 31).' } },
+      { placeId: 'a8a9ff9', label: 'He wrestles with God at Peniel and is named Israel', ref: r('Genesis', 32, 24, 31), scene: { time: 'dawn', why: 'They wrestled “until daybreak”; the sun rose as he passed Peniel (32:24, 31).' } }, // BSB: Genesis 32:24
       { placeId: 'a0905b5', label: 'He builds shelters at Succoth', ref: r('Genesis', 33, 17) },
       { placeId: 'adf74d4', label: 'He buys land at Shechem and builds an altar', ref: r('Genesis', 33, 18, 20) },
       { placeId: 'a64f355', label: 'Back to Bethel: God renews the promise', ref: r('Genesis', 35, 6, 12) },
       { placeId: 'af4e985', label: 'Rachel dies on the way to Ephrath (Bethlehem)', ref: r('Genesis', 35, 19) },
       { placeId: 'a85151a', label: 'He comes home to Isaac at Hebron', ref: r('Genesis', 35, 27) },
-      { placeId: 'af301ca', label: '“Do not be afraid to go down to Egypt”', ref: r('Genesis', 46, 3, 6), scene: { sound: 'water' } },
+      { placeId: 'af301ca', label: '“Do not be afraid to go down to Egypt”', ref: r('Genesis', 46, 3, 6), scene: { sound: 'water' } }, // BSB: Genesis 46:3
     ],
     caveat: 'Peniel, Mahanaim and Succoth lie east of the Jordan near the Jabbok; their exact sites are debated.',
     reviewed: true,
@@ -173,7 +173,7 @@ export const ROUTES: Route[] = [
       { placeId: 'ab8fdbc', label: 'Babel: God scatters them over the earth', ref: r('Genesis', 11, 8, 9) },
       { placeId: 'a6cf75c', label: 'Terah’s family in Ur of the Chaldeans', ref: r('Genesis', 11, 28) },
     ],
-    caveat: '“The mountains of Ararat” names a region (ancient Urartu), not a single peak. The location of Eden is not known, though Genesis names the Tigris and Euphrates among its rivers.',
+    caveat: '“The mountains of Ararat” names a region (ancient Urartu), not a single peak. The location of Eden is not known, though Genesis names the Tigris and Euphrates among its rivers.', // BSB: Genesis 8:4
     reviewed: true,
   },
   {
@@ -185,12 +185,12 @@ export const ROUTES: Route[] = [
       { placeId: 'a079b21', label: 'Israel sets out from Rameses', ref: r('Exodus', 12, 37), scene: { time: 'night', why: 'They left on the night of the Passover (12:42).' } },
       { placeId: 'aa28709', label: 'The first camp, at Succoth', ref: r('Exodus', 12, 37) },
       { placeId: 'a27d0e0', label: 'Etham, on the edge of the wilderness: the pillar of cloud and fire', ref: r('Exodus', 13, 20, 21) },
-      { placeId: 'ababfd2', label: 'The sea is driven back, and Israel crosses on dry ground', ref: r('Exodus', 14, 21, 22), scene: { time: 'dawn', why: 'The east wind blew “all night”, and the sea returned “when the morning appeared” (14:21, 27).', sound: 'water' } },
+      { placeId: 'ababfd2', label: 'The sea is driven back, and Israel crosses on dry ground', ref: r('Exodus', 14, 21, 22), scene: { time: 'dawn', why: 'The east wind blew “all that night”, and the sea returned “at daybreak” (14:21, 27).', sound: 'water' } }, // BSB: Exodus 14:21, 27
       { placeId: 'ad3970d', label: 'Bitter water made sweet at Marah', ref: r('Exodus', 15, 23, 25) },
       { placeId: 'a2410c1', label: 'Elim: twelve springs and seventy palm trees', ref: r('Exodus', 15, 27) },
-      { placeId: 'a0f54e4', label: 'Manna in the wilderness of Sin', ref: r('Exodus', 16, 1, 15), scene: { time: 'dawn', why: 'The manna lay on the ground “in the morning” (16:13–14).' } },
+      { placeId: 'a0f54e4', label: 'Manna in the wilderness of Sin', ref: r('Exodus', 16, 1, 15), scene: { time: 'dawn', why: 'The manna lay on the ground “in the morning” (16:13–14).' } }, // BSB: Exodus 16:13
       { placeId: 'a05ebb7', label: 'Water from the rock at Rephidim', ref: r('Exodus', 17, 1, 6) },
-      { placeId: 'abfba2a', label: 'At Mount Sinai: the covenant and the Ten Commandments', ref: r('Exodus', 19, 16, 20), scene: { time: 'dawn', why: 'On the third day, “in the morning”, came thunder and lightning on the mountain (19:16).' } },
+      { placeId: 'abfba2a', label: 'At Mount Sinai: the covenant and the Ten Commandments', ref: r('Exodus', 19, 16, 20), scene: { time: 'dawn', why: 'On the third day, “when morning came,” there was thunder and lightning on the mountain (19:16).' } }, // BSB: Exodus 19:16
       { placeId: 'ac2cef0', label: 'Kadesh: the spies return, and the people refuse to go in', ref: r('Numbers', 13, 26, 27) },
       { placeId: 'aefaa2d', label: 'From Mount Nebo, Moses sees the promised land', ref: r('Deuteronomy', 34, 1, 4) },
     ],
@@ -206,7 +206,7 @@ export const ROUTES: Route[] = [
     stops: [
       { placeId: 'af64fb3', label: 'Camped at Shittim, Joshua sends two spies', ref: r('Joshua', 2, 1) },
       { placeId: 'ab94aea', label: 'Across the Jordan to Gilgal: twelve stones as a memorial', ref: r('Joshua', 4, 19, 20) },
-      { placeId: 'a231f80', label: 'The walls of Jericho fall', ref: r('Joshua', 6, 15, 20), scene: { time: 'dawn', why: 'On the seventh day they rose “at the dawn of day” (6:15).' } },
+      { placeId: 'a231f80', label: 'The walls of Jericho fall', ref: r('Joshua', 6, 15, 20), scene: { time: 'dawn', why: 'On the seventh day they “got up at dawn” (6:15).' } }, // BSB: Joshua 6:15
       { placeId: 'a63c70b', label: 'Ai is taken', ref: r('Joshua', 8, 18, 19) },
       { placeId: 'aa5cc66', label: 'An altar on Mount Ebal; the law read to all Israel', ref: r('Joshua', 8, 30, 35) },
       { placeId: 'aede336', label: 'At Gibeon the sun stands still', ref: r('Joshua', 10, 12, 13) },
@@ -223,7 +223,7 @@ export const ROUTES: Route[] = [
     who: 'Deborah, Gideon and Samson',
     stops: [
       { placeId: 'acd63ee', label: 'Deborah sends Barak down Mount Tabor', ref: r('Judges', 4, 14, 15) },
-      { placeId: 'ae3cace', label: 'Gideon’s three hundred, by the spring of Harod', ref: r('Judges', 7, 1, 21), scene: { time: 'night', why: 'They attacked at “the beginning of the middle watch” of the night (7:19).' } },
+      { placeId: 'ae3cace', label: 'Gideon’s three hundred, by the spring of Harod', ref: r('Judges', 7, 1, 21), scene: { time: 'night', why: 'They attacked at “the beginning of the middle watch” of the night (7:19).' } }, // BSB: Judges 7:19
       { placeId: 'a08174b', label: 'Samson is born at Zorah', ref: r('Judges', 13, 2, 24) },
       { placeId: 'aa8edd2', label: 'At Gaza, Samson pulls down the temple of Dagon', ref: r('Judges', 16, 28, 30) },
     ],
@@ -256,10 +256,10 @@ export const ROUTES: Route[] = [
     who: 'Elijah',
     stops: [
       { placeId: 'a6fa2d3', label: 'Fed by a widow at Zarephath', ref: r('1 Kings', 17, 9, 16) },
-      { placeId: 'a3e21c6', label: 'Fire from heaven on Mount Carmel', ref: r('1 Kings', 18, 36, 39), scene: { time: 'dusk', why: 'Elijah prayed “at the time of the offering of the oblation”, in the evening (18:36).' } },
+      { placeId: 'a3e21c6', label: 'Fire from heaven on Mount Carmel', ref: r('1 Kings', 18, 36, 39), scene: { time: 'dusk', why: 'Elijah prayed “at the time of the evening sacrifice” (18:36).' } }, // BSB: 1 Kings 18:36
       { placeId: 'ae0bf4a', label: 'He runs before Ahab’s chariot to Jezreel as the rain comes', ref: r('1 Kings', 18, 45, 46) },
       { placeId: 'ad2f6c2', label: 'Fleeing Jezebel to Beersheba', ref: r('1 Kings', 19, 3, 4) },
-      { placeId: 'a9bb03e', label: 'At Horeb, the low whisper', ref: r('1 Kings', 19, 9, 12), scene: { time: 'night', why: 'He came to a cave “and lodged there” (19:9).' } },
+      { placeId: 'a9bb03e', label: 'At Horeb, the low whisper', ref: r('1 Kings', 19, 9, 12), scene: { time: 'night', why: 'He entered a cave and “spent the night” (19:9).' } }, // BSB: 1 Kings 19:9
       { placeId: 'a231f80', label: 'Across the Jordan from Jericho, taken up in a whirlwind', ref: r('2 Kings', 2, 4, 11) },
     ],
     caveat: 'Horeb is another name for Mount Sinai; see the exodus for the debate over its location.',
@@ -286,7 +286,7 @@ export const ROUTES: Route[] = [
       { placeId: 'a294859', label: 'Hezekiah’s tunnel brings water into the city', ref: r('2 Kings', 20, 20) },
       { placeId: 'a8554e3', label: 'King Josiah falls at Megiddo', ref: r('2 Kings', 23, 29, 30) },
       { placeId: 'ab34789', label: 'Jeremiah buys a field at Anathoth: houses and fields will be bought again', ref: r('Jeremiah', 32, 9, 15) },
-      { placeId: 'a15257a', label: 'Jerusalem falls', ref: r('Jeremiah', 39, 2, 8), scene: { time: 'night', why: 'King Zedekiah fled the city “by night” (39:4).' } },
+      { placeId: 'a15257a', label: 'Jerusalem falls', ref: r('Jeremiah', 39, 2, 8), scene: { time: 'night', why: 'King Zedekiah fled the city “at night” (39:4).' } }, // BSB: Jeremiah 39:4
     ],
     reviewed: true,
   },
@@ -298,7 +298,7 @@ export const ROUTES: Route[] = [
     stops: [
       { placeId: 'a15257a', label: 'The temple burned, the people carried away', ref: r('2 Kings', 25, 9, 11) },
       { placeId: 'ab2bde8', label: 'Zedekiah brought before Nebuchadnezzar at Riblah', ref: r('2 Kings', 25, 6, 7) },
-      { placeId: 'a217d18', label: '“By the waters of Babylon, there we sat down and wept”', ref: r('Psalms', 137, 1, 4), scene: { sound: 'water', time: 'dusk' } },
+      { placeId: 'a217d18', label: '“By the rivers of Babylon we sat and wept”', ref: r('Psalms', 137, 1, 4), scene: { sound: 'water', time: 'dusk' } }, // BSB: Psalm 137:1
       { placeId: 'a3d2f0a', label: 'By the Chebar canal, Ezekiel sees visions of God', ref: r('Ezekiel', 1, 1, 3) },
       { placeId: 'a217d18', label: 'The writing on the wall', ref: r('Daniel', 5, 5, 30), scene: { time: 'night', why: 'That very night Belshazzar was killed (5:30).' } },
     ],
@@ -313,7 +313,7 @@ export const ROUTES: Route[] = [
       { placeId: 'a217d18', label: 'Cyrus lets the exiles go home', ref: r('Ezra', 1, 1, 3) },
       { placeId: 'a15257a', label: 'The temple’s foundation laid: shouts and weeping', ref: r('Ezra', 3, 10, 13) },
       { placeId: 'a033b84', label: 'In the palace at Susa, Nehemiah hears of Jerusalem’s broken walls', ref: r('Nehemiah', 1, 1, 4) },
-      { placeId: 'a15257a', label: 'Nehemiah inspects the ruined walls', ref: r('Nehemiah', 2, 12, 15), scene: { time: 'night', why: 'He went out “by night” (2:12–15).' } },
+      { placeId: 'a15257a', label: 'Nehemiah inspects the ruined walls', ref: r('Nehemiah', 2, 12, 15), scene: { time: 'night', why: 'He went out “by night” (2:12–15).' } }, // BSB: Nehemiah 2:15
       { placeId: 'a15257a', label: 'The wall is finished in fifty-two days', ref: r('Nehemiah', 6, 15, 16) },
     ],
     caveat: 'Esther’s story is set in Susa in this same era (Esther 1:2).',
@@ -325,21 +325,21 @@ export const ROUTES: Route[] = [
     title: 'The life of Jesus',
     who: 'Jesus',
     stops: [
-      { placeId: 'a112427', label: 'Born in Bethlehem; shepherds in the fields', ref: r('Luke', 2, 7, 11), scene: { time: 'night', why: 'The shepherds were “keeping watch over their flock by night” (2:8).' } },
+      { placeId: 'a112427', label: 'Born in Bethlehem; shepherds in the fields', ref: r('Luke', 2, 7, 11), scene: { time: 'night', why: 'The shepherds were “keeping watch over their flocks by night” (2:8).' } }, // BSB: Luke 2:8
       { placeId: 'af301ca', label: 'Taken to Egypt, away from Herod', ref: r('Matthew', 2, 13, 15) },
       { placeId: 'af5884f', label: 'Growing up in Nazareth', ref: r('Luke', 2, 51, 52) },
       { placeId: 'a6e060d', label: 'Baptized by John in the Jordan', ref: r('Mark', 1, 9, 11), scene: { sound: 'water' } },
       { placeId: 'a031bda', label: 'Water made wine at a wedding in Cana', ref: r('John', 2, 1, 11) },
       { placeId: 'af2161c', label: 'At home in Capernaum, by the lake', ref: r('Matthew', 4, 13, 17), scene: { sound: 'water' } },
-      { placeId: 'a562fcc', label: '“Peace! Be still!” — the storm on the lake', ref: r('Mark', 4, 35, 41), scene: { time: 'dusk', sound: 'water', why: '“On that day, when evening had come” (4:35).' } },
-      { placeId: 'ab7bf48', label: 'At Caesarea Philippi: “You are the Christ”', ref: r('Matthew', 16, 13, 16) },
+      { placeId: 'a562fcc', label: '“Silence! Be still!” — the storm on the lake', ref: r('Mark', 4, 35, 41), scene: { time: 'dusk', sound: 'water', why: '“When that evening came” (4:35).' } }, // BSB: Mark 4:39; 4:35
+      { placeId: 'ab7bf48', label: 'At Caesarea Philippi: “You are the Christ”', ref: r('Matthew', 16, 13, 16) }, // BSB: Matthew 16:16
       { placeId: 'a231f80', label: 'Zacchaeus in Jericho', ref: r('Luke', 19, 1, 10) },
-      { placeId: 'a4f35bc', label: '“Lazarus, come out”', ref: r('John', 11, 38, 44) },
+      { placeId: 'a4f35bc', label: '“Lazarus, come out!”', ref: r('John', 11, 38, 44) }, // BSB: John 11:43
       { placeId: 'a15257a', label: 'He rides into Jerusalem', ref: r('Mark', 11, 7, 11), scene: { sound: 'market' } },
       { placeId: 'a42418f', label: 'Praying in Gethsemane', ref: r('Mark', 14, 32, 36), scene: { time: 'night', why: 'After the Passover meal, at night (Mark 14:17, 26).' } },
       { placeId: 'a631d35', label: 'Crucified at the place of the skull', ref: r('John', 19, 17, 18) },
-      { placeId: 'a631d35', label: 'The empty tomb', ref: r('John', 20, 1, 9), scene: { time: 'dawn', why: '“Early on the first day of the week, while it was still dark” (20:1).' } },
-      { placeId: 'ae7274b', label: 'Known in the breaking of the bread at Emmaus', ref: r('Luke', 24, 28, 31), scene: { time: 'dusk', why: '“It is toward evening and the day is now far spent” (24:29).' } },
+      { placeId: 'a631d35', label: 'The empty tomb', ref: r('John', 20, 1, 9), scene: { time: 'dawn', why: '“Early on the first day of the week, while it was still dark” (20:1).' } }, // BSB: John 20:1
+      { placeId: 'ae7274b', label: 'Known in the breaking of the bread at Emmaus', ref: r('Luke', 24, 28, 31), scene: { time: 'dusk', why: '“It is nearly evening and the day is almost over” (24:29).' } }, // BSB: Luke 24:29
     ],
     caveat:
       'Some places are debated: where John baptized (Bethany beyond the Jordan), the site of Golgotha and the tomb (the Church of the Holy Sepulchre or the Garden Tomb), and Emmaus (several villages are proposed). The places shown follow common identifications.',
@@ -352,7 +352,7 @@ export const ROUTES: Route[] = [
     who: 'Paul',
     stops: [
       { placeId: 'a15257a', label: 'The church is born at Pentecost', ref: r('Acts', 2, 1, 4) },
-      { placeId: 'a69c1d4', label: 'A light on the road to Damascus', ref: r('Acts', 9, 3, 6), scene: { why: 'It happened “about noon” (22:6).' } },
+      { placeId: 'a69c1d4', label: 'A light on the road to Damascus', ref: r('Acts', 9, 3, 6), scene: { why: 'It happened “about noon” (22:6).' } }, // BSB: Acts 22:6
       { placeId: 'ae41ab4', label: 'In Antioch the disciples are first called Christians', ref: r('Acts', 11, 25, 26) },
     ],
     reviewed: true,
@@ -367,7 +367,7 @@ export const ROUTES: Route[] = [
       { placeId: 'afa863b', label: 'Salamis, on Cyprus', ref: r('Acts', 13, 5), scene: { sound: 'water' } },
       { placeId: 'a314765', label: 'Paphos: the proconsul believes', ref: r('Acts', 13, 6, 12) },
       { placeId: 'aff04b8', label: 'Perga, in Pamphylia', ref: r('Acts', 13, 13) },
-      { placeId: 'a6c704a', label: 'Pisidian Antioch: “we turn to the Gentiles”', ref: r('Acts', 13, 44, 48) },
+      { placeId: 'a6c704a', label: 'Pisidian Antioch: “we now turn to the Gentiles”', ref: r('Acts', 13, 44, 48) }, // BSB: Acts 13:46
       { placeId: 'ae425aa', label: 'Iconium', ref: r('Acts', 14, 1) },
       { placeId: 'af0719d', label: 'Lystra: a lame man walks; Paul is stoned', ref: r('Acts', 14, 8, 19) },
       { placeId: 'aa401a9', label: 'Derbe', ref: r('Acts', 14, 20, 21) },
@@ -380,10 +380,10 @@ export const ROUTES: Route[] = [
     title: 'Paul’s second journey, into Europe',
     who: 'Paul, Silas and Timothy',
     stops: [
-      { placeId: 'a91c509', label: 'At Troas, a vision: “Come over to Macedonia”', ref: r('Acts', 16, 8, 10), scene: { time: 'night', why: 'The vision came “in the night” (16:9).', sound: 'water' } },
-      { placeId: 'a49e1d0', label: 'Philippi: Lydia, and singing in prison at midnight', ref: r('Acts', 16, 25, 26), scene: { time: 'night', why: '“About midnight Paul and Silas were praying and singing hymns” (16:25).' } },
+      { placeId: 'a91c509', label: 'At Troas, a vision: “Come over to Macedonia”', ref: r('Acts', 16, 8, 10), scene: { time: 'night', why: 'The vision came “during the night” (16:9).', sound: 'water' } }, // BSB: Acts 16:9
+      { placeId: 'a49e1d0', label: 'Philippi: Lydia, and singing in prison at midnight', ref: r('Acts', 16, 25, 26), scene: { time: 'night', why: '“About midnight Paul and Silas were praying and singing hymns” (16:25).' } }, // BSB: Acts 16:25
       { placeId: 'afa9d8e', label: 'Thessalonica', ref: r('Acts', 17, 1, 4) },
-      { placeId: 'a1fe6e7', label: 'Athens: “to the unknown god”', ref: r('Acts', 17, 22, 23), scene: { sound: 'market' } },
+      { placeId: 'a1fe6e7', label: 'Athens: “to an unknown god”', ref: r('Acts', 17, 22, 23), scene: { sound: 'market' } }, // BSB: Acts 17:23
       { placeId: 'a6f437a', label: 'Corinth: a year and a half', ref: r('Acts', 18, 9, 11) },
       { placeId: 'a5feb15', label: 'Ephesus', ref: r('Acts', 19, 1, 10), scene: { sound: 'market' } },
     ],
@@ -409,13 +409,13 @@ export const ROUTES: Route[] = [
     who: 'John',
     stops: [
       { placeId: 'a8f60f3', label: 'On Patmos, John sees the risen Christ', ref: r('Revelation', 1, 9, 13), scene: { sound: 'water' } },
-      { placeId: 'a5feb15', label: 'Ephesus: “you have abandoned the love you had at first”', ref: r('Revelation', 2, 1, 4) },
-      { placeId: 'a2e65fb', label: 'Smyrna: “be faithful unto death”', ref: r('Revelation', 2, 8, 10) },
-      { placeId: 'a75d2c1', label: 'Pergamum, “where Satan’s throne is”', ref: r('Revelation', 2, 12, 13) },
+      { placeId: 'a5feb15', label: 'Ephesus: “You have abandoned your first love”', ref: r('Revelation', 2, 1, 4) }, // BSB: Revelation 2:4
+      { placeId: 'a2e65fb', label: 'Smyrna: “Be faithful even unto death”', ref: r('Revelation', 2, 8, 10) }, // BSB: Revelation 2:10
+      { placeId: 'a75d2c1', label: 'Pergamum, “where the throne of Satan sits”', ref: r('Revelation', 2, 12, 13) }, // BSB: Revelation 2:13
       { placeId: 'a94b661', label: 'Thyatira', ref: r('Revelation', 2, 18, 19) },
-      { placeId: 'aab4a5f', label: 'Sardis: “wake up”', ref: r('Revelation', 3, 1, 2) },
-      { placeId: 'a1c7cc1', label: 'Philadelphia: “an open door”', ref: r('Revelation', 3, 7, 8) },
-      { placeId: 'a83fb1e', label: 'Laodicea: “neither cold nor hot”', ref: r('Revelation', 3, 14, 16) },
+      { placeId: 'aab4a5f', label: 'Sardis: “Wake up”', ref: r('Revelation', 3, 1, 2) }, // BSB: Revelation 3:2
+      { placeId: 'a1c7cc1', label: 'Philadelphia: “an open door”', ref: r('Revelation', 3, 7, 8) }, // BSB: Revelation 3:8
+      { placeId: 'a83fb1e', label: 'Laodicea: “neither cold nor hot”', ref: r('Revelation', 3, 14, 16) }, // BSB: Revelation 3:15
     ],
     caveat: 'The letters follow the order of a road circuit through the province of Asia, likely the route a messenger would have taken.',
     reviewed: true,

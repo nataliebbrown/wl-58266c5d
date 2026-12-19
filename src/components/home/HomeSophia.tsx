@@ -139,7 +139,7 @@ export function HomeSophia({
   const intentionQuestion = intention && { label: 'A step toward my intention', prompt: `My intention this season is "${intention.text}". Help me take one step toward it today.` };
   const questions = personaQuestions?.length ? personaQuestions : intentionQuestion ? [...dayQuestions.slice(0, 2), intentionQuestion] : dayQuestions.slice(0, 3);
 
-  // The Start here card can bring Sophia forward, or ask her something
+  // The Start here card can bring Sophia forward, or ask it something
   const sectionRef = useRef<HTMLElement>(null);
   const sendRef = useRef(send);
   sendRef.current = send;
@@ -328,7 +328,7 @@ export function HomeSophia({
         </div>
       )}
 
-      {/* Asked once, when they first talk with her here: may Sophia see what they're doing in the app? */}
+      {/* Asked once, when they first talk with it here: may Sophia see what they're doing in the app? */}
       {messages.length > 0 && <AppAwareAsk onDark compact className="mb-3 shrink-0" />}
 
       {/* Composer */}

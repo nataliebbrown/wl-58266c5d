@@ -138,7 +138,7 @@ export function nextRequest(d: Discovery, chapterLength?: number): DiscoveryRequ
   return { book: wt.book, chapter: wt.chapter, start, end };
 }
 
-/** What Sophia should know while someone is in this discovery (added to her chat context) */
+/** What Sophia should know while someone is in this discovery (added to its chat context) */
 export function discoveryContext(d: Discovery): string {
   const wt = d.walkthrough;
   const notes = wt.verses.flatMap(v => (v.marks ?? []).map(m => `- v${v.n} "${m.phrase}": ${m.note.title}. ${m.note.body}`));

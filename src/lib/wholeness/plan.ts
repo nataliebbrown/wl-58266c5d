@@ -159,6 +159,40 @@ function jitter(week: string, id: string): number {
   return ((h >>> 0) % 1000) / 1000;
 }
 
+/**
+ * How to name their focus: "this week" only once they've checked in this week and chose it there;
+ * before that it's the one from the start (or last week's), so just "Your focus".
+ */
+export const focusIsThisWeek = (now = new Date()) => !!checkThisWeek(now)?.focus;
+export const focusLabel = (now = new Date()) => (focusIsThisWeek(now) ? 'Your focus this week' : 'Your focus');
+
+/** Why each practice might be good for them: its own words, so no two suggestions read alike */
+export const PRACTICE_REASON: Record<string, string> = {
+  pray: 'Time to talk with God: praise, confession, thanks and asking',
+  meditate: 'A few slow minutes with one verse, letting it sink in',
+  study: 'Go deeper into a passage with a study method',
+  gratitude: 'Notice three gifts from God before the day ends',
+  examen: 'A quiet way to end your day with God',
+  fast: 'Set something aside for a while, to seek God instead',
+  memory: 'For your mind: one verse at a time, kept close',
+  'whatever-true': 'For your mind: Philippians 4:8, one word at a time',
+  'thought-captive': 'For your mind: set God’s truth beside an anxious or shaming thought',
+  lament: 'For your heart: bring what hurts to God, as the Psalms do',
+  'wind-down': 'For your body: put the day down and hand God tomorrow',
+  'gratitude-body': 'For your body: thank God for how He made you and keeps you',
+  'prayer-walk': 'For your body: walk and talk with God',
+  rest: 'Stop for a while, delight in God, and trust Him with the rest',
+  'digital-sabbath': 'For your body: put your phone down, for God and the people near you',
+  'money-moment': 'For money: a few minutes on His provision and your worries',
+  'relational-examen': 'For your relationships: look back on your week with the people you love',
+  serve: 'For your relationships: one person, one act of love',
+  'after-sunday': 'Carry what you heard at church into the week',
+  'finding-church': 'For your relationships: what to look for in a church',
+  'church-visit': 'Look back on a church visit with God',
+  share: 'Tell someone what God has done',
+};
+const reasonFor = (p: Practice) => PRACTICE_REASON[p.id] ?? p.description;
+
 const AREA_WORDS: Record<AreaId, string> = { god: 'your walk with God', mind: 'your mind', heart: 'your heart', body: 'your body', money: 'money', relationships: 'your relationships' };
 const lower = (a: AreaId) => AREA_WORDS[a];
 const FOOD_FASTS = ['fast-meal', 'fast-day'];
@@ -176,6 +210,7 @@ export function suggestForWeek(now = new Date()): SuggestedItem[] {
   const week = weekOf(now);
   const check = checkThisWeek(now) ?? getChecks()[0] ?? null;
   const focus = currentFocus(now);
+  const focusWords = focusIsThisWeek(now) ? 'your focus this week' : 'your focus';
   const events = getActivities();
   const since = new Date(now);
   since.setDate(since.getDate() - 28);
@@ -189,25 +224,23 @@ export function suggestForWeek(now = new Date()): SuggestedItem[] {
   for (const p of PRACTICES) {
     if (placed.has(p.id) || p.id === 'scripture' || !fits(p)) continue;
     let score = jitter(week, p.id) * 1.5;
-    let reason = '';
+    // Each reason is the practice's own words, with (if it applies) why now
+    let reason = `${reasonFor(p)}.`;
     const state = stateOf(p.area);
+    // "For your body: ..." becomes "For your focus, your body: ..." or "You said your body needs care: ..."
+    const area = lower(p.area);
+    const own = reason.startsWith(`For ${area}: `) ? reason.slice(`For ${area}: `.length) : `${reason.charAt(0).toLowerCase()}${reason.slice(1)}`;
     if (p.area === focus) {
       score += 5;
-      reason = `For your focus this week: ${lower(p.area)}.`;
-    }
-    if (state === 'care') {
-      score += 3;
-      reason ||= `You said ${lower(p.area)} needs care.`;
-    } else if (state === 'okay') score += 1;
+      reason = `For ${focusWords}, ${area}: ${own}`;
+    } else if (state === 'care') reason = `You said ${area} needs care: ${own}`;
+    if (state === 'care') score += 3;
+    else if (state === 'okay') score += 1;
     if (p.cadence === 'weekly') score += 1;
     if (p.cadence === 'when-needed') score -= 1.5;
     if (p.kind === 'check') score -= 1;
     const done = timesDoneSince(p, sinceKey, events);
-    if (done === 0) {
-      score += 0.5;
-      reason ||= 'Something new to try.';
-    }
-    reason ||= p.area === 'god' ? 'To keep your walk with God at the center.' : `For ${lower(p.area)}.`;
+    if (done === 0) score += 0.5;
     scored.push({ id: p.id, reason, score, area: p.area, journey: false });
   }
 
@@ -218,7 +251,7 @@ export function suggestForWeek(now = new Date()): SuggestedItem[] {
     const state = stateOf(j.area);
     if (j.area !== focus && state !== 'care') continue;
     const score = 4 + (j.area === focus ? 1 : 0) + (state === 'care' ? 1 : 0) + jitter(week, j.id) * 1.5 - (allDays(j).length > 14 ? 0.5 : 0);
-    scored.push({ id: `journey:${j.id}`, reason: j.area === focus ? `A short journey for your focus: ${lower(j.area)}.` : `You said ${lower(j.area)} needs care.`, score, area: j.area, journey: true });
+    scored.push({ id: `journey:${j.id}`, reason: j.area === focus ? `A short journey for ${focusWords}: ${lower(j.area)}.` : `You said ${lower(j.area)} needs care.`, score, area: j.area, journey: true });
   }
 
   // Three at most: no more than two from one area, and one journey
@@ -229,7 +262,14 @@ export function suggestForWeek(now = new Date()): SuggestedItem[] {
     if (s.journey && picked.some(x => x.journey)) continue;
     picked.push(s);
   }
-  return picked.map(({ id, reason }) => ({ id, reason }));
+  // Never the same words twice in one suggestion
+  const seen = new Set<string>();
+  return picked.map(({ id, reason }) => {
+    const p = getPractice(id);
+    const text = seen.has(reason) && p ? `${p.description}.` : reason;
+    seen.add(text);
+    return { id, reason: text };
+  });
 }
 
 /** This week's suggestion: made once a week (and again after their check-in, if not yet answered) */
@@ -237,7 +277,9 @@ export function weekSuggestion(now = new Date()): WeekSuggestion | null {
   const week = weekOf(now);
   const basedOn = checkThisWeek(now)?.id ?? 'none';
   let s = read<WeekSuggestion>(SUGGESTION_KEY);
-  if (!s || s.week !== week || (s.status === 'pending' && s.basedOn !== basedOn)) {
+  // A pending one saved with the old, same-for-everything reasons is made again with the new ones
+  const stale = s?.status === 'pending' && s.items.some(i => i.reason === 'Something new to try.');
+  if (!s || s.week !== week || stale || (s.status === 'pending' && s.basedOn !== basedOn)) {
     s = { week, basedOn, items: suggestForWeek(now), status: 'pending' };
     write(SUGGESTION_KEY, s);
   }

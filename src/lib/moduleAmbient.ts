@@ -23,7 +23,6 @@ export const MODULE_COLORS: Record<string, [number, number, number]> = {
   '/meditate': [52, 54, 118], // Rest Twilight: indigo
   '/practices': [52, 54, 118], // Practices (Scripture meditation is its first section): indigo
   '/learn': [108, 90, 30], // Formation Path: golden ochre
-  '/horizon': [96, 56, 96], // dusk mauve
   '/constellation': [58, 32, 110], // the night sky: violet
   '/journal': [110, 44, 72], // Rest Dawn: deep rose
   '/patterns': [118, 66, 38], // Pattern Dunes: rust

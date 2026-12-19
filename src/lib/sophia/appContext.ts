@@ -2,12 +2,13 @@
 //
 // A few short, factual lines about what's happening for them across Wholelicity (today's reading,
 // what they've read, their lesson, a study in progress, their intention, today's rhythm), sent with
-// every conversation so Sophia never has to ask what she could already know, once they've said yes
-// (asked once, the first time they talk with her; changeable in Settings, "Let Sophia see what you're doing"). Their own writing is only included when they've
-// also let her notice what they write.
+// every conversation so Sophia never has to ask what it could already know, once they've said yes
+// (asked once, the first time they talk with it; changeable in Settings, "Let Sophia see what you're doing"). Their own writing is only included when they've
+// also let it notice what they write.
 //
 // The same facts give Chat its starting points (chatStarters), so those always fit what they're doing.
 
+import { focusIsThisWeek } from '@/lib/wholeness/plan';
 import type { SuggestedTopic, UserPersona } from '@/types/chat';
 import { dateKey } from '@/lib/activityLog';
 import { getReadingHistory } from '@/lib/bibleApi';
@@ -36,7 +37,7 @@ import { getWholenessProfile } from '@/lib/wholeness/weekly';
 
 // ---- Their permission ----
 //
-// Asked once: the first time they talk with Sophia, a short card asks whether she may see what they're
+// Asked once: the first time they talk with Sophia, a short card asks whether it may see what they're
 // doing (AppAwareAsk). Until they answer, nothing from the app is sent. They can change it in Settings.
 
 import { appAwareOn } from './awareness';
@@ -173,7 +174,7 @@ export function appContextNotes(now = new Date()): string[] {
   const focus = currentFocus();
   if (focus)
     notes.push(
-      `This week they asked for God's help most with: ${AREAS[focus].name === 'Your walk with God' ? 'their walk with God' : AREAS[focus].name.toLowerCase()}. Where it fits, let your encouragement and suggestions lean that way, always starting from who God is.`,
+      `${focusIsThisWeek() ? 'This week they asked' : 'When they began, they asked'} for God's help most with: ${AREAS[focus].name === 'Your walk with God' ? 'their walk with God' : AREAS[focus].name.toLowerCase()}. Where it fits, let your encouragement and suggestions lean that way, always starting from who God is.`,
     );
   const week = checkThisWeek(now);
   if (week) {
@@ -275,7 +276,7 @@ export function appStarters(): SuggestedTopic[] {
 
     const focus = currentFocus();
     if (focus && focus !== 'god')
-      out.push({ id: 'focus', title: `This week: ${AREAS[focus].name}`, prompt: `This week I asked for God's help with my ${AREAS[focus].name.toLowerCase()}. Can we talk about it, starting with who God is?`, category: 'growth' });
+      out.push({ id: 'focus', title: `${focusIsThisWeek() ? 'This week' : 'Your focus'}: ${AREAS[focus].name}`, prompt: `${focusIsThisWeek() ? 'This week I asked' : 'I asked'} for God's help with my ${AREAS[focus].name.toLowerCase()}. Can we talk about it, starting with who God is?`, category: 'growth' });
 
     const lesson = currentLesson();
     if (lesson) out.push({ id: 'lesson', title: `Your lesson: ${lesson.title}`, prompt: `I'm working through "${lesson.title}" in ${lesson.path}. Help me go deeper with it.`, category: 'study' });

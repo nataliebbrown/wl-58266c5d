@@ -170,7 +170,7 @@ export function PeopleWeb({ onOpen, initialId = 'david_994' }: { onOpen: (ref: B
         )}
         </div>
         <p className="text-xs text-foreground/45 text-center mt-1">
-          Thicker lines mean they’re named together in more verses. Hover someone to see how they’re connected; tap them to move them to the centre, or tap the centre for their profile.
+          Thicker lines mean they’re named together in more verses. Hover someone to see how they’re connected; tap them to move them to the center, or tap the center for their profile.
         </p>
       </div>
 

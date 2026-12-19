@@ -3,7 +3,7 @@
 // Everything a person writes or saves, from every corner of the app, read straight from
 // where it's stored (nothing is moved or copied, so nothing can be lost):
 //   - notes and daily pages (Home's journal card), and guided studies saved to the journal
-//   - lesson journals and lesson reflections
+//   - lesson journals, lesson reflections, and notes in a lesson's text (highlights, comments, sticky notes)
 //   - Behind the Text pages and chapter recaps
 //   - saved insights
 //   - Portraits of God
@@ -13,6 +13,8 @@ import { getSessions } from '@/lib/teaching/session';
 import { getAllInsights } from '@/lib/insights';
 import { getPortraitEntries, getAttribute } from '@/lib/portraits';
 import { dateKey } from '@/lib/activityLog';
+import { allAnnotations, type Annotation } from '@/lib/curriculum/annotations';
+import { reflectionRows, splitReflectionBlock } from './reflections';
 import { REF_RE, parseRef, plainText, prayersIn, tagsIn } from '@/components/journal/editor/refs';
 
 export type JournalKind = 'note' | 'daily' | 'study' | 'teaching' | 'lesson' | 'reflection' | 'insight' | 'portrait';
@@ -88,8 +90,14 @@ function passageIn(text: string): string | undefined {
     : undefined;
 }
 
-/** Every journal item, newest first. `lessonTitle` names lessons (from the reader's curriculum). */
-export function getJournalItems(lessonTitle: (lessonId: string) => string | undefined = () => undefined): JournalItem[] {
+/**
+ * Every journal item, newest first. `lessonTitle` names lessons and `lessonQuestions` gives their
+ * reflection questions (from the reader's curriculum, so they can be searched).
+ */
+export function getJournalItems(
+  lessonTitle: (lessonId: string) => string | undefined = () => undefined,
+  lessonQuestions: (lessonId: string) => string[] | undefined = () => undefined,
+): JournalItem[] {
   const items: JournalItem[] = [];
 
   for (const e of getGeneralJournalEntries()) {
@@ -113,32 +121,44 @@ export function getJournalItems(lessonTitle: (lessonId: string) => string | unde
   }
 
   const lessonEntries = getAllLessonJournalEntries();
-  for (const e of lessonEntries) {
-    const body = e.text.replace(/--- Reflection Answers ---[\s\S]*$/, '').trim();
-    if (!body) continue;
+  // Notes in a lesson's text, by lesson
+  const marks = new Map<string, Annotation[]>();
+  for (const a of allAnnotations()) marks.set(a.lessonId, [...(marks.get(a.lessonId) ?? []), a]);
+  const lessonIds = new Set([...lessonEntries.map(e => e.lessonId), ...marks.keys()]);
+  for (const lessonId of lessonIds) {
+    const e = lessonEntries.find(l => l.lessonId === lessonId);
+    const split = splitReflectionBlock(e?.text ?? '');
+    const body = split.notes.trim();
+    // Answers from an older copied block (not saved anywhere else)
+    const earlier = split.earlier.map(q => `${q.question}\n${q.answer}`).join('\n');
+    const inText = [...(marks.get(lessonId) ?? [])].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    if (!body && !earlier && !inText.length) continue;
+    const markText = inText.map(a => `${a.quote}\n${a.text ?? ''}`).join('\n');
+    const markPreview = inText.length ? `${inText.length} note${inText.length === 1 ? '' : 's'} in the text: “${clean(inText[0].text || inText[0].quote)}”` : '';
+    const latest = [e?.updatedAt ?? '', ...inText.map(a => a.updatedAt)].sort().pop()!;
     items.push({
-      key: `lesson:${e.lessonId}`,
+      key: `lesson:${lessonId}`,
       kind: 'lesson',
-      id: e.lessonId,
-      title: lessonTitle(e.lessonId) ?? 'Lesson journal',
-      preview: clean(body).slice(0, 140),
-      text: body,
-      updatedAt: e.updatedAt,
-      createdAt: e.updatedAt,
+      id: lessonId,
+      title: lessonTitle(lessonId) ?? 'Lesson journal',
+      preview: clean(body || split.earlier[0]?.answer || markPreview).slice(0, 140),
+      text: [body, earlier, markText].filter(Boolean).join('\n'),
+      updatedAt: latest,
+      createdAt: [e?.updatedAt, ...inText.map(a => a.createdAt)].filter((x): x is string => !!x).sort()[0] ?? latest,
       tags: tagsIn(body),
       prayers: { answered: 0, praying: 0 },
     });
   }
 
   for (const r of getAllReflectionEntries()) {
-    const answers = Object.values(r.answers).filter(a => a.trim());
+    const rows = reflectionRows(r.answers, lessonQuestions(r.lessonId));
     items.push({
       key: `reflection:${r.lessonId}`,
       kind: 'reflection',
       id: r.lessonId,
       title: `${lessonTitle(r.lessonId) ?? 'Lesson'} · Reflections`,
-      preview: clean(answers[0] ?? '').slice(0, 140),
-      text: answers.join('\n'),
+      preview: clean(rows[0]?.answer ?? '').slice(0, 140),
+      text: rows.map(q => `${q.question}\n${q.answer}`).join('\n'),
       // Reflections don't keep a date: sort them with their lesson's journal if there is one
       updatedAt: lessonEntries.find(l => l.lessonId === r.lessonId)?.updatedAt ?? '1970-01-01T00:00:00.000Z',
       createdAt: '1970-01-01T00:00:00.000Z',

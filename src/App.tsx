@@ -1,6 +1,6 @@
 import { CrisisHost } from '@/components/safety/CrisisHost';
 import { RhythmReminders } from '@/components/rhythm/useRhythmReminders';
-import { Component, type ReactNode } from "react";
+import { Component, Suspense, lazy, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -12,15 +12,13 @@ import Index from "./pages/Index";
 import Dashboard from "./pages/Dashboard";
 import Chat from "./pages/Chat";
 import Bible from "./pages/Bible";
-import OrbTest from "./pages/OrbTest";
-import RhythmClock from "./pages/RhythmClock";
+import RhythmClock, { OldRhythmAddress } from "./pages/RhythmClock";
 import ReadingStart from "./pages/ReadingStart";
 import FirstConversation from "./pages/FirstConversation";
 import StartAnywhere from "./pages/StartAnywhere";
 import StudyStart from "./pages/StudyStart";
 import DeeperStart from "./pages/DeeperStart";
 import Learn from "./pages/Learn";
-import Horizon from "./pages/Horizon";
 import Constellation from "./pages/Constellation";
 import Search from "./pages/Search";
 import Settings from "./pages/Settings";
@@ -37,6 +35,9 @@ import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
 import About from "./pages/About";
 import NotFound from "./pages/NotFound";
+
+// Loaded only in development so the test page is left out of the published build
+const OrbTest = import.meta.env.DEV ? lazy(() => import("./pages/OrbTest")) : null;
 
 // Diagnostic error boundary — shows runtime errors on screen
 class AppErrorBoundary extends Component<
@@ -85,7 +86,8 @@ function AppContent() {
         <Route path="/bible" element={<Bible />} />
         <Route path="/learn" element={<Learn />} />
         <Route path="/journey" element={<Navigate to="/constellation" replace state={{ tab: 'journey' }} />} />
-        <Route path="/horizon" element={<Horizon />} />
+        {/* The old Horizon page was retired */}
+        <Route path="/horizon" element={<Navigate to="/dashboard" replace />} />
         <Route path="/constellation" element={<Constellation />} />
         {/* Saved insights live in the constellation now */}
         <Route path="/insights" element={<Navigate to="/constellation" replace />} />
@@ -108,10 +110,14 @@ function AppContent() {
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/about" element={<About />} />
+        {/* Any address the app doesn't have: a gentle page inside the shell */}
+        <Route path="*" element={<NotFound />} />
       </Route>
 
       {/* Full-screen: "Build a daily rhythm" from the welcome */}
-      <Route path="/rhythm" element={<RhythmClock />} />
+      <Route path="/practices/times" element={<RhythmClock />} />
+      {/* Its old address, so old links still work */}
+      <Route path="/rhythm" element={<OldRhythmAddress />} />
       {/* Full-screen: "Read through the Bible" from the welcome */}
       <Route path="/story" element={<ReadingStart />} />
       {/* Full-screen: "Talk with Sophia" from the welcome */}
@@ -122,9 +128,17 @@ function AppContent() {
       <Route path="/study-start" element={<StudyStart />} />
       {/* Full-screen: "Go deeper in a familiar passage" from the welcome */}
       <Route path="/deeper" element={<DeeperStart />} />
-      <Route path="/orb-test" element={<OrbTest />} />
-      {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-      <Route path="*" element={<NotFound />} />
+      {/* Developer-only orb test page; never part of the published app */}
+      {import.meta.env.DEV && OrbTest && (
+        <Route
+          path="/orb-test"
+          element={
+            <Suspense fallback={null}>
+              <OrbTest />
+            </Suspense>
+          }
+        />
+      )}
     </Routes>
   );
 }

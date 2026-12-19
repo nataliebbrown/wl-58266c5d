@@ -18,14 +18,14 @@ function personaFromQuiz(): UserPersona | null {
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat-sophia`;
 
-/** Stop waiting when Sophia hasn't said anything for this long (before her reply starts, or mid-reply) */
+/** Stop waiting when Sophia hasn't said anything for this long (before its reply starts, or mid-reply) */
 export const REPLY_TIMEOUT_MS = 45_000;
 /** What they see when a reply doesn't come (inline, with a way to try again) */
 export const COULDNT_REPLY = 'Sophia couldn’t reply. Try again.';
 
 /** A reply that didn't come: their message stays, with a way to try again */
 export interface ReplyFailure {
-  /** The message of theirs she didn't answer */
+  /** The message of theirs it didn't answer */
   messageId: string;
   /** Why, in plain words */
   reason: 'error' | 'timeout' | 'empty' | 'cancelled';
@@ -175,7 +175,7 @@ export function useSophiaChat({
     const controller = new AbortController();
     abortControllerRef.current = controller;
     stopReasonRef.current = null;
-    // No word from Sophia for a while: stop waiting (reset whenever part of her reply arrives)
+    // No word from Sophia for a while: stop waiting (reset whenever part of its reply arrives)
     let timer: ReturnType<typeof setTimeout> | undefined;
     const wait = () => {
       clearTimeout(timer);
@@ -205,7 +205,7 @@ export function useSophiaChat({
         },
         body: JSON.stringify({
           messages: apiMessages,
-          // Every Sophia knows who she's talking with (the quiz answers, and how to speak with them)
+          // Every Sophia knows who it's talking with (the quiz answers, and how to speak with them)
           userPersona: userPersona ?? personaFromQuiz(),
           // How to speak with them: from their answers, and (only if they've let Sophia see what they're doing) today's check-in
           tone: toneNotes(),
@@ -217,7 +217,7 @@ export function useSophiaChat({
 
       if (!response.ok || !response.body) {
         const errorData = await response.json().catch(() => ({}));
-        // Busy: her own words for it ("try again in a moment"); anything else is simply that she couldn't reply
+        // Busy: its own words for it ("try again in a moment"); anything else is simply that it couldn't reply
         throw new Error(response.status === 429 && errorData.error ? errorData.error : COULDNT_REPLY);
       }
 
@@ -264,7 +264,7 @@ export function useSophiaChat({
 
           try {
             const parsed = JSON.parse(jsonStr);
-            // At the end: Sophia's signature on the reply (to read it aloud in her voice)
+            // At the end: Sophia's signature on the reply (to read it aloud in its voice)
             if (typeof parsed.wl_sig === 'string') {
               sig = parsed.wl_sig;
               continue;
@@ -368,14 +368,14 @@ export function useSophiaChat({
     // With their permission, Sophia notices what their words reach toward (a conversation, per day)
     noticeWriting(userMessage.content, { source: 'chat', label: 'Talking with Sophia', refId: `chat:${conversationIdOverride ?? conversationIdRef.current ?? 'new'}:${new Date().toISOString().slice(0, 10)}`, gather: true });
 
-    // Save their message now, not with the reply: if they leave mid-answer (or she can't reply), what they wrote is kept
+    // Save their message now, not with the reply: if they leave mid-answer (or it can't reply), what they wrote is kept
     const savingConvId = conversationIdOverride ?? conversationIdRef.current;
     if (savingConvId) await persistMessage(savingConvId, userMessage).catch(e => console.error('Failed to save message:', e));
 
     return requestReply(userMessage, messages, savingConvId);
   }, [messages, isTyping, onCrisisDetected, requestReply]);
 
-  /** Ask again for a reply to the message she couldn't answer (their message isn't sent twice) */
+  /** Ask again for a reply to the message it couldn't answer (their message isn't sent twice) */
   const retry = useCallback(async (): Promise<boolean> => {
     if (!failure || isTyping) return false;
     const i = messages.findIndex(m => m.id === failure.messageId);

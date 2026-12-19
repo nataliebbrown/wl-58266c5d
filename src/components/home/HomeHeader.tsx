@@ -209,7 +209,7 @@ function BellContents() {
           );
         })}
       </ul>
-      <button type="button" onClick={() => navigate('/rhythm', { state: { adjust: true } })} className="mt-3 text-[13px] underline-offset-4 opacity-75 hover:underline hover:opacity-100">
+      <button type="button" onClick={() => navigate('/practices/times', { state: { adjust: true } })} className="mt-3 text-[13px] underline-offset-4 opacity-75 hover:underline hover:opacity-100">
         {remindersOn() ? 'Reminders on · change times' : 'Change times or turn on reminders'}
       </button>
     </div>

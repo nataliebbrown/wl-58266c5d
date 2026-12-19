@@ -198,7 +198,7 @@ const EXPLORING: FirstStepsCopy = {
     },
     sophia: {
       why: 'Doubts and hard questions are welcome.',
-      more: 'Sophia won’t push you toward an answer. She’ll tell you what the Bible says, where people see it differently, and leave the conclusions to you.',
+      more: 'Sophia won’t push you toward an answer. It’ll tell you what the Bible says, where people see it differently, and leave the conclusions to you.',
       examples: [
         { label: 'Can I trust the Bible?', prompt: 'Can I trust what the Bible says? I want an honest answer.' },
         { label: 'Did Jesus really exist?', prompt: 'Did Jesus really exist? What’s the historical evidence?' },
@@ -208,7 +208,7 @@ const EXPLORING: FirstStepsCopy = {
     insight: {
       why: 'Name one thing the reading showed you about God.',
       more: 'You don’t have to believe it yet. Just put what you noticed into words, like “God seems patient” or “I didn’t expect that.” Keeping it lets you look back on your journey later.',
-      how: 'Write a sentence with Sophia, or keep one of hers.',
+      how: 'Write a sentence with Sophia, or keep one of its own.',
     },
   },
   reading: {

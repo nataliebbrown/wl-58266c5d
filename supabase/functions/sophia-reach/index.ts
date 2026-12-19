@@ -3,7 +3,7 @@
 // sophia-reach: in the Threads tool, how a verse (or chapter) connects to the passages readers link
 // to it most. Sophia reads the verse and each linked passage (BSB) and writes a short overview of the
 // thread they form, a note on each link (what the two passages share and what the link shows), and one
-// line on what it shows about God. Grounded only in the texts given: where a link is loose, she says so.
+// line on what it shows about God. Grounded only in the texts given: where a link is loose, it says so.
 //
 // POST { book, chapter, verse?, links: [{ fromVerse, book, chapter, verse, endVerse? }] }   (up to 10)
 //   -> { reach: { overview, aboutGod, links: [{ label, note }] } }

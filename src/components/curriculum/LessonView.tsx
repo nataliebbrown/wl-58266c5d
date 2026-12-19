@@ -129,7 +129,7 @@ interface LessonViewProps {
 }
 
 export function LessonView({ curriculum, lessonId, onBack, onBackToOverview, onBackToPhase, onNavigate }: LessonViewProps) {
-  // Sophia beside the lesson on large screens; on phones she'd cover it, so she waits to be opened
+  // Sophia beside the lesson on large screens; on phones it would cover it, so it waits to be opened
   const [isSophiaOpen, setIsSophiaOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 1024);
   const [isBibleOpen, setIsBibleOpen] = useState(false);
   const [bibleReference, setBibleReference] = useState<BibleReference | null>(null);

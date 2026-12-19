@@ -7,7 +7,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, BookOpen, Compass, MessageCircle, Repeat, Sparkles, UserRound, ListChecks, type LucideIcon } from 'lucide-react';
-import { describePersona, getStartingPoint, suggestedStarts, type PersonaAnswers, type StartId } from '@/lib/home/startingPoints';
+import { answeredAll, describePersona, getStartingPoint, suggestedStarts, type PersonaAnswers, type StartId } from '@/lib/home/startingPoints';
 import { TYPE, type HomeTheme } from './homeTheme';
 import { resetOnboarding } from '@/lib/onboardingState';
 
@@ -47,12 +47,14 @@ export function StartChooser({
     setViewState(v);
     onViewChange?.(v);
   };
-  const suggested = suggestedStarts(answers);
+  // Skipped the welcome questions: no persona to describe, so four good places to start instead
+  const personalized = answeredAll(answers);
+  const suggested = suggestedStarts(answers, personalized ? 3 : 4);
   const persona = describePersona(answers);
   const cardStyle = { background: theme.constellation.bg, borderColor: theme.card.border };
   const centered = align === 'center';
 
-  if (view === 'persona') {
+  if (view === 'persona' && personalized) {
     return (
       <motion.section
         // Rises into the space the welcome slid out of
@@ -123,7 +125,7 @@ export function StartChooser({
                   return <Icon className="mt-1 size-4 shrink-0 text-white/60" aria-hidden />;
                 })()}
                 <span>
-                  <span className="font-medium text-white">{getStartingPoint(s.id).title}.</span> {s.reason}.
+                  <span className="font-medium text-white">{getStartingPoint(s.id).title}.</span> {s.reason.replace(/\.$/, '')}.
                 </span>
               </li>
             ))}
@@ -163,7 +165,7 @@ export function StartChooser({
       <h2 id="begin-title" className={TYPE.title}>
         Where would you like to begin?
       </h2>
-      <p className="text-[15px] text-white/60">Three places we think fit you best for where you are.</p>
+      <p className="text-[15px] text-white/60">{personalized ? 'A few places we think fit you best for where you are.' : 'Here are a few good places to start.'}</p>
 
       <div className="mt-4 grid w-full grid-cols-1 gap-4 text-left sm:grid-cols-2">
         {suggested.map(s => {
@@ -193,7 +195,8 @@ export function StartChooser({
           );
         })}
 
-        {/* The fourth card for everyone: who the suggestions are for */}
+        {/* The fourth card, once they've answered the questions: who the suggestions are for */}
+        {personalized && (
         <button
           type="button"
           onClick={() => setView('persona')}
@@ -213,6 +216,7 @@ export function StartChooser({
           </span>
           <ArrowRight className="mt-1 size-4 shrink-0 text-white/40 transition-transform group-hover:translate-x-0.5 group-hover:text-white" />
         </button>
+        )}
       </div>
 
 

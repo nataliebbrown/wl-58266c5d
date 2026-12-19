@@ -45,11 +45,6 @@ const pageBubbles: Record<string, ActionBubble[]> = {
     { id: 'apply', label: 'How does this apply to my life?', icon: <Heart className="w-4 h-4" />, action: 'prompt', prompt: 'How can I apply what I\'m learning here to my daily life?' },
     { id: 'next', label: 'What should I study next?', icon: <Compass className="w-4 h-4" />, action: 'prompt', prompt: 'Based on what I\'ve been learning, what should I study next?' },
   ],
-  '/horizon': [
-    { id: 'themes', label: 'Tell me about these themes', icon: <Eye className="w-4 h-4" />, action: 'prompt', prompt: 'Can you tell me more about the themes emerging on my horizon?' },
-    { id: 'explore', label: 'Help me explore a topic', icon: <Lightbulb className="w-4 h-4" />, action: 'prompt', prompt: "I'd like to explore one of these emerging topics more deeply." },
-    { id: 'scripture', label: 'Connect this to Scripture', icon: <BookOpen className="w-4 h-4" />, action: 'prompt', prompt: 'Can you connect these themes to relevant Scripture passages?' },
-  ],
   '/constellation': [
     { id: 'patterns', label: 'Help me see patterns', icon: <Sparkles className="w-4 h-4" />, action: 'prompt', prompt: 'Can you help me see patterns and connections across my saved insights?' },
     { id: 'deepen', label: 'Deepen an insight', icon: <Lightbulb className="w-4 h-4" />, action: 'prompt', prompt: "I'd like to go deeper on one of my saved insights. Can you help?" },

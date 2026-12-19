@@ -100,7 +100,7 @@ export const CAVEATS: Record<string, Caveat> = {
     id: 'ezra-date',
     title: 'When did Ezra arrive?',
     text:
-      'Ezra 7 says Ezra came to Jerusalem in “the seventh year of King Artaxerxes.” Most scholars take this as Artaxerxes I, giving 458 BC (before Nehemiah in 445 BC). Some argue for Artaxerxes II, which would be 398 BC.',
+      'Ezra 7 says Ezra came to Jerusalem in “the seventh year of King Artaxerxes.” Most scholars take this as Artaxerxes I, giving 458 BC (before Nehemiah in 445 BC). Some argue for Artaxerxes II, which would be 398 BC.', // BSB: Ezra 7:7
   },
   'jesus-birth': {
     id: 'jesus-birth',

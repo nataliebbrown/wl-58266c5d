@@ -175,7 +175,7 @@ export function HomeRhythm({ theme, firstReading }: { theme: HomeTheme; firstRea
           )}
         </p>
         <span className="flex items-center gap-4">
-          <button type="button" onClick={() => navigate('/rhythm', { state: { adjust: true } })} className={`font-medium text-white/75 hover:text-white ${TYPE.body}`}>
+          <button type="button" onClick={() => navigate('/practices/times', { state: { adjust: true } })} className={`font-medium text-white/75 hover:text-white ${TYPE.body}`}>
             Times
           </button>
           <button type="button" data-tour-id="rhythm-edit" onClick={() => navigate('/practices')} className={`font-medium text-white/75 hover:text-white ${TYPE.body}`}>

@@ -39,7 +39,7 @@ describe('beginner Home', () => {
     expect(beginnerPlanFor('pastor_leader').title).toBe('For your own soul first');
   });
 
-  it('checks off the Sophia step once they ask her something', () => {
+  it('checks off the Sophia step once they ask it something', () => {
     const step = BEGINNER_PLANS.new_to_faith.steps.find(s => s.kind === 'sophia')!;
     expect(isStepDone(step)).toBe(false);
     markAskedSophia();

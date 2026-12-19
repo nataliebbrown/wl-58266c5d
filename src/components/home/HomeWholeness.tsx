@@ -16,6 +16,7 @@ import { WholenessFlower } from '@/components/wholeness/WholenessFlower';
 import { WholenessCheckIn, practiceFor } from '@/components/wholeness/WholenessCheckIn';
 import { usePracticeRunner } from '@/components/rhythm/usePracticeRunner';
 import { createPortal } from 'react-dom';
+import { focusLabel } from '@/lib/wholeness/plan';
 import { CardHeading } from './HomeCards';
 import { TYPE, type HomeTheme } from './homeTheme';
 
@@ -131,7 +132,7 @@ export function HomeWholeness({ theme }: { theme: HomeTheme }) {
           {focus ? (
             <>
               <p className={`${TYPE.label}`} style={{ color: theme.portraits.desc }}>
-                {check ? 'Your focus this week' : 'Your focus'}
+                {focusLabel()}
               </p>
               <p className={`font-serif ${TYPE.title}`} style={{ color: theme.card.title }}>
                 {AREAS[focus].name}

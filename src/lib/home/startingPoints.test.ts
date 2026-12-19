@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { STARTING_POINTS, answersFrom, describePersona, suggestedStarts, type PersonaAnswers, type StartId } from './startingPoints';
+import { STARTING_POINTS, answeredAll, answersFrom, describePersona, suggestedStarts, type PersonaAnswers, type StartId } from './startingPoints';
 
 const BACKGROUNDS = ['new_to_faith', 'exploring_faith', 'believer_going_deeper', 'pastor_leader', 'seminary_student'] as const;
 const LEARNING = ['reading_reflection', 'visual_learner', 'conversation_discussion', 'hands_on_interactive', 'connections_patterns'] as const;
@@ -54,5 +54,21 @@ describe('where to begin', () => {
 
   it('falls back sensibly when answers are missing', () => {
     expect(suggestedStarts(answersFrom({}))).toHaveLength(3);
+  });
+
+  it('never claims answers they skipped', () => {
+    // Skipped every question: no reasons about them, just what each one is
+    const none = answersFrom({});
+    expect(answeredAll(none)).toBe(false);
+    const s = suggestedStarts(none, 4);
+    expect(s).toHaveLength(4);
+    s.forEach(x => expect(x.reason).toBe(STARTING_POINTS.find(p => p.id === x.id)!.description));
+    // Only the background given: no reason drawn from the learning, community or season defaults
+    const some = answersFrom({ spiritualBackground: 'believer_going_deeper' });
+    expect(some.missing).toEqual(['learning', 'community', 'season']);
+    const reasons = suggestedStarts(some, 4).map(x => x.reason).join(' ');
+    expect(reasons).not.toMatch(/You learn|You want|You study|on your own/);
+    // All four given: a persona
+    expect(answeredAll(answersFrom({ spiritualBackground: 'pastor_leader', learningStyle: 'visual_learner', communityPreference: 'small_group', currentSeason: 'understand_bible' }))).toBe(true);
   });
 });

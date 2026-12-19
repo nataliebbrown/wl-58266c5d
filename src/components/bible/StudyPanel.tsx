@@ -595,7 +595,7 @@ function CrossRefChips({ refs, onGoToReference }: { refs: CrossRef[]; onGoToRefe
 }
 
 function RefPreview({ ref_, onOpen }: { ref_: CrossRef; onOpen: () => void }) {
-  const passage = useAsync(() => fetchPassage({ book: ref_.book, chapter: ref_.chapter }), [ref_.book, ref_.chapter]);
+  const passage = useAsync(() => fetchPassage({ book: ref_.book, chapter: ref_.chapter }, { translation: 'BSB' }), [ref_.book, ref_.chapter]);
   const verses = passage.data?.verses.filter(v =>
     ref_.verse === undefined ? v.number <= 3 : v.number >= ref_.verse && v.number <= (ref_.endVerse ?? ref_.verse)
   );
@@ -612,6 +612,7 @@ function RefPreview({ ref_, onOpen }: { ref_: CrossRef; onOpen: () => void }) {
             </span>
           ))}
           {ref_.verse === undefined && '…'}
+          <span className="ml-1 text-[10px] text-foreground/35">BSB</span>
         </p>
       )}
       <button type="button" onClick={onOpen} className="mt-1.5 inline-flex items-center gap-1 text-xs text-foreground/55 hover:text-foreground">

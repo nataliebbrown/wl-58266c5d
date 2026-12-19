@@ -57,8 +57,8 @@ export default function Privacy() {
 
             <Section n={2} title="Talking with Sophia">
               <p>
-                Sophia's words are written by Claude, an AI model made by Anthropic. When you send her a message, our server
-                passes it to Anthropic to write her reply. It's the only AI service that writes for Sophia. Anthropic doesn't use
+                Sophia's words are written by Claude, an AI model made by Anthropic. When you send it a message, our server
+                passes it to Anthropic to write its reply. It's the only AI service that writes for Sophia. Anthropic doesn't use
                 what we send to train its models, and keeps requests only for a limited time for safety and abuse monitoring, under
                 its own terms. Each message carries:
               </p>
@@ -71,7 +71,7 @@ export default function Privacy() {
                 <li>the passage, lesson or page you have open, when you ask from there</li>
               </List>
               <p>
-                The first time you talk with her, Sophia asks: “Let Sophia see what you're doing?” Until you say yes, nothing else
+                The first time you talk with it, Sophia asks: “Let Sophia see what you're doing?” Until you say yes, nothing else
                 from the app is sent. If you say yes, each message also carries short notes about:
               </p>
               <List>
@@ -101,10 +101,10 @@ export default function Privacy() {
               <p>
                 Sophia also writes teachings, discoveries, scholar notes, scenes, outlines and threads about Bible passages, and
                 responds to the lesson exercises you work through. These requests go to Anthropic too. When you answer an exercise
-                step or ask her to trace a theme, what you wrote is sent to get her response and isn't kept by us.
+                step or ask it to trace a theme, what you wrote is sent to get its response and isn't kept by us.
               </p>
               <p>
-                What she writes about a passage or a lesson is saved on our server and shared with everyone who opens it. It's written
+                What it writes about a passage or a lesson is saved on our server and shared with everyone who opens it. It's written
                 from the passage alone and never contains anything about you.
               </p>
             </Section>
@@ -120,14 +120,14 @@ export default function Privacy() {
 
             <Section n={5} title="Sophia's voice">
               <p>
-                Sophia's spoken voice is made with OpenAI's voice service. When she reads something aloud (a teaching, a lesson
-                podcast, a TimeWalk scene, her opening words, or one of her replies on “Talk with Sophia”), the words she says are
-                sent to OpenAI to be spoken. Only her own words are ever sent, never yours. OpenAI doesn't use what we send to train
+                Sophia's spoken voice is made with OpenAI's voice service. When it reads something aloud (a teaching, a lesson
+                podcast, a TimeWalk scene, its opening words, or one of its replies on “Talk with Sophia”), the words it says are
+                sent to OpenAI to be spoken. Only its own words are ever sent, never yours. OpenAI doesn't use what we send to train
                 its models, and keeps requests only for a limited time for safety and abuse monitoring, under its own terms.
               </p>
               <p>
-                Recordings of teachings, lessons, scenes and her fixed lines are saved and shared with everyone. A recording of one
-                of her replies to you is saved privately on our server, named by a scramble of the words rather than anything about
+                Recordings of teachings, lessons, scenes and its fixed lines are saved and shared with everyone. A recording of one
+                of its replies to you is saved privately on our server, named by a scramble of the words rather than anything about
                 you, and the app plays it through a private link that stops working after an hour.
               </p>
             </Section>

@@ -1,7 +1,7 @@
 // @ts-nocheck - Deno runtime file, not processed by VS Code TypeScript
 //
 // sophia-constellation: Sophia reads something a person wrote (a journal entry,
-// a chat with her, a study write-up) and says which ways God reveals Himself
+// a chat with it, a study write-up) and says which ways God reveals Himself
 // it reaches toward: what they're thanking Him for, asking of Him, wrestling
 // with, or needing. Only with their permission (asked in the app).
 //

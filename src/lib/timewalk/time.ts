@@ -123,7 +123,7 @@ export const PROMISE_SPANS: PromiseSpan[] = [
     id: 'abraham-nations',
     promise: at('Genesis 12:3', 'Genesis', 12, 3, -1900, 'promised to Abraham, c. 2000–1800 BC'),
     fulfilled: at('Galatians 3:8', 'Galatians', 3, 8, 49, 'Paul writes to the Gentile churches, c. AD 49'),
-    note: '“In you all the families of the earth shall be blessed”: Paul says the gospel was preached to Abraham in this promise.',
+    note: '“All the families of the earth will be blessed through you”: Paul says the gospel was foretold to Abraham in this promise.', // BSB: Genesis 12:3; Galatians 3:8
     reviewed: true,
   },
   {
@@ -137,28 +137,28 @@ export const PROMISE_SPANS: PromiseSpan[] = [
     id: 'psalm-22',
     promise: at('Psalm 22:18', 'Psalms', 22, 18, -990, 'a psalm of David, c. 1000 BC'),
     fulfilled: at('John 19:24', 'John', 19, 24, 31, 'at the cross, AD 30/33'),
-    note: '“They divide my garments among them”: John says the soldiers did this “to fulfill the Scripture”.',
+    note: '“They divide my garments among them”: John says the soldiers did this “to fulfill the Scripture”.', // BSB: Psalm 22:18; John 19:24
     reviewed: true,
   },
   {
     id: 'isaiah-7',
     promise: at('Isaiah 7:14', 'Isaiah', 7, 14, -734, 'Isaiah to King Ahaz, c. 735 BC'),
     fulfilled: at('Matthew 1:22–23', 'Matthew', 1, 22, -5, 'the birth of Jesus, c. 6/4 BC'),
-    note: '“The virgin shall conceive and bear a son, and shall call his name Immanuel.”',
+    note: '“Behold, the virgin will be with child and give birth to a son, and will call Him Immanuel.”', // BSB: Isaiah 7:14
     reviewed: true,
   },
   {
     id: 'micah-5',
     promise: at('Micah 5:2', 'Micah', 5, 2, -710, 'Micah, c. 700 BC'),
     fulfilled: at('Matthew 2:5–6', 'Matthew', 2, 5, -5, 'the birth in Bethlehem, c. 6/4 BC'),
-    note: 'A ruler from Bethlehem, “whose coming forth is from of old”: the scribes quote it to Herod.',
+    note: 'A ruler from Bethlehem, “One whose origins are of old”: the scribes quote it to Herod.', // BSB: Micah 5:2
     reviewed: true,
   },
   {
     id: 'isaiah-53',
     promise: at('Isaiah 53:5', 'Isaiah', 53, 5, -700, 'Isaiah, c. 700 BC'),
     fulfilled: at('1 Peter 2:24', '1 Peter', 2, 24, 31, 'the cross, AD 30/33'),
-    note: '“By his wounds you have been healed”: Peter quotes the servant song of the cross.',
+    note: '“By His stripes you are healed”: Peter quotes the servant song of the cross.', // BSB: 1 Peter 2:24
     caveat: 'Many scholars date Isaiah 40–55 to the exile (6th century BC); either way it was written centuries before the cross.',
     reviewed: true,
   },
@@ -166,14 +166,14 @@ export const PROMISE_SPANS: PromiseSpan[] = [
     id: 'jeremiah-31',
     promise: at('Jeremiah 31:31', 'Jeremiah', 31, 31, -595, 'Jeremiah, c. 600 BC'),
     fulfilled: at('Luke 22:20', 'Luke', 22, 20, 31, 'the Last Supper, AD 30/33'),
-    note: 'A new covenant: “This cup that is poured out for you is the new covenant in my blood.”',
+    note: 'A new covenant: “This cup is the new covenant in My blood, which is poured out for you.”', // BSB: Luke 22:20
     reviewed: true,
   },
   {
     id: 'zechariah-9',
     promise: at('Zechariah 9:9', 'Zechariah', 9, 9, -518, 'Zechariah, c. 520 BC'),
     fulfilled: at('Matthew 21:4–5', 'Matthew', 21, 4, 31, 'Jesus rides into Jerusalem, AD 30/33'),
-    note: 'Your king comes to you, humble and mounted on a donkey.',
+    note: '“See, your King comes to you … humble and riding on a donkey.”', // BSB: Zechariah 9:9
     reviewed: true,
   },
 ];

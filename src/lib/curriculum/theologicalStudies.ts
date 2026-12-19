@@ -61,7 +61,7 @@ export const theologicalStudiesCurriculum: Curriculum = {
 
 This lesson is your first step into the language of the Old Testament. The goal is **orientation, not fluency** — by the end, you will be able to recognize the Hebrew alphabet, understand how Hebrew words are built, and have a foundation of core vocabulary to build on. You do not need any prior knowledge of Hebrew or any external tools beyond what is provided here.
 
-Sophia is available throughout this lesson. If you encounter a concept that feels unclear, use the "Discuss with Sophia" links on the Reflection tab or simply ask her a question in the chat. She can walk you through examples, quiz you on letters, or explain grammar points at your own pace.
+Sophia is available throughout this lesson. If you encounter a concept that feels unclear, use the "Discuss with Sophia" links on the Reflection tab or simply ask it a question in the chat. It can walk you through examples, quiz you on letters, or explain grammar points at your own pace.
 
 ## What You'll Need
 

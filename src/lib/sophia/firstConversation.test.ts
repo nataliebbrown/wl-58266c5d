@@ -31,7 +31,7 @@ describe('a first conversation with Sophia', () => {
     expect(firstConversationAvailable()).toBe(true);
   });
 
-  it('finds the passage she mentioned', () => {
+  it('finds the passage it mentioned', () => {
     expect(findPassage('Start with the **Gospel of Mark**, then read Mark 1 slowly.')?.label).toBe('Mark 1');
     expect(findPassage('As John 3:16 says…')?.ref).toEqual({ book: 'John', chapter: 3, verse: 16 });
     expect(findPassage('Psalm 23 is a good place to rest.')?.ref).toEqual({ book: 'Psalms', chapter: 23 });

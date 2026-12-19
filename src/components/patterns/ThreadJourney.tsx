@@ -9,7 +9,7 @@ import { saveInsight } from '@/lib/insights';
 import { DraftBadge } from '@/components/timewalk/FindCard';
 import { BibleLine } from './BibleLine';
 
-/** The verse (or short range) a stop points to, in the reader's translation */
+/** The verse (or short range) a stop points to, in the BSB */
 export function useVerseText(ref: BibleReference, endVerse?: number) {
   const [text, setText] = useState<string | null | undefined>(undefined);
   useEffect(() => {
@@ -18,7 +18,7 @@ export function useVerseText(ref: BibleReference, endVerse?: number) {
     if (!ref.book || !ref.chapter) return;
     let live = true;
     const last = endVerse ?? ref.verse;
-    fetchPassage({ book: ref.book, chapter: ref.chapter, verse: ref.verse, ...(endVerse ? { endVerse } : {}) })
+    fetchPassage({ book: ref.book, chapter: ref.chapter, verse: ref.verse, ...(endVerse ? { endVerse } : {}) }, { translation: 'BSB' })
       .then(p => {
         if (!live) return;
         const verses = p.verses.filter(v => !ref.verse || (v.number >= ref.verse && v.number <= (last ?? ref.verse)));

@@ -200,7 +200,7 @@ export function SearchOverlay({ isOpen, onClose, initialQuery }: SearchOverlayPr
       }
     }, 5000);
 
-    fetchPassage(ref)
+    fetchPassage(ref, { translation: 'BSB' })
       .then((passage) => {
         if (!cancelled) {
           clearTimeout(timeout);
@@ -565,6 +565,7 @@ function PassagePreview({
         <span className="text-[10px] font-medium uppercase tracking-wider text-foreground/40">
           Passage
         </span>
+        <span className="text-[10px] text-foreground/30">BSB</span>
       </div>
 
       <button
@@ -673,6 +674,7 @@ function VerseSearchResults({
             {verses.length}
           </span>
         )}
+        <span className="text-[10px] text-foreground/30 ml-auto">Search results from the ESV</span>
       </div>
 
       {loading ? (

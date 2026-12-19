@@ -113,7 +113,7 @@ export function HomeHeartToday({
       <section data-testid="home-heart-today" className={card} style={style}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className={`${TYPE.bodyL}`} style={{ color: theme.card.title }}>
-            How are you today?
+            How is your heart today?
           </p>
           {/* Your month waits until today's check-in is done */}
           <button

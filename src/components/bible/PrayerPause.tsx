@@ -7,13 +7,13 @@ import { PrayingHands } from '@/components/icons/PrayingHands';
 
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-/** A reference that opens to show its verse (in the reader's translation), right where it is */
+/** A reference that opens to show its verse (in the BSB), right where it is */
 function Cite({ label, refr }: { label: string; refr: Parameters<typeof fetchPassage>[0] }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState<string | null>(null);
   useEffect(() => {
     if (!open || text) return;
-    fetchPassage(refr)
+    fetchPassage(refr, { translation: 'BSB' })
       .then(p => setText(p.verses.map(v => v.text).join(' ') || p.text))
       .catch(() => setText('Couldn’t load this verse.'));
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps

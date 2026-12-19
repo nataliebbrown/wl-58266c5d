@@ -7,11 +7,13 @@ import { DAY_NAMES, getWholenessProfile, setWholenessProfile, type WholenessProf
 import { useInstall } from '@/lib/app/install';
 import { adaptOn, getLayout, resetLayout, setAdapt } from '@/lib/home/layout';
 import { readingConsent, setReadingConsent } from '@/lib/constellation/notice';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { backupDate, backupFileName, buildBackup, parseBackup, restoreBackup, type Backup } from '@/lib/backup';
+import { detectPlatform, installGuide, installedNote } from '@/lib/app/platform';
+import { readingStats } from '@/lib/readingStats';
 import { useNavigate } from 'react-router-dom';
-import { User, Moon, Sun, RotateCcw, ChevronRight, BookOpen, Heart, GraduationCap, Users, Compass, FileText, Shield, Info } from 'lucide-react';
+import { User, Moon, Sun, RotateCcw, ChevronRight, BookOpen, Heart, GraduationCap, Users, Compass, FileText, Shield, Info, Download, Upload } from 'lucide-react';
 import { getQuizData, setQuizData } from '@/lib/onboardingState';
-import { getReadingHistory } from '@/lib/bibleApi';
 import { getInsightCount } from '@/lib/insights';
 import { useTheme, type Theme } from '@/lib/theme';
 import { getPrayerPause, REMINDER_OPTIONS, setPrayerReminder, type PrayerReminder } from '@/lib/prayerPause';
@@ -239,7 +241,7 @@ export default function Settings() {
     setQuizData(next);
     setQuiz(next);
   };
-  const readingHistory = getReadingHistory();
+  const reading = readingStats();
   const insightCount = getInsightCount();
   const [showResetConfirm, setShowResetConfirm] = useState(false);
 
@@ -279,7 +281,7 @@ export default function Settings() {
             <HomeLayoutRow />
           </div>
 
-          {/* The app in its own window, with an icon in the Dock */}
+          {/* The app on their phone or computer: its own window, or full screen from the Home Screen */}
           <SectionHeader label="Get the app" />
           <div className="rounded-2xl border border-foreground/[0.06] dark:border-wl-olive-300/10 mb-8 overflow-hidden">
             <InstallRow />
@@ -320,19 +322,26 @@ export default function Settings() {
           <div className="rounded-2xl border border-foreground/[0.06] dark:border-wl-olive-300/10 mb-8 overflow-hidden">
             <SettingsRow
               icon={BookOpen}
-              label="Passages Read"
-              value={`${readingHistory.length} passage${readingHistory.length !== 1 ? 's' : ''}`}
+              label="Chapters read"
+              value={
+                reading.chapters
+                  ? `${reading.chapters} chapter${reading.chapters !== 1 ? 's' : ''} of Scripture${reading.days ? `, over ${reading.days} day${reading.days !== 1 ? 's' : ''}` : ''}`
+                  : 'None yet. A chapter counts after a minute or so in the Bible.'
+              }
             />
+            {/* Saved insights live in the constellation */}
             <SettingsRow
               icon={Heart}
-              label="Saved Insights"
-              value={`${insightCount} insight${insightCount !== 1 ? 's' : ''}`}
+              label="Saved insights"
+              value={`${insightCount} insight${insightCount !== 1 ? 's' : ''}, kept in your constellation`}
+              onClick={() => navigate('/constellation', { state: { tab: 'insights' } })}
             />
           </div>
 
           {/* Data */}
           <SectionHeader label="Data" />
           <div className="rounded-2xl border border-foreground/[0.06] dark:border-wl-olive-300/10 mb-8 overflow-hidden">
+            <BackupRows />
             {!showResetConfirm ? (
               <SettingsRow
                 icon={RotateCcw}
@@ -395,14 +404,14 @@ export default function Settings() {
   );
 }
 
-/** Whether Sophia may see what they're doing in the app (asked once in her chats; off until they say yes) */
+/** Whether Sophia may see what they're doing in the app (asked once in its chats; off until they say yes) */
 function AppAwareRow() {
   const [on, setOn] = useState(() => appAwareOn());
   return (
     <div className="flex items-center gap-3 px-4 py-3.5">
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-foreground">Let Sophia see what you’re doing</p>
-        <p className="text-xs text-muted-foreground">Today’s reading, what you’ve read, your lesson and studies, your intention, your practices, your check-ins (and the note you add), your church and small group and the verses you’re memorizing, so she can help without asking. Your journal is only shared if you let her notice what you write. Off until you say yes.</p>
+        <p className="text-xs text-muted-foreground">Today’s reading, what you’ve read, your lesson and studies, your intention, your practices, your check-ins (and the note you add), your church and small group and the verses you’re memorizing, so it can help without asking. Your journal is only shared if you let it notice what you write. Off until you say yes.</p>
       </div>
       <div role="radiogroup" aria-label="Let Sophia see what you’re doing" className="inline-flex shrink-0 rounded-full border border-foreground/10 p-0.5">
         {([true, false] as const).map(v => (
@@ -432,7 +441,7 @@ function NoticingRow() {
     <div className="flex items-center gap-3 px-4 py-3.5">
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-foreground">Let Sophia notice what you write</p>
-        <p className="text-xs text-muted-foreground">She reads your journal, reflections and chats for the ways of God they reach toward, so your sky reflects them.</p>
+        <p className="text-xs text-muted-foreground">Sophia reads your journal, reflections and chats for the ways of God they reach toward, so your sky reflects them.</p>
       </div>
       <div role="radiogroup" aria-label="Let Sophia notice what you write" className="inline-flex shrink-0 rounded-full border border-foreground/10 p-0.5">
         {([true, false] as const).map(v => (
@@ -520,36 +529,126 @@ function ThemeRow() {
   );
 }
 
-/** Install Wholelicity: Chrome's own dialog, or how to add it in Safari */
+/** Install Wholelicity: the browser's own dialog where it has one, or the steps for this device and browser */
 function InstallRow() {
-  const { installed, canPrompt, browser, install } = useInstall();
+  const { installed, canPrompt, install } = useInstall();
+  const platform = detectPlatform();
+  const guide = installGuide(platform);
   return (
-    <div className="flex items-start gap-3.5 px-4 py-3.5">
+    <div className="flex items-start gap-3.5 px-4 py-3.5" data-testid="install-row">
       <img src="/icons/icon-192.png" alt="" className="size-10 shrink-0 rounded-[10px]" />
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium text-foreground">{installed ? 'You’re in the Wholelicity app' : 'Wholelicity on your Mac'}</p>
+        <p className="text-sm font-medium text-foreground">{installed ? 'You’re in the Wholelicity app' : guide.title}</p>
         {installed ? (
-          <p className="text-xs text-muted-foreground">It opens in its own window, with its icon in your Dock.</p>
-        ) : canPrompt ? (
-          <>
-            <p className="text-xs text-muted-foreground">Open it from your Dock in its own window, like any other app.</p>
-            <button type="button" onClick={() => install()} className="mt-3 rounded-full bg-foreground px-4 py-1.5 text-[13px] font-medium text-background transition-opacity hover:opacity-90">
-              Install Wholelicity
-            </button>
-          </>
-        ) : browser === 'safari' ? (
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            In Safari, choose <span className="font-medium text-foreground/80">File › Add to Dock</span> (macOS Sonoma or later). Wholelicity then opens in its own window from your Dock.
-          </p>
-        ) : browser === 'chromium' ? (
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            In Chrome, click the install icon at the right of the address bar, or open the <span className="font-medium text-foreground/80">⋮ menu › Cast, save, and share › Install page as app</span>.
-          </p>
+          <p className="text-xs text-muted-foreground">{installedNote(platform.device)}</p>
         ) : (
-          <p className="text-xs leading-relaxed text-muted-foreground">This browser can’t install apps on a Mac. Open Wholelicity in Safari or Chrome to add it to your Dock.</p>
+          <>
+            <p className="text-xs text-muted-foreground">{guide.blurb}</p>
+            {canPrompt && (
+              <button type="button" onClick={() => install()} className="mt-3 rounded-full bg-foreground px-4 py-1.5 text-[13px] font-medium text-background transition-opacity hover:opacity-90">
+                Install Wholelicity
+              </button>
+            )}
+            {!canPrompt && guide.steps.length > 0 && (
+              <ol className="mt-2 list-decimal space-y-1 pl-4 text-xs leading-relaxed text-muted-foreground">
+                {guide.steps.map(step => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            )}
+            {!canPrompt && guide.instead && <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{guide.instead}</p>}
+          </>
         )}
       </div>
     </div>
+  );
+}
+
+/** Download everything on this device as one file, or put a backup back */
+function BackupRows() {
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+  const [pending, setPending] = useState<Backup | null>(null);
+
+  const download = () => {
+    try {
+      const backup = buildBackup();
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = backupFileName();
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setMessage({ kind: 'ok', text: 'Your backup is downloading. Keep it somewhere safe, like your files or cloud storage.' });
+    } catch {
+      setMessage({ kind: 'error', text: 'The backup couldn’t be made just now. Please try again.' });
+    }
+  };
+
+  const pick = async (file: File | undefined) => {
+    setPending(null);
+    if (!file) return;
+    try {
+      const parsed = parseBackup(await file.text());
+      if ('backup' in parsed) {
+        setPending(parsed.backup);
+        setMessage(null);
+      } else setMessage({ kind: 'error', text: parsed.message });
+    } catch {
+      setMessage({ kind: 'error', text: 'This file couldn’t be read. Please choose a Wholelicity backup file (it ends in .json).' });
+    }
+  };
+
+  const restore = () => {
+    if (!pending) return;
+    if (restoreBackup(pending)) {
+      // A full reload, so everything the app holds in memory comes from the backup
+      window.location.reload();
+    } else {
+      setPending(null);
+      setMessage({ kind: 'error', text: 'The backup couldn’t be restored, because this browser’s storage is full. Nothing on this device was changed.' });
+    }
+  };
+
+  return (
+    <>
+      <SettingsRow icon={Download} label="Download a backup" value="Your journal, highlights, notes, check-ins and progress, in one file" onClick={download} />
+      <SettingsRow icon={Upload} label="Restore from a backup" value="Put back everything from a backup file" onClick={() => fileInput.current?.click()} />
+      <input
+        ref={fileInput}
+        type="file"
+        accept="application/json,.json"
+        className="hidden"
+        aria-label="Choose a backup file"
+        data-testid="restore-file"
+        onChange={e => {
+          void pick(e.target.files?.[0]);
+          e.target.value = '';
+        }}
+      />
+      {pending && (
+        <div className="px-4 py-4" role="alertdialog" aria-label="Restore from a backup">
+          <p className="mb-3 text-sm text-foreground/70">This replaces what’s on this device with the backup from {backupDate(pending)}.</p>
+          <div className="flex gap-2">
+            <button type="button" onClick={restore} className="flex-1 rounded-xl bg-foreground py-2 text-sm font-medium text-background transition-opacity hover:opacity-90">
+              Restore
+            </button>
+            <button type="button" onClick={() => setPending(null)} className="flex-1 rounded-xl border border-foreground/10 py-2 text-sm font-medium text-foreground/60 transition-colors hover:bg-foreground/[0.03]">
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+      {message && (
+        <p role={message.kind === 'error' ? 'alert' : 'status'} className={`px-4 pb-3 text-[12px] leading-relaxed ${message.kind === 'error' ? 'text-destructive' : 'text-foreground/55'}`}>
+          {message.text}
+        </p>
+      )}
+      <p className="px-4 pb-3 text-[12px] leading-relaxed text-foreground/45">Everything you keep in Wholelicity lives only in this browser. A backup now and then keeps it safe if you clear your browser or change devices.</p>
+    </>
   );
 }
 
@@ -607,7 +706,7 @@ function CheckInRow() {
   return (
     <div className="px-4 py-3.5">
       <p className="text-sm font-medium text-foreground">How is your heart today?</p>
-      <p className="text-xs text-muted-foreground">Each day you can tell Sophia how your heart is, and how you’re feeling about God. It shapes how she and the app show up for you. Your check-ins are kept on this device, and Sophia only sees them if you let her see what you’re doing.</p>
+      <p className="text-xs text-muted-foreground">Each day you can tell Sophia how your heart is, and how you’re feeling about God. It shapes how Sophia and the app show up for you. Your check-ins are kept on this device, and Sophia only sees them if you let her see what you’re doing.</p>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button type="button" onClick={() => setMonth(true)} className="rounded-full border border-foreground/15 px-3.5 py-1.5 text-[13px] text-foreground/80 hover:bg-foreground/[0.04]">
           Your month

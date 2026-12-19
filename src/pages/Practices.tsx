@@ -13,7 +13,7 @@ import { dateKey, getActivities, removeActivity } from '@/lib/activityLog';
 import { PRACTICES, checkIn, getPractice, getRhythm, isDoneThisWeek, isPracticeDone, orderForTime, type Practice } from '@/lib/today/practices';
 import { useTimePeriod } from '@/lib/timeAwareness';
 import { getTimes, rhythmByTime } from '@/lib/today/rhythmTimes';
-import { askAgain, journeyStatus, removeJourneyThisWeek, setPlace, weekItems, weekSuggestion, type WeekItem } from '@/lib/wholeness/plan';
+import { askAgain, focusLabel, journeyStatus, removeJourneyThisWeek, setPlace, weekItems, weekSuggestion, type WeekItem } from '@/lib/wholeness/plan';
 import { PlaceMenu } from '@/components/practices/PlaceMenu';
 import { WeekSuggestionBox } from '@/components/practices/WeekSuggestionBox';
 import { AREAS, LIVE_WHOLE, type AreaId } from '@/lib/wholeness/areas';
@@ -230,7 +230,7 @@ export default function Practices() {
               <p className="text-[15px] font-semibold text-foreground/90">Your practices</p>
               <span className="flex items-center gap-4">
                 {!editingMine && (
-                  <button type="button" onClick={() => navigate('/rhythm', { state: { adjust: true, from: '/practices' } })} className="inline-flex items-center gap-1.5 text-[13px] text-foreground/55 hover:text-foreground">
+                  <button type="button" onClick={() => navigate('/practices/times', { state: { adjust: true, from: '/practices' } })} className="inline-flex items-center gap-1.5 text-[13px] text-foreground/55 hover:text-foreground">
                     <Clock className="size-3.5" /> Times
                   </button>
                 )}
@@ -246,7 +246,7 @@ export default function Practices() {
             {focus && (
               <p className="mb-3 flex items-center gap-2 px-4 text-[13px] text-foreground/55">
                 <span className="size-2 rounded-full" style={{ background: AREAS[focus].colour }} aria-hidden />
-                Your focus this week: {AREAS[focus].name}
+                {focusLabel()}: {AREAS[focus].name}
               </p>
             )}
             <div className="mb-3 px-4">

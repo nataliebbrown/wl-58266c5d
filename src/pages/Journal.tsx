@@ -6,7 +6,7 @@
 // where it's stored. On phones it's one column at a time.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   BookMarked,
   BookOpen,
@@ -20,6 +20,7 @@ import {
   CalendarRange,
   HandHeart,
   Hash,
+  Highlighter,
   Inbox,
   Lightbulb,
   NotebookPen,
@@ -45,10 +46,15 @@ import { CheckInDetail, CheckInsList } from '@/components/wholeness/JournalCheck
 import { PeopleList, PersonDetail } from '@/components/wholeness/JournalPeople';
 import { WholenessCheckIn } from '@/components/wholeness/WholenessCheckIn';
 import { CheckInMonth } from '@/components/checkin/CheckInMonth';
+import { HighlightDetail, HighlightsList, useHighlights } from '@/components/journal/JournalHighlights';
+import { DEEPER_WALK_LOADED, deeperWalkContentLoaded, loadDeeperWalkContent } from '@/lib/curriculum/deeperWalkContent';
 import { folderAndChildren, getFolders, getMeta, getTrash } from '@/lib/journal/organize';
 import { dateKey } from '@/lib/activityLog';
 import { JournalLinksContext } from '@/components/journal/editor/links';
 import type { Curriculum, Lesson } from '@/types/curriculum';
+
+/** The journal's one-time note about backups, once dismissed */
+const BACKUP_NOTE_KEY = 'wl-journal-backup-note';
 
 const COLLECTION_ICON: Record<CollectionId, LucideIcon> = {
   all: Inbox,
@@ -95,7 +101,10 @@ export default function Journal() {
   const desktop = useMediaQuery('(min-width: 1024px)');
   const state = location.state as { entryId?: string; tab?: string } | null;
 
-  const curriculum = useMemo(() => getCurriculumForUser(getQuizData()), []);
+  // Deeper Walk lessons load on demand: load them when the journal has lessons in it, so their
+  // reflection questions show beside the answers
+  const [contentVersion, setContentVersion] = useState(0);
+  const curriculum = useMemo(() => getCurriculumForUser(getQuizData()), [contentVersion]); // eslint-disable-line react-hooks/exhaustive-deps
   const lessonMap = useMemo(() => buildLessonMap(curriculum), [curriculum]);
   const lessonData = useCallback((id: string) => {
     const l = lessonMap.get(id);
@@ -104,7 +113,34 @@ export default function Journal() {
 
   const [version, setVersion] = useState(0);
   const refresh = useCallback(() => setVersion(v => v + 1), []);
-  const items = useMemo(() => getJournalItems(id => lessonMap.get(id)?.title), [lessonMap, version]); // eslint-disable-line react-hooks/exhaustive-deps
+  const items = useMemo(() => getJournalItems(id => lessonMap.get(id)?.title, id => lessonMap.get(id)?.reflectionQuestions), [lessonMap, version]); // eslint-disable-line react-hooks/exhaustive-deps
+  const hasLessons = items.some(i => i.kind === 'lesson' || i.kind === 'reflection');
+  useEffect(() => {
+    if (!hasLessons || deeperWalkContentLoaded()) return;
+    const on = () => setContentVersion(v => v + 1);
+    window.addEventListener(DEEPER_WALK_LOADED, on);
+    loadDeeperWalkContent().catch(() => {});
+    return () => window.removeEventListener(DEEPER_WALK_LOADED, on);
+  }, [hasLessons]);
+  const highlights = useHighlights();
+  const [highlightId, setHighlightId] = useState<string | null>(null);
+  const navigate = useNavigate();
+  // A one-time note: everything lives on this device, so a backup now and then keeps it safe
+  const [backupNote, setBackupNote] = useState(() => {
+    try {
+      return localStorage.getItem(BACKUP_NOTE_KEY) !== '1';
+    } catch {
+      return false;
+    }
+  });
+  const dismissBackupNote = () => {
+    setBackupNote(false);
+    try {
+      localStorage.setItem(BACKUP_NOTE_KEY, '1');
+    } catch {
+      /* storage unavailable */
+    }
+  };
   useEffect(() => {
     window.addEventListener('journal:changed', refresh);
     window.addEventListener('focus', refresh);
@@ -117,8 +153,10 @@ export default function Journal() {
   const [collection, setCollection] = useState<CollectionId>(() => (state?.tab === 'portraits' ? 'portraits' : 'all'));
   const [query, setQuery] = useState('');
   /** A sidebar choice beyond the collections: a #tag, a folder, a book, the book list, or Recently deleted */
-  type Filter = { kind: 'tag'; tag: string } | { kind: 'folder'; id: string } | { kind: 'book'; book: string } | { kind: 'books' } | { kind: 'trash' } | { kind: 'checkins' } | { kind: 'people' } | null;
-  const [filter, setFilter] = useState<Filter>(() => (state?.tab === 'checkins' ? { kind: 'checkins' } : state?.tab === 'people' ? { kind: 'people' } : null));
+  type Filter = { kind: 'tag'; tag: string } | { kind: 'folder'; id: string } | { kind: 'book'; book: string } | { kind: 'books' } | { kind: 'trash' } | { kind: 'checkins' } | { kind: 'people' } | { kind: 'highlights' } | null;
+  const [filter, setFilter] = useState<Filter>(() =>
+    state?.tab === 'checkins' ? { kind: 'checkins' } : state?.tab === 'people' ? { kind: 'people' } : state?.tab === 'highlights' ? { kind: 'highlights' } : null,
+  );
   const [personId, setPersonId] = useState<string | null>(null);
   /** Check-ins: the week open, the month view, and the weekly check-in */
   const [checkWeek, setCheckWeek] = useState<string | null>(null);
@@ -184,6 +222,8 @@ export default function Journal() {
                 ? 'Check-ins'
                 : filter?.kind === 'people'
                   ? 'People'
+                  : filter?.kind === 'highlights'
+                    ? 'Highlights'
                 : COLLECTIONS.find(c => c.id === collection)?.label;
   // Pinned entries first, then by when
   const groups = useMemo(() => {
@@ -191,7 +231,7 @@ export default function Journal() {
     const rest = shown.filter(i => !meta[i.key]?.pinned);
     return [...(pinned.length ? [{ label: 'Pinned', items: pinned }] : []), ...groupByDate(rest)];
   }, [shown, meta]);
-  const special = filter?.kind === 'books' || filter?.kind === 'trash' || filter?.kind === 'checkins' || filter?.kind === 'people';
+  const special = filter?.kind === 'books' || filter?.kind === 'trash' || filter?.kind === 'checkins' || filter?.kind === 'people' || filter?.kind === 'highlights';
   const chooseFilter = (f: Filter) => {
     setFilter(f);
     setQuery('');
@@ -273,6 +313,7 @@ export default function Journal() {
           [
             ['people', 'People', Users],
             ['checkins', 'Check-ins', CalendarHeart],
+            ['highlights', 'Highlights', Highlighter],
             ['books', 'By book', Library],
             ['trash', 'Recently deleted', Trash2],
           ] as const
@@ -289,6 +330,7 @@ export default function Journal() {
                 <Icon className={`size-4 shrink-0 ${on ? 'text-[#3977C4] dark:text-[#79A4D8]' : 'text-foreground/50'}`} />
                 <span className="flex-1 truncate">{label}</span>
                 {kind === 'trash' && trash.length > 0 && <span className="text-[12px] tabular-nums text-foreground/45">{trash.length}</span>}
+                {kind === 'highlights' && highlights.length > 0 && <span className="text-[12px] tabular-nums text-foreground/45">{highlights.length}</span>}
               </button>
             </li>
           );
@@ -418,11 +460,33 @@ export default function Journal() {
           ))}
         </div>
       )}
+      {backupNote && items.length > 0 && (
+        <div role="note" className="mx-4 mb-3 flex items-start gap-2 rounded-xl border border-foreground/10 bg-foreground/[0.03] px-3 py-2.5">
+          <p className="flex-1 text-[12.5px] leading-snug text-foreground/70">
+            Your journal is kept on this device. Download a backup from{' '}
+            <button type="button" onClick={() => navigate('/settings')} className="font-medium text-foreground underline underline-offset-2">
+              Settings
+            </button>{' '}
+            now and then, so nothing is lost if you clear your browser or change devices.
+          </p>
+          <button type="button" onClick={dismissBackupNote} aria-label="Dismiss" className="-mr-1 rounded-full p-0.5 text-foreground/45 hover:text-foreground">
+            <X className="size-3.5" />
+          </button>
+        </div>
+      )}
       <div className="home-scroll flex-1 overflow-y-auto px-2 pb-3">
         {filter?.kind === 'books' ? (
           <BookPicker items={items} onPick={book => chooseFilter({ kind: 'book', book })} />
         ) : filter?.kind === 'trash' ? (
           <TrashList trash={trash} />
+        ) : filter?.kind === 'highlights' ? (
+          <HighlightsList
+            selected={highlightId}
+            onSelect={id => {
+              setHighlightId(id);
+              setPane('page');
+            }}
+          />
         ) : filter?.kind === 'people' ? (
           <PeopleList
             selected={personId}
@@ -501,7 +565,15 @@ export default function Journal() {
           const k = open?.type === 'item' ? open.key : open?.type === 'today' ? `note:${todayPageId()}` : open?.type === 'new-note' ? `note:${open.id}` : null;
           return k && (open?.type !== 'item' || openItemObj) ? <PageToolbar itemKey={k} pinned={!!meta[k]?.pinned} folder={meta[k]?.folder} folders={folders} /> : null;
         })()}
-        {filter?.kind === 'people' ? (
+        {filter?.kind === 'highlights' ? (
+          <HighlightDetail
+            id={highlightId}
+            onRemoved={() => {
+              setHighlightId(null);
+              setPane('list');
+            }}
+          />
+        ) : filter?.kind === 'people' ? (
           <PersonDetail id={personId} onRemoved={() => setPersonId(null)} />
         ) : filter?.kind === 'checkins' ? (
           <CheckInDetail id={checkWeek} />

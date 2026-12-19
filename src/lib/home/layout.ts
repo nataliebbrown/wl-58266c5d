@@ -21,7 +21,7 @@ export type Preset = 'simple' | 'balanced' | 'everything';
 export const CARD_INFO: Record<CardId, { name: string; about: string }> = {
   path: { name: 'Your learning path', about: 'Where you are in Learn' },
   intention: { name: 'Your intention', about: 'What God is inviting you into this season' },
-  wholeness: { name: 'Living whole', about: 'Your focus this week, and the parts of your life before God' },
+  wholeness: { name: 'Living whole', about: 'Your focus, and the parts of your life before God' },
   word: { name: 'Word of the day', about: 'A Hebrew or Greek word, and what it shows about God' },
   study: { name: 'Continue your study', about: 'Pick up a study where you left it' },
   continue: { name: 'Continue reading', about: 'Back to where you were in the Bible' },

@@ -409,7 +409,7 @@ export default function Chat() {
                   />
                 ) : (
                   <>
-                    {/* Never an empty bubble (her reply shows as it arrives) */}
+                    {/* Never an empty bubble (its reply shows as it arrives) */}
                     {messages.filter(m => m.role === 'user' || m.content.trim()).map((message, index) => (
                       <ChatMessage
                         key={message.id}

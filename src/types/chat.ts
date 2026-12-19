@@ -4,7 +4,7 @@ export interface Message {
   content: string;
   createdAt: Date;
   isSavedInsight?: boolean;
-  /** Sophia's signature on her reply, so it can be read aloud in her voice (sophia-voice) */
+  /** Sophia's signature on its reply, so it can be read aloud in its voice (sophia-voice) */
   sig?: string;
 }
 

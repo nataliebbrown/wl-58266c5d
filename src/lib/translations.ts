@@ -114,6 +114,8 @@ function verseText(content: unknown[] | undefined): string {
 export async function fetchVerse(translationId: string, book: string, chapter: number, verse: number): Promise<string | null> {
   if (translationId === 'ESV') {
     const passage = await fetchPassage({ book, chapter });
+    // If the ESV was unavailable, fetchPassage fell back to the BSB: don't show that under the ESV's name
+    if (passage.copyright !== '(ESV)') return null;
     return passage.verses.find(v => v.number === verse)?.text ?? null;
   }
   const data = await loadChapter(translationId, book, chapter);

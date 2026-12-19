@@ -42,7 +42,7 @@ const CHAPTER_CONNECTIONS: Record<string, ChapterConnection[]> = {
   ],
   'Exodus|3': [
     { book: 'Isaiah', chapter: 6, label: 'Isaiah 6', connectionType: 'thematic', reason: 'Moses encounters God\'s holiness at the burning bush in Exodus 3. Isaiah encounters it in the temple — "Holy, holy, holy." Both are undone, both are sent. These are companion stories of divine calling.' },
-    { book: 'John', chapter: 8, label: 'John 8', connectionType: 'cross-reference', reason: 'God reveals His name as "I AM" in Exodus 3. In John 8, Jesus says "Before Abraham was, I AM" — claiming that same name and causing an uproar. The burning bush and John 8 are connected by the same sacred name.' },
+    { book: 'John', chapter: 8, label: 'John 8', connectionType: 'cross-reference', reason: 'God reveals His name as "I AM" in Exodus 3. In John 8, Jesus says, "Truly, truly, I tell you, before Abraham was born, I am!" (John 8:58), claiming that same name and causing an uproar. The burning bush and John 8 are connected by the same sacred name.' },
     { book: 'Acts', chapter: 7, label: 'Acts 7', connectionType: 'cross-reference', reason: 'Stephen retells the Exodus 3 story in his sermon, connecting Moses\' burning bush encounter to the larger pattern of God working through rejected leaders — pointing ultimately to Jesus.' },
   ],
   'Exodus|14': [

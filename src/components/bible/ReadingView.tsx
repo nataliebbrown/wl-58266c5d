@@ -648,7 +648,7 @@ export function ReadingView({
     return () => cancelAnimationFrame(id);
   }, [chapters, initialLoading, showDiscovery]);
 
-  // While Sophia writes, keep the passage she's writing about in view
+  // While Sophia writes, keep the passage it's writing about in view
   const pendingKey = pendingFocus ? `${pendingFocus.chapter}:${pendingFocus.start}` : '';
   useEffect(() => {
     if (!pendingKey || initialLoading) return;

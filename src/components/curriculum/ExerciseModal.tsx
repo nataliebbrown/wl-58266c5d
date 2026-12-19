@@ -66,7 +66,7 @@ function PassagePanel({ refText, onWord }: { refText: string; onWord: (w: string
   const [showOriginal, setShowOriginal] = useState(false);
   useEffect(() => {
     if (!ref) return;
-    fetchPassage(ref)
+    fetchPassage(ref, { translation: 'BSB' })
       .then(p => setText(p.verses.length ? p.verses.map(v => `${v.number} ${v.text}`).join(' ') : p.text))
       .catch(() => setText('Couldn’t load this passage.'));
   }, [ref]);

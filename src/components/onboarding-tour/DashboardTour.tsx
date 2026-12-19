@@ -12,6 +12,8 @@ import { useDarkMode } from '@/components/layout/DarkModeContext';
 /** Sophia reads the welcome aloud. Off for now; set to true to bring it back. */
 const SPEAK_GREETING = false;
 import { WELCOME_BACKDROP } from '@/components/home/homeTheme';
+import { getQuizData } from '@/lib/onboardingState';
+import { answeredAll, answersFrom } from '@/lib/home/startingPoints';
 
 const NoiseOrb = lazy(() => import('@/components/NoiseOrb'));
 
@@ -31,7 +33,7 @@ interface DashboardTourProps {
   chooserFull?: boolean;
   /** The cards to visit, in order (cards not on the page are skipped) */
   order?: readonly TourStepId[];
-  /** Sophia's words for a card, in place of her usual ones */
+  /** Sophia's words for a card, in place of its usual ones */
   messages?: Partial<Record<TourStepId, string>>;
   /** How it ends: Sophia asking what's next (all choices as equal outline buttons), beside a card, or centered under the header when `at` is left out */
   ending?: { at?: TourStepId; text: string; choices: { label: string; action: string }[] };
@@ -233,7 +235,12 @@ export function DashboardTour({
   const greeting = getGreeting(spiritualBackground);
   const introText = `I'm Sophia. ${greeting.intro}`;
   // With a chooser, Sophia invites them to pick where to begin (the tour is offered on Home instead)
-  const tourPromptText = chooser ? 'I’ve picked a few places to begin that I think will fit you.' : greeting.tourPrompt;
+  // Only claim the places fit them when they told us about themselves (not after "I'll personalize later")
+  const tourPromptText = chooser
+    ? answeredAll(answersFrom(getQuizData()))
+      ? 'I’ve picked a few places to begin that I think will fit you.'
+      : 'Here are a few places you could begin.'
+    : greeting.tourPrompt;
   const fullGreeting = `${introText} ${tourPromptText}`;
   const finale = getFinale(spiritualBackground);
   // The cards this tour visits: only those on the page (checked once Home has drawn them)
@@ -435,7 +442,7 @@ export function DashboardTour({
             // Shared with the veteran's welcome letter, so the two match at every time of day
             style={WELCOME_BACKDROP}
           >
-            {/* Sophia on the left, her welcome beside her */}
+            {/* Sophia on the left, its welcome beside it */}
             {/* Slides up and away when the persona view takes the whole screen */}
             <motion.div
               // Clipped only while sliding, so Sophia's glow isn't cut off at rest
@@ -547,7 +554,7 @@ export function DashboardTour({
               </AnimatePresence>
             </motion.div>
             </div>
-            {/* Between her welcome and where to begin */}
+            {/* Between its welcome and where to begin */}
             {chooser && <div aria-hidden className={`mb-12 h-px w-full bg-foreground/15 transition-opacity duration-500 ${showWelcomeButtons ? 'opacity-100' : 'opacity-0'}`} />}
             </motion.div>
             {chooser && (

@@ -1,8 +1,8 @@
 // @ts-nocheck - Deno runtime file, not processed by VS Code TypeScript
 //
 // sophia-thread: someone asks Sophia to trace an image or idea through the Bible ("water",
-// "the temple"). She returns a short thread of passages in Bible order, each with a note, and
-// what the thread shows about God. If it isn't a genuine thread in Scripture, she says so
+// "the temple"). It returns a short thread of passages in Bible order, each with a note, and
+// what the thread shows about God. If it isn't a genuine thread in Scripture, it says so
 // instead of forcing one.
 //
 // POST { topic } -> { thread: { title, summary, aboutGod, points: [{ book, chapter, verse, endVerse?, note }] } }

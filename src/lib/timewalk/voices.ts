@@ -39,7 +39,7 @@ export const OUTSIDE_VOICES: OutsideVoice[] = [
     date: 'c. 1800–1750 BC',
     quote: 'Harran · Nahur',
     translation: 'Place names in the letters',
-    note: 'No inscription outside the Bible names Abraham, but the world of Genesis is well attested: thousands of tablets from Mari on the Euphrates mention the towns of Harran and Nahur, the region where Abraham’s family settled (compare “the city of Nahor”).',
+    note: 'No inscription outside the Bible names Abraham, but the world of Genesis is well attested: thousands of tablets from Mari on the Euphrates mention the towns of Harran and Nahur, the region where Abraham’s family settled (compare “Nahor’s hometown”).', // BSB: Genesis 24:10
     refs: [ref('Genesis 11:31', 'Genesis', 11, 31), ref('Genesis 24:10', 'Genesis', 24, 10)],
     reviewed: true,
   },

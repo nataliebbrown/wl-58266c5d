@@ -8,7 +8,7 @@ const order = (r: BibleReference) => BIBLE_BOOKS.findIndex(b => b.name === r.boo
 
 /**
  * Under a reply from Sophia that draws on passages across the Bible: where they sit, joined in
- * order from Genesis to Revelation. Shown when she cites at least three passages from two or more books.
+ * order from Genesis to Revelation. Shown when it cites at least three passages from two or more books.
  */
 export function CitedArcs({ text, onOpen, compact = false }: { text: string; onOpen?: (ref: BibleReference) => void; compact?: boolean }) {
   const cited = citedPassages(text);

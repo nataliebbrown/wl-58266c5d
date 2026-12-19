@@ -1,9 +1,9 @@
 // ============ Talk with Sophia: a first conversation ============
 //
 // Where "Talk with Sophia" leads. A quiet space where Sophia speaks first, with a question shaped by
-// their answers, read aloud in her voice with the words on screen. They answer with a tap, by typing
-// or by speaking; she replies (aloud too), and after a couple of exchanges offers where to go next:
-// a passage she mentioned, the full Chat with this conversation, or Home. Anything she says can be
+// their answers, with the words on screen (read aloud in its voice too, once they turn it on). They
+// answer with a tap, by typing or by speaking; it replies, and after a couple of exchanges offers where to go next:
+// a passage it mentioned, the full Chat with this conversation, or Home. Anything it says can be
 // kept as a star in their Constellation, a moment inside the conversation, not an ending.
 
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -24,7 +24,7 @@ import { findPassage, openingFor, queueTalkTour, setVoiceOn, sophiaVoice, voiceO
 
 const NoiseOrb = lazy(() => import('@/components/NoiseOrb'));
 
-/** After this many of her replies, she offers where to go next */
+/** After this many of its replies, it offers where to go next */
 const NEXT_AFTER = 2;
 
 export default function FirstConversation() {
@@ -70,7 +70,7 @@ export default function FirstConversation() {
     await sendMessage(t, id);
   };
 
-  // ---- Her voice: read aloud, words on screen ----
+  // ---- Its voice: off until they turn it on; the words are always on screen ----
   const [voice, setVoice] = useState(() => voiceOn());
   const [speaking, setSpeaking] = useState<string | null>(null);
   const [preparing, setPreparing] = useState<string | null>(null);
@@ -104,7 +104,8 @@ export default function FirstConversation() {
     },
     [opening.key, stop]
   );
-  // Each of her messages is read once, as soon as it can be (the opening on arrival, replies once signed)
+  // With its voice on, each of its messages is read once, as soon as it can be (the opening on arrival,
+  // replies once signed). With it off, nothing plays unless they tap "Hear Sophia".
   useEffect(() => {
     if (!voice) return;
     const last = messages[messages.length - 1];
@@ -114,7 +115,7 @@ export default function FirstConversation() {
     say(last);
   }, [messages, isTyping, voice, say]);
 
-  // ---- Keeping something she said: a star, right here ----
+  // ---- Keeping something it said: a star, right here ----
   const [kept, setKept] = useState<Record<string, boolean>>({});
   const [firstStar, setFirstStar] = useState<string | null>(null);
   const keep = (m: Message) => {
@@ -170,8 +171,9 @@ export default function FirstConversation() {
                 }}
                 className={`flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 text-white/85 hover:bg-white/15 ${TYPE.small}`}
                 aria-pressed={voice}
+                title={voice ? 'Sophia’s replies are read aloud. Tap to turn its voice off.' : 'Turn on to hear Sophia’s replies read aloud.'}
               >
-                {voice ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />} Sophia’s voice {voice ? 'on' : 'off'}
+                {voice ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />} {voice ? 'Sophia’s voice is on' : 'Hear Sophia’s voice'}
               </button>
               <button type="button" onClick={goHome} className={`rounded-full bg-white/10 px-3.5 py-1.5 text-white/85 hover:bg-white/15 ${TYPE.small}`}>
                 Not now
@@ -200,7 +202,7 @@ export default function FirstConversation() {
                       {m.content ? renderSophiaMarkdown(m.content, { onPassageClick: ref => navigate('/bible', { state: { initialReference: ref } }) }) : null}
                     </div>
                   )}
-                  {/* Hear it again, and (her replies) keep it */}
+                  {/* Hear it again, and (its replies) keep it */}
                   {m.content && !(isTyping && i === messages.length - 1) && (
                     <div className={`mt-2 flex items-center gap-4 ${m.id === openingMsg.current.id ? 'justify-center' : ''}`}>
                       {(m.id === openingMsg.current.id || m.sig) && (

@@ -871,8 +871,8 @@ export function DiscoveryGuide({
           )}
         </Accordion>
 
-        {/* Talk it over with Sophia: opens her pane, and she starts the conversation on this passage
-            (she already knows the passage, the notes and the thread) */}
+        {/* Talk it over with Sophia: opens its pane, and it starts the conversation on this passage
+            (it already knows the passage, the notes and the thread) */}
         <button
           type="button"
           data-tour-id="discovery-ask"
@@ -925,7 +925,7 @@ const WRITING_STEPS: { at: number; text: string }[] = [
   { at: 28, text: 'Drawing it on the page' },
 ];
 
-/** The discovery card while Sophia writes one (usually 15–35 seconds), or why she couldn't */
+/** The discovery card while Sophia writes one (usually 15–35 seconds), or why it couldn't */
 export function DiscoveryLoading({ label, error, onRetry, onCancel }: { label: string; error?: string | null; onRetry: () => void; onCancel: () => void }) {
   const [seconds, setSeconds] = useState(0);
   useEffect(() => {

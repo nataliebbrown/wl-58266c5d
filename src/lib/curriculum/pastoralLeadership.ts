@@ -6,7 +6,7 @@ export const pastoralLeadershipCurriculum: Curriculum = {
   description:
     'A comprehensive path for pastors, church planters, ministry directors, and Christian leaders — integrating biblical scholarship, theological depth, leadership development, and practical ministry skills.',
   personaIntro:
-    'Welcome, pastor and ministry leader. This curriculum has been designed to equip you with the biblical foundation, theological depth, and practical skills you need to faithfully shepherd God\'s people and lead with confidence.',
+    'Welcome to your path as a pastor and ministry leader. This curriculum has been designed to equip you with the biblical foundation, theological depth, and practical skills you need to faithfully shepherd God\'s people and lead with confidence.',
   learningApproach:
     'This path integrates rigorous biblical and theological study with hands-on pastoral training, leadership development, and personal spiritual formation.',
   phases: [

@@ -35,7 +35,7 @@ export function StoryIntro({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     getArcs().then(setData);
     const verse = (r: typeof FROM) =>
-      fetchPassage({ book: r.book, chapter: r.chapter, verse: r.verse })
+      fetchPassage({ book: r.book, chapter: r.chapter, verse: r.verse }, { translation: 'BSB' })
         .then(p => p.verses.find(v => v.number === r.verse)?.text.trim())
         .catch(() => undefined);
     Promise.all([verse(FROM), verse(TO)]).then(([from, to]) => setVerses(v => ({ from: from || v.from, to: to || v.to })));

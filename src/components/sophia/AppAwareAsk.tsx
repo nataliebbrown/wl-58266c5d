@@ -24,7 +24,7 @@ export function useAppAwareUnanswered(): boolean {
 }
 
 export const APP_AWARE_WHAT =
-  'Today’s reading, your lessons and studies, your intention, your practices, your check-ins, and your church and small group, so she can help without asking.';
+  'Today’s reading, your lessons and studies, your intention, your practices, your check-ins, and your church and small group, so it can help without asking.';
 
 interface AppAwareAskProps {
   /** On a dark background (Talk with Sophia, the voice overlay) */
@@ -52,7 +52,7 @@ export function AppAwareAsk({ onDark, compact, className }: AppAwareAskProps) {
     >
       <p className={cn('font-medium', compact ? 'text-[13px]' : 'text-sm')}>Let Sophia see what you’re doing?</p>
       <p className={cn('mt-1 leading-relaxed', compact ? 'text-[12px]' : 'text-[13px]', onDark ? 'text-white/70' : 'text-foreground/65')}>
-        She’d see {APP_AWARE_WHAT.charAt(0).toLowerCase() + APP_AWARE_WHAT.slice(1)} Your journal stays private unless you also let her notice what you write. You can change this anytime in Settings.
+        It would see {APP_AWARE_WHAT.charAt(0).toLowerCase() + APP_AWARE_WHAT.slice(1)} Your journal stays private unless you also let it notice what you write. You can change this anytime in Settings.
       </p>
       <div className="mt-2.5 flex gap-2">
         <button

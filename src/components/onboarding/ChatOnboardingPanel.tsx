@@ -84,10 +84,11 @@ const quizQuestions: QuizQuestion[] = [
   },
   {
     id: 4,
-    question: "What brings you to explore deeper spiritual formation right now?",
+    // For growing believers; someone new to faith or exploring sees SEASON_FOR_NEWCOMERS instead
+    question: "What draws you to go deeper with God right now?",
     subtext: "This helps us personalize your experience",
     options: [
-      { value: 'deeper_relationship', icon: Heart, title: "Seeking deeper relationship with God" },
+      { value: 'deeper_relationship', icon: Heart, title: "Seeking a deeper relationship with God" },
       { value: 'questions_doubts', icon: HelpCircle, title: "Working through questions or doubts" },
       { value: 'difficult_situation', icon: CloudRain, title: "Dealing with a difficult life situation" },
       { value: 'ministry_preparation', icon: Compass, title: "Preparing for ministry or leadership" },
@@ -109,6 +110,31 @@ const quizQuestions: QuizQuestion[] = [
     options: DAY_NAMES.map((name, i) => ({ value: String(i), icon: CalendarDays, title: name })),
   },
 ];
+
+/** "Why now?" for someone new to faith or exploring: no assumption that they're already walking deep */
+const SEASON_QUESTION = 4;
+const SEASON_FOR_NEWCOMERS: Pick<QuizQuestion, 'question' | 'options'> = {
+  question: 'What brings you here right now?',
+  options: [
+    { value: 'deeper_relationship', icon: Heart, title: 'I want to know God' },
+    { value: 'questions_doubts', icon: HelpCircle, title: 'I have questions about faith' },
+    { value: 'difficult_situation', icon: CloudRain, title: "I'm going through something hard" },
+    { value: 'understand_bible', icon: BookOpen, title: 'I want to understand the Bible' },
+    { value: 'spiritual_growth', icon: TrendingUp, title: 'I want to grow in faith' },
+  ],
+};
+
+type Answers = Record<number, { value: string; title: string } | 'skipped'>;
+
+/** A question as Sophia asks it, shaped by what they've already told it */
+function askedQuestion(index: number, answers: Answers): Pick<QuizQuestion, 'question' | 'options'> {
+  const q = quizQuestions[index];
+  if (index === SEASON_QUESTION) {
+    const bg = answers[1];
+    if (bg && bg !== 'skipped' && (bg.value === 'new_to_faith' || bg.value === 'exploring_faith')) return SEASON_FOR_NEWCOMERS;
+  }
+  return q;
+}
 
 // ============ Sophia Acknowledgments ============
 
@@ -268,7 +294,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
             setMessages(prev => [...prev, {
               id: `sophia-q${savedIndex}`,
               type: 'sophia',
-              content: quizQuestions[savedIndex].question,
+              content: askedQuestion(savedIndex, restored).question,
               questionId: savedIndex,
               showOptions: true,
             }]);
@@ -299,7 +325,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
           setMessages(prev => [...prev, {
             id: 'sophia-q0',
             type: 'sophia',
-            content: quizQuestions[0].question,
+            content: askedQuestion(0, {}).question,
             questionId: 0,
             showOptions: true,
           }]);
@@ -371,7 +397,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
                 setMessages(prev => [...prev, {
                   id: `sophia-q${nextIndex}`,
                   type: 'sophia',
-                  content: quizQuestions[nextIndex].question,
+                  content: askedQuestion(nextIndex, newAnswers).question,
                   questionId: nextIndex,
                   showOptions: true,
                 }]);
@@ -388,7 +414,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
             setMessages(prev => [...prev, {
               id: `sophia-q${nextIndex}`,
               type: 'sophia',
-              content: quizQuestions[nextIndex].question,
+              content: askedQuestion(nextIndex, newAnswers).question,
               questionId: nextIndex,
               showOptions: true,
             }]);
@@ -449,7 +475,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
               setMessages(prev => [...prev, {
                 id: `sophia-q${nextIndex}`,
                 type: 'sophia',
-                content: quizQuestions[nextIndex].question,
+                content: askedQuestion(nextIndex, newAnswers).question,
                 questionId: nextIndex,
                 showOptions: true,
               }]);
@@ -736,7 +762,7 @@ export function ChatOnboardingPanel({ onComplete }: ChatOnboardingPanelProps) {
                           </button>
                         </form>
                       )}
-                      {quizQuestions[message.questionId].options.map((option, index) => {
+                      {askedQuestion(message.questionId, answers).options.map((option, index) => {
                         const Icon = option.icon;
                         return (
                           <motion.button

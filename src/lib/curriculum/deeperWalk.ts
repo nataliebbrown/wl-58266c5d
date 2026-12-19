@@ -6,7 +6,7 @@ export const deeperWalkCurriculum: Curriculum = {
   description:
     'A rich path for established believers seeking to deepen their relationship with Christ, expand their biblical knowledge, and grow in spiritual maturity.',
   personaIntro:
-    'Welcome to The Deeper Walk. You have laid the foundation of faith, and now you are ready to go further — deeper into Scripture, closer to Christ, and more fully formed in His image.',
+    'Welcome to The Deeper Walk. You have laid the foundation of faith, and now you are ready to go further: deeper into Scripture, closer to Christ, and more fully formed in His image.',
   learningApproach:
     'This path can be pursued sequentially or selectively based on your areas of greatest need. Every doctrine learned should lead to deeper worship, and every discipline practiced should produce more of the Spirit\'s fruit.',
   phases: [

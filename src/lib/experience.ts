@@ -80,7 +80,7 @@ export interface Experience {
   rhythm: string[];
   /** The reading plan to suggest */
   plan: 'canonical' | 'chronological';
-  /** How Sophia speaks to them (added to her instructions in every conversation) */
+  /** How Sophia speaks to them (added to its instructions in every conversation) */
   sophiaNotes: string[];
 }
 

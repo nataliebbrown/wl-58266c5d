@@ -53,6 +53,31 @@ describe('the journal', () => {
     expect(groupByDate(items, NOW).map(g => g.label)).toEqual(['Today', 'Yesterday', 'October']);
   });
 
+  it('shows notes in a lesson’s text under the lesson, searchable', () => {
+    const now = new Date().toISOString();
+    store.set('wl-lesson-annotations', JSON.stringify([
+      { id: 'a1', lessonId: 'lesson-b', quote: 'grace upon grace', prefix: '', suffix: '', colour: 'yellow', kind: 'comment', text: 'This undoes me', createdAt: now, updatedAt: now },
+    ]));
+    const items = getJournalItems(id => (id === 'lesson-b' ? 'Grace' : undefined));
+    const lesson = items.find(i => i.key === 'lesson:lesson-b')!;
+    expect(lesson.title).toBe('Grace');
+    expect(lesson.preview).toContain('1 note in the text');
+    expect(search(items, 'undoes').map(i => i.key)).toEqual(['lesson:lesson-b']);
+    expect(search(items, 'upon grace').map(i => i.key)).toEqual(['lesson:lesson-b']);
+  });
+
+  it('reads reflections with their questions, and never shows an old copied block raw', () => {
+    store.set('wholelicity-journal', JSON.stringify({ 'lesson-c': { text: 'Notes first\n\n--- Reflection Answers ---\nQ: Old question?\nA: Old answer kept', updatedAt: at(0) } }));
+    saveReflectionAnswer('lesson-c', 1, 'A newer answer');
+    const items = getJournalItems(undefined, id => (id === 'lesson-c' ? ['First?', 'Where is God in this?'] : undefined));
+    const lesson = items.find(i => i.key === 'lesson:lesson-c')!;
+    expect(lesson.text).not.toContain('---');
+    expect(lesson.text).toContain('Old answer kept');
+    const refl = items.find(i => i.key === 'reflection:lesson-c')!;
+    expect(refl.text).toContain('Where is God in this?');
+    expect(search(items, 'where is god').map(i => i.key)).toEqual(['reflection:lesson-c']);
+  });
+
   it('understands the links other pages already use', () => {
     expect(keyFromLink('teaching-teaching:Romans:8:1-6')).toBe('teaching:teaching:Romans:8:1-6');
     expect(keyFromLink('home-2026-12-16')).toBe('note:home-2026-12-16');

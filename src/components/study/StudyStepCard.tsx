@@ -385,7 +385,8 @@ function WordOccurrences({ word }: { word: string }) {
   };
 
   return (
-    <div className="mb-5 max-h-64 overflow-y-auto rounded-xl border border-border/40 divide-y divide-border/30">
+    <div className="mb-5">
+    <div className="max-h-64 overflow-y-auto rounded-xl border border-border/40 divide-y divide-border/30">
       {!results && !failed && (
         <p className="px-4 py-3 text-sm text-foreground/45 flex items-center gap-2">
           <Loader2 className="w-3.5 h-3.5 animate-spin" /> Searching Scripture…
@@ -411,6 +412,10 @@ function WordOccurrences({ word }: { word: string }) {
           <p className="font-serif text-sm leading-relaxed text-foreground/80">{highlight(r.text)}</p>
         </div>
       ))}
+    </div>
+      {results && results.length > 0 && (
+        <p className="text-[11px] text-foreground/40 mt-1.5">Search results from the English Standard Version (ESV).</p>
+      )}
     </div>
   );
 }

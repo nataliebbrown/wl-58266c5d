@@ -62,7 +62,7 @@ export const LIFE_TOPICS: LifeTopic[] = [
     books: ['Genesis', 'Exodus', 'Numbers', 'John'],
     text:
       'In a dry land, water meant life. Families depended on springs, cisterns cut into rock to catch winter rain, and deep wells — which were often places of meeting (and of conflict). Drawing water was daily work, usually done by women in the cool of morning or evening. A spring that flowed all year was called “living water.”',
-    aboutGod: 'God provided water from the rock in the wilderness, and Jesus offers “living water” that satisfies forever.',
+    aboutGod: 'God provided water from the rock in the wilderness, and Jesus offers “living water” that satisfies forever.', // BSB: John 4:10
     refs: [ref('Genesis 24:11', 'Genesis', 24, 11), ref('Exodus 17:6', 'Exodus', 17, 6), ref('John 4:10', 'John', 4, 10)],
     reviewed: true,
   },
@@ -117,7 +117,7 @@ export const LIFE_TOPICS: LifeTopic[] = [
     books: ['Luke', 'Matthew', 'Philippians', 'Hebrews'],
     text:
       'In the ancient Mediterranean world, a person’s honor — their standing in the eyes of the community — mattered enormously. Seating at meals, public praise, and family reputation all showed honor. Being publicly humiliated was one of the worst things that could happen.',
-    aboutGod: 'Jesus took the place of deepest shame on a cross, “despising the shame,” and God has highly exalted Him — and He gives honor to those the world overlooks.',
+    aboutGod: 'Jesus took the place of deepest shame on a cross, “scorning its shame,” and God has highly exalted Him — and He gives honor to those the world overlooks.', // BSB: Hebrews 12:2
     refs: [ref('Luke 14:8–11', 'Luke', 14, 8), ref('Hebrews 12:2', 'Hebrews', 12, 2), ref('Philippians 2:8–9', 'Philippians', 2, 8)],
     reviewed: true,
   },
@@ -128,7 +128,7 @@ export const LIFE_TOPICS: LifeTopic[] = [
     books: ['Genesis', 'Luke', 'Acts'],
     text:
       'Most people walked — about 20 miles (30 km) on a good day. Donkeys carried goods; camels crossed deserts; wealthier people might ride. In New Testament times, Roman roads and relative peace made travel safer, and ships carried passengers between ports in the sailing season (roughly spring to fall). Paul traveled thousands of miles this way.',
-    aboutGod: 'God used Roman roads and ships to carry the good news across the empire, exactly as Jesus said it would spread “to the ends of the earth.”',
+    aboutGod: 'God used Roman roads and ships to carry the good news across the empire, exactly as Jesus said it would spread “to the ends of the earth.”', // BSB: Acts 1:8
     refs: [ref('Acts 1:8', 'Acts', 1, 8), ref('Acts 27:9', 'Acts', 27, 9), ref('Luke 2:4', 'Luke', 2, 4)],
     reviewed: true,
   },
@@ -139,7 +139,7 @@ export const LIFE_TOPICS: LifeTopic[] = [
     books: ['Matthew', 'Mark', 'Luke', 'John'],
     text:
       'The Sea of Galilee is a freshwater lake about 13 miles (21 km) long, known for sudden storms. Fishermen like Peter, Andrew, James, and John worked in family businesses with hired help, often at night, using large dragnets and cast nets from wooden boats. Fish were salted and dried and sold across the region.',
-    aboutGod: 'Jesus called fishermen to follow Him and promised to make them “fishers of people” — and He showed His power over the sea that frightened them.',
+    aboutGod: 'Jesus called fishermen to follow Him and promised to make them “fishers of men” — and He showed His power over the sea that frightened them.', // BSB: Mark 1:17
     refs: [ref('Mark 1:16–17', 'Mark', 1, 16), ref('Luke 5:4–6', 'Luke', 5, 4), ref('Mark 4:39', 'Mark', 4, 39)],
     reviewed: true,
   },
@@ -149,7 +149,7 @@ export const LIFE_TOPICS: LifeTopic[] = [
     eras: ['jesus'],
     books: ['Matthew', 'Mark', 'Luke'],
     text:
-      'Under Rome, people in Judea and Galilee paid several taxes: a poll tax, land taxes, tolls on goods, and the temple tax. Tax collectors bought the right to collect tolls and could keep whatever they took above the required amount, so many grew rich by overcharging. Because they worked for the occupying power, they were seen as traitors and grouped with “sinners.”',
+      'Under Rome, people in Judea and Galilee paid several taxes: a poll tax, land taxes, tolls on goods, and the temple tax. Tax collectors bought the right to collect tolls and could keep whatever they took above the required amount, so many grew rich by overcharging. Because they worked for the occupying power, they were seen as traitors and grouped with “sinners.”', // BSB: Mark 2:16
     aboutGod: 'Jesus called Matthew, a tax collector, to follow Him and went to Zacchaeus’ house — showing that no one is beyond God’s grace.',
     refs: [ref('Matthew 9:9', 'Matthew', 9, 9), ref('Luke 19:8–10', 'Luke', 19, 8), ref('Mark 12:17', 'Mark', 12, 17)],
     reviewed: true,
@@ -183,7 +183,7 @@ export const LIFE_TOPICS: LifeTopic[] = [
     books: ['Luke', 'Mark', 'Acts'],
     text:
       'Synagogues — local gathering places for prayer, reading the Scriptures, and teaching — probably developed after the exile and were found in towns across the Jewish world by Jesus’ day. On the Sabbath, the Law and Prophets were read, and visiting teachers might be invited to speak. Paul usually began in the synagogue when he arrived in a new city.',
-    aboutGod: 'In the Nazareth synagogue, Jesus read Isaiah’s promise of good news for the poor and said, “Today this Scripture has been fulfilled.”',
+    aboutGod: 'In the Nazareth synagogue, Jesus read Isaiah’s promise of good news for the poor and said, “Today this Scripture is fulfilled in your hearing.”', // BSB: Luke 4:21
     refs: [ref('Luke 4:16–21', 'Luke', 4, 16), ref('Acts 17:2', 'Acts', 17, 2), ref('Mark 1:21', 'Mark', 1, 21)],
     reviewed: true,
   },

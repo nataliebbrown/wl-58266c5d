@@ -180,7 +180,7 @@ export function CheckInMonth({ onClose }: { onClose: () => void }) {
             </button>
             <span>
               <span className={`block font-medium ${TYPE.body}`}>Let Sophia notice patterns</span>
-              <span className={`block ${TYPE.small} text-white/60`}>She’ll look for links between your check-ins and your daily rhythm, and mention one now and then. Off by default.</span>
+              <span className={`block ${TYPE.small} text-white/60`}>Sophia will look for links between your check-ins and your daily practices, and mention one now and then. Off by default.</span>
             </span>
           </label>
           {noticing && (

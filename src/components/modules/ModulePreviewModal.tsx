@@ -28,7 +28,7 @@ const MODULE_PREVIEWS: Record<ModuleType, ModulePreview> = {
   formation: {
     tagline: 'Your spiritual growth command center.',
     bullets: [
-      'Track spiritual habits and daily rhythms',
+      'Keep track of your daily practices',
       'Set intentions and monitor your growth over time',
       'Receive personalized formation suggestions from Sophia',
       'Connect insights from across your entire journey',

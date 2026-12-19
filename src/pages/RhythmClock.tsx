@@ -6,7 +6,7 @@
 // From Home ("Times"), the same dial just adjusts the times.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, BookOpen, Check, Coffee, Gift, GraduationCap, HandHeart, HeartHandshake, MessageCircleHeart, Moon, Plus, UtensilsCrossed, Wind, X, type LucideIcon, Brain, Sparkles, BedDouble, Heart, Footprints, PhoneOff, Coins, Users, Church } from 'lucide-react';
 import { DarkModeContext } from '@/components/layout/DarkModeContext';
@@ -458,4 +458,10 @@ export default function RhythmClock() {
       {players}
     </DarkModeContext.Provider>
   );
+}
+
+/** The clock's old address (/rhythm): on to /practices/times, keeping what the link carried */
+export function OldRhythmAddress() {
+  const location = useLocation();
+  return <Navigate to={`/practices/times${location.search}`} replace state={location.state} />;
 }

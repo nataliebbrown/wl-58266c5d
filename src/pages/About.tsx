@@ -83,10 +83,10 @@ export default function About() {
 
             <Part title="Live whole">
               <p>
-                Jesus said the greatest commandment is to love God with all your heart, soul, mind and strength, and your neighbour as yourself
+                Jesus said the greatest commandment is to love God with all your heart, soul, mind and strength, and your neighbor as yourself
                 (Mark 12:30–31). Knowing God reaches into every part of life: your mind, your heart, your body, your money and your
-                relationships. Your daily rhythm already includes prayer, gratitude, rest, fasting and serving, and more practices for each part
-                of life are on the way. Each one starts with a truth about God and leads back to Him.
+                relationships. Your practices can reach each of them too, from prayer and memory verses to rest, a money moment with God and
+                loving your neighbor. Each one starts with a truth about God and leads back to Him.
               </p>
             </Part>
 
@@ -95,6 +95,21 @@ export default function About() {
                 This isn’t new. In 1536 John Calvin opened his <i>Institutes</i> by saying that nearly all true wisdom has two parts: the
                 knowledge of God and the knowledge of ourselves. Centuries earlier, Augustine prayed, “Let me know myself, let me know Thee.”
                 Wholelicity is a simple, daily way to keep that old prayer.
+              </p>
+            </Part>
+
+            <Part title="Why Sophia?">
+              <p>
+                <i>Sophia</i> is the Greek word for wisdom. It’s the word Paul uses when he calls Christ “the power of God and the wisdom of
+                God” (1 Corinthians 1:24), and the word James uses when he writes, “Now if any of you lacks wisdom, he should ask God, who
+                gives generously to all without finding fault, and it will be given to him” (James 1:5). In Proverbs, wisdom is pictured
+                calling out in the streets: “Does not wisdom call out, and understanding raise her voice?” (Proverbs 8:1).
+              </p>
+              <p>
+                So the name isn’t a claim to be wise. It’s a pointer. “The fear of the LORD is the beginning of wisdom” (Proverbs 9:10), and
+                in Christ “are hidden all the treasures of wisdom and knowledge” (Colossians 2:3). Sophia is an AI guide, not a person, and
+                it has no wisdom of its own to give. Its work is to point you to the One who does: to open the Scriptures with you, ask what
+                they show about God, and send you back to Him in prayer.
               </p>
             </Part>
 
@@ -113,7 +128,7 @@ export default function About() {
                   Sophia can see in Settings.
                 </li>
                 <li>
-                  <span className="text-foreground/85">Sophia is a guide, not an authority.</span> She can make mistakes. Test what she says
+                  <span className="text-foreground/85">Sophia is a guide, not an authority.</span> It can make mistakes. Test what it says
                   against Scripture, and stay rooted in a local church.
                 </li>
               </ul>

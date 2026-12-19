@@ -2,7 +2,7 @@ import { noticeWriting } from '@/lib/constellation/notice';
 // ============ What happens around a study session ============
 //
 // Shared by the Study page and the guided study in the Bible's study pane,
-// so both finish a study, ask Sophia for a hint, and brief her the same way.
+// so both finish a study, ask Sophia for a hint, and brief it the same way.
 
 import { addPortraitEntry } from '@/lib/portraits';
 import { logActivity } from '@/lib/activityLog';
@@ -54,7 +54,7 @@ export function studyHintPrompt(session: StudySession, step: StudyStep): string 
   return `I'm doing a ${method?.name ?? ''} study of ${label}${session.person ? ` focused on ${session.person}` : ''}. I'm on the “${step.title}” step: “${fillTemplate(step.prompt, vars)}” Please don't give me the answer — help me with a guiding question or a hint so I can see it in the text myself.`;
 }
 
-/** Background for Sophia while a study is open beside her */
+/** Background for Sophia while a study is open beside it */
 export function studyContext(session: StudySession): string {
   const method = getMethod(session.methodId);
   if (!method) return '';

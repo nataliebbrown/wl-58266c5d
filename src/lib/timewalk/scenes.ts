@@ -1,4 +1,4 @@
-// ============ "Be there" scenes: Sophia's picture of the setting, and her voice ============
+// ============ "Be there" scenes: Sophia's picture of the setting, and its voice ============
 //
 // Written once per scene by the sophia-scene function (shared), kept on this device too, and read
 // aloud by sophia-voice ({ scene }) the first time someone presses play.

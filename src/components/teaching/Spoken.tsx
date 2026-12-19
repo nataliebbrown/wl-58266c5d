@@ -48,7 +48,7 @@ export function Spoken({ text, para, offset = 0 }: { text: string; para?: string
   const mark = useMarked();
   const ref = useRef<HTMLSpanElement>(null);
   const live = !!now && norm(now.para) === norm(para ?? text);
-  // sentence -1: the whole paragraph (she's teaching from it, not reading it word for word)
+  // sentence -1: the whole paragraph (it's teaching from it, not reading it word for word)
   const whole = live && now!.sentence === -1;
   const sentences = live && !whole ? splitSentences(text) : [];
   const at = live && !whole ? now!.sentence - offset : -1;

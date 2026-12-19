@@ -129,7 +129,7 @@ interface GuidedStudyPaneProps {
   chapter: number;
   /** The verse last tapped in the reader */
   focusVerse: { chapter: number; verse: number } | null;
-  /** Hand a question to Sophia (switches the pane to her) */
+  /** Hand a question to Sophia (switches the pane to it) */
   onAskSophia: (prompt: string) => void;
   /** What Sophia should know about the study (undefined when none is open) */
   onContext: (context: string | undefined) => void;
@@ -203,7 +203,7 @@ export function GuidedStudyPane({ book, chapter, focusVerse, onAskSophia, onCont
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [launch]);
 
-  // Sophia follows the study (and keeps it when the pane switches to her, which unmounts this view)
+  // Sophia follows the study (and keeps it when the pane switches to it, which unmounts this view)
   useEffect(() => {
     onContext(session ? studyContext(session) : undefined);
   }, [session, onContext]);
@@ -221,7 +221,7 @@ export function GuidedStudyPane({ book, chapter, focusVerse, onAskSophia, onCont
   useEffect(() => {
     if (!passageRef) return;
     let cancelled = false;
-    fetchPassage({ book: passageRef.book, chapter: passageRef.chapter })
+    fetchPassage({ book: passageRef.book, chapter: passageRef.chapter }, { translation: 'BSB' })
       .then(p => !cancelled && setPassage(p))
       .catch(() => !cancelled && setPassage(null));
     return () => {

@@ -1,4 +1,4 @@
-// Sophia's replies are signed by chat-sophia, so the voice function reads aloud only words she
+// Sophia's replies are signed by chat-sophia, so the voice function reads aloud only words it
 // really said (never arbitrary text sent to it). The key never leaves the server.
 
 const keyBytes = () => new TextEncoder().encode(Deno.env.get("SOPHIA_REPLY_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");

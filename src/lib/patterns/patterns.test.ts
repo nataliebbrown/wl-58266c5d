@@ -149,7 +149,7 @@ describe('threads Sophia traces', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(getSophiaThreads()).toHaveLength(1);
   });
-  it('passes on her honest answer when it isn’t a real thread', async () => {
+  it('passes on its honest answer when it isn’t a real thread', async () => {
     const { traceThread } = await import('./sophiaThreads');
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ notFound: 'Not a thread.' }) })));
     expect(await traceThread('cats')).toEqual({ notFound: 'Not a thread.' });

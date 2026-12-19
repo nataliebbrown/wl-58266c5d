@@ -29,7 +29,7 @@ export const TOURS: Record<TourId, TourStepDef[]> = {
     PLAN_DAY,
     { target: '[data-reader-column]', title: 'Tap any verse', text: 'Tap a verse to highlight it, ask Sophia about it, or meditate on it.' },
     { target: id('bible-text-size'), title: 'Make it comfortable', text: 'Change the size of the text here.' },
-    { target: id('bible-sophia'), title: 'Sophia reads with you', text: 'Sophia knows the passage you’re in. Ask her anything as you read, even the questions that feel basic.' },
+    { target: id('bible-sophia'), title: 'Sophia reads with you', text: 'Sophia knows the passage you’re in. Ask it anything as you read, even the questions that feel basic.' },
     { target: id('bible-mode'), title: 'Ready to go deeper?', text: 'Switch to Study any time for tools beside the text: Behind the Text, the original words, cross-references and guided studies.' },
   ],
   // …or to study
@@ -52,14 +52,14 @@ export const TOURS: Record<TourId, TourStepDef[]> = {
   'deep-dive': [
     { target: id('discovery-card'), title: 'Your discovery', text: 'Sophia walks you through this passage: the context, a thread that runs through Scripture, and ways to go deeper. Open each section in turn.' },
     { target: '[data-reader-column]', title: 'On the page', text: 'The passage is marked up right in the Bible. Tap a marked phrase to see its note.' },
-    { target: id('discovery-ask'), title: 'Ask about it', text: 'Ask Sophia about anything here. She already knows the passage and the notes.' },
+    { target: id('discovery-ask'), title: 'Ask about it', text: 'Ask Sophia about anything here. It already knows the passage and the notes.' },
     { target: null, title: 'A discovery on any passage', text: 'Anywhere in the Bible, tap a verse and choose Discovery. Sophia writes one for that passage.' },
     { target: id('discovery-dismiss'), title: 'Back to reading', text: 'Close the discovery to go back to the plain text. You can always return to it.' },
   ],
   plan: [
     { target: id('plan-choices'), title: 'Two ways through', text: 'Bible order goes Genesis to Revelation. Chronological follows the story as it happened. No dates, no deadlines: you pick up with the next day each time.' },
     { target: null, title: 'Each day', text: 'Once you choose, today’s reading shows here and on Home. Mark it read when you’re done, and the next day is ready tomorrow.' },
-    { target: null, title: 'Any reading counts', text: 'Reading any chapter in the Bible also checks off Read Scripture in your daily rhythm.' },
+    { target: null, title: 'It counts for today', text: 'Reading today’s plan checks off Read Scripture in your daily practices.' },
   ],
   home: [
     { target: id('nav-tabs'), title: 'Getting around', text: 'Home is your day at a glance. Bible to read and study, Chat to talk with Sophia, Learn for your learning path, and Journal for what you write.' },
@@ -68,21 +68,21 @@ export const TOURS: Record<TourId, TourStepDef[]> = {
     { target: id('nav-profile'), title: 'You', text: 'Your profile and settings, including light and dark mode.' },
     { target: '[data-tour="scripture-card"]', title: 'Today', text: 'Today’s reading and your next steps, in the middle of Home.' },
     { target: '[data-tour="rhythm-card"]', title: 'Your practices', text: 'A few simple practices each day. They check off as you do them.' },
-    { target: '[data-tour="sophia-panel"]', title: 'Sophia', text: 'Sophia is here on Home too, following your day. Ask her anything.' },
+    { target: '[data-tour="sophia-panel"]', title: 'Sophia', text: 'Sophia is here on Home too, following your day. Ask it anything.' },
   ],
   rhythm: [
-    { target: '[data-tour="rhythm-card"]', title: 'Your daily practices', text: 'Four simple practices to start: reading Scripture, prayer, gratitude, and an evening look back. Morning ones come first in the morning, evening ones at night.' },
-    { target: id('rhythm-edit'), title: 'Make it yours', text: 'Add or remove practices here: meditation, rest, fasting, serving and more.' },
-    { target: '[data-tour="rhythm-card"]', title: 'How they check off', text: 'Guided practices check off when you finish them, reading when you’ve read a chapter, and the rest when you mark them done. A fresh start every day.' },
+    { target: '[data-tour="rhythm-card"]', title: 'Your daily practices', text: 'A few simple practices to start, chosen for where you are. Morning ones come first in the morning, evening ones at night.' },
+    { target: id('rhythm-edit'), title: 'Make it yours', text: 'Add or remove practices here: meditation, rest, memory verses, and weekly ones like loving your neighbor.' },
+    { target: '[data-tour="rhythm-card"]', title: 'How they check off', text: 'Guided practices check off when you finish them, reading when you’ve read today’s Scripture, and the rest when you mark them done. A fresh start every day.' },
     { target: '[data-tour="scripture-card"]', title: 'Today’s reading', text: 'Your reading for today is here in the middle.' },
     { target: id('home-journal'), title: 'Write it down', text: 'A page for today in your journal: what you noticed about God, or a prayer.' },
   ],
   chat: [
     { target: id('chat-main'), title: 'Talk with Sophia', text: 'This is your space with Sophia. Ask about a passage, a question you’ve carried, or what’s on your heart.' },
-    { target: id('chat-input'), title: 'Ask anything', text: 'Type or speak here. She answers from Scripture and keeps God at the center.' },
+    { target: id('chat-input'), title: 'Ask anything', text: 'Type or speak here. Sophia answers from Scripture and keeps God at the center.' },
     { target: id('chat-sidebar'), title: 'Your conversations', text: 'Every conversation is saved here, so you can pick any of them back up.' },
     { target: null, title: 'Save what helps', text: 'When something Sophia says helps, save it as an insight. Your insights gather in your Constellation.' },
-    { target: null, title: 'Sophia goes with you', text: 'She’s also beside the Bible as you read, and on Home, following your day.' },
+    { target: null, title: 'Sophia goes with you', text: 'It’s also beside the Bible as you read, and on Home, following your day.' },
   ],
 };
 

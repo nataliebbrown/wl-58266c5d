@@ -6,7 +6,7 @@
 //
 // POST { book, chapter, start, end }   -> { terms: [{ term, meaning }] }
 //
-// Reads Sophia's own saved teaching (never words from the request), so it can only explain her
+// Reads Sophia's own saved teaching (never words from the request), so it can only explain its own
 // checked teachings. Written once per teaching and shared (table teaching_terms).
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";

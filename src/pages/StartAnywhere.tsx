@@ -3,7 +3,7 @@
 // Where "Start wherever you want" leads. One open question (type a verse, a question, or how you're
 // feeling) and three ways to browse: the Bible as a library, what you're feeling, and the big
 // questions. A passage opens in the Bible with Sophia's read-or-study choice; a question opens a
-// conversation with her. (The feelings here are a simple start; a fuller feelings feature may follow.)
+// conversation with it. (The feelings here are a simple start; a fuller feelings feature may follow.)
 
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';

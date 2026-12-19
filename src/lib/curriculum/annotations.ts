@@ -51,6 +51,9 @@ function writeAll(all: Annotation[]) {
 
 export const annotationsFor = (lessonId: string): Annotation[] => readAll().filter(a => a.lessonId === lessonId);
 
+/** Every lesson's notes in the text (the Journal gathers them) */
+export const allAnnotations = (): Annotation[] => readAll();
+
 export function addAnnotation(a: Omit<Annotation, 'id' | 'createdAt' | 'updatedAt'>): Annotation {
   const now = new Date().toISOString();
   const full: Annotation = { ...a, id: crypto.randomUUID(), createdAt: now, updatedAt: now };

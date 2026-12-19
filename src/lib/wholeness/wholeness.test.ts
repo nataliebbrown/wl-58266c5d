@@ -121,6 +121,44 @@ describe('the practices', () => {
     expect(plan.weekSuggestion(wed)!.status).toBe('accepted');
   });
 
+  it('gives each suggestion its own reason, never the same one twice, even for someone brand new', () => {
+    // Every practice has its own words
+    const reasons = Object.values(plan.PRACTICE_REASON);
+    expect(new Set(reasons).size).toBe(reasons.length);
+    for (const p of PRACTICES) if (p.id !== 'scripture') expect(plan.PRACTICE_REASON[p.id], p.id).toBeTruthy();
+    // A new user: nothing done, no check-in, a focus from the start (or none at all), across many weeks
+    for (const focus of [undefined, ...ALL_AREAS]) {
+      store.clear();
+      setWholenessProfile({ day: 3, ...(focus ? { focus } : {}) });
+      for (let w = 0; w < 8; w++) {
+        const items = plan.suggestForWeek(new Date(2026, 11, 16 + w * 7, 10));
+        expect(items.length).toBeGreaterThan(0);
+        const texts = items.map(i => i.reason);
+        expect(new Set(texts).size).toBe(texts.length);
+        for (const t of texts) expect(t).not.toBe('Something new to try.');
+        // Before a check-in this week, the focus isn't called this week's
+        for (const t of texts) expect(t).not.toContain('this week');
+      }
+    }
+  });
+
+  it('calls it “your focus this week” only after this week’s check-in', () => {
+    setWholenessProfile({ day: 3, focus: 'body' });
+    expect(plan.focusLabel(wed)).toBe('Your focus');
+    expect(plan.suggestForWeek(wed).some(i => i.reason.includes('your focus'))).toBe(true);
+    saveCheck({ areas: {}, focus: 'body' }, wed);
+    expect(plan.focusLabel(wed)).toBe('Your focus this week');
+    expect(plan.suggestForWeek(wed).some(i => i.reason.includes('your focus this week'))).toBe(true);
+    // Last week's check-in doesn't count for this week
+    expect(plan.focusLabel(new Date(2026, 11, 23, 10))).toBe('Your focus');
+  });
+
+  it('an old suggestion with the same reason everywhere is made again', () => {
+    setWholenessProfile({ day: 3 });
+    localStorage.setItem('wl-week-suggestion', JSON.stringify({ week: weekOf(wed), basedOn: 'none', status: 'pending', items: [{ id: 'lament', reason: 'Something new to try.' }, { id: 'serve', reason: 'Something new to try.' }] }));
+    expect(plan.weekSuggestion(wed)!.items.map(i => i.reason)).not.toContain('Something new to try.');
+  });
+
   it('changing the check-in day keeps this week’s list, check-in and suggestion', () => {
     setWholenessProfile({ day: 0 }, wed); // week of Sunday 13 December
     plan.setPlace(PRACTICES.find(p => p.id === 'lament')!, 'this-week');

@@ -1,9 +1,10 @@
 // ============ Talk with Sophia: a first conversation ============
 //
 // "Talk with Sophia" (where to begin) opens a first conversation where Sophia speaks first, with a
-// question shaped by their answers, read aloud in her voice with the words shown. Her opening lines
-// live on the server (supabase/functions/_shared/first-conversation.json) so her voice can read them
-// by name; her replies are read aloud only with chat-sophia's signature on them.
+// question shaped by their answers, with the words shown (and read aloud in its voice once they turn
+// its voice on). Its opening lines
+// live on the server (supabase/functions/_shared/first-conversation.json) so its voice can read them
+// by name; its replies are read aloud only with chat-sophia's signature on them.
 //
 // The opening lines are hand-written and were approved 2026-12-17 (docs/first-conversation-review.md).
 
@@ -27,14 +28,14 @@ export function openingFor(background: string | null | undefined, season: string
   return { key, ...OPENINGS[key] };
 }
 
-// ---- Her voice ----
+// ---- Its voice ----
 
 const VOICE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/sophia-voice`;
 const spoken = new Map<string, { p: Promise<string>; at: number }>();
 /** A reply's recording is private: its signed link stops working after an hour, so a fresh one is asked for before then */
 const REPLY_LINK_MS = 50 * 60 * 1000;
 
-/** A recording of her opening line, or of one of her signed replies */
+/** A recording of its opening line, or of one of its signed replies */
 export function sophiaVoice(what: { opening: string } | { reply: string; sig: string }): Promise<string> {
   const isReply = !('opening' in what);
   const key = 'opening' in what ? `o:${what.opening}` : `r:${what.sig}`;
@@ -54,12 +55,14 @@ export function sophiaVoice(what: { opening: string } | { reply: string; sig: st
   return p;
 }
 
+// Its voice is off until they turn it on (each spoken reply costs voice credits). Only an explicit
+// 'on' counts; unset (or the old default) means off.
 const VOICE_KEY = 'wl-sophia-voice';
 export const voiceOn = (): boolean => {
   try {
-    return localStorage.getItem(VOICE_KEY) !== 'off';
+    return localStorage.getItem(VOICE_KEY) === 'on';
   } catch {
-    return true;
+    return false;
   }
 };
 export function setVoiceOn(on: boolean) {
@@ -70,12 +73,12 @@ export function setVoiceOn(on: boolean) {
   }
 }
 
-// ---- A passage she mentioned ----
+// ---- A passage it mentioned ----
 
 const BOOKS = [...BIBLE_BOOKS].sort((a, b) => b.name.length - a.name.length);
 const BOOK_RE = new RegExp(`\\b(${BOOKS.map(b => b.name.replace(/ /g, '\\s')).join('|')}|Psalm)\\s+(\\d{1,3})(?::(\\d{1,3}))?`, 'g');
 
-/** The first Bible passage named in her words ("John 3:16" -> John 3, verse 16) */
+/** The first Bible passage named in its words ("John 3:16" -> John 3, verse 16) */
 export function findPassage(text: string): { ref: BibleReference; label: string } | null {
   for (const m of text.matchAll(BOOK_RE)) {
     const book = m[1] === 'Psalm' ? 'Psalms' : m[1].replace(/\s+/g, ' ');

@@ -575,7 +575,7 @@ function ActiveReadingCard({
       if (!cancelled) setPreviewFailed(true);
     }, 5000);
 
-    fetchPassage({ book: mostRecent.book, chapter: mostRecent.chapter })
+    fetchPassage({ book: mostRecent.book, chapter: mostRecent.chapter }, { translation: 'BSB' })
       .then((passage) => {
         if (!cancelled) {
           clearTimeout(timeout);

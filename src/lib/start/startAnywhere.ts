@@ -171,7 +171,7 @@ export type Understood =
 
 const label = (r: BibleReference) => `${r.book === 'Psalms' ? 'Psalm' : r.book} ${r.chapter}${r.verse ? `:${r.verse}` : ''}`;
 
-/** A reference opens the Bible, a feeling shows its passages, a question goes to Sophia, anything else becomes a topic to ask her about */
+/** A reference opens the Bible, a feeling shows its passages, a question goes to Sophia, anything else becomes a topic to ask it about */
 export function understand(input: string): Understood | null {
   const text = input.trim();
   if (!text) return null;

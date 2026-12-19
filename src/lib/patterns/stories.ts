@@ -209,7 +209,7 @@ export const COVENANTS: Covenant[] = [
     with: 'God’s people, sealed in Christ’s blood',
     ref: r('Jeremiah 31:31–34', 'Jeremiah', 31, 31),
     promise: 'God will write His law on their hearts, all will know Him, and He will remember their sins no more.',
-    sign: 'The Lord’s Supper (“the new covenant in My blood”), with the gift of the Spirit',
+    sign: 'The Lord’s Supper (“the new covenant in My blood”), with the gift of the Spirit', // BSB: Luke 22:20
     fulfillment: 'Established by Jesus’ death; every earlier covenant promise finds its “yes” in Him.',
     fulfillmentRefs: [r('Luke 22:20', 'Luke', 22, 20), r('2 Corinthians 1:20', '2 Corinthians', 1, 20)],
     reviewed: false,
@@ -377,14 +377,14 @@ export const STORY_PLACES: StoryPlace[] = [
     id: 'babylon',
     name: 'Babylon',
     placeId: 'a217d18',
-    summary: 'From the tower of Babel to the fall of “Babylon the great,” the city stands for human pride against God.',
+    summary: 'From the tower of Babel to the fall of “Babylon the great,” the city stands for human pride against God.', // BSB: Revelation 18:2
     aboutGod: 'God humbles proud empires and keeps His people even in exile.',
     moments: [
       m('The tower of Babel', 'Genesis 11:9', 'Genesis', 11, 9),
       m('Judah is carried into exile', '2 Kings 25:11', '2 Kings', 25, 11),
       m('Daniel serves in the court', 'Daniel 1:1–6', 'Daniel', 1, 1),
       m('The writing on the wall', 'Daniel 5:30', 'Daniel', 5, 30),
-      m('“Fallen is Babylon the great”', 'Revelation 18:2', 'Revelation', 18, 2),
+      m('“Fallen is Babylon the great”', 'Revelation 18:2', 'Revelation', 18, 2), // BSB: Revelation 18:2
     ],
     reviewed: false,
   },

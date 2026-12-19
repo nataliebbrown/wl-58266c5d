@@ -137,7 +137,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
     }
   }, []);
 
-  // Open Sophia wherever she lives in the current layout
+  // Open Sophia wherever it lives in the current layout
   const openSophia = useCallback((prompt?: string) => {
     setIsSophiaOpen(true);
     if (mode === 'study') {
@@ -160,7 +160,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   const sophiaVisible = mode === 'study' && isDesktop ? studyTab === 'sophia' : isSophiaOpen;
   useEffect(() => {
     if (embedded) return;
-    // Study on desktop: Sophia has her own tab in the pane, and the orb would cover its buttons
+    // Study on desktop: Sophia has its own tab in the pane, and the orb would cover its buttons
     setHideOrb(sophiaVisible || (mode === 'study' && isDesktop));
   }, [embedded, sophiaVisible, mode, isDesktop, setHideOrb]);
 
@@ -270,7 +270,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
     setReference({ book: walkthrough.walkthrough.book, chapter: walkthrough.walkthrough.chapter });
   }, [walkthrough]);
   // ---- Discovery on any passage (highlight menu → Discovery) ----
-  /** Sophia is writing one: the passage, and the error if she couldn't */
+  /** Sophia is writing one: the passage, and the error if it couldn't */
   const [pending, setPending] = useState<{ req: DiscoveryRequest; label: string; error?: string } | null>(null);
   // A walkthrough belongs to Study: Read mode hides it (kept, and back when they return to Study)
   const shownWalk = mode === 'study' ? walkthrough : null;
@@ -285,7 +285,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
       if (starter) {
         setPending(null);
         setReturnTo(null);
-        // The notes need the margin: Sophia's pane closes (asking her reopens it)
+        // The notes need the margin: Sophia's pane closes (asking it reopens it)
         setIsSophiaOpen(false);
         setWalkthrough(starter);
         return;
@@ -304,7 +304,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
       const d = await requestDiscovery(req, ctrl.signal);
       if (ctrl.signal.aborted) return;
       setPending(null);
-      // The notes need the margin: Sophia's pane closes (asking her reopens it)
+      // The notes need the margin: Sophia's pane closes (asking it reopens it)
       setIsSophiaOpen(false);
       setWalkthrough(d);
     } catch (e) {
@@ -344,7 +344,7 @@ export default function Bible({ embedded, initialReference }: BibleProps) {
   const [teaching, setTeaching] = useState<Teaching | null>(null);
   const [teachPending, setTeachPending] = useState<{ req: TeachingRequest; label: string; error?: string } | null>(null);
   const [teachFocus, setTeachFocus] = useState<ReaderFocus>(null);
-  // While Sophia reads aloud: the verses she's talking about, lit softly in the reader
+  // While Sophia reads aloud: the verses it's talking about, lit softly in the reader
   const [spokenVerses, setSpokenVerses] = useState<{ verses: number[]; reading: boolean } | null>(null);
   const onSpeaking = useCallback((verses: number[] | null, reading = false) => setSpokenVerses(verses?.length ? { verses, reading } : null), []);
   useEffect(() => {

@@ -72,8 +72,8 @@ export const PAUSE = {
   heading: 'Before you open the Word, pause.',
   body: 'The same God who spoke these words is here to speak them to you. Quiet your heart, set down your own voice for a moment, and make room for His.',
   verses: [
-    { text: '“Be still, and know that I am God.”', cite: c('Psalm 46:10', 'Psalms', 46, 10) },
-    { text: '“Open my eyes, that I may see wondrous things from Your law.”', cite: c('Psalm 119:18', 'Psalms', 119, 18) },
+    { text: '“Be still and know that I am God.”', cite: c('Psalm 46:10', 'Psalms', 46, 10) }, // BSB: Psalm 46:10
+    { text: '“Open my eyes that I may see wondrous things from Your law.”', cite: c('Psalm 119:18', 'Psalms', 119, 18) }, // BSB: Psalm 119:18
   ],
   why: 'Scripture isn’t only a book to study; it’s where God speaks. Taking a moment to quiet yourself and ask Him to speak turns reading into listening.',
 };

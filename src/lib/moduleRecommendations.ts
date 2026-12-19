@@ -59,7 +59,7 @@ const PERSONA_MODULE_RANKINGS: Record<PersonaCode, ModuleRecommendation[]> = {
 
   'wounded-healer': [
     { module: 'wisdom', priority: 1, reason: 'Sophia will sit with you in the tension and point toward hope.' },
-    { module: 'formation', priority: 2, reason: 'Gentle spiritual rhythms for difficult seasons.' },
+    { module: 'formation', priority: 2, reason: 'Gentle practices for difficult seasons.' },
     { module: 'community', priority: 3, reason: 'You do not have to walk through this alone.' },
     { module: 'timewalk', priority: 4, reason: 'Discover how God met others in their darkest moments.' },
     { module: 'patterns', priority: 5, reason: 'See redemption patterns woven through Scripture.' },
